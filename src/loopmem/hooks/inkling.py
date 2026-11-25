@@ -9,7 +9,9 @@ renaming is re-implemented here. Architecture notes: NOTES/architecture_inkling.
 Needs the transformers release that contains ``models/inkling2_loop`` (the ``inkling`` dependency group).
 """
 
+import os
 import shutil
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import torch
@@ -24,6 +26,10 @@ VARLOOP_REPO = "thinkingmachines/TML-d24-varloop-research"
 VARLOOP_REVISION = "91a57fe2b779bbd12c0f74d1f518cbd5b84e8d0d"
 
 _EXPERT_MARK = ".mlp.experts."
+# Decoding is NumPy work that releases the GIL, so the experts a layer visit needs are decoded in parallel,
+# a bounded number at a time (one decoded expert is about 32 MB in the full-size model).
+_DECODE_POOL = ThreadPoolExecutor(max_workers=min(12, os.cpu_count() or 4))
+_DECODE_CHUNK = 24
 _VISION_PREFIX = "model.visual."
 
 
@@ -85,10 +91,8 @@ def _lazy_moe_block_class(modeling):
         def bind(self, store: PackedExpertStore, layer_idx: int) -> None:
             self.store, self.layer_idx = store, layer_idx
 
-        def _weights(self, expert: int, like: torch.Tensor) -> tuple[torch.Tensor, torch.Tensor]:
-            gate_up = torch.from_numpy(self.store.gate_up(self.layer_idx, expert)).to(like.device)
-            down = torch.from_numpy(self.store.down(self.layer_idx, expert)).to(like.device)
-            return gate_up, down
+        def _decode(self, expert: int) -> tuple:
+            return self.store.gate_up(self.layer_idx, expert), self.store.down(self.layer_idx, expert)
 
         def forward(self, hidden_states, top_k_index, top_k_weights):
             # Same arithmetic, in the same order, as the library's reference loop over routed experts.
@@ -96,17 +100,18 @@ def _lazy_moe_block_class(modeling):
             with torch.no_grad():
                 expert_mask = F.one_hot(top_k_index, num_classes=self.num_experts + 1).permute(2, 1, 0)
                 expert_hit = torch.greater(expert_mask.sum(dim=(-1, -2)), 0).nonzero()
-            for expert_idx in expert_hit:
-                expert_idx = expert_idx[0]
-                if expert_idx == self.num_experts:
-                    continue
-                top_k_pos, token_idx = torch.where(expert_mask[expert_idx])
-                gate_up, down = self._weights(int(expert_idx), hidden_states)
-                current = F.linear(hidden_states[token_idx].float(), gate_up)
-                gate, up = current.chunk(2, dim=-1)
-                current = F.linear(self.act_fn(gate, up), down)
-                current = current * top_k_weights[token_idx, top_k_pos, None]
-                final_hidden_states.index_add_(0, token_idx, current.to(final_hidden_states.dtype))
+            hit = [int(e[0]) for e in expert_hit if int(e[0]) != self.num_experts]
+            for start in range(0, len(hit), _DECODE_CHUNK):
+                chunk = hit[start : start + _DECODE_CHUNK]
+                for expert, (gate_up, down) in zip(chunk, _DECODE_POOL.map(self._decode, chunk)):
+                    top_k_pos, token_idx = torch.where(expert_mask[expert])
+                    gate_up = torch.from_numpy(gate_up).to(hidden_states.device)
+                    down = torch.from_numpy(down).to(hidden_states.device)
+                    current = F.linear(hidden_states[token_idx].float(), gate_up)
+                    gate, up = current.chunk(2, dim=-1)
+                    current = F.linear(self.act_fn(gate, up), down)
+                    current = current * top_k_weights[token_idx, top_k_pos, None]
+                    final_hidden_states.index_add_(0, token_idx, current.to(final_hidden_states.dtype))
             return final_hidden_states.to(hidden_states.dtype)
 
     class LazySparseMoeBlock(nn.Module):

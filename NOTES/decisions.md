@@ -65,3 +65,27 @@ Model weights, environments and large raw arrays (`results/**/raw/`) are ignored
 Scope chosen: local only. Build and test the metric and Jacobian code on synthetic systems with known answers; verify
 the Huginn step driver and run a small trajectory sweep on CPU; nothing on cloud. Everything produced this way is
 labelled first-light and is not a phase result.
+
+**D14. Inkling 2 Mini downloaded to the workstation (mine).** 19.5 GB, official checkpoint at the pinned revision,
+`mtp.safetensors` (the draft head) excluded. Under the 30 GB threshold; needed for the local loader below. The
+variable-loop model has not been downloaded.
+
+**D15. Low-memory Inkling loader built (mine; supersedes "deferred" in D4).** `loopmem.hooks.inkling` keeps the
+experts packed in the original checkpoint file and decodes only the experts a forward routes to, in float32;
+everything else is loaded by transformers itself from an expert-free copy of the checkpoint (3.2 GB, under
+`models/`, not in git). Checked against stock transformers on a tiny synthetic checkpoint in the original packed
+format; on the real weights it holds 1.6B elements in memory instead of 26.4B. Consequences: Inkling runs on this
+workstation's CPU (slowly: tens of seconds per short prompt), and on a single 24-48 GB GPU later. The stock
+bf16 path has not been run on the real weights, so the two have not been compared at full size; that comparison
+belongs to the first cloud session.
+
+**D16. A second package, `loopmem.runs` (mine).** Run scripts live in `src/loopmem/runs/`, one module per run type,
+each driven by one yaml in `configs/`. Not in the brief's tree.
+
+## 2026-11-25 - restart
+
+Windows restarted itself at about 00:28, an hour into the unattended session, so no overnight run took place. Lost:
+nothing committed or downloaded in full; the Huginn download (three of four shards done) and an in-progress loader
+fix were interrupted and resumed at 06:57 when Brian returned. Since then every working state is committed and pushed
+to the `first-light` branch before a long run starts.
+

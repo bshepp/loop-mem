@@ -7,10 +7,8 @@ summaries, small enough to commit) and ``raw/states_metrics.npz`` (per-position 
 written after every prompt so an interrupted run still leaves usable output.
 """
 
-import hashlib
 import json
 import platform
-import subprocess
 import sys
 import time
 from pathlib import Path
@@ -25,27 +23,7 @@ from loopmem.hooks import huginn
 from loopmem.jacobian.operator import jacobian_operator
 from loopmem.metrics import trajectory as tm
 from loopmem.metrics.perturbation import perturbation_ratio, random_perturbation
-
-
-def log(msg: str) -> None:
-    print(f"[{time.strftime('%H:%M:%S')}] {msg}", flush=True)
-
-
-def file_sha256(path: Path) -> str:
-    digest = hashlib.sha256()
-    with open(path, "rb") as fh:
-        for chunk in iter(lambda: fh.read(1 << 24), b""):
-            digest.update(chunk)
-    return digest.hexdigest()
-
-
-def git_commit() -> str:
-    try:
-        out = subprocess.run(["git", "rev-parse", "HEAD"], capture_output=True, text=True, check=True).stdout.strip()
-        dirty = subprocess.run(["git", "status", "--porcelain"], capture_output=True, text=True).stdout.strip()
-        return out + ("+dirty" if dirty else "")
-    except Exception:
-        return "unknown"
+from loopmem.runs.common import file_sha256, git_commit, log
 
 
 def build_prompts(cfg: dict, tokenizer) -> list[dict]:
