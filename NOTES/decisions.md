@@ -89,3 +89,21 @@ nothing committed or downloaded in full; the Huginn download (three of four shar
 fix were interrupted and resumed at 06:57 when Brian returned. Since then every working state is committed and pushed
 to the `first-light` branch before a long run starts.
 
+**D17. Trajectory classifier: rules now, numbers later (mine).** `loopmem.metrics.classify` fixes the rules for the
+brief's five classes and takes every number from a `Thresholds` object. The loader refuses a `thresholds.yaml` that
+is not marked frozen. Tested on synthetic systems of known class. The rule for choosing the numbers on the toy
+model is still to be written down, before Phase 1 data exists.
+
+**D18. First light on Inkling stayed inside D11 (mine).** The run reproduced published statistics and checked the
+hooks; it also recorded descriptive quantities that fall out of the same captured states (routing overlap, state
+change between passes, output at one, two and three passes). No trajectory was classified, no intervention was run,
+and nothing was run above three passes. Predictions for four passes and for the research model were written into
+`plan_revision_proposal.md` section 4a before any such run.
+
+**D19. Jacobian spectra on CPU are slow and did not converge at the first setting (observed, Huginn).** With 12
+eigenvalues requested, a 40-vector Krylov space and 15 restarts, Arnoldi on the per-position map at step 4 used about
+440 products (about 1 s each on this CPU) and stopped unconverged; the returned values are partial. Options for the
+real runs: a larger Krylov space with a looser tolerance, or, since the per-position state is only 5,280-dimensional
+for Huginn and 4,608 for Inkling, building the full Jacobian with batched products on a GPU and taking a dense
+eigendecomposition, which gives the whole spectrum exactly. The second is the better default once a GPU is available.
+

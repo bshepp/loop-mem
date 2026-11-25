@@ -1,0 +1,315 @@
+{
+ "run_id": "first_light_huginn_v1",
+ "config_path": "configs/first_light_huginn.yaml",
+ "config": {
+  "run_id": "first_light_huginn_v1",
+  "model": {
+   "repo": "tomg-group-umd/huginn-0125",
+   "revision": "bb6621b65e90b6a4b9b29ef88dc83866d450470c",
+   "dtype": "float32",
+   "device": "cpu"
+  },
+  "seeds": {
+   "initial_state": [
+    0,
+    1
+   ],
+   "perturbation": 1234,
+   "arnoldi": 0
+  },
+  "num_steps": 128,
+  "verify": {
+   "steps": 8,
+   "generate_new_tokens": 12,
+   "generate_num_steps": 16
+  },
+  "perturbation": {
+   "at_steps": [
+    1,
+    4,
+    16,
+    32,
+    64,
+    128
+   ],
+   "rel_eps": [
+    0.1,
+    0.01
+   ],
+   "n_samples": 4,
+   "tracking": {
+    "inject_at_step": 16,
+    "follow_steps": 16,
+    "rel_eps": 0.1
+   }
+  },
+  "jacobian": {
+   "prompts": [
+    "arithmetic_carry",
+    "prose"
+   ],
+   "at_steps": [
+    4,
+    16,
+    64
+   ],
+   "position": "last",
+   "k_eigenvalues": 12,
+   "ncv": 40,
+   "tol": 1e-05,
+   "maxiter": 15
+  },
+  "prompts": [
+   {
+    "id": "arithmetic_carry",
+    "category": "arithmetic",
+    "text": "478 + 256 ="
+   },
+   {
+    "id": "two_hop",
+    "category": "two_hop",
+    "text": "The capital of the country where the Eiffel Tower stands is"
+   },
+   {
+    "id": "pointer_chase",
+    "category": "pointer",
+    "text": "A->C, C->F, F->B, B->D. Start at A and follow three arrows. You arrive at"
+   },
+   {
+    "id": "prose",
+    "category": "prose",
+    "text": "The old lighthouse keeper climbed the stairs every evening, and"
+   },
+   {
+    "id": "code",
+    "category": "code",
+    "text": "def fibonacci(n):\n    if n < 2:\n        return n\n    return"
+   },
+   {
+    "id": "repeat_control",
+    "category": "control",
+    "text": "the the the the the the the the the the the the"
+   },
+   {
+    "id": "shuffle_control",
+    "category": "control",
+    "shuffle_of": "prose",
+    "shuffle_seed": 7
+   }
+  ]
+ },
+ "git_commit": "d4f8816dd8615d6f205b38111695551f14ea1517",
+ "started": "2026-11-25T07:39:14-0800",
+ "model_revision": "bb6621b65e90b6a4b9b29ef88dc83866d450470c",
+ "reviewed_code_sha256": {
+  "raven_modeling_minimal.py": "a1d447da93c605a6dc11fbc17cbc7185663f4a41ae12335b34b5847edf0f84aa",
+  "raven_config_minimal.py": "36a39939e76dc9e8f7563187c6498e012ca7f64a3d86b32ff1daa7f4c41a4278"
+ },
+ "weights_sha256": {
+  "model-00001-of-00004.safetensors": "5b461584b74249e87eabec34b59a13e188791dd8a7ccf2c7be95bb7fa8383e43",
+  "model-00002-of-00004.safetensors": "44bac332b204abb687b2820eb0fadcb5795fdb0cfc06b3b6f2ac5241eec5c591",
+  "model-00003-of-00004.safetensors": "07160dce9da01918d0b0bf2159ffe11d007e1fbe661d687ad4a7b0e65bde4e84",
+  "model-00004-of-00004.safetensors": "40ce4f159938857dbbfa1020962045e1b96303ff902cfa76051ce54d2d51dea4",
+  "model.safetensors.index.json": "a28061573e97ba3645b482c11d82ba903b40942de0113472b30afb5a3cf4c1eb"
+ },
+ "parameters": 3564976800,
+ "versions": {
+  "python": "3.12.12",
+  "torch": "2.11.0+cu128",
+  "numpy": "2.5.5",
+  "scipy": "1.18.1",
+  "transformers": "4.53.3"
+ },
+ "host": {
+  "platform": "Windows-11-10.0.26200-SP0",
+  "processor": "Intel64 Family 6 Model 191 Stepping 2, GenuineIntel",
+  "torch_threads": 14
+ },
+ "precision": "weights float32, forward float32, metrics float64",
+ "prompts": [
+  {
+   "id": "arithmetic_carry",
+   "category": "arithmetic",
+   "n_tokens": 9,
+   "tokens": [
+    "<|begin_text|>",
+    "4",
+    "7",
+    "8",
+    "\u0120+",
+    "\u01202",
+    "5",
+    "6",
+    "\u0120="
+   ]
+  },
+  {
+   "id": "two_hop",
+   "category": "two_hop",
+   "n_tokens": 12,
+   "tokens": [
+    "<|begin_text|>",
+    "The",
+    "\u0120capital",
+    "\u0120of",
+    "\u0120the",
+    "\u0120country",
+    "\u0120where",
+    "\u0120the",
+    "\u0120Eiffel",
+    "\u0120Tower",
+    "\u0120stands",
+    "\u0120is"
+   ]
+  },
+  {
+   "id": "pointer_chase",
+   "category": "pointer",
+   "n_tokens": 28,
+   "tokens": [
+    "<|begin_text|>",
+    "A",
+    "-",
+    ">C",
+    ",",
+    "\u0120C",
+    "-",
+    ">F",
+    ",",
+    "\u0120F",
+    "-",
+    ">B",
+    ",",
+    "\u0120B",
+    "-",
+    ">D",
+    ".",
+    "\u0120Start",
+    "\u0120at",
+    "\u0120A",
+    "\u0120and",
+    "\u0120follow",
+    "\u0120three",
+    "\u0120arrows",
+    ".",
+    "\u0120You",
+    "\u0120arrive",
+    "\u0120at"
+   ]
+  },
+  {
+   "id": "prose",
+   "category": "prose",
+   "n_tokens": 14,
+   "tokens": [
+    "<|begin_text|>",
+    "The",
+    "\u0120old",
+    "\u0120l",
+    "ighthouse",
+    "\u0120ke",
+    "eper",
+    "\u0120climbed",
+    "\u0120the",
+    "\u0120stairs",
+    "\u0120every",
+    "\u0120evening",
+    ",",
+    "\u0120and"
+   ]
+  },
+  {
+   "id": "code",
+   "category": "code",
+   "n_tokens": 21,
+   "tokens": [
+    "<|begin_text|>",
+    "def",
+    "\u0120fibonacci",
+    "(",
+    "n",
+    ")",
+    ":",
+    "\u010a",
+    "\u0120\u0120\u0120\u0120",
+    "if",
+    "\u0120n",
+    "\u0120<",
+    "\u01202",
+    ":",
+    "\u010a",
+    "\u0120\u0120\u0120\u0120\u0120\u0120\u0120\u0120",
+    "return",
+    "\u0120n",
+    "\u010a",
+    "\u0120\u0120\u0120\u0120",
+    "return"
+   ]
+  },
+  {
+   "id": "repeat_control",
+   "category": "control",
+   "n_tokens": 13,
+   "tokens": [
+    "<|begin_text|>",
+    "the",
+    "\u0120the",
+    "\u0120the",
+    "\u0120the",
+    "\u0120the",
+    "\u0120the",
+    "\u0120the",
+    "\u0120the",
+    "\u0120the",
+    "\u0120the",
+    "\u0120the",
+    "\u0120the"
+   ]
+  },
+  {
+   "id": "shuffle_control",
+   "category": "control",
+   "n_tokens": 14,
+   "tokens": [
+    "<|begin_text|>",
+    "\u0120climbed",
+    "eper",
+    "ighthouse",
+    "\u0120every",
+    "\u0120stairs",
+    "\u0120ke",
+    "\u0120and",
+    "The",
+    ",",
+    "\u0120evening",
+    "\u0120old",
+    "\u0120the",
+    "\u0120l"
+   ]
+  }
+ ],
+ "verification": {
+  "driver_vs_forward": [
+   {
+    "prompt": "arithmetic_carry",
+    "steps": 8,
+    "bitwise_equal": true,
+    "max_abs_logit_diff": 0.0,
+    "max_abs_logit": 14.849384307861328
+   },
+   {
+    "prompt": "two_hop",
+    "steps": 8,
+    "bitwise_equal": true,
+    "max_abs_logit_diff": 0.0,
+    "max_abs_logit": 19.500659942626953
+   }
+  ],
+  "generate": {
+   "ok": true,
+   "text": "<|begin_text|>The capital of France is Paris. It is the largest city in France and the second",
+   "seconds": 49.0,
+   "num_steps": 16
+  }
+ }
+}
