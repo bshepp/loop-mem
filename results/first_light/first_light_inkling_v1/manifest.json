@@ -1,0 +1,235 @@
+{
+ "run_id": "first_light_inkling_v1",
+ "config_path": "configs/first_light_inkling.yaml",
+ "config": {
+  "run_id": "first_light_inkling_v1",
+  "model": {
+   "repo": "thinkingmachines/Inkling-2-Mini",
+   "revision": "c9d028302cd0f035fdf8e7e91f089a4ce94d2195",
+   "slim_dir": "models/inkling2mini_slim",
+   "loader": "lazy-packed-experts",
+   "dtype": "float32",
+   "device": "cpu"
+  },
+  "outlier_coordinate": 2027,
+  "decode_at_passes": [
+   1,
+   2,
+   3
+  ],
+  "verify": {
+   "generate_prompt": "The capital of France is",
+   "generate_new_tokens": 8
+  },
+  "prompts": [
+   {
+    "id": "arithmetic_carry",
+    "category": "arithmetic",
+    "text": "478 + 256 ="
+   },
+   {
+    "id": "two_hop",
+    "category": "two_hop",
+    "text": "The capital of the country where the Eiffel Tower stands is"
+   },
+   {
+    "id": "pointer_chase",
+    "category": "pointer",
+    "text": "A->C, C->F, F->B, B->D. Start at A and follow three arrows. You arrive at"
+   },
+   {
+    "id": "prose",
+    "category": "prose",
+    "text": "The old lighthouse keeper climbed the stairs every evening, and"
+   },
+   {
+    "id": "code",
+    "category": "code",
+    "text": "def fibonacci(n):\n    if n < 2:\n        return n\n    return"
+   },
+   {
+    "id": "repeat_control",
+    "category": "control",
+    "text": "the the the the the the the the the the the the"
+   }
+  ]
+ },
+ "git_commit": "b6e0b98ba6c57335abfd1b5dfe5630dee282c94d+dirty",
+ "started": "2026-11-25T07:13:47-0800",
+ "model_revision": "c9d028302cd0f035fdf8e7e91f089a4ce94d2195",
+ "checkpoint_file": "model-00001-of-00001.safetensors",
+ "checkpoint_sha256": "65e60f51aa1284d4fb022584908c315270334d991828bb774af60584523539d1",
+ "elements_held_in_memory": 1606975488,
+ "versions": {
+  "python": "3.12.12",
+  "torch": "2.11.0+cu128",
+  "numpy": "2.5.5",
+  "transformers": "5.24.1"
+ },
+ "host": {
+  "platform": "Windows-11-10.0.26200-SP0",
+  "processor": "Intel64 Family 6 Model 191 Stepping 2, GenuineIntel",
+  "torch_threads": 14
+ },
+ "precision": "expert weights decoded to float32 from the native NVFP4/MXFP8 checkpoint; all other weights bf16 cast to float32; forward pass and metrics in float32/float64 on CPU",
+ "prompts": [
+  {
+   "id": "arithmetic_carry",
+   "category": "arithmetic",
+   "n_tokens": 5,
+   "tokens": [
+    "478",
+    "Ġ+",
+    "Ġ",
+    "256",
+    "Ġ="
+   ]
+  },
+  {
+   "id": "two_hop",
+   "category": "two_hop",
+   "n_tokens": 12,
+   "tokens": [
+    "The",
+    "Ġcapital",
+    "Ġof",
+    "Ġthe",
+    "Ġcountry",
+    "Ġwhere",
+    "Ġthe",
+    "Ġ",
+    "Eiffel",
+    "ĠTower",
+    "Ġstands",
+    "Ġis"
+   ]
+  },
+  {
+   "id": "pointer_chase",
+   "category": "pointer",
+   "n_tokens": 28,
+   "tokens": [
+    "A",
+    "->",
+    "C",
+    ",",
+    "ĠC",
+    "->",
+    "F",
+    ",",
+    "ĠF",
+    "->",
+    "B",
+    ",",
+    "ĠB",
+    "->",
+    "D",
+    ".",
+    "ĠStart",
+    "Ġat",
+    "ĠA",
+    "Ġand",
+    "Ġfollow",
+    "Ġthree",
+    "Ġarrow",
+    "s",
+    ".",
+    "ĠYou",
+    "Ġarrive",
+    "Ġat"
+   ]
+  },
+  {
+   "id": "prose",
+   "category": "prose",
+   "n_tokens": 16,
+   "tokens": [
+    "The",
+    "Ġold",
+    "Ġligh",
+    "thouse",
+    "Ġ",
+    "keeper",
+    "Ġclim",
+    "bed",
+    "Ġthe",
+    "Ġ",
+    "stair",
+    "s",
+    "Ġevery",
+    "Ġevening",
+    ",",
+    "Ġand"
+   ]
+  },
+  {
+   "id": "code",
+   "category": "code",
+   "n_tokens": 23,
+   "tokens": [
+    "def",
+    "Ġ",
+    "fibonacci",
+    "(",
+    "n",
+    ")",
+    ":",
+    "Ċ",
+    "ĠĠĠ",
+    "Ġif",
+    "Ġn",
+    "Ġ<",
+    "Ġ",
+    "2",
+    ":",
+    "Ċ",
+    "ĠĠĠĠ",
+    "ĠĠĠ",
+    "Ġreturn",
+    "Ġn",
+    "Ċ",
+    "ĠĠĠ",
+    "Ġreturn"
+   ]
+  },
+  {
+   "id": "repeat_control",
+   "category": "control",
+   "n_tokens": 12,
+   "tokens": [
+    "the",
+    "Ġthe",
+    "Ġthe",
+    "Ġthe",
+    "Ġthe",
+    "Ġthe",
+    "Ġthe",
+    "Ġthe",
+    "Ġthe",
+    "Ġthe",
+    "Ġthe",
+    "Ġthe"
+   ]
+  }
+ ],
+ "verification": {
+  "recording_changes_logits": {
+   "bitwise_equal": true,
+   "max_abs_diff": 0.0
+  },
+  "recorded_counts": {
+   "hidden_states": 49,
+   "router_logits": 48,
+   "expected_visits": 48
+  },
+  "entry0_is_embedding": true,
+  "prelude_and_pass1_identical_at_1_and_3_passes": true,
+  "final_logits_differ_between_1_and_3_passes": true,
+  "generate": {
+   "prompt": "The capital of France is",
+   "text": "The capital of France is Paris.\n\nA. Noun clause",
+   "seconds": 89.9,
+   "last_token_is_uncached_argmax": true
+  }
+ }
+}

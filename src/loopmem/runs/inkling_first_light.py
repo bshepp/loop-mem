@@ -20,31 +20,9 @@ import torch
 import yaml
 
 from loopmem.hooks import inkling
+from loopmem.hooks.inkling import VisitIndex, rms_normalise
 from loopmem.metrics import trajectory as tm
 from loopmem.runs.common import file_sha256, git_commit, log
-
-
-def rms_normalise(x: torch.Tensor, eps: float = 1e-6) -> torch.Tensor:
-    """The model's own gain-free RMS norm (what cross-pass and depth-wise readers see)."""
-    return x * torch.rsqrt(x.square().mean(-1, keepdim=True) + eps)
-
-
-class Indexer:
-    """Maps (layer, pass) to a position in the recorded ``hidden_states`` tuple (entry 0 is the embedding)."""
-
-    def __init__(self, config, passes: int):
-        self.start, self.end = config.loop_layer_index_start, config.loop_layer_index_end
-        self.per_pass = self.end - self.start
-        self.passes = passes
-
-    def __call__(self, layer: int, pass_k: int = 1) -> int:
-        if layer < self.start:
-            visit = layer
-        elif layer < self.end:
-            visit = self.start + (pass_k - 1) * self.per_pass + (layer - self.start)
-        else:
-            visit = self.start + self.passes * self.per_pass + (layer - self.end)
-        return visit + 1
 
 
 def forward(model, ids, passes: int, record: bool = True):
@@ -53,7 +31,7 @@ def forward(model, ids, passes: int, record: bool = True):
         return model(input_ids=ids, use_cache=False, output_hidden_states=record, output_router_logits=record)
 
 
-def selected_experts(model, router_logits, indexer: Indexer, layer: int, pass_k: int, top_k: int) -> torch.Tensor:
+def selected_experts(model, router_logits, indexer: VisitIndex, layer: int, pass_k: int, top_k: int) -> torch.Tensor:
     """Expert indices the router picked at one layer visit, reconstructed from recorded logits. ``[positions, k]``."""
     logits = router_logits[indexer(layer, pass_k) - 1].float()
     bias = model.model.layers[layer].mlp.gate.e_score_correction_bias.float()
@@ -68,7 +46,7 @@ def overlap(a: torch.Tensor, b: torch.Tensor) -> float:
 def analyse_prompt(model, ids: torch.Tensor, cfg: dict, tokenizer) -> tuple[dict, dict]:
     conf = model.config
     passes, coord = 3, cfg["outlier_coordinate"]
-    idx = Indexer(conf, passes)
+    idx = VisitIndex(conf, passes)
     core = range(conf.loop_layer_index_start, conf.loop_layer_index_end)
     block = conf.n_layers_per_attn_res_block
     t0 = time.time()

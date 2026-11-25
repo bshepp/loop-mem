@@ -33,6 +33,34 @@ _DECODE_CHUNK = 24
 _VISION_PREFIX = "model.visual."
 
 
+def rms_normalise(x: torch.Tensor, eps: float = 1e-6) -> torch.Tensor:
+    """The model's own gain-free RMS norm: what depth-wise and cross-pass readers see of a block sum."""
+    return x * torch.rsqrt(x.square().mean(-1, keepdim=True) + eps)
+
+
+class VisitIndex:
+    """Maps (layer, pass) to a position in the recorded ``hidden_states`` tuple.
+
+    Entry 0 is the embedding; then one entry per layer visit in execution order: prelude layers, the core layers of
+    pass 1, of pass 2, ..., then the coda layers. A layer's entry is the running block sum after that layer, so the
+    last layer of a block gives that block's sum. Layers are zero-based, passes one-based.
+    """
+
+    def __init__(self, config, passes: int):
+        self.start, self.end = config.loop_layer_index_start, config.loop_layer_index_end
+        self.per_pass = self.end - self.start
+        self.passes = passes
+
+    def __call__(self, layer: int, pass_k: int = 1) -> int:
+        if layer < self.start:
+            visit = layer
+        elif layer < self.end:
+            visit = self.start + (pass_k - 1) * self.per_pass + (layer - self.start)
+        else:
+            visit = self.start + self.passes * self.per_pass + (layer - self.end)
+        return visit + 1
+
+
 def snapshot_dir(repo: str = INKLING_REPO, revision: str = INKLING_REVISION) -> Path:
     """Where a pinned revision lives in the local Hugging Face cache (whether or not it has been downloaded)."""
     from huggingface_hub.constants import HF_HUB_CACHE
