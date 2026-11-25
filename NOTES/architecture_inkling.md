@@ -100,6 +100,10 @@ Per token position the cross-pass state is `s_k = (b2[k], b3[k]) ∈ R^(2×2304)
   before any learned pass counter is considered.
 - Passes 2, 3, … are structurally identical. If the model behaves differently in pass 3 than in pass 2 (Goodfire's
   coordinate-2027 result says it does), the difference has to be carried by `S_k`.
+- Corollary: a pass given the state of pass j is an exact repeat of pass j+1. In particular, handing pass 3 the
+  state `S_1` yields exactly the two-pass model's output. This is checked on a tiny model of the real architecture
+  in `tests/test_inkling_interventions.py`, so whole-state "replay" carries no information beyond a run at a
+  lower pass count; only partial (subspace) swaps do.
 - Positions interact inside a pass through ordinary causal attention and the short causal convolutions. Because caches
   are per pass, position t in pass k+1 attends to other positions' pass-(k+1) keys and values, which themselves depend on
   those positions' messages from pass k. So the full-sequence map couples positions; a per-position map with other

@@ -40,8 +40,11 @@ packages = ["src/loopmem"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-addopts = "-q"
-markers = ["needs_huginn_code: needs the reviewed Huginn code snapshot in the local Hugging Face cache"]
+addopts = "-q -m 'not needs_inkling_weights'"
+markers = [
+    "needs_huginn_code: needs the reviewed Huginn code snapshot in the local Hugging Face cache",
+    "needs_inkling_weights: slow; needs the downloaded Inkling 2 Mini checkpoint",
+]
 filterwarnings = [
     # raised inside PyTorch itself when torch.func is used; not ours to fix
     "ignore:`torch.jit.script` is deprecated:DeprecationWarning",

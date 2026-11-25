@@ -133,11 +133,16 @@ In this order; steps 1–4 are forward-only and cheap.
    that says how much the loop carries at all.
 4. **Pass counter** (the brief's "first experiment to run", now with a causal handle):
    - linear probe for pass index from `S_k`, held-out prompts;
-   - **replay**: give pass 3 the state `S_1` instead of `S_2`. Prediction if a counter is read from the message: pass 3
-     behaves like pass 2 — positive write to coordinate 2027 at layer 17, pass-2-like β, routing and attention — and
-     the output degrades;
-   - localise: difference of means and probe directions give a candidate counter subspace; swap only that subspace,
-     against a matched random subspace;
+   - full replay is an identity, not an experiment: giving pass 3 the whole of `S_1` makes it an exact repeat of
+     pass 2, so the output is exactly the two-pass model's. (Added 2026-11-25 after building the hook; it is used
+     as a hook test.) The informative interventions swap only part of the state:
+   - localise: difference of means between `S_1` and `S_2` and the probe directions give a candidate counter
+     subspace; give pass 3 the state `S_2` with only that subspace taken from `S_1`, against a matched random
+     subspace. Prediction if the subspace carries the count: pass 3 writes to coordinate 2027 at layer 17 with
+     pass 2's sign and shows pass-2-like β and routing, while the output stays closer to the three-pass model
+     than to the two-pass model;
+   - an extra pass: run four passes and see whether pass 4 repeats pass 3's last-pass behaviour or reverts
+     (extrapolation on Inkling 2 Mini, in-distribution on the research model);
    - repeat on the research model, which cannot know its last pass in advance.
 5. **Routing.** Top-1 switch rate between passes (the metric of arXiv 2610.23036) and top-8 set overlap, with
    position-shuffled and prompt-shuffled chance baselines; force passes 2 and 3 to reuse pass-1 experts; ablate only the
