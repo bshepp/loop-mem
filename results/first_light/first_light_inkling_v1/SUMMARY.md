@@ -35,6 +35,8 @@ session). The two were compared on a tiny synthetic checkpoint only.
 
 ## 2. Goodfire's published statistics reproduce
 
+![Coordinate 2027 across the three passes, and what each core layer writes to it](marker_coordinate.png)
+
 Coordinate 2027 of the RMS-normalised block sums, pooled over the 96 positions:
 
 | State | Mean | SD | Share of squared norm |
