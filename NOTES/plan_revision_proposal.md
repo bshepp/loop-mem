@@ -178,6 +178,30 @@ The shipped model already has a gated carry between passes. Before adding a prot
 existing gate: its effective rank, which coordinates it opens, and whether fine-tuning with sampled pass counts (which
 the research model approximates) moves Jacobian eigenvalues towards 1. Toy first, as the brief says.
 
+## 4a. Predictions written down before any run above three passes (2026-11-25)
+
+Recorded after the first-light run at the shipped count (`results/first_light/first_light_inkling_v1/`) and before
+anything has been run at four or more passes or on the research model. They follow from the reader mechanism and the
+first-light numbers; each can fail.
+
+1. **Inkling 2 Mini, pass 4 reads differently.** After pass 3 the marker coordinate (2027) is cleared from block 3
+   but not from block 2. The marker is a leading contributor to the score gap that makes cross-pass readers choose
+   block 3. So in a four-pass run, the readers of pass 4 should put visibly less weight on block 3 than the readers of
+   passes 2 and 3 do, starting with the first block-3 layer. If their weights are unchanged, the marker is not what
+   steers them and Goodfire's "tagging" reading needs revising.
+2. **Fewer passes is out of range for the coda in a specific way.** At one or two passes the coda receives a block-3
+   state that still carries the marker at about +30 RMS units. Setting that one coordinate to its pass-3 value in the
+   state the coda reads should move the two-pass output distribution towards the three-pass one by more than the same
+   edit on a matched random coordinate does. If it does not, the marker is not what the coda keys on.
+3. **The research model clears the marker less.** It was trained with one to five passes and could not know which
+   pass was last, then post-trained at three. Prediction: weaker clearing at pass 3 than in Inkling 2 Mini, and no
+   clearing at the last pass of a four- or five-pass run. Strong clearing at pass 3 only would mean the behaviour was
+   learned in post-training; clearing at whichever pass is last would mean the model is told, or infers, the count.
+4. **Multi-hop answers arrive pass by pass.** On prompts that need two lookups, the model at one pass should more
+   often name the intermediate entity and at two or more passes the final one (seen once in first light, on one
+   prompt; see the summary there). On N-hop lookup prompts the number of hops resolved should rise by a roughly
+   constant amount per pass.
+
 ## 5. Deliverable (section 9), adjusted
 
 1. Figure: accuracy, step size (raw and angular) and class fractions against pass count for the research model, with
