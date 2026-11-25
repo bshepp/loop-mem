@@ -1,0 +1,59 @@
+# First-light run on Huginn-0125, local CPU, float32.
+#
+# Purpose: check that the step driver reproduces the model's own forward pass on the real weights, and take a first
+# look at per-step dynamics on a handful of prompts. This is NOT the Phase 2 replication: the prompt set is tiny, no
+# trajectory is classified (thresholds.yaml is unset), and nothing here should be quoted as a phase result.
+run_id: first_light_huginn_v1
+model:
+  repo: tomg-group-umd/huginn-0125
+  revision: bb6621b65e90b6a4b9b29ef88dc83866d450470c
+  dtype: float32
+  device: cpu
+seeds:
+  initial_state: [0, 1]      # two initial states per prompt: a first look at path independence
+  perturbation: 1234
+  arnoldi: 0
+num_steps: 128               # one 128-step trajectory yields every shorter step count
+verify:
+  steps: 8                   # driver vs model.forward comparison
+  generate_new_tokens: 12
+  generate_num_steps: 16
+perturbation:
+  at_steps: [1, 4, 16, 32, 64, 128]
+  rel_eps: [0.1, 0.01]       # 0.1 mirrors the "10% of state norm" of arXiv 2609.19934
+  n_samples: 4
+  tracking:                  # inject once, follow the difference for several further steps
+    inject_at_step: 16
+    follow_steps: 16
+    rel_eps: 0.1
+jacobian:
+  prompts: [arithmetic_carry, prose]
+  at_steps: [4, 16, 64]
+  position: last
+  k_eigenvalues: 12
+  ncv: 40
+  tol: 1.0e-5
+  maxiter: 15
+prompts:
+  - id: arithmetic_carry
+    category: arithmetic
+    text: "478 + 256 ="
+  - id: two_hop
+    category: two_hop
+    text: "The capital of the country where the Eiffel Tower stands is"
+  - id: pointer_chase
+    category: pointer
+    text: "A->C, C->F, F->B, B->D. Start at A and follow three arrows. You arrive at"
+  - id: prose
+    category: prose
+    text: "The old lighthouse keeper climbed the stairs every evening, and"
+  - id: code
+    category: code
+    text: "def fibonacci(n):\n    if n < 2:\n        return n\n    return"
+  - id: repeat_control
+    category: control
+    text: "the the the the the the the the the the the the"
+  - id: shuffle_control
+    category: control
+    shuffle_of: prose        # same tokens as `prose`, permuted with a fixed seed
+    shuffle_seed: 7

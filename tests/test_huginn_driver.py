@@ -14,6 +14,11 @@ from loopmem.hooks import huginn
 
 pytestmark = pytest.mark.needs_huginn_code
 
+import transformers  # noqa: E402
+
+if int(transformers.__version__.split(".")[0]) != 4:
+    pytest.skip("Huginn's model code targets transformers 4.x (the huginn environment)", allow_module_level=True)
+
 if not (huginn.snapshot_dir() / "raven_modeling_minimal.py").exists():
     pytest.skip("Huginn code snapshot not in the local Hugging Face cache", allow_module_level=True)
 

@@ -57,7 +57,7 @@ def load_model(directory: Path | None = None, dtype: torch.dtype = torch.float32
     directory = snapshot_dir() if directory is None else Path(directory)
     _, model_cls = load_code_classes(directory)
     model = model_cls.from_pretrained(str(directory), torch_dtype=dtype, local_files_only=True, low_cpu_mem_usage=True)
-    return model.to(device).eval()
+    return model.to(device).eval().requires_grad_(False)  # analysis only: weights are constants
 
 
 @dataclass
