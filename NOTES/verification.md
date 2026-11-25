@@ -99,6 +99,15 @@ Inkling 2 Mini weights (`results/first_light/first_light_inkling_v1/`):
   bit-identically to transformers' own de-quantisation;
 - Goodfire's reported statistics (I5) reproduce numerically on six unrelated prompts.
 
+And on the real Huginn-0125 weights (`results/first_light/first_light_huginn_v1/`):
+
+- 3,564,976,800 unique parameters, so the paper's "3.5B" stands and the larger count in the file is the tied output
+  head stored twice (H1, previously an inference);
+- driving the recurrence one step at a time from a supplied initial state reproduces `forward(num_steps=…)` bit for
+  bit, so `num_steps` and `input_states` behave as read from the code (H2);
+- the state leaving each recurrence has constant norm, as the block's final normalisation implies;
+- generation through the model's own cache class works under transformers 4.53.3 (H5).
+
 Still unconfirmed by running: per-pass KV caches (checked only as "cached generation agrees with an uncached
 forward"), and agreement between this project's loader and stock transformers at full size.
 

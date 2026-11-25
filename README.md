@@ -11,9 +11,12 @@ phases. It has not been edited since it was written.
 Phase 0. Done: machine inventory; verification of the brief's facts against primary sources; a full read of both
 models' code; prior-art review; compute estimate; a proposed restatement of the plan for Inkling's actual
 architecture (awaiting approval); tested analysis code; a low-memory loader that runs Inkling 2 Mini on the local
-workstation; a first-light run on the real Inkling 2 Mini that reproduces Goodfire's published statistics
-(`results/first_light/first_light_inkling_v1/SUMMARY.md`). Not done: Huginn first light (weights were still
-downloading); nothing has been run on cloud hardware and nothing has been spent; no phase result exists yet.
+workstation; first-light runs on both real models. Inkling 2 Mini reproduces Goodfire's published statistics
+(`results/first_light/first_light_inkling_v1/SUMMARY.md`); Huginn's step driver matches the model bit for bit and
+its recurrence contracts to a seed-independent fixed point on the prompts tried
+(`results/first_light/first_light_huginn_v1/SUMMARY.md`). Phase 0's exit criterion (both models load and generate;
+hooks verified; architecture notes written) is met. Not done: nothing has been run on cloud hardware and nothing
+has been spent; no phase result exists yet.
 
 Code lives on the `first-light` branch until the plan revision is approved.
 

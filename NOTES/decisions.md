@@ -101,8 +101,8 @@ and nothing was run above three passes. Predictions for four passes and for the 
 `plan_revision_proposal.md` section 4a before any such run.
 
 **D19. Jacobian spectra on CPU are slow and did not converge at the first setting (observed, Huginn).** With 12
-eigenvalues requested, a 40-vector Krylov space and 15 restarts, Arnoldi on the per-position map at step 4 used about
-440 products (about 1 s each on this CPU) and stopped unconverged; the returned values are partial. Options for the
+eigenvalues requested, a 40-vector Krylov space and 15 restarts, Arnoldi on the per-position map took 5-7 minutes per
+operating point on this CPU and stopped unconverged in three of six runs, returning 7 or 10 of the 12. Options for the
 real runs: a larger Krylov space with a looser tolerance, or, since the per-position state is only 5,280-dimensional
 for Huginn and 4,608 for Inkling, building the full Jacobian with batched products on a GPU and taking a dense
 eigendecomposition, which gives the whole spectrum exactly. The second is the better default once a GPU is available.
