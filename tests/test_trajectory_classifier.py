@@ -1,0 +1,99 @@
+"""Trajectory classes (LOOPMEM.md section 5) on dynamical systems whose class is known by construction.
+
+The thresholds used here are test fixtures chosen for these synthetic systems. The project's real thresholds are set
+on the toy model in Phase 1 and live in ``thresholds.yaml``; none is implied by this file.
+"""
+
+import math
+
+import pytest
+import torch
+
+from loopmem.metrics.classify import Thresholds, classify_trajectory, load_thresholds
+
+T = Thresholds(tail=8, max_lag=8, converged_step=1e-3, drift_update_cosine=0.9, chaos_rate=0.1)
+
+
+def iterate(step, x0: torch.Tensor, n: int) -> torch.Tensor:
+    states = [x0]
+    for _ in range(n):
+        states.append(step(states[-1]))
+    return torch.stack(states)
+
+
+def rotation(degrees: float) -> torch.Tensor:
+    a = math.radians(degrees)
+    return torch.tensor([[math.cos(a), -math.sin(a)], [math.sin(a), math.cos(a)]], dtype=torch.float64)
+
+
+def test_a_contraction_to_a_fixed_point_is_converged():
+    target = torch.tensor([1.0, -2.0, 0.5], dtype=torch.float64)
+    states = iterate(lambda x: target + 0.5 * (x - target), torch.zeros(3, dtype=torch.float64), 40)
+    assert classify_trajectory(states, T) == "converged"
+
+
+def test_a_period_four_rotation_is_cyclic():
+    quarter_turn = rotation(90)
+    states = iterate(lambda x: quarter_turn @ x, torch.tensor([1.0, 0.3], dtype=torch.float64), 40)
+    assert classify_trajectory(states, T) == "cyclic"
+
+
+def test_a_rotation_with_no_short_period_is_not_called_cyclic():
+    # 37 degrees per step returns to within 1e-3 only after hundreds of steps: no recurrence within max_lag.
+    turn = rotation(37)
+    states = iterate(lambda x: turn @ x, torch.tensor([1.0, 0.3], dtype=torch.float64), 40)
+    assert classify_trajectory(states, T) == "unclassified"
+
+
+def test_steady_movement_along_one_direction_is_drifting():
+    velocity = torch.tensor([0.05, 0.0, 0.0], dtype=torch.float64)
+    states = iterate(lambda x: x + velocity, torch.tensor([1.0, 1.0, 1.0], dtype=torch.float64), 40)
+    assert classify_trajectory(states, T) == "drifting"
+
+
+def test_exponential_separation_of_a_perturbed_twin_is_chaotic():
+    def logistic(x):
+        return 4.0 * x * (1.0 - x)
+
+    start = torch.tensor([0.123, 0.456, 0.789, 0.321], dtype=torch.float64)
+    states = iterate(logistic, start, 30)
+    twin = iterate(logistic, start + 1e-10, 30)
+    assert classify_trajectory(states, T, twin=twin) == "chaotic"
+
+
+def test_without_a_twin_a_chaotic_system_is_left_unclassified_rather_than_guessed():
+    states = iterate(lambda x: 4.0 * x * (1.0 - x), torch.tensor([0.123, 0.456, 0.789, 0.321], dtype=torch.float64), 30)
+    assert classify_trajectory(states, T) == "unclassified"
+
+
+def test_a_converged_trajectory_is_not_chaotic_even_with_a_twin():
+    target = torch.tensor([1.0, -2.0], dtype=torch.float64)
+
+    def step(x):
+        return target + 0.5 * (x - target)
+
+    states = iterate(step, torch.zeros(2, dtype=torch.float64), 40)
+    twin = iterate(step, torch.zeros(2, dtype=torch.float64) + 1e-10, 40)
+    assert classify_trajectory(states, T, twin=twin) == "converged"
+
+
+def test_a_trajectory_shorter_than_the_tail_window_is_unclassified():
+    states = iterate(lambda x: 0.5 * x, torch.ones(3, dtype=torch.float64), 3)  # 4 states; tail window is 8 steps
+    assert classify_trajectory(states, T) == "unclassified"
+
+
+def test_thresholds_file_that_is_not_frozen_is_refused(tmp_path):
+    path = tmp_path / "thresholds.yaml"
+    path.write_text("status: unset\nthresholds: {}\n", encoding="utf-8")
+    with pytest.raises(RuntimeError, match="not frozen"):
+        load_thresholds(path)
+
+
+def test_frozen_thresholds_file_is_loaded(tmp_path):
+    path = tmp_path / "thresholds.yaml"
+    path.write_text(
+        "status: frozen\nfrozen_at_commit: abc1234\nthresholds:\n  tail: 8\n  max_lag: 6\n  converged_step: 0.01\n"
+        "  drift_update_cosine: 0.8\n  chaos_rate: 0.05\n",
+        encoding="utf-8",
+    )
+    assert load_thresholds(path) == Thresholds(tail=8, max_lag=6, converged_step=0.01, drift_update_cosine=0.8, chaos_rate=0.05)
