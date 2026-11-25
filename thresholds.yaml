@@ -1,0 +1,14 @@
+# Classification thresholds for trajectory classes and probe decisions.
+#
+# STATUS: NOT SET.
+#
+# Protocol (LOOPMEM.md section 4): thresholds are set on the toy model in Phase 1, written here, committed, and not
+# changed after any Inkling trajectory data has been seen. If a change is ever needed, the reason is recorded in
+# NOTES/decisions.md and results are reported under both versions.
+#
+# This stub exists so that the commit which sets the thresholds is visible in history. Code must refuse to classify
+# target-model trajectories while `status` is not `frozen`.
+status: unset
+frozen_at_commit: null
+selection_rule: null   # to be written down before Phase 1 data exists
+thresholds: {}

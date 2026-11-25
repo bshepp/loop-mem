@@ -1,0 +1,191 @@
+# Proposed revision of the experiment plan
+
+Status: **proposal, not approved.** Written 2026-11-25 after reading the model code. `LOOPMEM.md` is unchanged. The
+phase order stays 0 → 1 → 2 → 3 → 4 → 5; what changes is what Phases 1, 3, 4 and 5 measure, because Inkling 2 Mini's
+loop is not the loop the brief assumed. Background: `architecture_inkling.md`, `prior_art.md`, `verification.md`.
+
+## 1. Why a revision is needed
+
+The brief models a looped transformer as one residual stream `h` passed through the same block several times:
+`h_k = F(h_{k−1})`. Huginn is exactly that. Inkling 2 Mini is not:
+
+- every pass restarts from the first block's output;
+- the only thing passed from pass k−1 to pass k is the pair of block sums `S_{k−1} = (b2[k−1], b3[k−1])`, read at the
+  same token position as 48 learned "messages" and merged into each core layer's inputs by a learned rank-64 gate;
+- pass 1 runs with no message and no gates; passes 2, 3, … are identical in weights and differ only through `S`.
+
+So for Inkling the questions become:
+
+- **Q1, stability.** What does `S_k` do under `S_{k+1} = G(S_k)` as k grows, and where on that trajectory is k = 3?
+- **Q2, memory.** What does the message channel carry that pass k+1 could not rebuild from the prelude output alone, in
+  what subspace, and is it held or rewritten?
+
+Three public facts sharpen the plan:
+
+1. The variable-loop sibling is public and was trained with 1–5 passes. Pass-count sweeps on it are in-distribution up
+   to 5, and Thinking Machines has already published its benchmark scores at 1–5 passes and no-CoT results at 10.
+2. Goodfire reports one coordinate (2027) written positive at the end of passes 1 and 2 and negative at the end of
+   pass 3. Passes 2 and 3 have the same weights and the same non-message inputs, so the model is distinguishing them
+   through the message. That is a pass counter in all but name, and nobody has tested it causally.
+3. A third party is already capturing per-pass activations to 16 passes and training pass classifiers, from
+   re-quantised weights and without interventions. Descriptive pass-resolved geometry will not be new for long;
+   interventions and spectra will.
+
+## 2. Restated definitions (replacing section 5 for Inkling; section 5 stands as written for Huginn)
+
+**State.** `S_k = (b2[k], b3[k])` for k = 1..n, per position 2 × 2304 numbers. `b1` (prelude output) plays the role the
+brief gave `h_0` in the variance comparison only; it is not a point on the trajectory.
+
+**Per-pass metrics**, logged per prompt, position and pass, separately for `b2` and `b3` and jointly:
+
+- relative step `‖S_k − S_{k−1}‖ / ‖S_{k−1}‖` and **angular step** `1 − cos(S_k, S_{k−1})`. The next pass reads only the
+  RMS-normalised state, so the angular quantity is the one the model can act on; both are reported.
+- cosine between consecutive updates; state norm.
+- recurrence `cos(S_k, S_{k−j})`, j = 1..8.
+- **decoded distribution at pass k.** In Inkling the coda reads only the last pass's state, so "apply the output
+  layers to `S_k`" is *exactly* "run the model with n = k passes". The coda lens is therefore not an approximation
+  here: KL between consecutive decoded distributions is KL between the model at n = k and at n = k−1. The logit lens is
+  recorded only to note disagreement; Goodfire found it uninformative in the core.
+- task loss or accuracy at n = k.
+- **channel quantities** (new): mixing weights β for the 48 message readers; gate statistics κ and γ; the share of each
+  core-layer input that comes from the message versus the current pass (Goodfire's decomposition).
+
+**Trajectory classes** are unchanged, with thresholds from Phase 1, but are only meaningful where there are enough
+passes: on the research model for n up to at least 8, not at the shipped n = 3 (three states, two steps).
+
+**Perturbation growth.** Perturb `S_k` as read by the next pass, run one pass, report output difference over input
+difference, with the perturbation projected onto the tangent of the normalisation (radial perturbations are annihilated
+by construction and would bias the ratio down).
+
+**Scratch-subspace test, restated.** For a subspace V of the 2304-dimensional block space:
+
+1. low variance of `b1` in V (the prelude does not write it);
+2. variance appears in `b2[k]` or `b3[k]` (the core writes it);
+3. ablating V in `S_k` *as read by the message readers of pass k+1* changes the final output;
+4. ablating V in `S_n` *as read by the coda and final readout* changes the output much less, measured on the full output
+   path (readout → norm → unembedding → soft-cap), not on the unembedding matrix alone.
+
+For k < n, conditions 1, 2 and 4 hold for all of `S_k` by construction, since nothing but the next pass reads it. The
+informative versions are therefore: condition 3 on states of passes 1..n−1, and all four on the last pass's state, where
+the coda can read directly.
+
+**Stored versus recomputed.** The message channel gives the cleanest possible version:
+
+- **Message-necessity test (new, top level).** Run pass k+1 with the message replaced by (a) the corpus-mean message per
+  reader, (b) the message from a different prompt at the same position, (c) no message at all, i.e. a repeat of pass 1.
+  If the output is unchanged, pass k+1 recomputes everything it needs from the prelude and nothing is carried.
+- **Clear test.** Ablate V in `S_k` as read by pass k+1; measure whether `S_{k+1}` contains the same content in V again.
+- **Swap test.** Give pass k+1 of prompt B the V-component of prompt A's `S_k`. Held content: B's `S_{k+1}`, `S_{k+2}`
+  stay A-like in V and B's output moves towards A's. Recomputed content: B's state snaps back.
+- **Latch test.** Compare the V-component written by pass k+1 with V intact versus cleared in its input.
+
+All with mean or resample ablation and a random subspace of matched dimension and matched variance, as the brief
+requires.
+
+## 3. Predictions restated (section 2's list, with what each now means)
+
+| # | Brief | Restated for Inkling | Current evidence |
+|---|---|---|---|
+| 1 | Pass-phase state | `S_k` carries a pass count that pass k+1 reads through the message; pass 1 is additionally marked by the absence of a message | Goodfire's coordinate 2027 is consistent with it; untested causally |
+| 2 | Routing state | (a) expert selection differs by pass and matters; (b) the previous pass controls *where the next pass reads* (β), a second kind of routing | (a) shown on a different looped MoE; (b) described by Goodfire as "tagging" |
+| 3 | Carried intermediate results | intermediate values on multi-hop prompts are decodable from `S_k`, arrive pass by pass, and transplant with the swap test | TM: N-hop accuracy improves with passes to 10 (behavioural only) |
+| 4 | Storage at low-information positions | messages at BOS and punctuation positions matter disproportionately to later tokens | none |
+| 5 | Latched scratch register | a subspace of `S` with a Jacobian eigenvalue near +1 that passes the swap test | none |
+
+## 4. Phase by phase
+
+### Phase 1 — toy models (changed)
+
+Build **two** small looped architectures so every probe is validated on the kind of loop it will be used on:
+
+- **T-iter:** state iterated through a tied block with input re-injection (Huginn-like).
+- **T-msg:** each pass restarts from the prelude output and reads a gated message from the previous pass's block sums
+  (Inkling-like, with block attention residuals reduced to the minimum that preserves the mechanism).
+
+Tasks as in the brief (pointer traversal after arXiv 2610.24135, running parity, addition with carries), variants as in
+the brief (fixed loop count, sampled loop count, untied baseline). Additions: random-input and input-shuffled controls
+for the parity cycle, because the published period-4 cycle was measured on one alternating input; a known pass-counter
+task, so the counter probe and the counter-swap intervention have ground truth before they are used on Inkling.
+Thresholds are chosen by a rule fixed in advance (maximise agreement with ground-truth trajectory class on held-out toy
+runs) and written to `thresholds.yaml`.
+
+### Phase 2 — Huginn replication (refined, same intent)
+
+- One 512-step trajectory per prompt gives every shorter step count; several seeded initial states per prompt give
+  path independence.
+- Compare class fractions with arXiv 2604.11791 (non-fixed-point tokens 0.05–0.14%) rather than with the paper's
+  qualitative picture alone.
+- Perturbation ratio: state our definition; report a sensitivity table over the choices arXiv 2609.19934 leaves open
+  (norm, positions, injection step, horizon); compare with 0.892 as "same kind of quantity", not as a replication.
+- Jacobian spectra at steps 4, 8, 16, 32, 64, per position and full-sequence. New.
+- Clear and swap tests on the loop state, expected to reproduce "recomputed from the injected embedding with a memory
+  of about two recurrences" (arXiv 2609.01924). A harness that finds stored memory in Huginn is suspect.
+
+### Phase 3 — Inkling 2 Mini as shipped (restructured)
+
+In this order; steps 1–4 are forward-only and cheap.
+
+1. **Capture and non-interference.** Hooks on and off give identical logits. Capture `b1`, `S_1..S_3`, β, κ, γ, router
+   choices. Target ≥ 200k positions with subsampling as in the brief.
+2. **Reproduce Goodfire's published statistics** as an external check of the harness: preference of cross-pass readers
+   for block 3; coordinate 2027's mean normalised value (+32.4) and its sign pattern across passes.
+3. **Message necessity** (definition above), per pass and per reader group (Q, K, V, MoE). This is the first number
+   that says how much the loop carries at all.
+4. **Pass counter** (the brief's "first experiment to run", now with a causal handle):
+   - linear probe for pass index from `S_k`, held-out prompts;
+   - **replay**: give pass 3 the state `S_1` instead of `S_2`. Prediction if a counter is read from the message: pass 3
+     behaves like pass 2 — positive write to coordinate 2027 at layer 17, pass-2-like β, routing and attention — and
+     the output degrades;
+   - localise: difference of means and probe directions give a candidate counter subspace; swap only that subspace,
+     against a matched random subspace;
+   - repeat on the research model, which cannot know its last pass in advance.
+5. **Routing.** Top-1 switch rate between passes (the metric of arXiv 2610.23036) and top-8 set overlap, with
+   position-shuffled and prompt-shuffled chance baselines; force passes 2 and 3 to reuse pass-1 experts; ablate only the
+   MoE message to see how much of the routing change the message causes.
+6. **Jacobian spectrum of G** at `S_1` (pass 1→2) and `S_2` (pass 2→3): JVP + Arnoldi, per position with other positions
+   frozen and full-sequence on short prompts, routing held fixed and flips reported separately, plus singular values of
+   the single maps and of the two-pass product. Mode-wise checks after arXiv 2610.18174: scale one mode's coordinate,
+   compare the nonlinear result with the linear prediction.
+7. **Subspace tests.** Candidates: leading Jacobian directions; the counter subspace; the outlier coordinates; the
+   directions the 48 readers and the 48 gates read (their weight rows give these directly). Four conditions, then clear,
+   swap and latch.
+8. **Positions.** Mean-ablate messages at BOS, punctuation and filler positions only, against matched random positions.
+9. **Content.** N-hop lookup and carry arithmetic with chain-of-thought suppressed: decode each intermediate value from
+   `S_1`, `S_2`, `S_3`; swap the probe subspace between prompts.
+10. **Baseline (needs a decision).** The brief's dense-model pseudo-pass baseline guarded against calling ordinary
+    depth "loop memory". Here states of passes before the last are unread by the output layers by construction, so that
+    guard is less informative. Proposed replacement: internal controls — the same ablations applied to the depth-wise
+    channel (`b1` as read by the core), and the research model at n = 1. The dense baseline can stay as an optional
+    extra.
+
+### Phase 4 — beyond the shipped count (changed target)
+
+- **Research model first:** n = 1, 2, 3, 4, 5 (in-distribution), then 6, 8, 10, 12, 16, 24, 32 (extrapolation, labelled).
+  State metrics, classification, decoded KL between consecutive n, task accuracy, alongside Thinking Machines'
+  published capability numbers at 1–5 and 10.
+- **Inkling 2 Mini second:** same sweep, every n ≠ 3 labelled extrapolation.
+- The direct answer the brief asks for — at n = 3, is the state near a fixed point, mid-trajectory, or at one phase of a
+  cycle — is given for both, with the counter result from Phase 3 explaining any last-pass effect.
+
+### Phase 5 — inducing memory (reframed; still gated by its own ASK)
+
+The shipped model already has a gated carry between passes. Before adding a protected register, characterise the
+existing gate: its effective rank, which coordinates it opens, and whether fine-tuning with sampled pass counts (which
+the research model approximates) moves Jacobian eigenvalues towards 1. Toy first, as the brief says.
+
+## 5. Deliverable (section 9), adjusted
+
+1. Figure: accuracy, step size (raw and angular) and class fractions against pass count for the research model, with
+   in-distribution passes shaded and n = 3 marked; Inkling 2 Mini overlaid as extrapolation.
+2. Figure: eigenvalues of the pass-map Jacobian at `S_1` and `S_2`.
+3. Table: the five predictions as restated above.
+4. A short causal result on the pass counter, if it holds.
+5. In-distribution versus extrapolation, and methods including the Huginn replication.
+
+## 6. Decisions needed
+
+1. Approve, amend or reject this restatement (D5).
+2. Confirm the reading of the precision rule (D3).
+3. Set a cloud budget cap and choose Hugging Face Jobs or AWS (`compute.md`).
+4. Baseline for Phase 3 step 10: internal controls, dense model, or both.
+5. Whether to download both Inkling checkpoints to the workstation (about 40 GB) or keep them cloud-side only.

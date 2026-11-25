@@ -1,0 +1,42 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+build/
+dist/
+
+# Environments
+.venv/
+.venv-*/
+envs/*/.venv/
+
+# Model weights and caches never go in git
+models/
+*.safetensors
+*.gguf
+*.bin
+*.pt
+*.pth
+hf_cache/
+
+# Large raw outputs: keep manifests, summaries and figures, not the arrays
+results/**/raw/
+*.npz
+*.npy
+*.parquet
+!results/**/summary*.parquet
+
+# Local scratch and editor files
+scratch/
+.idea/
+.vscode/
+*.log
+.DS_Store
+Thumbs.db
+
+# Secrets
+.env
+.env.*

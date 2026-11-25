@@ -1,0 +1,92 @@
+# Verification of LOOPMEM.md section 3
+
+Session of 2026-11-24 (night of 24/25 Nov). Every `[secondary]`, `[excerpt]` and `[unverified]` item in
+section 3 of the brief was checked against a primary source. Status values:
+
+- **CONFIRMED** — primary source says the same thing.
+- **CORRECTED** — primary source says something different; the corrected fact is given.
+- **QUALIFIED** — true as far as it goes, but a detail that matters for this project is missing or imprecise.
+- **NOT VERIFIABLE** — no primary source can settle it.
+
+Provenance key: **[read]** = I read the primary source myself this session (file and pinned revision given);
+**[digest]** = taken from a reader agent's full-text digest in `NOTES/research_notes/`, not independently re-read by me.
+Digest items that the plan leans on are listed under "Still to spot-check" at the end.
+
+## Pinned revisions
+
+| Artifact | Identifier | Revision |
+|---|---|---|
+| Inkling 2 Mini weights | `thinkingmachines/Inkling-2-Mini` | `c9d028302cd0f035fdf8e7e91f089a4ce94d2195` (repo last modified 2026-11-24T18:23Z) |
+| Variable-loop research weights | `thinkingmachines/TML-d24-varloop-research` | `91a57fe2b779bbd12c0f74d1f518cbd5b84e8d0d` (last modified 2026-11-24T19:16Z) |
+| Inkling loop implementation | `huggingface/transformers`, `src/transformers/models/inkling2_loop/` | tag `v5.24.1` (tag object `4f1aa904d924ba2deb090185ba5a6c0cf550e56e`) |
+| Huginn weights and code | `tomg-group-umd/huginn-0125` | `bb6621b65e90b6a4b9b29ef88dc83866d450470c` (last modified 2025-07-29) |
+
+Both Thinking Machines repos were modified on the day of this session, so the pins matter. What changed in those
+commits has not been examined.
+
+## Inkling 2 Mini
+
+| # | Claim in brief | Tag | Status | What the primary source says |
+|---|---|---|---|---|
+| I1 | Released 2026-11-20, Apache 2.0, weights on Hugging Face; repo id unknown | secondary | **CONFIRMED** | Repo is `thinkingmachines/Inkling-2-Mini`, not gated. Model card: "Date of release: November 20, 2026", "License: Apache 2.0", plus a separate Model Acceptable Use Policy link. [read: model card README at pinned revision; HF API] |
+| I2 | 24 layers; first 6 run once, middle 12 run three times with shared weights, last 6 run once | secondary | **CONFIRMED, but the loop is not a residual-stream loop** | `config.json`: `num_hidden_layers: 24`, `loop_config: {core_start: 6, core_end: 18, num_passes: 3, gate_rank: 64, is_varloop: false}`. Model card: "The middle 12 layers run three times with shared weights, giving 48 layer applications per token". The important detail the press coverage omits: every pass *restarts* from the output of the first six layers, and passes 2 and 3 receive a gated "message" computed from the previous pass's two block outputs. See `architecture_inkling.md`. [read: config, `modeling_inkling2_loop.py` in full, TM announcement, Goodfire appendix] |
+| I3 | Mixture-of-experts; 26.4B total, 3.4B active, about 20 GB | secondary | **QUALIFIED** | 128 experts per layer, 8 per token (`n_routed_experts: 128`, `num_experts_per_tok: 8`, no shared experts). Model card: "26.4B, 3.4B active ... each extra pass through the looped layers adds about 1.0B effective active parameters ... 5.4B effective active parameters per token." HF metadata total: 26,388,646,440 elements. The ~20 GB (18.80 GiB on the Hub) is the checkpoint **in its native mixed NVFP4/MXFP8 precision**; there is no higher-precision release (see I6). Loaded through `transformers` it is de-quantised to bf16 and occupies about 53 GB. [read] |
+| I4 | The lab has an internal variable-loop research model; not known to be released | secondary | **CORRECTED** | It is public: `thinkingmachines/TML-d24-varloop-research`, Apache 2.0, released 2026-11-20, same architecture and parameter count, open weights only (no API). Card: "the number of loops in this model can be chosen at inference time", "trained with 1 to 5 passes through the looped layers, sampled in a 1:2:6:2:1 ratio, and it was then post-trained with 3 passes", and "may behave unpredictably at pass counts other than 3". It shares pretraining and the first stage of midtraining with Inkling 2 Mini; later stages differ, and TM cautions against comparing the two directly. [read: model card at pinned revision] |
+| I5 | Goodfire published early interpretability work: later loops read more from the third block than the second, and the third block tends to read its own previous-loop output; URL `goodfire.com/research/interpreting-inkling-2-mini` | secondary / unverified | **CONFIRMED** | URL resolves (published 2026-11-20; Lee, Krishnamurthy, Merullo, Balsam, Lubana). "Regarding cross-loop attention, later loops tend to attend to Block 3 over Block 2. This is especially prominent in Block 3, where it almost always attends to itself from its previous loop". The write-up also reports a single outlier coordinate (index 2027) that spikes positive at the end of loops 1 and 2 and negative at the end of loop 3 — see `prior_art.md`. [read: full page text] |
+| I6 | (ground rule, section 4) "Full-precision weights only" | — | **NEEDS RESTATING** | No full-precision checkpoint exists. TM announcement: "Inkling 2 Mini's weights are deployed in the same numeric precision they were trained on — 20 layers in NVFP4 and 4 in MXFP8 — so there is no conversion loss from quantization." Varloop card: "this checkpoint is its native precision and needs no further quantization." HF metadata: 20,384,317,440 elements stored as 4-bit NVFP4 (expert weights of layers 0–19), 4,076,863,488 as FP8 E4M3 (expert weights of layers 20–23), 1,927,217,664 as BF16 (everything else). The official checkpoint therefore satisfies the rule's intent; GGUF, MLX and other community re-quantisations do not. See decision D3. [read: announcement, both cards, HF API, `Inkling2LoopDequantizeExperts` in transformers] |
+| I7 | (not a claim in the brief) Testing past the shipped loop count: what the public record shows | — | recorded for reference | Capability was tested beyond three passes, on the variable-loop model only: benchmark scores at 1–5 passes (varloop model card, full table) and no-CoT results at 10 passes (announcement: "the model was never trained with more than five passes, and yet running it with ten does not significantly degrade its performance"; N-Hop Lookup "improving out to ten loops"). Nothing published by TM or Goodfire examines whether the *state* converges, cycles or drifts across passes, and Inkling 2 Mini itself "only supports a fixed number of looping passes". [read] |
+
+Additional verified facts not in the brief:
+
+- Loop count is a **config value read at forward time** (`text_config.loop_num_passes`, populated from `loop_config.num_passes`; must be ≥ 1). The HF blog shows `from_pretrained(model_id, text_config={"loop_num_passes": 2})`. No code patch is needed for Phase 4. `is_varloop` is not read by transformers v5.24.1 at all. [read]
+- **Each pass keeps its own KV cache** and its own short-convolution state (`cache.layers` is extended with deep copies of the loop layers' cache entries for passes 2..n; `cache_offset` selects them). A pass cannot attend to another pass's keys. The only cross-pass channel is the same-position message. [read]
+- Hidden width 2304; 24 query heads, 8 KV heads, head dim 128; expert intermediate width 1152; vocabulary 200,058 (unembedding untied from embedding); context up to 1,048,576 tokens. Each six-layer block is five sliding-window layers (window 1024) and one full-attention layer. [read]
+- The model is multimodal (image + text → text) and ships a three-layer multi-token-prediction draft head (`mtp.safetensors`); neither is needed for this project. A text-only class (`Inkling2LoopForCausalLM`) exists. [read]
+- Training lineage: started with 384 experts per layer, pruned to the 128 most used at one point in midtraining, healed on 1T tokens distilled from a larger model, then SFT and RL (2.2T tokens). Expert layers trained in NVFP4 on all forward passes. The gate "initially blocks the entire message" and its gain grows during training. Looping the middle 12 layers beat looping the last 12 on 27 of 28 evaluations. [read: announcement]
+
+## Huginn-0125
+
+| # | Claim in brief | Tag | Status | What the primary source says |
+|---|---|---|---|---|
+| H1 | `tomg-group-umd/huginn-0125`, 3.5B parameters, Apache 2.0; paper arXiv 2502.05171; training code `github.com/seal-rg/recurrent-pretraining` | excerpt | **CONFIRMED** | Abstract: "We scale a proof-of-concept model to 3.5 billion parameters and 800 billion tokens." arXiv comment field gives both the HF id and the GitHub URL. HF card data: `license: apache-2.0`. HF safetensors metadata counts 3,911,400,096 float32 elements; the excess over 3.5B is consistent with the tied `lm_head` being stored alongside `wte` (65,536 × 5,280 = 346M) — that reading is [inferred], not checked against the file. [read: arXiv API metadata, HF API] |
+| H2 | 2 prelude, 4 recurrent, 2 coda blocks; loop count set with `num_steps` on forward or `generate`; initial recurrent state is random noise | excerpt | **CONFIRMED** | `config.json`: `n_layers_in_prelude: 2`, `n_layers_in_recurrent_block: 4`, `n_layers_in_coda: 2`, `mean_recurrence: 32`. `forward(..., num_steps=...)`; `initialize_state` draws a fresh truncated normal (std √(2/5) ≈ 0.632 after embedding scaling, cut at 3σ) on every forward unless `input_states` is supplied. [read: `raven_modeling_minimal.py` in full at pinned revision] |
+| H3 | Trained with a randomly sampled iteration count; model card says gains run to about 64 steps | excerpt | **CONFIRMED** | Training-mode sampler: log-normal Poisson with mean 32, σ = 0.5, backprop through the last 8 iterations. Card: "benchmarks show the model improving up to around `num_steps=64`. Beyond that, more steps generally do not hurt, but we see no further improvements." Also: "using fewer than 4 steps will result in very coarse answers." [read: code, model card] |
+| H4 | Authors report trajectories that converge, orbit, or drift along a direction ("sliders") | excerpt | **CONFIRMED, qualitative only** | Supported by the paper's Fig. 12 caption and section 7. Three prompts, PCA of all tokens and steps, distance to a reference state at r = 128; no thresholds and no per-class token fractions. [digest: `huginn_paper_2502.05171.md`] |
+| H5 | Needs its own KV cache class; inference code is `raven_modeling_minimal.py`; loads with `trust_remote_code=True` | excerpt | **CONFIRMED** | Card: "The model requires its own KV-cache implementation `HuginnDynamicCache`, otherwise the KV-caches of later calls to the recurrent block will overwrite the earlier ones." `auto_map` points at `raven_config_minimal.RavenConfig` and `raven_modeling_minimal.RavenForCausalLM`. Security review of both files: see `architecture_huginn.md`. [read] |
+| H6 | Eight intermediate training checkpoints are published | excerpt | **CONFIRMED** | Card: "8 intermediate checkpoints of the model can be found in its collection. Additional intermediate checkpoints are available upon request while we find a place to host all ~350 of them." Repo ids `tomg-group-umd/step-000XXXXX-recurrence_full_512_0` at steps 6144, 10752, 11904, 17920, 23808, 29824, 35840, 41728, plus two non-recurrent baselines. [read: card; digest for the id list] |
+
+## Reading list
+
+All eleven arXiv identifiers exist and carry the titles given in the brief (arXiv API metadata, [read]). Claim checks on
+the parenthetical glosses come from full-text digests unless marked.
+
+| # | arXiv id | Gloss in brief | Status | Finding |
+|---|---|---|---|---|
+| R1 | 2609.01924 (Wang & Reid) | virtual-unrolling adapter for weight-tied models | **CONFIRMED; title is misleading for our purposes** | The "Jacobian lens" is a *mean* input–output Jacobian used as a readout and steering lens. No eigenvalues, no Arnoldi, no per-prompt spectrum. Its store-versus-recompute test on Huginn concludes "continuous recomputation from the injected encoding with a 2-recurrence memory, not a memory buffer". [digest] |
+| R2 | 2604.11791 (Blayney et al., NeurIPS 2026) | attention patterns stabilise across recurrences; cyclic fixed points | **QUALIFIED** | "Cyclic fixed point" means each layer inside the recurrent block converges to its own fixed point, so the block retraces the same within-block cycle each recurrence. It does *not* mean a period-k orbit across recurrences; those are called "orbits" and are rare (Huginn: 0.05–0.14% of tokens). Ships an FFT-based fixed-point / orbit / slider classifier. [digest] |
+| R3 | 2610.18174 (Park & Rusch) | an orbit may be functional or just a slowly decaying mode | **CONFIRMED** | Not a language-model paper (HRM, TRM and similar on Sudoku, Maze, Mini-ARC). Jacobian eigen-analysis at solved fixed points; a timing-based test separates functional from merely slow modes. [digest] |
+| R4 | 2609.19934 (Dau et al.) | perturbation ratio 0.892 for Huginn at 32 steps; relative update magnitude metric | **CONFIRMED, under-specified** | Table 6: "Huginn-0125, Recurrent, 32 steps, 0.892" under "Per-Iteration Noise Ratio". The stated procedure (Gaussian noise at 10% of state norm, tracked across subsequent applications) omits the norm, positions, injection step, horizon and aggregation, so an exact replication target does not exist. The paper also contains internal inconsistencies. [digest] |
+| R5 | 2610.24135 (Sesodia et al., NeurIPS 2026) | permutation traversal with ground-truth intermediates; staircase | **CONFIRMED** | 3.2M-parameter looped model (4 layers × 8 iterations) against a 25.7M untied one; MIT-licensed code, no checkpoints; loop count fixed per model, never sampled; nothing run past the trained count. [digest] |
+| R6 | 2602.10097 (Kaissis et al.) | period-4 cycle on parity | **CONFIRMED, with a caveat** | cos(h_t, h_{t+4}) ≈ 0.95 on a one-block looped model — measured on a single alternating input with the input re-injected every pass, so the cycle may be input-driven rather than autonomous. [digest] |
+| R7 | 2610.23036 (Huang et al.) | expert selection varies by iteration in looped MoE | **CONFIRMED — and it already ran our routing experiment** | Mean top-1 expert switch rate between adjacent iterations 49.4%; freezing iteration-1 expert identities for later iterations costs up to 11.2 points (MMLU). Single seed, their own Huginn-style MoE, no chance baseline. [digest] |
+| R8 | 2507.02199 (Lu et al.) | negative probing result on Huginn; logit lens vs coda lens | **QUALIFIED** | Lens decoding and rank trajectories only, no trained probes; the paper says its results "do not definitively rule out the presence of latent CoT". [digest] |
+| R9 | 2406.16254 (Stolfo et al.) | training preserves an effective null space of the unembedding | **CONFIRMED as the paper's wording, weak as evidence** | The phrasing is the paper's own, but there is no comparison with initial or random matrices. The null-space directions are read by the final normalisation's scale, so "weakly read by the unembedding" is not "unread by the output path". [digest] |
+| R10 | 2310.07325 (Janiak et al.) | components erase earlier outputs; freed subspace reused | **HALF CORRECTED** | Erasure is demonstrated (one writer head, six erasing heads, 90.7% median erasure). Reuse of the freed subspace is *not* shown; it is motivation cited from earlier work. [digest] |
+| R11 | 2605.30757 (Zhang) | theory | **CONFIRMED; does not apply to our models** | The separation theorem covers compressed loops with a small recurrent state. Both Inkling 2 Mini and Huginn carry state at every position, the memory-rich regime for which the paper gives no bound. [digest] |
+
+## What in section 3 was wrong or incomplete (summary)
+
+1. The variable-loop model is public (I4).
+2. The official checkpoint is 4-bit/8-bit by construction; "full precision" has to mean "official native-precision checkpoint" (I6).
+3. The brief's picture of the loop — a residual stream passed through the same layers three times — does not describe
+   Inkling 2 Mini. Each pass restarts from the first block's output and reads a gated message from the previous pass (I2).
+4. Not a claim of section 3, recorded for reference: TM has tested capability past three passes on the variable-loop
+   model, at up to ten. Nothing published examines what the state does across passes (I7).
+5. Two reading-list glosses overstate their papers (R1 title, R10 "reused"), and one (R7) describes an experiment the
+   brief plans to run.
+
+## Still to spot-check against the PDFs
+
+Digest-only numbers that later write-ups will quote: 0.892 and its definition (R4); Huginn non-fixed-point token
+fractions and the classifier thresholds (R2); 49.4% switch rate and the frozen-routing deltas (R7); the store-versus-recompute
+counts in R1. Reader agents could not view figures, so anything given only in a plot is unverified.

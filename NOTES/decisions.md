@@ -1,0 +1,67 @@
+# Decision log
+
+Dated log of every judgement call, newest last. "Mine" = made by the agent without asking; these are the ones to
+check. "Needs Brian" = recorded as a proposal, not acted on beyond what is stated.
+
+## 2026-11-24 / 25 — first session
+
+**D1. Names (mine, following Brian's correction).** Brian said mid-session that the project name is `loop-mem` and the
+folder had been named wrong. The GitHub repository is `loop-mem`. The local folder is still `F:\ai-alignment\loop-me`
+because renaming the live working directory would have broken the running session; it can be renamed at any time
+without affecting git. The Python package is `loopmem` (a hyphen is not a legal module name).
+
+**D2. Package layout (mine).** The brief's tree puts `hooks/`, `metrics/`, … directly under `src/`. They are created as
+`src/loopmem/hooks/`, `src/loopmem/metrics/`, … so that imports are `loopmem.hooks` rather than a top-level module
+called `hooks`. Same module names, standard src layout. A `tests/` directory was added.
+
+**D3. Meaning of "full-precision weights only" (needs Brian).** No full-precision Inkling checkpoint exists; the
+official weights are natively NVFP4/MXFP8 and were trained that way (`verification.md`, I6). Working interpretation
+until told otherwise: use only the official checkpoints at pinned revisions; never GGUF, MLX or other
+re-quantisations; de-quantise expert weights to float32 where the hardware allows and say which precision each result
+used; treat the bf16 de-quantisation that stock transformers performs as acceptable but flagged, since it rounds each
+weight to 8 significant bits.
+
+**D4. Lazy packed-expert loader (deferred).** A loader that keeps experts packed and de-quantises on demand would let
+Inkling run in about 20 GB with exact float32 experts, at the cost of engineering and a correctness check against the
+stock path. Whether to build it depends on the budget answer (`compute.md`). Not started.
+
+**D5. State definition for Inkling (needs Brian).** Section 5's `h_k` does not exist in Inkling (`architecture_inkling.md`
+§8). Working definition: the cross-pass state is `S_k = (b2[k], b3[k])`, the two block sums of pass k. The brief has not
+been edited; the proposed restatement is in `plan_revision_proposal.md`.
+
+**D6. Spending and downloads (mine, conservative).** Brian said AWS GPU and Hugging Face compute are available. That
+answers which machines exist, not what may be spent, and the brief requires an ASK before any cloud spend, so nothing
+has been launched. Downloads: Huginn (14.6 GB) started, to the Hugging Face cache on C:. Each Inkling checkpoint is
+about 20 GB, under the 30 GB threshold individually; the three artifacts together are about 55 GB, which is reported
+rather than assumed to be fine.
+
+**D7. Two Python environments (mine).** Huginn's remote code targets transformers 4.44–4.53; Inkling needs 5.24.1. They
+get separate pinned environments rather than one that half-works for both.
+
+**D8. Huginn remote code (mine, per the security rule).** Both files were read in full before anything was run; summary
+and conclusion in `architecture_huginn.md` §1. `trust_remote_code=True` is acceptable only with the revision pinned to
+`bb6621b6…` and loading from the local snapshot of that revision.
+
+**D9. Reader agents for the paper list (mine).** Seven reader agents (smaller model) each read their papers in full and
+wrote digests to `research_notes/`. The model code, model cards, Thinking Machines' announcement, the Hugging Face blog
+and Goodfire's write-up were read by the main agent directly. Everything taken from a digest is tagged `[digest]` in
+`verification.md` and `prior_art.md`, with a spot-check list. Readers could not view figures.
+
+**D10. The brief is not edited (mine).** `LOOPMEM.md` is unchanged apart from being committed. Corrections are in
+`verification.md`; proposed changes are in `plan_revision_proposal.md`, pending approval, because the brief requires an
+ASK before changing its phase order and the proposal goes further than order.
+
+**D11. Thresholds and early looks at Inkling (mine).** The brief freezes classification thresholds on the toy model
+before the target run. To keep that meaningful, any Inkling work before the freeze is limited to load-and-generate,
+hook verification, and reproducing statistics that are already published (Goodfire's). No trajectory classification on
+Inkling data before `thresholds.yaml` is committed, and the thresholds will be chosen by a rule written down before
+Phase 1 data exists. `thresholds.yaml` exists now only as an explicit "not set" stub so that the commit that sets it is
+visible in history.
+
+**D12. What goes in git (mine).** Notes, configs, code, manifests, summaries, figures and small tables are committed.
+Model weights, environments and large raw arrays (`results/**/raw/`) are ignored; their manifests record hashes.
+
+**D13. First-light scope while Brian is away (mine).** Brian approved continuing unattended, including side quests.
+Scope chosen: local only. Build and test the metric and Jacobian code on synthetic systems with known answers; verify
+the Huginn step driver and run a small trajectory sweep on CPU; nothing on cloud. Everything produced this way is
+labelled first-light and is not a phase result.
