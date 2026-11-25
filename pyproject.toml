@@ -1,0 +1,48 @@
+[project]
+name = "loopmem"
+version = "0.0.1"
+description = "Memory and stability in looped (weight-tied) language models"
+readme = "README.md"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "numpy>=2.0",
+    "scipy>=1.13",
+    "torch>=2.6",
+    "pyyaml>=6.0",
+    "matplotlib>=3.9",
+]
+
+[dependency-groups]
+dev = ["pytest>=8.0"]
+# Huginn's remote code targets transformers 4.44-4.53 (see NOTES/architecture_huginn.md).
+huginn = ["transformers==4.53.3", "safetensors>=0.4", "huggingface_hub>=0.30", "accelerate>=1.0"]
+# Inkling needs the release that contains models/inkling2_loop (see NOTES/architecture_inkling.md).
+inkling = ["transformers==5.24.1", "safetensors>=0.4", "huggingface_hub>=1.0"]
+
+[tool.uv]
+default-groups = ["dev"]
+conflicts = [[{ group = "huginn" }, { group = "inkling" }]]
+
+[tool.uv.sources]
+torch = { index = "pytorch-cu128" }
+
+[[tool.uv.index]]
+name = "pytorch-cu128"
+url = "https://download.pytorch.org/whl/cu128"
+explicit = true
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/loopmem"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+markers = ["needs_huginn_code: needs the reviewed Huginn code snapshot in the local Hugging Face cache"]
+filterwarnings = [
+    # raised inside PyTorch itself when torch.func is used; not ours to fix
+    "ignore:`torch.jit.script` is deprecated:DeprecationWarning",
+]
