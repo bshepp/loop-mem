@@ -57,6 +57,24 @@ in full, which is why the brief's "subsample plus running statistics" approach i
 No single artifact is over the brief's 30 GB threshold; together they are about 55 GB. Models used on cloud machines are
 pulled there directly from the Hub and never pass through the workstation.
 
+## Update 2026-11-25: measured on the workstation
+
+The low-memory loader exists and has been run on the real Inkling 2 Mini (decision D15):
+
+| Quantity | Measured |
+|---|---|
+| Elements held in memory | 1.61B (instead of 26.4B) |
+| Process working set | about 9 GB |
+| Load time | 5-6 s (after a one-off 3.2 GB expert-free copy, 6 s to write) |
+| One 3-pass forward on CPU | 18-45 s for 5-28 tokens |
+| Generation on CPU | about 11 s per token |
+
+What this changes: load-and-generate, hook development and small exact checks no longer need cloud time, and a
+24-48 GB GPU becomes sufficient once expert decoding is moved onto the GPU (not done; decoding currently runs on
+CPU and dominates the time). What it does not change: Phase 3's 200k-position capture and its intervention sweeps
+are thousands of forwards and are not practical at 20-45 s each. Those still want a GPU holding the dense model,
+so the recommendation below stands.
+
 ## The open question (hardware ASK, part 2)
 
 Which GPU budget should the plan assume? Two concrete options:

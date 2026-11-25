@@ -8,9 +8,14 @@ phases. It has not been edited since it was written.
 
 ## Status (2026-11-25)
 
-Phase 0, first session. Done: machine inventory, verification of the brief's facts against primary sources, a full read
-of both models' code, prior-art review, compute estimate, a proposed restatement of the plan for Inkling's actual
-architecture. Not done: nothing has been run on Inkling; no cloud resource has been used.
+Phase 0. Done: machine inventory; verification of the brief's facts against primary sources; a full read of both
+models' code; prior-art review; compute estimate; a proposed restatement of the plan for Inkling's actual
+architecture (awaiting approval); tested analysis code; a low-memory loader that runs Inkling 2 Mini on the local
+workstation; a first-light run on the real Inkling 2 Mini that reproduces Goodfire's published statistics
+(`results/first_light/first_light_inkling_v1/SUMMARY.md`). Not done: Huginn first light (weights were still
+downloading); nothing has been run on cloud hardware and nothing has been spent; no phase result exists yet.
+
+Code lives on the `first-light` branch until the plan revision is approved.
 
 Start here:
 
@@ -39,6 +44,7 @@ src/loopmem/
   probes/             linear probes, subspace finders
   interventions/      ablate, patch, clear, swap, latch
   toy/                toy models and tasks
+  runs/               run scripts, one per run type, each driven by a yaml in configs/
   data/               prompt set builders
 tests/
 results/phaseN/       manifests, summaries, figures (large raw arrays are not committed)

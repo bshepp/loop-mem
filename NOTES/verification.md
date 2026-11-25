@@ -85,6 +85,23 @@ the parenthetical glosses come from full-text digests unless marked.
 5. Two reading-list glosses overstate their papers (R1 title, R10 "reused"), and one (R7) describes an experiment the
    brief plans to run.
 
+## Checked by running the model (added 2026-11-25)
+
+The architecture statements above were first made from reading code. These have since been confirmed on the real
+Inkling 2 Mini weights (`results/first_light/first_light_inkling_v1/`):
+
+- the downloaded checkpoint's SHA-256 is `65e60f51…539d1`, matching the Hub's record for the pinned revision;
+- recording hidden states yields the embedding plus 48 layer visits, in pass-by-pass order, and 48 router calls;
+- everything up to the end of pass 1 is bitwise identical whether the model runs one pass or three, and the final
+  logits differ: later passes do not feed back into earlier ones, and they matter;
+- the loop count is changed at run time through the config value, with no code patch;
+- the packed expert format is as described: every expert of one NVFP4 layer and one MXFP8 layer decodes
+  bit-identically to transformers' own de-quantisation;
+- Goodfire's reported statistics (I5) reproduce numerically on six unrelated prompts.
+
+Still unconfirmed by running: per-pass KV caches (checked only as "cached generation agrees with an uncached
+forward"), and agreement between this project's loader and stock transformers at full size.
+
 ## Still to spot-check against the PDFs
 
 Digest-only numbers that later write-ups will quote: 0.892 and its definition (R4); Huginn non-fixed-point token
