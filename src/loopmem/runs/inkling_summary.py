@@ -295,6 +295,34 @@ def routing_tables(records: list[dict], arrays: dict) -> tuple[str, str, str]:
     return between, forced, message
 
 
+def positions_table(records: list[dict]) -> str:
+    tested = [r for r in records if r.get("positions")]
+    if not tested:
+        return "_not run_\n"
+    rows = []
+    for name in dict.fromkeys(name for r in tested for name in r["positions"]):
+        for reading in dict.fromkeys(key for r in tested for key in r["positions"].get(name, {})):
+            entries = [r["positions"][name][reading] for r in tested if reading in r["positions"].get(name, {})]
+            entries = [e for e in entries if e["candidate"]["kl_mean"] is not None]
+            if not entries:
+                continue
+            with_controls = [e for e in entries if e["controls"] and all(c["kl_mean"] is not None for c in e["controls"])]
+            control_means = [float(np.mean([c["kl_mean"] for c in e["controls"]])) for e in with_controls]
+            above = sum(e["candidate"]["kl_mean"] > max(c["kl_mean"] for c in e["controls"]) for e in with_controls)
+            rows.append(
+                [
+                    name, reading.removeprefix("read_by_pass"), len(entries), fmt(float(np.mean([len(e["candidate"]["positions"]) for e in entries])), 1),
+                    fmt(float(np.mean([e["candidate"]["kl_mean"] for e in entries])), 4),
+                    fmt(float(np.mean(control_means)), 4) if control_means else "–",
+                    f"{above}/{len(with_controls)}" if with_controls else "–",
+                    fmt(float(np.mean([e["candidate"]["top1_same"] for e in entries])), 3),
+                ]
+            )  # fmt: skip
+    header = ["positions given the mean message", "read by pass", "prompts", "positions per prompt", "KL at later positions: mean over prompts",
+              "same for random sets of as many other positions", "prompts where it exceeds every random set", "top-1 unchanged"]  # fmt: skip
+    return table(header, rows)
+
+
 def main(out_dir: str) -> None:
     folder = Path(out_dir)
     manifest, records, arrays = load(folder)
@@ -317,6 +345,12 @@ def main(out_dir: str) -> None:
             f"row is the model at a smaller pass count: EXTRAPOLATION (trained at {shipped}).\n\n" + necessity_tables(records, arrays),
         ),
         ("Share of each layer input that comes from the message", share_table(arrays)),
+        (
+            "Low-information positions",
+            "The messages at these positions alone are replaced by the mean message; the output is scored at the later positions "
+            "that were not touched. The state at the first position does not depend on the prompt (the model is causal): an effect "
+            "there is reliance on a constant, not storage of anything about the prompt.\n\n" + positions_table(records),
+        ),
         ("Routing between passes", between),
         ("Forced routing", forced),
         ("Routing under a replaced message", "With no message at all a pass repeats pass 1 and routes exactly as pass 1 did.\n\n" + message),

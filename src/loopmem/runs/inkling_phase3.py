@@ -11,6 +11,9 @@ prompts, for all four readers and for each of query / key / value / mlp alone, (
 produces at the same positions, (c) no message, which makes the pass a repeat of pass 1, so the output is exactly
 that of the model with n - k passes and costs nothing extra. Reported as KL from the clean output and top-1 agreement.
 
+Positions (config section ``positions``, on the prompts that get the necessity test): the mean message at the
+first position, at punctuation and at repeated tokens only, next to random sets of as many other positions.
+
 Resumable: one ``.npz`` (per-position arrays, and full states at a seeded subsample of positions) and one ``.json``
 (summaries) per prompt; a prompt whose json exists is skipped. Anything at a pass count other than the shipped one is
 extrapolation for Inkling 2 Mini and is labelled so in the record.
@@ -18,6 +21,8 @@ extrapolation for Inkling 2 Mini and is labelled so in the record.
 
 import json
 import platform
+import random
+import string
 import sys
 import time
 from pathlib import Path
@@ -184,6 +189,76 @@ def routing_tests(loop, states: torch.Tensor, records: list[dict], log_probs: li
     return out
 
 
+def position_classes(input_ids: list[int], pieces: list[str]) -> dict[str, list[int]]:
+    """Low-information positions of a prompt (plan revision, Phase 3 step 8). ``pieces`` is the text of each token.
+
+    ``first``: position 0. ``punctuation``: the token's text is punctuation only. ``repeat``: the token is the same
+    as the one before it (filler). A position is put in the first class that fits, in that order.
+    """
+    out: dict[str, list[int]] = {"first": [0], "punctuation": [], "repeat": []}
+    for t in range(1, len(input_ids)):
+        text = pieces[t].strip()
+        if text and all(ch in string.punctuation for ch in text):
+            out["punctuation"].append(t)
+        elif input_ids[t] == input_ids[t - 1]:
+            out["repeat"].append(t)
+    return out
+
+
+@torch.no_grad()
+def ablate_at(loop, states: torch.Tensor, mean: torch.Tensor, k: int, positions: list[int]) -> torch.Tensor:
+    """Log-probabilities of the output when pass k+1 reads the mean message (all four readers) at ``positions``
+    only and its own messages everywhere else. ``mean`` is ``[core_layers, 4, hidden]``."""
+    index = torch.tensor(positions, dtype=torch.long)
+
+    def edit(messages, layer):
+        edited = messages.clone()
+        edited[:, index] = mean[layer].to(messages.dtype)
+        return edited
+
+    last = continue_from(loop, states[k - 1], k, states.shape[0], edit)
+    return torch.log_softmax(loop.readout(last)[0].double(), dim=-1)
+
+
+@torch.no_grad()
+def position_tests(loop, states: torch.Tensor, log_probs: list[torch.Tensor], mean_messages: dict, classes: dict, n_controls: int, seed: int) -> dict:
+    """Do later tokens depend on what low-information positions carry between passes? (Phase 3 step 8)
+
+    For each class of positions and each pass that reads a message: the messages at those positions alone are
+    replaced by the mean message, and the output is scored at the positions after the first ablated one that are
+    not themselves ablated. Next to it, ``n_controls`` random sets of as many other positions (never the first or
+    the last position of the prompt), scored the same way. A class with no position is left out; one that leaves
+    too few other positions gets no controls.
+
+    The state at the first position does not depend on the prompt (the model is causal), so an effect there shows
+    that later tokens rely on a constant carried at that position, not that anything about the prompt is stored.
+    """
+    n, t = states.shape[0], states.shape[2]
+    clean = log_probs[-1]
+    rng = random.Random(seed)
+
+    def effect(k: int, positions: list[int]) -> dict:
+        scored = [p for p in range(min(positions) + 1, t) if p not in positions]
+        if not scored:
+            return {"positions": positions, "scored_positions": 0, "kl_mean": None, "top1_same": None}
+        edited = ablate_at(loop, states, mean_messages[k].to(states.dtype), k, positions)
+        kl = (clean.exp() * (clean - edited)).sum(-1)[scored]
+        same = (clean.argmax(-1) == edited.argmax(-1))[scored]
+        return {"positions": positions, "scored_positions": len(scored), "kl_mean": float(kl.mean()), "top1_same": float(same.double().mean())}
+
+    out: dict = {}
+    for name, positions in classes.items():
+        if not positions:
+            continue
+        others = [p for p in range(1, t - 1) if p not in positions]
+        draws = [sorted(rng.sample(others, len(positions))) for _ in range(n_controls)] if len(others) >= len(positions) else []
+        out[name] = {}
+        for k in range(1, n):
+            if k in mean_messages:
+                out[name][f"read_by_pass{k + 1}"] = {"candidate": effect(k, list(positions)), "controls": [effect(k, draw) for draw in draws]}
+    return out
+
+
 def fit_donor(donor: torch.Tensor, positions: int) -> torch.Tensor:
     """Another prompt's states laid over ``positions`` positions: cut if longer, repeated cyclically if shorter."""
     index = torch.arange(positions) % donor.shape[2]
@@ -295,6 +370,10 @@ def analyse_prompt(model, prompt: dict, cfg: dict, mean_messages: dict | None, d
                     arrays[f"routing/message/{variant}/read_by_pass{k + 1}/{key}"] = value.astype(np.float32)
                 record["routing"]["message"][variant][f"read_by_pass{k + 1}"] = {key: float(value[:, 1:].mean()) for key, value in shares.items()}
         record["seconds"]["routing"] = round(time.time() - t0, 2)
+    if mean_messages is not None and cfg.get("positions") and prompt.get("position_classes"):
+        t0 = time.time()
+        record["positions"] = position_tests(loop, states, log_probs, mean_messages, prompt["position_classes"], cfg["positions"]["controls"], cfg["positions"]["seed"])
+        record["seconds"]["positions"] = round(time.time() - t0, 2)
     return record, arrays, states
 
 
@@ -343,6 +422,8 @@ def select_prompts(cfg: dict, tokenizer) -> list[dict]:
         if c.get("categories") and row["category"] not in c["categories"]:
             continue
         row["input_ids"] = tokenizer.encode(row["text"], add_special_tokens=True)
+        if cfg.get("positions"):
+            row["position_classes"] = position_classes(row["input_ids"], [tokenizer.decode([i]) for i in row["input_ids"]])
         if len(row["input_ids"]) <= c["max_tokens"]:
             by_category.setdefault(row["category"], []).append(row)
     rng = random.Random(c["seed"])

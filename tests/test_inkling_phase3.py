@@ -166,3 +166,67 @@ def test_prompts_are_selected_in_rounds_within_the_token_limit_and_the_categorie
     assert {p["category"] for p in phase3.select_prompts(cfg, WordTokenizer())} == {"a", "c"}
     cfg["prompts"]["per_category"] = 100
     assert len(phase3.select_prompts(cfg, WordTokenizer())) == 2 * 4  # four prompts per category fit the limit
+
+
+def test_low_information_positions_are_found_from_the_tokens():
+    ids = [1, 7, 7, 9, 4, 4, 4, 12, 9]
+    pieces = ["<s>", " the", " the", ",", " a", " a", " a", " .", ","]
+    classes = phase3.position_classes(ids, pieces)
+    assert classes == {"first": [0], "punctuation": [3, 7, 8], "repeat": [2, 5, 6]}
+    assert phase3.position_classes([1, 5, 6], ["<s>", " x", " y"]) == {"first": [0], "punctuation": [], "repeat": []}
+
+
+def test_ablating_the_message_at_some_positions_leaves_earlier_outputs_alone(model):
+    means = phase3.mean_messages_over(model, [A, B], passes=3)
+    with torch.no_grad():
+        loop = inkling_loop.bind(model, torch.tensor(A["input_ids"])[None])
+        states = loop.run(3)
+        clean = torch.log_softmax(loop.readout(states[-1])[0].double(), dim=-1)
+        t = states.shape[2]
+        for k in (1, 2):
+            edited = phase3.ablate_at(loop, states, means[k], k, [4, 6])
+            torch.testing.assert_close(edited[:4], clean[:4], rtol=0, atol=1e-5)  # the model is causal (float32 rounding only)
+            assert (edited[4:] - clean[4:]).abs().max() > 1e-3
+            # at every position it is the necessity test with all four readers given the mean message
+            everywhere = phase3.ablate_at(loop, states, means[k], k, list(range(t)))
+            _, arrays, _ = phase3.analyse_prompt(model, A, CFG, means, None, None)
+            kl = (clean.exp() * (clean - everywhere)).sum(-1).numpy()
+            np.testing.assert_allclose(kl, arrays[f"necessity/mean_all/read_by_pass{k + 1}/kl"], atol=1e-9)
+
+
+def test_position_tests_set_each_class_next_to_random_positions(model):
+    means = phase3.mean_messages_over(model, [A, B], passes=3)
+    with torch.no_grad():
+        loop = inkling_loop.bind(model, torch.tensor(B["input_ids"])[None])  # ten positions
+        states = loop.run(3)
+        log_probs = [torch.log_softmax(loop.readout(s)[0].double(), dim=-1) for s in states]
+        classes = {"first": [0], "punctuation": [3, 5], "repeat": [], "crowded": list(range(1, 9))}
+        out = phase3.position_tests(loop, states, log_probs, means, classes, n_controls=4, seed=0)
+    assert set(out) == {"first", "punctuation", "crowded"}  # an empty class is left out
+    for k in ("read_by_pass2", "read_by_pass3"):
+        entry = out["punctuation"][k]
+        assert entry["candidate"]["positions"] == [3, 5] and entry["candidate"]["scored_positions"] == 5  # 4, 6, 7, 8, 9
+        assert entry["candidate"]["kl_mean"] > 0
+        assert len(entry["controls"]) == 4
+        for control in entry["controls"]:
+            assert len(control["positions"]) == 2 and not set(control["positions"]) & {0, 3, 5, 9}  # never the first or the last
+            assert control["kl_mean"] >= 0 and control["scored_positions"] >= 1
+        assert out["first"][k]["candidate"]["scored_positions"] == 9 and len(out["first"][k]["controls"]) == 4
+        assert out["crowded"][k]["controls"] == []  # too few other positions to draw eight from
+    again = phase3.position_tests(loop, states, log_probs, means, classes, n_controls=4, seed=0)
+    assert again["punctuation"]["read_by_pass3"]["controls"] == out["punctuation"]["read_by_pass3"]["controls"]
+    json_ready = phase3.to_jsonable(out)
+    import json
+
+    json.dumps(json_ready)
+
+
+def test_analyse_prompt_runs_the_position_tests_when_given_classes(model):
+    means = phase3.mean_messages_over(model, [A, B], passes=3)
+    cfg = dict(CFG, positions={"controls": 2, "seed": 0})
+    prompt = dict(B, position_classes={"first": [0], "punctuation": [4], "repeat": []})
+    record, _, _ = phase3.analyse_prompt(model, prompt, cfg, means, None, None)
+    assert set(record["positions"]) == {"first", "punctuation"} and "positions" in record["seconds"]
+    assert len(record["positions"]["punctuation"]["read_by_pass3"]["controls"]) == 2
+    assert "positions" not in phase3.analyse_prompt(model, prompt, CFG, means, None, None)[0]  # only when the config asks
+    assert "positions" not in phase3.analyse_prompt(model, B, cfg, means, None, None)[0]  # and the prompt carries classes

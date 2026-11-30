@@ -28,6 +28,10 @@ class WordTokenizer:
         ids = [self.ids.setdefault(word, 2 + len(self.ids) % 110) for word in text.split()]
         return ([1] if add_special_tokens else []) + ids
 
+    def decode(self, ids: list[int]) -> str:
+        words = {v: k for k, v in self.ids.items()}
+        return " ".join(words.get(i, "<s>") for i in ids)
+
 
 def tiny_model():
     config = Inkling2LoopTextConfig(
@@ -79,6 +83,7 @@ def test_capture_tables_counter_and_content_probes_run_from_their_configs(tmp_pa
         "prompts": {"file": str(prompt_file), "per_category": 18, "seed": 0, "max_tokens": 12},
         "capture": {"passes": 3, "coordinates": [5], "state_sample_rate": 1.0, "seed": 0},
         "necessity": {"mean_from_prompts": 6, "prompts_per_category": 1},
+        "positions": {"controls": 2, "seed": 0},
         "verify": True,
     }  # fmt: skip
     run_path = tmp_path / "run.yaml"
@@ -87,6 +92,9 @@ def test_capture_tables_counter_and_content_probes_run_from_their_configs(tmp_pa
     records = [json.loads(p.read_text(encoding="utf-8")) for p in sorted((tmp_path / "run" / "prompts").glob("*.json"))]
     assert len(records) == len(rows) == 24
     assert sum("necessity" in r for r in records) == 3 and sum("routing" in r for r in records) == 3  # one per category
+    assert sum("positions" in r for r in records) == 3
+    arithmetic = next(r for r in records if "positions" in r and r["category"] == "arithmetic")
+    assert set(arithmetic["positions"]) == {"first", "punctuation"}  # "+" and "=" are punctuation; nothing repeats
     assert max(r["library_forward_max_abs_logit_difference"] for r in records) < 1e-4
     assert json.loads((tmp_path / "run" / "manifest.json").read_text(encoding="utf-8"))["capture"]["coordinates"] == [5]
     inkling_phase3.main(str(run_path))  # a second call finds everything done and changes nothing
