@@ -423,15 +423,26 @@ def _pointer_swap(loaded: Loaded, cfg: dict) -> dict:
                     "receiver_own_answer": share(answer, own),
                     "matches_prediction_for_this_link": share(answer, predicted[h - j]),
                 }
+            # every link's directions together: does the linearly readable part of the chain carry what the whole
+            # state carries?
+            union = orthonormalise(torch.cat([b.double() for b in bases.values()])).to(clean.dtype)
+            together = answers(union, k)
+            entry["all_links_together"] = {
+                "dim": int(union.shape[0]),
+                "receiver_own_answer": share(together, own),
+                "predicted_by_hops_remaining": {r: share(together, predicted[r]) for r in predicted},
+            }
             # controls matched to the link that a pipeline would let through with this many passes left; if no link
             # is that close to the output, to the last link
             link = h - remaining if 0 <= h - remaining <= h else h
             controls, control_info = _random_controls(at_k, bases[link], c["n_controls"], c["seed"] + 100 * k)
-            kept = [share(answers(b, k), own) for b in controls]
+            control_answers = [answers(b, k) for b in controls]
+            kept = [share(a, own) for a in control_answers]
             entry["random_subspace"] = {
                 "matched_to_link": link,
                 "receiver_own_answer_mean": float(np.mean(kept)),
                 "receiver_own_answer_min": float(np.min(kept)),
+                "matches_prediction_for_that_link_mean": float(np.mean([share(a, predicted[h - link]) for a in control_answers])),
                 **control_info,
             }
             per_pass[k] = entry
@@ -637,7 +648,11 @@ def section_scratch(loaded: Loaded, cfg: dict) -> dict | None:
     context = model.encode(batch.fields)
     d = model.cfg.d_model
     is_msg = loaded.spec.arch == "msg"
-    input_state = torch.cat([context, context], dim=-1) if is_msg else context
+    # Condition 1 compares against what the input layers put into the state's coordinates. For msg that is the
+    # prelude output (the block sums live in its space). For iter the prelude output enters through the adapter and
+    # has no coordinates in common with the state; the state that enters the first pass is the noise start, so the
+    # literal reading of the brief ("low variance in h_0") is uninformative there and is reported as such.
+    input_state = torch.cat([context, context], dim=-1) if is_msg else clean[0]
     scored = torch.zeros(batch.targets.shape, dtype=torch.bool)
     scored[:, queries] = True
     last = clean[-1][:, queries].flatten(0, 1).double()

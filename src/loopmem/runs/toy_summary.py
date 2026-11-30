@@ -208,7 +208,9 @@ def pointer_swap_table(battery: dict) -> str:
                         model_id, h, k, at["passes_remaining"], fmt(at["whole_state"]["receiver_own_answer"]),
                         f"{fmt(shares[best])} (r={best})", fmt(shares.get(pipeline)),
                         f"{fmt(links[best_link]['matches_prediction_for_this_link'])} (link {best_link})",
-                        fmt(links[best_link]["receiver_own_answer"]), control["matched_to_link"],
+                        fmt(links[best_link]["receiver_own_answer"]),
+                        fmt(at["all_links_together"]["receiver_own_answer"]) + f" ({at['all_links_together']['dim']} dims)",
+                        control["matched_to_link"],
                         fmt(control["receiver_own_answer_mean"]), fmt(control.get("candidate_variance_share")),
                         fmt(control.get("control_overlap_with_candidate_mean")),
                     ]
@@ -216,7 +218,7 @@ def pointer_swap_table(battery: dict) -> str:
     header = ["model", "hops", "swap after pass", "passes remaining", "whole state: share keeping own answer",
               "share matching the best prediction", "share matching the pipeline prediction (r = passes remaining)",
               "one link's subspace: best share matching its prediction", "share keeping own answer for that link",
-              "controls matched to link", "controls: share keeping own answer", "that link's share of variance",
+              "all links' subspaces together: share keeping own answer", "controls matched to link", "controls: share keeping own answer", "that link's share of variance",
               "control overlap with it"]  # fmt: skip
     return table(header, rows)
 
