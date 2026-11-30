@@ -429,3 +429,12 @@ among 34 prompts. Each prompt is run to recurrence 64 only, and its decoded top-
 answer; the pilot's own pairs use recurrence 512. What is expected was written into the plan before any run
 (section 4, Phase 2): the output follows the injected input and a swapped state is forgotten within about two
 recurrences; a harness that finds stored memory in Huginn is suspect.
+
+**D51. The pilot is stopped after its third round: 21 prompts, three per category (mine; changes D38).** The
+workstation holds one model process at a time (D45), so every hour of the pilot is an hour in which the follow-ups
+(D43, D46, D50), the replication note and the local Inkling pilots wait. The first two rounds carry everything
+that is run once per category (perturbation tables, Jacobians); rounds 4 to 6 would add trajectories only, about
+650 more positions in about four hours. That is too few either way to estimate a rate of 0.05 to 0.14% of tokens,
+which needs the full prompt set on a GPU. The prompts are taken in rounds so that a run cut short is balanced. The
+note is written on the 21 prompts and says so; the remaining 21 can be added later with the same config, which
+resumes from the prompts on disk, and the tables regenerated.
