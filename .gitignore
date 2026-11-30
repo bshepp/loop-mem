@@ -14,7 +14,7 @@ dist/
 envs/*/.venv/
 
 # Model weights and caches never go in git
-models/
+/models/
 *.safetensors
 *.gguf
 *.bin

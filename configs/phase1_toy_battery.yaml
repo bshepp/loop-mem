@@ -2,7 +2,8 @@
 # Reads results/phase1/train_manifest.json written by loopmem.runs.toy_train.
 run_id: phase1_toy_battery_v1
 output_dir: results/phase1
-threads: 6
+workers: 6
+threads: 3
 sections: [trajectory, jacobian, content, pass_index, swap, clear, scratch, message, lenses]
 
 trajectory:

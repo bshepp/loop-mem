@@ -23,6 +23,8 @@ Sections (each a function returning a JSON-able dict):
 import json
 import sys
 import time
+from concurrent.futures import ProcessPoolExecutor, as_completed
+from multiprocessing import get_context
 from pathlib import Path
 
 import numpy as np
@@ -779,25 +781,34 @@ def run_model_battery(checkpoint: Path, cfg: dict) -> dict:
     return result
 
 
+def _one_model(model_id: str, entry: dict, cfg: dict, config_path: str, commit: str, target: str) -> tuple[str, float, dict]:
+    """Worker: the whole battery for one model, written to its own file."""
+    torch.set_num_threads(cfg.get("threads", 3))
+    started = time.time()
+    result = run_model_battery(Path(entry["checkpoint"]), cfg)
+    result.update(config=config_path, config_sha256=file_sha256(Path(config_path)), git_commit=commit, solved=entry["solved"])
+    Path(target).write_text(json.dumps(result, indent=1), encoding="utf-8")
+    return model_id, time.time() - started, result["seconds"]
+
+
 def main(config_path: str, only: list[str]) -> None:
     cfg = yaml.safe_load(Path(config_path).read_text(encoding="utf-8"))
-    torch.set_num_threads(cfg.get("threads", 6))
     out_dir = Path(cfg["output_dir"])
     battery_dir = out_dir / "battery"
     battery_dir.mkdir(parents=True, exist_ok=True)
     manifest = json.loads((out_dir / "train_manifest.json").read_text(encoding="utf-8"))
     commit = git_commit()
+    jobs = []
     for model_id, entry in manifest["models"].items():
-        if only and model_id not in only:
-            continue
         target = battery_dir / f"{model_id}.json"
-        if target.exists() and not only:
+        if (only and model_id not in only) or (target.exists() and not only):
             continue
-        started = time.time()
-        result = run_model_battery(Path(entry["checkpoint"]), cfg)
-        result.update(config=config_path, config_sha256=file_sha256(Path(config_path)), git_commit=commit, solved=entry["solved"])
-        target.write_text(json.dumps(result, indent=1), encoding="utf-8")
-        log(f"{model_id}: {time.time() - started:.0f}s  " + " ".join(f"{k}={v}" for k, v in result["seconds"].items()))
+        jobs.append((model_id, entry, cfg, config_path, commit, str(target)))
+    log(f"{len(jobs)} models, {cfg.get('workers', 1)} workers x {cfg.get('threads', 3)} threads")
+    with ProcessPoolExecutor(max_workers=cfg.get("workers", 1), mp_context=get_context("spawn")) as pool:
+        for future in as_completed([pool.submit(_one_model, *job) for job in jobs]):
+            model_id, seconds, by_section = future.result()
+            log(f"{model_id}: {seconds:.0f}s  " + " ".join(f"{k}={v}" for k, v in by_section.items()))
 
 
 if __name__ == "__main__":
