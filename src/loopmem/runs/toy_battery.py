@@ -639,7 +639,8 @@ def section_scratch(loaded: Loaded, cfg: dict) -> dict | None:
         candidates["antisymmetric_b2_minus_b3"] = torch.cat([eye, -eye], dim=1) / 2**0.5
         candidates["symmetric_b2_plus_b3"] = torch.cat([eye, eye], dim=1) / 2**0.5
 
-    cov = torch.cov(clean[1:, :, queries].flatten(0, 2).double().T)
+    real_states = clean[1 - loop.first_pass :]  # every state a pass produced; leaves out the noise state of iter
+    cov = torch.cov(real_states[:, :, queries].flatten(0, 2).double().T)
 
     def measure(basis: torch.Tensor) -> dict:
         report = scratch_conditions(
