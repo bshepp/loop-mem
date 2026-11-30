@@ -97,7 +97,7 @@ workstation (D23); Huginn and Inkling 2 Mini are already there.
 | Date | Job | Flavor | Minutes | Cost | Running total |
 |---|---|---|---|---|---|
 | 2026-11-29 | `6b0cf68854072e8b7171bdb8`: stock transformers, float32, six first-light prompts, for comparison with the low-memory loader (`cloud/inkling_stock_logits.py`) | cpu-performance (32 vCPU, 256 GB), $1.90/h | about 3 (script ran 135 s) | about $0.10 (from job timestamps, not from a bill) | about $0.10 of $50 |
-| 2026-11-29 | `6b0cff3b54072e8b7171c98e`: stock transformers, bf16, one GPU, same six prompts, plus forward throughput (`cloud/inkling_stock_logits_gpu.py`) | a100-large (A100 80 GB), $2.50/h, 30 min cap | running | at most $1.25 | pending |
+| 2026-11-29 | `6b0cff3b54072e8b7171c98e`: stock transformers, bf16, one GPU, same six prompts, plus forward throughput (`cloud/inkling_stock_logits_gpu.py`) | a100-large (A100 80 GB), $2.50/h | about 4.5 (script ran 235 s) | about $0.19 (from job timestamps) | about $0.29 of $50 |
 
 ### What the first job measured (2026-11-29)
 
@@ -105,3 +105,15 @@ Stock transformers, float32, on `cpu-performance`: snapshot download 17 s, load 
 peak memory 124 GB, 2-7 s per three-pass forward on 5-28 tokens with 16 threads. So the exact float32 model can be run
 for $1.90/h without a GPU; a forward-only capture of 200k token positions would take on the order of 14 hours
 (about $26) there, which a GPU should beat. The comparison itself is in `verification.md`.
+
+### What the second job measured (2026-11-29)
+
+Stock transformers in bf16 on one A100: load 147 s (109 s de-quantising on CPU, 38 s moving to the GPU), 52 GB
+allocated, 62 GB peak. Forward only, three passes, no cache: 172 tokens/s at batch 1 x 64, 1,231 at 8 x 64, 3,428 at
+8 x 256, 4,134 at 32 x 128. A forward-only pass over 200k token positions is therefore about a minute of GPU time;
+Phase 3's capture cost will be set by loading, hooks and storage, not by the forward pass.
+
+Against the float32 reference the bf16 run keeps the top-1 token on all six prompts, but individual logits move by up
+to 0.6 (standard deviation 0.06-0.15 over the 50 largest) and the ten largest are in a different order on four of six
+prompts (`verification.md`). That is far above float32 round-off (8e-6), so bf16 is a different numerical function at
+the scale some of this project's measurements work at.

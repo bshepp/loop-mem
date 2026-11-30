@@ -213,3 +213,23 @@ small vectors towards zero. `update_cosine`, `consecutive_cosine` and `recurrenc
 guards exact zeros. The first-light summaries quote update cosines only for positions whose updates were far above
 that floor (Huginn: relative steps of 1e-3 on states of norm 76), so no reported number changes; the raw arrays were
 not recomputed.
+
+**D32. Phase 3 runs the forward pass in float32, not bf16 (mine).** The brief allows a bf16 forward with float32
+capture. Measured on six prompts, bf16 moves the largest logits by up to 0.6 and the output distribution by a KL of
+up to 6e-3 relative to exact float32, while two independent float32 implementations agree to 8e-6
+(`verification.md`). Small directions and step-to-step KLs are what this project measures, so the forward pass itself
+should not add noise of that size. Float32 fits on an H200 (141 GB, $5.00/h) or runs on a 256 GB CPU machine
+($1.90/h, a few seconds per prompt); the A100's throughput in bf16 (about 4,000 tokens/s) says an hour of H200 time
+covers the capture. Bf16 stays available for anything throughput-bound, with a float32 spot-check next to it.
+
+**D33. What "stored" means in the toy pointer task had to be corrected (mine).** D27 argued that the pointer after
+pass k must be carried because pass k+1 cannot recompute it from the input. A preview on the first trained model
+showed the argument is incomplete for a loop trained to give the same answer at every pass count. Such a model keeps
+the whole chain of intermediate nodes in its state and refreshes every link at every pass: the first link from the
+input, each later link from the one before. Swapping the state between prompts is then undone within as many passes
+as the walk has hops, and it changes the output only when fewer passes remain than that. The exact prediction for a
+swap is therefore "the node reached from the donor's link h - m by m hops in the receiver's table", with m the passes
+remaining, and that is what the swap section reports for every m. The same preview showed a linear probe reading the
+final node at 39% where the model's own output layers read it at 100%: the coda is not linear. The battery gained
+per-link swaps and a small non-linear probe for that reason.
+

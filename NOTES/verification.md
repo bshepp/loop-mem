@@ -155,3 +155,21 @@ computes. Stock result: `results/cloud/inkling_stock_logits_6b0cf688.json`; scri
 Not covered by this check: more than three passes, the research model, and the bf16 arithmetic a GPU run of the
 stock model would use.
 
+## How far the usual bf16 run is from float32 (2026-11-29)
+
+Stock transformers in bf16 on one A100 (`results/cloud/inkling_stock_logits_gpu_6b0cff3b.json`) against stock
+float32 (`results/cloud/inkling_stock_logits_6b0cf688.json`), same six prompts, three passes, last position:
+
+| Prompt | Top-1 token | Ten largest: same set / same order | Largest logit difference among the 50 largest | KL over those 50 |
+|---|---|---|---|---|
+| arithmetic_carry | same | no / no | 0.30 | 1.9e-3 |
+| two_hop | same | yes / no | 0.25 | 1.1e-3 |
+| pointer_chase | same | no / no | 0.63 | 5.4e-3 |
+| prose | same | yes / no | 0.36 | 6.4e-3 |
+| code | same | yes / yes | 0.18 | 7e-5 |
+| repeat_control | same | yes / yes | 0.21 | 1.1e-4 |
+
+`[measured]` For comparison, the model card's example exit criterion for Huginn is a KL of 5e-4 between consecutive
+steps: bf16 arithmetic alone moves Inkling's output distribution by more than that on four of six prompts. `[inferred]`
+Consequence for Phase 3 in `decisions.md`, D32.
+
