@@ -1,0 +1,317 @@
+{
+ "run_id": "phase2_huginn_swaps_v1",
+ "config": "configs/phase2_huginn_swaps.yaml",
+ "config_sha256": "29fd0fc87e5bb670984a7f54144cc608302c8dc8da9c46e3b5cbf722f55b282f",
+ "pilot_config": "configs/phase2_huginn_local.yaml",
+ "pilot_config_sha256": "d2491cad122a377ac2cbe317880a7d7173966281e6524df40056ad6b8f98f55f",
+ "git_commit": "82b566b2f2f1235325a1034f569174a536075b77+dirty",
+ "started": "2026-11-30 10:16:04",
+ "model_revision": "bb6621b65e90b6a4b9b29ef88dc83866d450470c",
+ "reviewed_code_sha256": {
+  "raven_modeling_minimal.py": "a1d447da93c605a6dc11fbc17cbc7185663f4a41ae12335b34b5847edf0f84aa",
+  "raven_config_minimal.py": "36a39939e76dc9e8f7563187c6498e012ca7f64a3d86b32ff1daa7f4c41a4278"
+ },
+ "prompt_file_sha256": "3d6ccd9aa982fe6b529967c331bc8614a5be3748cf7523e562020fac6358b7db",
+ "pairs": [
+  {
+   "receiver": "arith-0248",
+   "donor": "twohop-0298",
+   "n_tokens": 12
+  },
+  {
+   "receiver": "twohop-0298",
+   "donor": "arith-0248",
+   "n_tokens": 12
+  },
+  {
+   "receiver": "arith-0020",
+   "donor": "arith-0197",
+   "n_tokens": 13
+  },
+  {
+   "receiver": "arith-0132",
+   "donor": "arith-0261",
+   "n_tokens": 13
+  },
+  {
+   "receiver": "arith-0132",
+   "donor": "twohop-0244",
+   "n_tokens": 13
+  },
+  {
+   "receiver": "arith-0197",
+   "donor": "arith-0132",
+   "n_tokens": 13
+  },
+  {
+   "receiver": "arith-0197",
+   "donor": "arith-0215",
+   "n_tokens": 13
+  },
+  {
+   "receiver": "arith-0197",
+   "donor": "arith-0261",
+   "n_tokens": 13
+  },
+  {
+   "receiver": "arith-0215",
+   "donor": "arith-0020",
+   "n_tokens": 13
+  },
+  {
+   "receiver": "arith-0215",
+   "donor": "arith-0132",
+   "n_tokens": 13
+  },
+  {
+   "receiver": "arith-0261",
+   "donor": "arith-0197",
+   "n_tokens": 13
+  },
+  {
+   "receiver": "arith-0261",
+   "donor": "twohop-0244",
+   "n_tokens": 13
+  },
+  {
+   "receiver": "twohop-0244",
+   "donor": "arith-0197",
+   "n_tokens": 13
+  },
+  {
+   "receiver": "twohop-0244",
+   "donor": "arith-0215",
+   "n_tokens": 13
+  },
+  {
+   "receiver": "twohop-0111",
+   "donor": "twohop-0155",
+   "n_tokens": 15
+  },
+  {
+   "receiver": "twohop-0155",
+   "donor": "twohop-0111",
+   "n_tokens": 15
+  },
+  {
+   "receiver": "repeat-0116",
+   "donor": "repeat-0149",
+   "n_tokens": 29
+  },
+  {
+   "receiver": "repeat-0149",
+   "donor": "repeat-0116",
+   "n_tokens": 29
+  },
+  {
+   "receiver": "pointer-0144",
+   "donor": "pointer-0272",
+   "n_tokens": 36
+  },
+  {
+   "receiver": "pointer-0272",
+   "donor": "pointer-0144",
+   "n_tokens": 36
+  },
+  {
+   "receiver": "code-0265",
+   "donor": "pointer-0128",
+   "n_tokens": 40
+  },
+  {
+   "receiver": "code-0265",
+   "donor": "pointer-0258",
+   "n_tokens": 40
+  },
+  {
+   "receiver": "code-0265",
+   "donor": "shuffle-0002",
+   "n_tokens": 40
+  },
+  {
+   "receiver": "pointer-0128",
+   "donor": "code-0265",
+   "n_tokens": 40
+  },
+  {
+   "receiver": "pointer-0128",
+   "donor": "pointer-0258",
+   "n_tokens": 40
+  },
+  {
+   "receiver": "pointer-0128",
+   "donor": "shuffle-0002",
+   "n_tokens": 40
+  },
+  {
+   "receiver": "pointer-0258",
+   "donor": "code-0265",
+   "n_tokens": 40
+  },
+  {
+   "receiver": "pointer-0258",
+   "donor": "pointer-0128",
+   "n_tokens": 40
+  },
+  {
+   "receiver": "pointer-0258",
+   "donor": "shuffle-0002",
+   "n_tokens": 40
+  },
+  {
+   "receiver": "shuffle-0002",
+   "donor": "code-0265",
+   "n_tokens": 40
+  },
+  {
+   "receiver": "shuffle-0002",
+   "donor": "pointer-0128",
+   "n_tokens": 40
+  },
+  {
+   "receiver": "shuffle-0002",
+   "donor": "pointer-0258",
+   "n_tokens": 40
+  },
+  {
+   "receiver": "code-0198",
+   "donor": "repeat-0128",
+   "n_tokens": 43
+  },
+  {
+   "receiver": "repeat-0128",
+   "donor": "code-0198",
+   "n_tokens": 43
+  },
+  {
+   "receiver": "pointer-0048",
+   "donor": "prose-0048",
+   "n_tokens": 44
+  },
+  {
+   "receiver": "pointer-0048",
+   "donor": "prose-0100",
+   "n_tokens": 44
+  },
+  {
+   "receiver": "pointer-0071",
+   "donor": "pointer-0048",
+   "n_tokens": 44
+  },
+  {
+   "receiver": "pointer-0071",
+   "donor": "prose-0100",
+   "n_tokens": 44
+  },
+  {
+   "receiver": "prose-0048",
+   "donor": "pointer-0048",
+   "n_tokens": 44
+  },
+  {
+   "receiver": "prose-0048",
+   "donor": "pointer-0071",
+   "n_tokens": 44
+  },
+  {
+   "receiver": "prose-0100",
+   "donor": "pointer-0048",
+   "n_tokens": 44
+  },
+  {
+   "receiver": "prose-0100",
+   "donor": "prose-0048",
+   "n_tokens": 44
+  },
+  {
+   "receiver": "prose-0100",
+   "donor": "shuffle-0043",
+   "n_tokens": 44
+  },
+  {
+   "receiver": "shuffle-0043",
+   "donor": "pointer-0048",
+   "n_tokens": 44
+  },
+  {
+   "receiver": "shuffle-0043",
+   "donor": "pointer-0071",
+   "n_tokens": 44
+  },
+  {
+   "receiver": "shuffle-0043",
+   "donor": "prose-0048",
+   "n_tokens": 44
+  },
+  {
+   "receiver": "shuffle-0023",
+   "donor": "shuffle-0088",
+   "n_tokens": 45
+  },
+  {
+   "receiver": "shuffle-0088",
+   "donor": "shuffle-0023",
+   "n_tokens": 45
+  },
+  {
+   "receiver": "prose-0265",
+   "donor": "shuffle-0092",
+   "n_tokens": 46
+  },
+  {
+   "receiver": "shuffle-0092",
+   "donor": "prose-0265",
+   "n_tokens": 46
+  },
+  {
+   "receiver": "prose-0218",
+   "donor": "shuffle-0009",
+   "n_tokens": 47
+  },
+  {
+   "receiver": "shuffle-0009",
+   "donor": "prose-0218",
+   "n_tokens": 47
+  },
+  {
+   "receiver": "code-0185",
+   "donor": "prose-0039",
+   "n_tokens": 48
+  },
+  {
+   "receiver": "code-0185",
+   "donor": "prose-0275",
+   "n_tokens": 48
+  },
+  {
+   "receiver": "prose-0039",
+   "donor": "code-0185",
+   "n_tokens": 48
+  },
+  {
+   "receiver": "prose-0039",
+   "donor": "prose-0275",
+   "n_tokens": 48
+  },
+  {
+   "receiver": "prose-0275",
+   "donor": "code-0185",
+   "n_tokens": 48
+  },
+  {
+   "receiver": "prose-0275",
+   "donor": "prose-0039",
+   "n_tokens": 48
+  }
+ ],
+ "final_answer": "decoded top-1 token at recurrence 64",
+ "versions": {
+  "python": "3.12.12",
+  "torch": "2.11.0+cu128",
+  "transformers": "4.53.3"
+ },
+ "host": {
+  "platform": "Windows-11-10.0.26200-SP0",
+  "torch_threads": 12
+ }
+}

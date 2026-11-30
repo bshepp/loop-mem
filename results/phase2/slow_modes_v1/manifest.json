@@ -1,0 +1,121 @@
+{
+ "run_id": "phase2_huginn_slow_modes_v1",
+ "config": "configs/phase2_huginn_slow_modes.yaml",
+ "config_sha256": "784b667e503f429e01265b328066afe0642c1a8fe39a1d0f827a591a727a1ed9",
+ "git_commit": "82b566b2f2f1235325a1034f569174a536075b77",
+ "started": "2026-11-30 08:12:28",
+ "model_revision": "bb6621b65e90b6a4b9b29ef88dc83866d450470c",
+ "reviewed_code_sha256": {
+  "raven_modeling_minimal.py": "a1d447da93c605a6dc11fbc17cbc7185663f4a41ae12335b34b5847edf0f84aa",
+  "raven_config_minimal.py": "36a39939e76dc9e8f7563187c6498e012ca7f64a3d86b32ff1daa7f4c41a4278"
+ },
+ "prompt_file_sha256": "3d6ccd9aa982fe6b529967c331bc8614a5be3748cf7523e562020fac6358b7db",
+ "cases": [
+  {
+   "prompt": "code-0036",
+   "positions": {
+    "36": [
+     0.975,
+     0.985
+    ],
+    "35": [
+     0.0,
+     0.9
+    ]
+   }
+  },
+  {
+   "prompt": "shuffle-0088",
+   "positions": {
+    "10": [
+     0.965,
+     0.973
+    ],
+    "9": [
+     0.0,
+     0.955
+    ]
+   }
+  },
+  {
+   "prompt": "twohop-0155",
+   "mean_over": [
+    193,
+    256
+   ],
+   "predicted_at": "mean193-256",
+   "positions": {
+    "10": {
+     "modulus": [
+      0.98,
+      1.1
+     ],
+     "angle": [
+      1.9,
+      2.6
+     ]
+    },
+    "9": [
+     0.0,
+     0.9
+    ]
+   }
+  },
+  {
+   "prompt": "prose-0048",
+   "at_steps": [
+    256
+   ],
+   "mean_over": [
+    193,
+    256
+   ],
+   "predicted_at": "mean193-256",
+   "positions": {
+    "26": {
+     "modulus": [
+      1.0,
+      1.5
+     ],
+     "angle": [
+      3.0,
+      3.1416
+     ]
+    },
+    "25": [
+     0.0,
+     0.97
+    ]
+   }
+  },
+  {
+   "prompt": "arith-0020",
+   "positions": {
+    "8": {
+     "modulus": [
+      0.98,
+      0.99
+     ],
+     "angle": [
+      0.0,
+      0.1
+     ]
+    },
+    "7": [
+     0.0,
+     0.9
+    ]
+   }
+  }
+ ],
+ "versions": {
+  "python": "3.12.12",
+  "torch": "2.11.0+cu128",
+  "transformers": "4.53.3"
+ },
+ "host": {
+  "platform": "Windows-11-10.0.26200-SP0",
+  "torch_threads": 12
+ },
+ "precision": "weights float32, forward float32, Jacobian products float32, Arnoldi float64"
+}
