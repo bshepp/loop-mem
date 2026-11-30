@@ -6,6 +6,10 @@ the answer and the intermediate values a probe will be checked against.
 
 Categories: multi-digit addition with carries; two-hop factual questions (city -> country -> capital or currency);
 in-context pointer chasing; prose continuation; code continuation; controls (one token repeated, shuffled words).
+
+Version 2 of the set adds longer prompts under their own category names (``prose_long``, ``code_long``,
+``control_repeat_long``, ``control_shuffle_long``): passages of a few hundred words and stretches of 40 to 60 lines
+of code, so that a capture reaches a few hundred thousand token positions with realistic context lengths.
 """
 
 import ast
@@ -208,6 +212,46 @@ def prose_prompts(n: int, texts: dict[str, str], seed: int, words: tuple[int, in
     return prompts[:n]
 
 
+def prose_passages(
+    n: int, texts: dict[str, str], seed: int, words: tuple[int, int] = (250, 350), exclude_openings: list[str] | tuple = ()
+) -> list[Prompt]:
+    """Passages of consecutive paragraphs from plain-text books, paragraphs separated by a blank line.
+
+    A passage starts at the start of a paragraph and is cut at a word count drawn from ``words``. Headings and
+    paragraphs with markup end a run, so no passage contains one. Passages from one book share no paragraph, and none
+    contains a paragraph that starts with one of ``exclude_openings`` (the short prose prompts of version 1).
+    """
+    rng = random.Random(seed)
+    prompts = []
+    per_source = -(-n // len(texts))
+    for source, text in texts.items():
+        paragraphs = [q for q in (" ".join(p.split()) for p in re.split(r"\n\s*\n", text)) if q]
+        usable = [not p.isupper() and "_" not in p and "*" not in p and not any(p.startswith(o) for o in exclude_openings) for p in paragraphs]
+        margin = len(paragraphs) // 10  # skip front matter and the licence at the end
+        starts = [i for i in range(margin, len(paragraphs) - margin) if usable[i] and paragraphs[i][0].isupper()]
+        used: set[int] = set()
+        taken = 0
+        for start in rng.sample(starts, len(starts)):
+            target = rng.randint(*words)
+            pieces, count, i = [], 0, start
+            while count < target and i < len(paragraphs) - margin and usable[i] and i not in used:
+                pieces.append(paragraphs[i])
+                count += len(paragraphs[i].split())
+                i += 1
+            if count < target:
+                continue
+            last = pieces[-1].split()
+            pieces[-1] = " ".join(last[: len(last) - (count - target)])
+            used.update(range(start, i))
+            prompts.append(
+                Prompt(f"proselong-{len(prompts):04d}", "prose_long", "\n\n".join(pieces), None, {"source": source, "paragraphs": len(pieces)})
+            )
+            taken += 1
+            if taken == per_source:
+                break
+    return prompts[:n]
+
+
 # --- code ---------------------------------------------------------------------------------------------------------
 
 _CODE_MODULES = [
@@ -218,19 +262,23 @@ _CODE_MODULES = [
 ]  # fmt: skip
 
 
+def _library_source(name: str) -> str:
+    """Source text of a standard-library module, read from the library directory, not from the import system: some of
+    these modules are frozen into the interpreter and report no file of their own."""
+    stdlib = Path(sysconfig.get_paths()["stdlib"])
+    path = stdlib / (name.replace(".", "/") + ".py")
+    if not path.exists():  # a package
+        path = stdlib / name.replace(".", "/") / "__init__.py"
+    return path.read_text(encoding="utf-8")
+
+
 def code_prompts(n: int, seed: int, lines: tuple[int, int] = (4, 10)) -> list[Prompt]:
     """Openings of functions from the Python standard library of the running interpreter: the signature and the first
     few lines, cut mid-function. The interpreter version is part of the provenance of the built file."""
     rng = random.Random(seed)
     candidates = []
-    stdlib = Path(sysconfig.get_paths()["stdlib"])
     for name in _CODE_MODULES:
-        # read from the library directory, not from the import system: some of these modules are frozen into the
-        # interpreter and report no file of their own
-        path = stdlib / (name.replace(".", "/") + ".py")
-        if not path.exists():  # a package
-            path = stdlib / name.replace(".", "/") / "__init__.py"
-        source = path.read_text(encoding="utf-8")
+        source = _library_source(name)
         source_lines = source.splitlines()
         for node in ast.parse(source).body:
             if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)) and node.end_lineno - node.lineno >= lines[1] + 2:
@@ -248,6 +296,54 @@ def code_prompts(n: int, seed: int, lines: tuple[int, int] = (4, 10)) -> list[Pr
     return prompts
 
 
+# modules read only for the long passages of version 2 (none is a source of the short code prompts)
+_CODE_MODULES_LONG = [
+    "ast", "dataclasses", "enum", "contextlib", "threading", "subprocess", "pathlib", "socket", "tarfile", "gzip",
+    "configparser", "urllib.parse", "urllib.request", "smtplib", "ftplib", "optparse", "pickle", "plistlib", "pstats",
+    "sched", "selectors", "socketserver", "timeit", "trace", "typing", "weakref", "codecs", "cmd", "dis", "doctest",
+    "filecmp", "fileinput", "getopt", "gettext", "mimetypes", "ntpath", "os", "pkgutil", "platform", "pyclbr", "quopri",
+    "runpy", "site", "sysconfig", "bdb", "abc", "bz2", "lzma", "netrc", "pickletools", "py_compile", "zipimport",
+    "xml.etree.ElementTree", "http.client", "http.cookies", "email.utils", "email.header", "logging.handlers",
+    "concurrent.futures._base", "asyncio.tasks", "asyncio.queues", "unittest.util", "unittest.mock", "wsgiref.util",
+    "importlib.util",
+]  # fmt: skip
+
+
+def code_passages(n: int, seed: int, lines: tuple[int, int] = (40, 60), exclude: set | frozenset = frozenset()) -> list[Prompt]:
+    """Stretches of standard-library source: from a top-level function or class on through whatever follows it, cut
+    after a number of lines drawn from ``lines`` (blank lines at the cut dropped).
+
+    Passages from one module do not overlap, and none touches a function named in ``exclude`` (``(module, function)``
+    pairs: the functions the short code prompts of version 1 open).
+    """
+    rng = random.Random(seed)
+    sources, candidates, blocked = {}, [], {}
+    for name in _CODE_MODULES + _CODE_MODULES_LONG:
+        source = _library_source(name)
+        sources[name] = source.splitlines()
+        for node in ast.parse(source).body:
+            if not isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
+                continue
+            first = min([d.lineno for d in node.decorator_list] + [node.lineno])
+            candidates.append((name, first))
+            if (name, node.name) in exclude:
+                blocked.setdefault(name, []).append((first, node.end_lineno))
+    prompts: list[Prompt] = []
+    used: dict[str, list] = {}
+    for module, first in rng.sample(candidates, len(candidates)):
+        body = sources[module][first - 1 : first - 1 + rng.randint(*lines)]
+        while body and not body[-1].strip():
+            body.pop()
+        last = first + len(body) - 1
+        if len(body) < lines[0] or any(a <= last and first <= b for a, b in used.get(module, []) + blocked.get(module, [])):
+            continue
+        used.setdefault(module, []).append((first, last))
+        prompts.append(Prompt(f"codelong-{len(prompts):04d}", "code_long", "\n".join(body), None, {"module": module, "first_line": first, "last_line": last}))
+        if len(prompts) == n:
+            break
+    return prompts
+
+
 def python_version() -> str:
     return sys.version.split()[0]
 
@@ -257,25 +353,30 @@ def python_version() -> str:
 _REPEAT_WORDS = ["the", "a", "of", "and", "cat", "one", "yes", "blue", "7", "x", "la", "ha", "go", "no", "dog", "red", "and so", "42", "ok", "A"]
 
 
-def repeat_prompts(n: int, seed: int) -> list[Prompt]:
-    """One word repeated 8 to 48 times, separated by spaces."""
+def repeat_prompts(
+    n: int, seed: int, counts: tuple[int, int] = (8, 48), prefix: str = "repeat", category: str = "control_repeat"
+) -> list[Prompt]:
+    """One word repeated a number of times drawn from ``counts`` (8 to 48 unless given), separated by spaces."""
     rng = random.Random(seed)
     words = [w for w in _REPEAT_WORDS if " " not in w]
     prompts = []
     for index in range(n):
-        word, count = words[index % len(words)], rng.randint(8, 48)
-        prompts.append(Prompt(f"repeat-{index:04d}", "control_repeat", " ".join([word] * count), None, {"word": word, "count": count}))
+        word, count = words[index % len(words)], rng.randint(*counts)
+        prompts.append(Prompt(f"{prefix}-{index:04d}", category, " ".join([word] * count), None, {"word": word, "count": count}))
     return prompts
 
 
-def shuffled_prompts(texts: list[str], ids: list[str], seed: int) -> list[Prompt]:
-    """The words of each text in random order: the same content with the structure removed."""
+def shuffled_prompts(
+    texts: list[str], ids: list[str], seed: int, prefix: str = "shuffle", category: str = "control_shuffle"
+) -> list[Prompt]:
+    """The words of each text in random order, separated by single spaces: the same content with the structure
+    (and any paragraph breaks) removed."""
     rng = random.Random(seed)
     prompts = []
     for index, (text, source_id) in enumerate(zip(texts, ids)):
-        words = text.split(" ")
+        words = text.split()
         shuffled = words[:]
         while shuffled == words:
             rng.shuffle(shuffled)
-        prompts.append(Prompt(f"shuffle-{index:04d}", "control_shuffle", " ".join(shuffled), None, {"shuffle_of": source_id}))
+        prompts.append(Prompt(f"{prefix}-{index:04d}", category, " ".join(shuffled), None, {"shuffle_of": source_id}))
     return prompts
