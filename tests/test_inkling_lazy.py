@@ -143,3 +143,23 @@ def test_expertless_copy_drops_expert_and_vision_tensors_and_keeps_the_rest(pack
     assert "model.llm.layers.0.mlp.gate.weight" in kept  # the router is not an expert weight
     assert stats["kept"] == len(kept) and stats["dropped"] == len(dropped)
     assert (tmp_path / "config.json").exists()
+
+
+def test_jacobian_products_go_through_the_lazy_expert_loop_and_match_the_stock_model(packed_dir, lazy_model, ids):
+    from loopmem.hooks import inkling_loop
+
+    stock = Inkling2LoopForCausalLM.from_pretrained(packed_dir, dtype=torch.float32).eval().requires_grad_(False)
+    short = ids[:, :6]
+    with torch.no_grad():
+        lazy_loop, stock_loop = inkling_loop.bind(lazy_model, short), inkling_loop.bind(stock, short)
+        state = lazy_loop.run(2)[0]
+    tangent = torch.randn(state.shape, generator=torch.Generator().manual_seed(0))
+    with inkling_loop.reference_experts(lazy_model):  # nothing to switch on this loader; must not fail
+        _, forward = torch.func.jvp(lazy_loop.step, (state,), (tangent,))
+        (reverse,) = torch.func.vjp(lazy_loop.step, state)[1](tangent)
+    with inkling_loop.reference_experts(stock):
+        _, forward_stock = torch.func.jvp(stock_loop.step, (state,), (tangent,))
+        (reverse_stock,) = torch.func.vjp(stock_loop.step, state)[1](tangent)
+    assert forward_stock.abs().max() > 1e-3 and reverse_stock.abs().max() > 1e-3
+    torch.testing.assert_close(forward, forward_stock, rtol=0, atol=1e-4 * float(forward_stock.abs().max()))
+    torch.testing.assert_close(reverse, reverse_stock, rtol=0, atol=1e-4 * float(reverse_stock.abs().max()))

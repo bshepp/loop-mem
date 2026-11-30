@@ -16,6 +16,8 @@ the first state is the output of pass 1, which reads no message.
 Text only, no key-value cache (every call sees the whole prompt), no padding mask.
 """
 
+from contextlib import contextmanager
+
 import torch
 
 from loopmem.loop import PassLoop
@@ -101,6 +103,26 @@ class InklingLoop(PassLoop):
         final = self.text.final_input(blocks, hidden)[0]
         final = self.text.norm(final).to(self.prelude_output.dtype)
         return self.model.logit_softcap(self.model.lm_head(final).float())
+
+
+@contextmanager
+def reference_experts(model):
+    """Run the stock model's expert layers through the library's reference loop for the duration.
+
+    By default the library evaluates the routed experts with a grouped matrix-product kernel, which has no
+    forward-mode derivative; the reference loop (``experts_implementation="eager"``) is plain linear algebra and
+    gives the same values to rounding. Needed around every Jacobian-vector product on a stock model. A model from
+    the low-memory loader has its own expert loop and is left as it is.
+    """
+    configs = {id(m.config): m.config for m in model.modules() if hasattr(m, "_is_expert_parallel") and hasattr(m, "config")}
+    before = {key: config._experts_implementation for key, config in configs.items()}
+    for config in configs.values():
+        config._experts_implementation = "eager"
+    try:
+        yield
+    finally:
+        for key, config in configs.items():
+            config._experts_implementation = before[key]
 
 
 def bind(model, input_ids: torch.Tensor) -> InklingLoop:

@@ -1,0 +1,112 @@
+"""Jacobian-vector products of Inkling's pass map on a tiny random model.
+
+The spectra built on these products are tested on a small exact loop (``test_pass_spectra.py``); here the products
+themselves are checked on the real architecture. The library runs in float32 only (its routers and its expert
+kernels refuse float64), so finite differences use a large step and the comparisons carry float32 tolerances.
+"""
+
+import numpy as np
+import pytest
+import torch
+
+pytest.importorskip("transformers.models.inkling2_loop", reason="needs the Inkling environment (transformers >= 5.24)")
+
+from transformers.models.inkling2_loop.configuration_inkling2_loop import Inkling2LoopTextConfig  # noqa: E402
+from transformers.models.inkling2_loop.modeling_inkling2_loop import Inkling2LoopForCausalLM  # noqa: E402
+
+from loopmem.hooks import inkling_loop  # noqa: E402
+from loopmem.jacobian import passes  # noqa: E402
+from loopmem.jacobian.dense import dense_jacobian, spectrum  # noqa: E402
+from loopmem.jacobian.operator import jacobian_operator  # noqa: E402
+
+HIDDEN, POSITIONS = 64, 6
+
+
+@pytest.fixture(scope="module")
+def run():
+    config = Inkling2LoopTextConfig(
+        vocab_size=128, unpadded_vocab_size=120, hidden_size=HIDDEN, num_hidden_layers=8,
+        num_attention_heads=4, num_key_value_heads=2, head_dim=16,
+        swa_num_attention_heads=4, swa_num_key_value_heads=2, swa_head_dim=16,
+        sliding_window_size=8, d_rel=4, rel_extent=16, max_position_embeddings=64,
+        layer_types=["hybrid_sliding", "hybrid"] * 4, n_layers_per_attn_res_block=2,
+        moe_intermediate_size=32, n_routed_experts=4, num_experts_per_tok=2,
+        loop_layer_index_start=2, loop_layer_index_end=6, loop_num_passes=3, loop_gate_rank=8,
+        eos_token_id=1,
+    )  # fmt: skip
+    torch.manual_seed(0)
+    model = Inkling2LoopForCausalLM(config).eval().requires_grad_(False)
+    with torch.no_grad():
+        for name, param in model.named_parameters():
+            if "message" in name:
+                param.normal_(std=0.3)
+        loop = inkling_loop.bind(model, torch.tensor([[5, 9, 2, 7, 1, 3]]))
+        states = loop.run(3)
+    assert states.dtype == torch.float32
+    with inkling_loop.reference_experts(model):  # the default expert kernel has no forward-mode derivative
+        yield loop, states
+
+
+def test_the_reference_expert_loop_gives_the_same_pass_and_is_switched_back(run):
+    loop, states = run
+    implementation = loop.model.config._experts_implementation
+    assert implementation == "eager"
+    with torch.no_grad():
+        inside = loop.step(states[0])
+    torch.testing.assert_close(inside, states[1], rtol=0, atol=1e-6)  # states[1] was computed with the default kernel
+    loop.model.config._experts_implementation = "grouped_mm"
+    with inkling_loop.reference_experts(loop.model):
+        assert loop.model.config._experts_implementation == "eager"
+    assert loop.model.config._experts_implementation == "grouped_mm"
+    with pytest.raises(NotImplementedError):
+        torch.func.jvp(loop.step, (states[0],), (torch.ones_like(states[0]),))  # why the switch is needed
+    loop.model.config._experts_implementation = implementation
+
+
+def test_the_jacobian_vector_product_of_a_pass_matches_finite_differences(run):
+    loop, states = run
+    op = jacobian_operator(loop.step, states[0])
+    assert op.shape == (POSITIONS * 2 * HIDDEN, POSITIONS * 2 * HIDDEN)
+    v = np.random.default_rng(0).standard_normal(op.shape[1])
+    step = 1e-2 * float(states[0].norm()) / np.linalg.norm(v)
+    direction = torch.from_numpy(v).reshape(states[0].shape).float()
+    with torch.no_grad():
+        difference = (loop.step(states[0] + step * direction) - loop.step(states[0] - step * direction)) / (2 * step)
+    product = op.matvec(v)
+    np.testing.assert_allclose(product, difference.reshape(-1).numpy(), rtol=0, atol=2e-2 * np.abs(product).max())
+    u = np.random.default_rng(1).standard_normal(op.shape[0])
+    assert u @ product == pytest.approx(op.rmatvec(u) @ v, rel=1e-3)  # the reverse-mode product is the transpose
+
+
+def test_the_radial_direction_of_each_block_is_almost_unread(run):
+    # the next pass reads each block sum RMS-normalised; only the small constant in the normalisation lets the scale through
+    loop, states = run
+    op = jacobian_operator(loop.step, states[0])
+    radial = states[0].clone()
+    radial[..., HIDDEN:] = 0  # block 2 of every position, scaled together
+    random = torch.randn(states[0].shape, generator=torch.Generator().manual_seed(0))
+    random = random * radial.norm() / random.norm()
+    assert np.linalg.norm(op.matvec(radial.reshape(-1).numpy())) < 0.02 * np.linalg.norm(op.matvec(random.reshape(-1).numpy()))
+
+
+def test_the_chain_through_one_position_is_the_product_of_the_one_position_maps(run):
+    loop, states = run
+    position = 2
+    chain = passes.position_chain(loop, states, position)
+    point = states[0, 0, position].clone()
+    with torch.no_grad():
+        torch.testing.assert_close(chain(point), states[2, 0, position], rtol=0, atol=1e-6)  # unperturbed: the run itself
+    first = dense_jacobian(loop.position_map(states[0], position), point)
+    second = dense_jacobian(loop.position_map(states[1], position), states[1, 0, position].clone())
+    product = second @ first
+    torch.testing.assert_close(dense_jacobian(chain, point), product, rtol=0, atol=1e-4 * float(product.abs().max()))
+
+
+def test_arnoldi_on_one_position_agrees_with_the_dense_spectrum(run):
+    loop, states = run
+    position = 2
+    f, point = loop.position_map(states[0], position), states[0, 0, position].clone()
+    found = passes.arnoldi(jacobian_operator(f, point), k=4, ncv=30, tol=1e-4, maxiter=20, seed=0)
+    assert found["converged"] and found["dim"] == 2 * HIDDEN and found["n_returned"] == 4
+    moduli = np.abs(np.array(found["real"]) + 1j * np.array(found["imag"]))
+    np.testing.assert_allclose(moduli, np.abs(spectrum(dense_jacobian(f, point)))[:4], rtol=2e-3)
