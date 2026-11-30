@@ -126,7 +126,8 @@ def main(config_path: str) -> None:
         "by_set": by_set,
         "sources": sources,
     }
-    (out_dir / "thresholds_fit.json").write_text(json.dumps(report, indent=1), encoding="utf-8")
+    (out_dir / "thresholds_fit.json").write_text(json.dumps(report, indent=1), encoding="utf-8", newline="
+")
     log(f"chosen: {report['thresholds']}")
     log(f"fit score {result['fit_score']:.4f}, held-out score {result['held_out_score']:.4f}, {result['n_tied']} of {result['n_grid']} tied")
 

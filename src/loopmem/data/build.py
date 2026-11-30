@@ -83,7 +83,8 @@ def main(out_dir: str = "data") -> None:
         "code_source": f"CPython {P.python_version()} standard library",
         "git_commit": git_commit(),
     }
-    (out / f"prompts_{VERSION}.manifest.json").write_text(json.dumps(manifest, indent=1), encoding="utf-8")
+    (out / f"prompts_{VERSION}.manifest.json").write_text(json.dumps(manifest, indent=1), encoding="utf-8", newline="
+")
     log(f"{len(everything)} prompts -> {target}: {manifest['counts']}")
 
 

@@ -61,7 +61,8 @@ def main(config_path: str) -> None:
             "logit_std": float(logits.std()),
         }
         log(f"{prompt['id']}: top-1 {tokenizer.decode([int(top.indices[0])])!r} logit {float(top.values[0]):.4f} ({time.time() - t0:.0f}s)")
-        (out_dir / "reference_last_logits.json").write_text(json.dumps(summary, indent=1), encoding="utf-8")
+        (out_dir / "reference_last_logits.json").write_text(json.dumps(summary, indent=1), encoding="utf-8", newline="
+")
         np.savez_compressed(out_dir / "raw" / "reference_last_logits.npz", **raw)
     log("done")
 
