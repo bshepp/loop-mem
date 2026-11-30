@@ -142,3 +142,31 @@ def run_recorded(
         for handle in handles:
             handle.remove()
     return torch.stack(states), records
+
+
+@torch.no_grad()
+def continue_from(loop: InklingLoop, state: torch.Tensor, k: int, n_passes: int, message_edit=None) -> torch.Tensor:
+    """The state of pass ``n_passes`` when the run goes on from ``state``, taken as the state of pass k.
+
+    ``message_edit`` (``(messages, core_layer) -> messages``) is applied to the messages pass k+1 reads; later passes
+    read their messages unedited. Nothing is recorded.
+    """
+    current = {"edit": message_edit, "inside": False}
+
+    def hook(module, args, output):
+        if current["edit"] is None or current["inside"]:
+            return None
+        current["inside"] = True
+        try:
+            return current["edit"](output, args[2])
+        finally:
+            current["inside"] = False
+
+    handle = loop.text.message_input.register_forward_hook(hook)
+    try:
+        for _ in range(k + 1, n_passes + 1):
+            state = loop.step(state)
+            current["edit"] = None
+    finally:
+        handle.remove()
+    return state

@@ -1,0 +1,360 @@
+"""Phase 3, forward-only steps on Inkling (NOTES/plan_revision_proposal.md, Phase 3 steps 1-4 and 5 in part).
+
+    UV_PROJECT_ENVIRONMENT=.venv-inkling uv run python -m loopmem.runs.inkling_phase3 configs/<run>.yaml
+
+For every prompt: the states ``S_1..S_n`` of the cross-pass channel with the channel quantities (reader weights,
+gates, routing), the per-pass metrics of the restated section 5, the output of the model at every pass count
+(``readout(S_k)`` is exactly the model run with k passes) and, for some prompts, the message-necessity test.
+
+Message necessity: pass k+1 reads, instead of its own messages, (a) the mean message of each reader over a set of
+prompts, for all four readers and for each of query / key / value / mlp alone, (b) the messages another prompt
+produces at the same positions, (c) no message, which makes the pass a repeat of pass 1, so the output is exactly
+that of the model with n - k passes and costs nothing extra. Reported as KL from the clean output and top-1 agreement.
+
+Resumable: one ``.npz`` (per-position arrays, and full states at a seeded subsample of positions) and one ``.json``
+(summaries) per prompt; a prompt whose json exists is skipped. Anything at a pass count other than the shipped one is
+extrapolation for Inkling 2 Mini and is labelled so in the record.
+"""
+
+import json
+import platform
+import sys
+import time
+from pathlib import Path
+
+import numpy as np
+import torch
+import yaml
+
+from loopmem.hooks import inkling_loop
+from loopmem.hooks.inkling import rms_normalise
+from loopmem.hooks.inkling_capture import READERS, continue_from, run_recorded
+from loopmem.metrics.trajectory import kl_consecutive
+from loopmem.runs.common import file_sha256, git_commit, log
+
+VARIANTS = ("mean_all",) + tuple(f"mean_{r}" for r in READERS) + ("other_prompt",)
+
+
+def generator(seed: int) -> torch.Generator:
+    return torch.Generator().manual_seed(seed)
+
+
+def pass_metrics(states: torch.Tensor, hidden: int) -> dict:
+    """Step sizes between consecutive states, per position. ``states`` is ``[passes, positions, 2 * hidden]``.
+
+    For the whole state and for each block sum: relative step and angular step ``1 - cos`` (rows: passes 2..n), the
+    norm of every state, and the cosine between consecutive updates (rows: passes 3..n).
+    """
+    parts = {"state": states, "b2": states[..., :hidden], "b3": states[..., hidden:]}
+    out = {}
+    for name, x in parts.items():
+        x = x.double()
+        norms = torch.linalg.vector_norm(x, dim=-1)
+        delta = x[1:] - x[:-1]
+        out[f"{name}_norm"] = norms
+        out[f"{name}_relative_step"] = torch.linalg.vector_norm(delta, dim=-1) / norms[:-1]
+        out[f"{name}_angular_step"] = 1 - (x[1:] * x[:-1]).sum(-1) / (norms[1:] * norms[:-1])
+        if delta.shape[0] > 1:
+            sizes = torch.linalg.vector_norm(delta, dim=-1)
+            out[f"{name}_update_cosine"] = (delta[1:] * delta[:-1]).sum(-1) / (sizes[1:] * sizes[:-1]).clamp_min(1e-300)
+    return {k: v.numpy() for k, v in out.items()}
+
+
+def decode_metrics(log_probs: list[torch.Tensor], input_ids: torch.Tensor, answer_id: int | None) -> dict:
+    """What the model outputs at each pass count. ``log_probs[k-1]`` is ``[positions, vocabulary]`` for k passes."""
+    stacked = torch.stack(log_probs)  # [passes, positions, vocabulary]
+    out = {
+        "kl_from_previous_pass_count": kl_consecutive(stacked).numpy(),  # [passes - 1, positions]
+        "kl_to_last_pass_count": (stacked[-1].exp() * (stacked[-1] - stacked[:-1])).sum(-1).numpy(),  # KL(last || k)
+        "top1": stacked.argmax(-1).numpy(),
+        "entropy": -(stacked.exp() * stacked).sum(-1).numpy(),
+        "next_token_nll": -stacked[:, :-1].gather(-1, input_ids[1:][None, :, None].expand(stacked.shape[0], -1, 1))[..., 0].numpy(),
+    }
+    if answer_id is not None:
+        out["answer_probability"] = stacked[:, -1, answer_id].exp().numpy()
+        out["answer_is_top1"] = (stacked[:, -1].argmax(-1) == answer_id).numpy()
+    return out
+
+
+def messages_from_state(loop, state: torch.Tensor) -> torch.Tensor:
+    """The messages every core layer's four readers take from a state: ``[core_layers, batch, positions, 4, hidden]``."""
+    b2, b3 = loop.split(state)
+    return torch.stack([loop.text.message_input(b2.unsqueeze(-2), b3, layer).float() for layer in range(len(loop.core))])
+
+
+def output_effect(clean: torch.Tensor, edited: torch.Tensor) -> dict:
+    """KL from the clean output to the edited one and top-1 agreement, per position (log-probabilities in)."""
+    return {
+        "kl": (clean.exp() * (clean - edited)).sum(-1).numpy(),
+        "top1_same": (clean.argmax(-1) == edited.argmax(-1)).numpy(),
+    }
+
+
+@torch.no_grad()
+def necessity(loop, states: torch.Tensor, log_probs: list[torch.Tensor], mean_messages: dict, donor_states: torch.Tensor | None) -> dict:
+    """The message-necessity test for every pass that reads a message. ``mean_messages[k]`` is
+    ``[core_layers, 4, hidden]``: the mean message read by pass k+1. Returns ``{variant: {k: effect}}`` with k the
+    pass whose state is replaced as a source; ``no_message`` needs no run."""
+    n = states.shape[0]
+    clean = log_probs[-1]
+    out: dict = {variant: {} for variant in VARIANTS + ("no_message",)}
+
+    def run_with(k: int, edit) -> torch.Tensor:
+        last = continue_from(loop, states[k - 1], k, n, edit)
+        return torch.log_softmax(loop.readout(last)[0].double(), dim=-1)
+
+    for k in range(1, n):
+        out["no_message"][k] = output_effect(clean, log_probs[n - k - 1])
+        mean = mean_messages.get(k)
+        if mean is not None:
+            mean = mean.to(states.dtype)
+
+            def replace(readers):
+                def edit(messages, layer):
+                    edited = messages.clone()
+                    for r in readers:
+                        edited[..., r, :] = mean[layer, r].to(messages.dtype)
+                    return edited
+
+                return edit
+
+            out["mean_all"][k] = output_effect(clean, run_with(k, replace(range(len(READERS)))))
+            for r, name in enumerate(READERS):
+                out[f"mean_{name}"][k] = output_effect(clean, run_with(k, replace([r])))
+        if donor_states is not None:
+            donor_messages = messages_from_state(loop, donor_states[k - 1].to(states.dtype))
+            out["other_prompt"][k] = output_effect(clean, run_with(k, lambda messages, layer: donor_messages[layer].to(messages.dtype)))
+    return {variant: by_k for variant, by_k in out.items() if by_k}
+
+
+def fit_donor(donor: torch.Tensor, positions: int) -> torch.Tensor:
+    """Another prompt's states laid over ``positions`` positions: cut if longer, repeated cyclically if shorter."""
+    index = torch.arange(positions) % donor.shape[2]
+    return donor[:, :, index]
+
+
+def sample_positions(prompt_id: str, n_positions: int, rate: float, seed: int) -> np.ndarray:
+    """Positions of this prompt whose full states are kept: an independent draw per position at ``rate``, fixed by
+    the prompt id and the seed (not by the order prompts are run in)."""
+    rng = np.random.default_rng([seed, *prompt_id.encode("utf-8")])
+    return np.nonzero(rng.random(n_positions) < rate)[0]
+
+
+@torch.no_grad()
+def analyse_prompt(model, prompt: dict, cfg: dict, mean_messages: dict | None, donor_states: torch.Tensor | None, answer_id: int | None) -> tuple:
+    """Everything recorded for one prompt. Returns ``(record, arrays, states)``: json summaries, per-position numpy
+    arrays, and the states ``[passes, 1, positions, 2 * hidden]`` (kept by the caller only as a donor)."""
+    c = cfg["capture"]
+    ids = torch.tensor(prompt["input_ids"])[None]
+    t0 = time.time()
+    loop = inkling_loop.bind(model, ids)
+    states, passes = run_recorded(loop, c["passes"], coordinates=c["coordinates"])
+    seconds_passes = time.time() - t0
+    t0 = time.time()
+    logits = [loop.readout(state)[0] for state in states]
+    log_probs = [torch.log_softmax(x.double(), dim=-1) for x in logits]
+    hidden = loop.hidden
+    positions = ids.shape[1]
+
+    arrays = {f"metric/{k}": v for k, v in pass_metrics(states[:, 0], hidden).items()}
+    arrays.update({f"decode/{k}": v for k, v in decode_metrics(log_probs, ids[0], answer_id).items()})
+    arrays["experts"] = torch.stack([p["experts"][:, 0] for p in passes]).numpy().astype(np.int16)  # [passes, layers, positions, k]
+    for key in ("beta3", "keep", "gain", "message_share", "keep_at", "gain_at"):
+        if key in passes[-1]:
+            arrays[f"channel/{key}"] = torch.stack([p[key][:, :, 0] for p in passes[1:]]).numpy().astype(np.float32)
+    # the tracked coordinates of the RMS-normalised block sums, and of the prelude output
+    b2, b3 = loop.split(states[:, 0])
+    arrays["coordinate/b2"] = rms_normalise(b2.float())[..., c["coordinates"]].numpy()
+    arrays["coordinate/b3"] = rms_normalise(b3.float())[..., c["coordinates"]].numpy()
+    arrays["coordinate/b1"] = rms_normalise(loop.prelude_output[0].float())[..., c["coordinates"]].numpy()
+    kept = sample_positions(prompt["id"], positions, c["state_sample_rate"], c["seed"])
+    arrays["sample/positions"] = kept.astype(np.int32)
+    arrays["sample/states"] = states[:, 0, kept].float().numpy()
+    arrays["sample/b1"] = loop.prelude_output[0, kept].float().numpy()
+
+    # routing: share of a pass's experts that the previous pass also chose at the same layer and position
+    experts = arrays["experts"]
+    shared = (experts[1:, :, :, :, None] == experts[:-1, :, :, None, :]).any(-1).mean(-1)  # [passes - 1, layers, positions]
+    arrays["routing/shared_with_previous_pass"] = shared.astype(np.float32)
+
+    record = {
+        "id": prompt["id"],
+        "category": prompt["category"],
+        "n_tokens": positions,
+        "passes": c["passes"],
+        "seconds": {"passes": round(seconds_passes, 2), "decode": round(time.time() - t0, 2)},
+        "last_position_top1_by_pass_count": [int(x) for x in arrays["decode/top1"][:, -1]],
+        "mean_over_positions": {
+            key: np.asarray(arrays[key], dtype=float)[..., 1:].mean(-1).tolist() if arrays[key].shape[-1] == positions else None
+            for key in ("metric/state_relative_step", "metric/state_angular_step", "decode/kl_from_previous_pass_count", "routing/shared_with_previous_pass")
+        },
+        "reader_weight_on_block3": arrays["channel/beta3"].mean(-1).tolist() if "channel/beta3" in arrays else None,
+        "message_share": arrays["channel/message_share"].mean(-1).tolist() if "channel/message_share" in arrays else None,
+    }
+    if "decode/answer_probability" in arrays:
+        record["answer_probability_by_pass_count"] = arrays["decode/answer_probability"].tolist()
+        record["answer_is_top1_by_pass_count"] = arrays["decode/answer_is_top1"].tolist()
+    if cfg.get("verify"):
+        t0 = time.time()
+        configured = model.config.loop_num_passes
+        model.config.loop_num_passes = c["passes"]
+        try:
+            reference = model(input_ids=ids, use_cache=False).logits[0]
+        finally:
+            model.config.loop_num_passes = configured
+        record["library_forward_max_abs_logit_difference"] = float((reference.float() - logits[-1].float()).abs().max())
+        record["seconds"]["library_forward"] = round(time.time() - t0, 2)
+    if mean_messages is not None or donor_states is not None:
+        t0 = time.time()
+        donor = None if donor_states is None else fit_donor(donor_states, positions)
+        result = necessity(loop, states, log_probs, mean_messages or {}, donor)
+        for variant, by_k in result.items():
+            for k, effect in by_k.items():
+                arrays[f"necessity/{variant}/read_by_pass{k + 1}/kl"] = effect["kl"]
+                arrays[f"necessity/{variant}/read_by_pass{k + 1}/top1_same"] = effect["top1_same"]
+        record["necessity"] = {
+            variant: {
+                f"read_by_pass{k + 1}": {"kl_mean": float(e["kl"][1:].mean()), "kl_last_position": float(e["kl"][-1]), "top1_same": float(e["top1_same"][1:].mean())}
+                for k, e in by_k.items()
+            }
+            for variant, by_k in result.items()
+        }
+        record["seconds"]["necessity"] = round(time.time() - t0, 2)
+    return record, arrays, states
+
+
+@torch.no_grad()
+def mean_messages_over(model, prompts: list[dict], passes: int) -> dict:
+    """Mean message per reader over all positions (first position left out) of the given prompts:
+    ``{k: [core_layers, 4, hidden]}`` for the messages read by pass k+1."""
+    sums: dict = {}
+    count = 0
+    for prompt in prompts:
+        loop = inkling_loop.bind(model, torch.tensor(prompt["input_ids"])[None])
+        states = loop.run(passes)
+        for k in range(1, passes):
+            messages = messages_from_state(loop, states[k - 1])[:, 0, 1:]  # [layers, positions - 1, 4, hidden]
+            sums[k] = sums.get(k, 0) + messages.double().sum(1)
+        count += len(prompt["input_ids"]) - 1
+    return {k: (v / count).float() for k, v in sums.items()}
+
+
+def to_jsonable(x):
+    if isinstance(x, dict):
+        return {str(k): to_jsonable(v) for k, v in x.items()}
+    if isinstance(x, (list, tuple)):
+        return [to_jsonable(v) for v in x]
+    if isinstance(x, np.ndarray):
+        return to_jsonable(x.tolist())
+    if isinstance(x, (np.floating, float)):
+        value = float(x)
+        return None if value != value or value in (float("inf"), float("-inf")) else float(f"{value:.6g}")
+    if isinstance(x, np.integer):
+        return int(x)
+    if isinstance(x, np.bool_):
+        return bool(x)
+    return x
+
+
+def select_prompts(cfg: dict, tokenizer) -> list[dict]:
+    """Up to ``per_category`` prompts per category within the token limit, in rounds of one per category."""
+    import random
+
+    c = cfg["prompts"]
+    by_category: dict[str, list] = {}
+    for line in Path(c["file"]).read_text(encoding="utf-8").splitlines():
+        row = json.loads(line)
+        row["input_ids"] = tokenizer.encode(row["text"], add_special_tokens=True)
+        if len(row["input_ids"]) <= c["max_tokens"]:
+            by_category.setdefault(row["category"], []).append(row)
+    rng = random.Random(c["seed"])
+    chosen = {k: rng.sample(v, min(c["per_category"], len(v))) for k, v in by_category.items()}
+    return [v[i] for i in range(c["per_category"]) for v in chosen.values() if i < len(v)]
+
+
+def load_model(cfg: dict):
+    """The model by the loader the config names: ``lazy`` (expert weights decoded on demand; for machines that
+    cannot hold the stock model) or ``stock``. Returns ``(model, tokenizer, description)``."""
+    import transformers
+    from transformers import AutoTokenizer
+
+    from loopmem.hooks import inkling
+
+    transformers.logging.set_verbosity_error()
+    m = cfg["model"]
+    dtype = getattr(torch, m["dtype"])
+    snapshot = inkling.snapshot_dir(m["repo"], m["revision"])
+    if m["loader"] == "lazy":
+        slim = Path(m["slim_dir"])
+        if not (slim / "model.safetensors").exists():
+            inkling.write_expertless_copy(snapshot, slim)
+        model = inkling.load_lazy(slim, inkling.checkpoint_file(snapshot), dtype=dtype, device=m["device"])
+        return model, AutoTokenizer.from_pretrained(str(slim)), "expert weights decoded on demand to float32 from the native checkpoint"
+    from transformers import AutoModelForCausalLM
+
+    model = AutoModelForCausalLM.from_pretrained(str(snapshot), dtype=dtype).to(m["device"]).eval().requires_grad_(False)
+    return model, AutoTokenizer.from_pretrained(str(snapshot)), f"stock transformers, weights cast to {m['dtype']}"
+
+
+def main(config_path: str) -> None:
+    cfg = yaml.safe_load(Path(config_path).read_text(encoding="utf-8"))
+    commit = git_commit()
+    out_dir = Path(cfg["output_dir"])
+    (out_dir / "prompts").mkdir(parents=True, exist_ok=True)
+    (out_dir / "raw").mkdir(parents=True, exist_ok=True)
+    torch.set_num_threads(cfg.get("threads", torch.get_num_threads()))
+    model, tokenizer, loaded_as = load_model(cfg)
+    prompts = select_prompts(cfg, tokenizer)
+    c, shipped = cfg["capture"], cfg["model"]["shipped_passes"]
+    manifest = {
+        "run_id": cfg["run_id"],
+        "config": config_path,
+        "config_sha256": file_sha256(Path(config_path)),
+        "git_commit": commit,
+        "started": time.strftime("%Y-%m-%d %H:%M:%S"),
+        "model": cfg["model"],
+        "loaded_as": loaded_as,
+        "prompt_file_sha256": file_sha256(Path(cfg["prompts"]["file"])),
+        "prompts": [{"id": p["id"], "category": p["category"], "n_tokens": len(p["input_ids"])} for p in prompts],
+        "extrapolation": f"the checkpoint was trained at {shipped} passes; every quantity at another pass count is out of distribution",
+        "versions": {"python": sys.version.split()[0], "torch": torch.__version__, "transformers": __import__("transformers").__version__},
+        "host": {"platform": platform.platform(), "torch_threads": torch.get_num_threads()},
+    }
+    (out_dir / "manifest.json").write_text(json.dumps(manifest, indent=1), encoding="utf-8", newline="\n")
+    log(f"{len(prompts)} prompts, {sum(len(p['input_ids']) for p in prompts)} tokens, {c['passes']} passes")
+
+    n = cfg["necessity"]
+    means_file = out_dir / "raw" / "message_means.npz"
+    if means_file.exists():
+        loaded = np.load(means_file)
+        mean_messages = {int(k): torch.from_numpy(loaded[k]) for k in loaded.files}
+    else:
+        mean_messages = mean_messages_over(model, prompts[: n["mean_from_prompts"]], c["passes"])
+        np.savez(means_file, **{str(k): v.numpy() for k, v in mean_messages.items()})
+    log(f"mean messages from {min(n['mean_from_prompts'], len(prompts))} prompts")
+
+    tested: dict[str, int] = {}
+    for path in (out_dir / "prompts").glob("*.json"):
+        r = json.loads(path.read_text(encoding="utf-8"))
+        if "necessity" in r:
+            tested[r["category"]] = tested.get(r["category"], 0) + 1
+    donor = None
+    for index, prompt in enumerate(prompts):
+        target = out_dir / "prompts" / f"{prompt['id']}.json"
+        if target.exists():
+            continue
+        answer_id = tokenizer.encode(prompt["answer"], add_special_tokens=False)[0] if prompt.get("answer") else None
+        wants = tested.get(prompt["category"], 0) < n["prompts_per_category"]
+        record, arrays, states = analyse_prompt(model, prompt, cfg, mean_messages if wants else None, donor if wants else None, answer_id)
+        if wants:
+            tested[prompt["category"]] = tested.get(prompt["category"], 0) + 1
+        donor = states
+        np.savez_compressed(out_dir / "raw" / f"{prompt['id']}.npz", **arrays)
+        target.write_text(json.dumps(to_jsonable(record)), encoding="utf-8", newline="\n")
+        log(f"[{index + 1}/{len(prompts)}] {prompt['id']} ({record['n_tokens']} tokens): {sum(record['seconds'].values()):.0f}s")
+    log("done")
+
+
+if __name__ == "__main__":
+    sys.stdout.reconfigure(encoding="utf-8")
+    main(sys.argv[1])

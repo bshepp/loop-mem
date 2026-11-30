@@ -1,0 +1,122 @@
+"""Phase 3 forward-only runner pieces on a tiny randomly initialised model of Inkling's architecture."""
+
+import numpy as np
+import pytest
+import torch
+
+pytest.importorskip("transformers.models.inkling2_loop", reason="needs the Inkling environment (transformers >= 5.24)")
+
+from transformers.models.inkling2_loop.configuration_inkling2_loop import Inkling2LoopTextConfig  # noqa: E402
+from transformers.models.inkling2_loop.modeling_inkling2_loop import Inkling2LoopForCausalLM  # noqa: E402
+
+from loopmem.hooks import inkling_loop  # noqa: E402
+from loopmem.runs import inkling_phase3 as phase3  # noqa: E402
+
+HIDDEN, CORE_LAYERS, TOP_K = 64, 4, 2
+CFG = {"capture": {"passes": 3, "coordinates": [5, 17], "state_sample_rate": 0.5, "seed": 0}, "verify": True}
+A = {"id": "a", "category": "test", "input_ids": [5, 9, 2, 7, 1, 3, 11, 40]}
+B = {"id": "b", "category": "test", "input_ids": [8, 4, 6, 1, 2, 9, 30, 12, 44, 3]}
+
+
+@pytest.fixture(scope="module")
+def model():
+    config = Inkling2LoopTextConfig(
+        vocab_size=128, unpadded_vocab_size=120, hidden_size=HIDDEN, num_hidden_layers=8,
+        num_attention_heads=4, num_key_value_heads=2, head_dim=16,
+        swa_num_attention_heads=4, swa_num_key_value_heads=2, swa_head_dim=16,
+        sliding_window_size=8, d_rel=4, rel_extent=16, max_position_embeddings=64,
+        layer_types=["hybrid_sliding", "hybrid"] * 4, n_layers_per_attn_res_block=2,
+        moe_intermediate_size=32, n_routed_experts=4, num_experts_per_tok=TOP_K,
+        loop_layer_index_start=2, loop_layer_index_end=6, loop_num_passes=3, loop_gate_rank=8,
+        eos_token_id=1,
+    )  # fmt: skip
+    torch.manual_seed(0)
+    model = Inkling2LoopForCausalLM(config).eval().requires_grad_(False)
+    with torch.no_grad():
+        for name, param in model.named_parameters():
+            if "message" in name:
+                param.normal_(std=0.3)
+    return model
+
+
+def test_pass_metrics_on_states_with_known_steps():
+    first = torch.tensor([[3.0, 0.0, 0.0, 4.0]])  # one position, hidden 2: b2 = (3, 0), b3 = (0, 4)
+    states = torch.stack([first, 2 * first, 2 * first + torch.tensor([[0.0, 6.0, 0.0, 0.0]])])
+    m = phase3.pass_metrics(states, hidden=2)
+    np.testing.assert_allclose(m["state_relative_step"][:, 0], [1.0, 0.6])  # doubling; then a step of 6 on a norm of 10
+    np.testing.assert_allclose(m["state_angular_step"][0, 0], 0.0, atol=1e-12)  # doubling does not turn the state
+    np.testing.assert_allclose(m["b3_relative_step"][:, 0], [1.0, 0.0])
+    np.testing.assert_allclose(m["b2_angular_step"][1, 0], 1 - 6 / np.sqrt(72), atol=1e-12)
+    np.testing.assert_allclose(m["state_update_cosine"][0, 0], 0.0, atol=1e-12)  # the second step is at right angles
+    assert m["state_norm"].shape == (3, 1)
+
+
+def test_sampled_positions_depend_only_on_the_prompt_and_the_seed():
+    a = phase3.sample_positions("prose-0001", 200, 0.25, seed=0)
+    assert np.array_equal(a, phase3.sample_positions("prose-0001", 200, 0.25, seed=0))
+    assert not np.array_equal(a, phase3.sample_positions("prose-0002", 200, 0.25, seed=0))
+    assert 20 < len(a) < 80
+    assert len(phase3.sample_positions("x", 50, 0.0, seed=0)) == 0 and len(phase3.sample_positions("x", 50, 1.0, seed=0)) == 50
+
+
+def test_a_shorter_donor_is_repeated_and_a_longer_one_cut():
+    donor = torch.arange(3 * 1 * 4 * 2, dtype=torch.float32).reshape(3, 1, 4, 2)
+    longer = phase3.fit_donor(donor, 6)
+    assert longer.shape == (3, 1, 6, 2) and torch.equal(longer[:, :, 4], donor[:, :, 0]) and torch.equal(longer[:, :, :4], donor)
+    assert torch.equal(phase3.fit_donor(donor, 3), donor[:, :, :3])
+
+
+def test_mean_messages_are_the_mean_over_positions_of_what_the_readers_take(model):
+    means = phase3.mean_messages_over(model, [A, B], passes=3)
+    assert set(means) == {1, 2} and means[1].shape == (CORE_LAYERS, 4, HIDDEN)
+    with torch.no_grad():
+        total = 0
+        for prompt in (A, B):
+            loop = inkling_loop.bind(model, torch.tensor(prompt["input_ids"])[None])
+            total = total + phase3.messages_from_state(loop, loop.run(3)[1])[:, 0, 1:].sum(1)  # read by pass 3
+    torch.testing.assert_close(means[2], total / (len(A["input_ids"]) + len(B["input_ids"]) - 2), rtol=0, atol=1e-5)
+
+
+def test_analyse_prompt_records_states_channel_decode_and_necessity(model):
+    means = phase3.mean_messages_over(model, [A, B], passes=3)
+    _, _, donor = phase3.analyse_prompt(model, B, CFG, None, None, None)
+    record, arrays, states = phase3.analyse_prompt(model, A, CFG, means, donor, answer_id=11)
+    t = len(A["input_ids"])
+    assert states.shape == (3, 1, t, 2 * HIDDEN)
+    assert record["library_forward_max_abs_logit_difference"] < 1e-5  # the state of pass 3, read out, is the model
+    assert arrays["metric/state_relative_step"].shape == (2, t) and arrays["metric/b2_norm"].shape == (3, t)
+    assert arrays["decode/top1"].shape == (3, t) and arrays["decode/next_token_nll"].shape == (3, t - 1)
+    assert arrays["experts"].shape == (3, CORE_LAYERS, t, TOP_K)
+    assert arrays["channel/beta3"].shape == (2, CORE_LAYERS, 4, t) and arrays["channel/gain_at"].shape == (2, CORE_LAYERS, 4, t, 2)
+    assert arrays["coordinate/b3"].shape == (3, t, 2) and arrays["coordinate/b1"].shape == (t, 2)
+    assert arrays["routing/shared_with_previous_pass"].shape == (2, CORE_LAYERS, t)
+    kept = arrays["sample/positions"]
+    assert arrays["sample/states"].shape == (3, len(kept), 2 * HIDDEN) and arrays["sample/b1"].shape == (len(kept), HIDDEN)
+    np.testing.assert_array_equal(arrays["sample/states"], states[:, 0, kept].numpy())
+    assert len(record["answer_probability_by_pass_count"]) == 3
+
+    # no message for pass k+1 is a restart: the output is the model with 3 - k passes
+    np.testing.assert_allclose(arrays["necessity/no_message/read_by_pass2/kl"], arrays["decode/kl_to_last_pass_count"][1], atol=1e-12)
+    np.testing.assert_allclose(arrays["necessity/no_message/read_by_pass3/kl"], arrays["decode/kl_to_last_pass_count"][0], atol=1e-12)
+    for variant in ("mean_all", "mean_query", "mean_key", "mean_value", "mean_mlp", "other_prompt"):
+        for k in (2, 3):
+            kl = arrays[f"necessity/{variant}/read_by_pass{k}/kl"]
+            assert kl.shape == (t,) and (kl > -1e-9).all()
+    assert arrays["necessity/mean_all/read_by_pass3/kl"].max() > 1e-6  # the tiny model's channel carries something
+    assert set(record["necessity"]) == {"no_message", "mean_all", "mean_query", "mean_key", "mean_value", "mean_mlp", "other_prompt"}
+
+
+def test_a_prompt_given_its_own_messages_as_the_other_prompt_is_unchanged(model):
+    _, _, own = phase3.analyse_prompt(model, A, CFG, None, None, None)
+    record, arrays, _ = phase3.analyse_prompt(model, A, CFG, None, own, None)
+    for k in (2, 3):
+        np.testing.assert_allclose(arrays[f"necessity/other_prompt/read_by_pass{k}/kl"], 0.0, atol=1e-9)
+        assert arrays[f"necessity/other_prompt/read_by_pass{k}/top1_same"].all()
+    assert "mean_all" not in record["necessity"]  # no mean messages were given
+
+
+def test_records_can_be_written_as_json(model):
+    import json
+
+    record, _, _ = phase3.analyse_prompt(model, A, CFG, phase3.mean_messages_over(model, [A], passes=3), None, None)
+    json.dumps(phase3.to_jsonable(record))
