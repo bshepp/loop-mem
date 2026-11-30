@@ -1,0 +1,473 @@
+{
+ "id": "ptr-untied-untied-s0",
+ "checkpoint_sha256": "957dbc2f8bee6f04d2c10ac5efdcc0d36bd5af02d786a8a07cef20f460d69fab",
+ "sections": {
+  "content": {
+   "first_pass": 0,
+   "passes": [
+    0,
+    1,
+    2,
+    3,
+    4
+   ],
+   "variables": {
+    "node_after_0_hops": {
+     "prelude_output": {
+      "accuracy": 1.0,
+      "control_accuracy": 0.1755,
+      "selectivity": 0.8245,
+      "mlp": {
+       "accuracy": 1.0,
+       "control_accuracy": 0.0895,
+       "selectivity": 0.9105
+      }
+     },
+     "state": [
+      {
+       "accuracy": 1.0,
+       "control_accuracy": 0.1755,
+       "selectivity": 0.8245,
+       "mlp": {
+        "accuracy": 1.0,
+        "control_accuracy": 0.0895,
+        "selectivity": 0.9105
+       }
+      },
+      {
+       "accuracy": 1.0,
+       "control_accuracy": 0.1565,
+       "selectivity": 0.8435,
+       "mlp": {
+        "accuracy": 1.0,
+        "control_accuracy": 0.0985,
+        "selectivity": 0.9015
+       }
+      },
+      {
+       "accuracy": 1.0,
+       "control_accuracy": 0.166,
+       "selectivity": 0.834,
+       "mlp": {
+        "accuracy": 1.0,
+        "control_accuracy": 0.0995,
+        "selectivity": 0.9005
+       }
+      },
+      {
+       "accuracy": 0.9985,
+       "control_accuracy": 0.172,
+       "selectivity": 0.8265,
+       "mlp": {
+        "accuracy": 0.9995,
+        "control_accuracy": 0.105,
+        "selectivity": 0.8945
+       }
+      },
+      {
+       "accuracy": 0.936,
+       "control_accuracy": 0.1425,
+       "selectivity": 0.7935,
+       "mlp": {
+        "accuracy": 0.984,
+        "control_accuracy": 0.0925,
+        "selectivity": 0.8915
+       }
+      }
+     ]
+    },
+    "node_after_1_hops": {
+     "prelude_output": {
+      "accuracy": 0.105,
+      "control_accuracy": 0.0985,
+      "selectivity": 0.0065,
+      "mlp": {
+       "accuracy": 0.103,
+       "control_accuracy": 0.1075,
+       "selectivity": -0.0045
+      }
+     },
+     "state": [
+      {
+       "accuracy": 0.105,
+       "control_accuracy": 0.0985,
+       "selectivity": 0.0065,
+       "mlp": {
+        "accuracy": 0.103,
+        "control_accuracy": 0.1075,
+        "selectivity": -0.0045
+       }
+      },
+      {
+       "accuracy": 0.1515,
+       "control_accuracy": 0.1095,
+       "selectivity": 0.042,
+       "mlp": {
+        "accuracy": 0.382,
+        "control_accuracy": 0.101,
+        "selectivity": 0.281
+       }
+      },
+      {
+       "accuracy": 0.616,
+       "control_accuracy": 0.089,
+       "selectivity": 0.527,
+       "mlp": {
+        "accuracy": 0.727,
+        "control_accuracy": 0.1015,
+        "selectivity": 0.6255
+       }
+      },
+      {
+       "accuracy": 0.769,
+       "control_accuracy": 0.0945,
+       "selectivity": 0.6745,
+       "mlp": {
+        "accuracy": 0.875,
+        "control_accuracy": 0.084,
+        "selectivity": 0.791
+       }
+      },
+      {
+       "accuracy": 0.792,
+       "control_accuracy": 0.073,
+       "selectivity": 0.719,
+       "mlp": {
+        "accuracy": 0.996,
+        "control_accuracy": 0.079,
+        "selectivity": 0.917
+       }
+      }
+     ]
+    },
+    "node_after_2_hops": {
+     "prelude_output": {
+      "accuracy": 0.10603,
+      "control_accuracy": 0.0927767,
+      "selectivity": 0.0132538,
+      "mlp": {
+       "accuracy": 0.105368,
+       "control_accuracy": 0.108019,
+       "selectivity": -0.00265076
+      }
+     },
+     "state": [
+      {
+       "accuracy": 0.10603,
+       "control_accuracy": 0.0927767,
+       "selectivity": 0.0132538,
+       "mlp": {
+        "accuracy": 0.105368,
+        "control_accuracy": 0.108019,
+        "selectivity": -0.00265076
+       }
+      },
+      {
+       "accuracy": 0.122598,
+       "control_accuracy": 0.0861498,
+       "selectivity": 0.036448,
+       "mlp": {
+        "accuracy": 0.131213,
+        "control_accuracy": 0.0934394,
+        "selectivity": 0.0377734
+       }
+      },
+      {
+       "accuracy": 0.121935,
+       "control_accuracy": 0.0722333,
+       "selectivity": 0.0497018,
+       "mlp": {
+        "accuracy": 0.278993,
+        "control_accuracy": 0.0848244,
+        "selectivity": 0.194168
+       }
+      },
+      {
+       "accuracy": 0.636183,
+       "control_accuracy": 0.0854871,
+       "selectivity": 0.550696,
+       "mlp": {
+        "accuracy": 0.803844,
+        "control_accuracy": 0.0868125,
+        "selectivity": 0.717031
+       }
+      },
+      {
+       "accuracy": 0.76607,
+       "control_accuracy": 0.0722333,
+       "selectivity": 0.693837,
+       "mlp": {
+        "accuracy": 0.997349,
+        "control_accuracy": 0.0901259,
+        "selectivity": 0.907223
+       }
+      }
+     ]
+    },
+    "node_after_3_hops": {
+     "prelude_output": {
+      "accuracy": 0.118881,
+      "control_accuracy": 0.102897,
+      "selectivity": 0.015984,
+      "mlp": {
+       "accuracy": 0.111888,
+       "control_accuracy": 0.113886,
+       "selectivity": -0.001998
+      }
+     },
+     "state": [
+      {
+       "accuracy": 0.118881,
+       "control_accuracy": 0.102897,
+       "selectivity": 0.015984,
+       "mlp": {
+        "accuracy": 0.111888,
+        "control_accuracy": 0.113886,
+        "selectivity": -0.001998
+       }
+      },
+      {
+       "accuracy": 0.131868,
+       "control_accuracy": 0.116883,
+       "selectivity": 0.014985,
+       "mlp": {
+        "accuracy": 0.117882,
+        "control_accuracy": 0.106893,
+        "selectivity": 0.010989
+       }
+      },
+      {
+       "accuracy": 0.174825,
+       "control_accuracy": 0.0939061,
+       "selectivity": 0.0809191,
+       "mlp": {
+        "accuracy": 0.165834,
+        "control_accuracy": 0.0749251,
+        "selectivity": 0.0909091
+       }
+      },
+      {
+       "accuracy": 0.278721,
+       "control_accuracy": 0.0939061,
+       "selectivity": 0.184815,
+       "mlp": {
+        "accuracy": 0.490509,
+        "control_accuracy": 0.101898,
+        "selectivity": 0.388611
+       }
+      },
+      {
+       "accuracy": 0.769231,
+       "control_accuracy": 0.135864,
+       "selectivity": 0.633367,
+       "mlp": {
+        "accuracy": 0.997003,
+        "control_accuracy": 0.111888,
+        "selectivity": 0.885115
+       }
+      }
+     ]
+    },
+    "node_after_4_hops": {
+     "prelude_output": {
+      "accuracy": 0.0901804,
+      "control_accuracy": 0.0921844,
+      "selectivity": -0.00200401,
+      "mlp": {
+       "accuracy": 0.108216,
+       "control_accuracy": 0.0981964,
+       "selectivity": 0.01002
+      }
+     },
+     "state": [
+      {
+       "accuracy": 0.0901804,
+       "control_accuracy": 0.0921844,
+       "selectivity": -0.00200401,
+       "mlp": {
+        "accuracy": 0.108216,
+        "control_accuracy": 0.0981964,
+        "selectivity": 0.01002
+       }
+      },
+      {
+       "accuracy": 0.158317,
+       "control_accuracy": 0.114228,
+       "selectivity": 0.0440882,
+       "mlp": {
+        "accuracy": 0.126253,
+        "control_accuracy": 0.102204,
+        "selectivity": 0.0240481
+       }
+      },
+      {
+       "accuracy": 0.164329,
+       "control_accuracy": 0.112224,
+       "selectivity": 0.0521042,
+       "mlp": {
+        "accuracy": 0.134269,
+        "control_accuracy": 0.102204,
+        "selectivity": 0.0320641
+       }
+      },
+      {
+       "accuracy": 0.196393,
+       "control_accuracy": 0.108216,
+       "selectivity": 0.0881764,
+       "mlp": {
+        "accuracy": 0.188377,
+        "control_accuracy": 0.122244,
+        "selectivity": 0.0661323
+       }
+      },
+      {
+       "accuracy": 1.0,
+       "control_accuracy": 0.152305,
+       "selectivity": 0.847695,
+       "mlp": {
+        "accuracy": 1.0,
+        "control_accuracy": 0.0821643,
+        "selectivity": 0.917836
+       }
+      }
+     ]
+    },
+    "hop_count": {
+     "prelude_output": {
+      "accuracy": 1.0,
+      "control_accuracy": 0.447,
+      "selectivity": 0.553,
+      "mlp": {
+       "accuracy": 1.0,
+       "control_accuracy": 0.2825,
+       "selectivity": 0.7175
+      }
+     },
+     "state": [
+      {
+       "accuracy": 1.0,
+       "control_accuracy": 0.447,
+       "selectivity": 0.553,
+       "mlp": {
+        "accuracy": 1.0,
+        "control_accuracy": 0.2825,
+        "selectivity": 0.7175
+       }
+      },
+      {
+       "accuracy": 1.0,
+       "control_accuracy": 0.3715,
+       "selectivity": 0.6285,
+       "mlp": {
+        "accuracy": 1.0,
+        "control_accuracy": 0.3225,
+        "selectivity": 0.6775
+       }
+      },
+      {
+       "accuracy": 1.0,
+       "control_accuracy": 0.3215,
+       "selectivity": 0.6785,
+       "mlp": {
+        "accuracy": 1.0,
+        "control_accuracy": 0.27,
+        "selectivity": 0.73
+       }
+      },
+      {
+       "accuracy": 1.0,
+       "control_accuracy": 0.3295,
+       "selectivity": 0.6705,
+       "mlp": {
+        "accuracy": 1.0,
+        "control_accuracy": 0.257,
+        "selectivity": 0.743
+       }
+      },
+      {
+       "accuracy": 0.9985,
+       "control_accuracy": 0.3355,
+       "selectivity": 0.663,
+       "mlp": {
+        "accuracy": 1.0,
+        "control_accuracy": 0.279,
+        "selectivity": 0.721
+       }
+      }
+     ]
+    },
+    "answer": {
+     "prelude_output": {
+      "accuracy": 0.11,
+      "control_accuracy": 0.095,
+      "selectivity": 0.015,
+      "mlp": {
+       "accuracy": 0.112,
+       "control_accuracy": 0.1045,
+       "selectivity": 0.0075
+      }
+     },
+     "state": [
+      {
+       "accuracy": 0.11,
+       "control_accuracy": 0.095,
+       "selectivity": 0.015,
+       "mlp": {
+        "accuracy": 0.112,
+        "control_accuracy": 0.1045,
+        "selectivity": 0.0075
+       }
+      },
+      {
+       "accuracy": 0.1295,
+       "control_accuracy": 0.0915,
+       "selectivity": 0.038,
+       "mlp": {
+        "accuracy": 0.154,
+        "control_accuracy": 0.091,
+        "selectivity": 0.063
+       }
+      },
+      {
+       "accuracy": 0.1315,
+       "control_accuracy": 0.1125,
+       "selectivity": 0.019,
+       "mlp": {
+        "accuracy": 0.185,
+        "control_accuracy": 0.101,
+        "selectivity": 0.084
+       }
+      },
+      {
+       "accuracy": 0.178,
+       "control_accuracy": 0.1035,
+       "selectivity": 0.0745,
+       "mlp": {
+        "accuracy": 0.3855,
+        "control_accuracy": 0.0925,
+        "selectivity": 0.293
+       }
+      },
+      {
+       "accuracy": 1.0,
+       "control_accuracy": 0.067,
+       "selectivity": 0.933,
+       "mlp": {
+        "accuracy": 1.0,
+        "control_accuracy": 0.095,
+        "selectivity": 0.905
+       }
+      }
+     ]
+    }
+   }
+  }
+ },
+ "seconds": {
+  "content": 703.4
+ },
+ "config": "configs/phase1_toy_battery.yaml",
+ "config_sha256": "0d91c7bae5c96ddb462b9f79cb6f5c53abe05278aa0f52e3ac8e0920d572c22b",
+ "git_commit": "ee1de054829b400ca12e064c29373166c7039dbd",
+ "solved": true
+}

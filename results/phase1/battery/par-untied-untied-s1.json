@@ -1,0 +1,229 @@
+{
+ "id": "par-untied-untied-s1",
+ "checkpoint_sha256": "51777c943e224777e2194a15f9102ffee1d747e2e261873bcc4e3eb0c0429c7b",
+ "sections": {
+  "content": {
+   "first_pass": 0,
+   "passes": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+   ],
+   "variables": {
+    "prefix_parity": {
+     "by_pass": [
+      {
+       "pass": 0,
+       "can_exist": {
+        "n": 500,
+        "accuracy": 1.0,
+        "control_accuracy": 0.49,
+        "base_rate": 0.51
+       },
+       "cannot_exist_yet": {
+        "n": 5500,
+        "accuracy": 0.499091,
+        "control_accuracy": 0.496909,
+        "base_rate": 0.501091
+       },
+       "accuracy_by_need": {
+        "0": 1.0,
+        "1": 0.49,
+        "2": 0.508,
+        "3": 0.532,
+        "4": 0.504,
+        "5": 0.508,
+        "6": 0.502,
+        "7": 0.492,
+        "8": 0.508,
+        "9": 0.484,
+        "10": 0.478,
+        "11": 0.484
+       }
+      },
+      {
+       "pass": 1,
+       "can_exist": {
+        "n": 1500,
+        "accuracy": 0.922,
+        "control_accuracy": 0.458667,
+        "base_rate": 0.504667
+       },
+       "cannot_exist_yet": {
+        "n": 4500,
+        "accuracy": 0.512667,
+        "control_accuracy": 0.495111,
+        "base_rate": 0.504
+       },
+       "accuracy_by_need": {
+        "0": 1.0,
+        "1": 1.0,
+        "2": 0.766,
+        "3": 0.532,
+        "4": 0.532,
+        "5": 0.548,
+        "6": 0.486,
+        "7": 0.498,
+        "8": 0.474,
+        "9": 0.508,
+        "10": 0.5,
+        "11": 0.536
+       }
+      },
+      {
+       "pass": 2,
+       "can_exist": {
+        "n": 2500,
+        "accuracy": 0.9096,
+        "control_accuracy": 0.468,
+        "base_rate": 0.5004
+       },
+       "cannot_exist_yet": {
+        "n": 3500,
+        "accuracy": 0.513143,
+        "control_accuracy": 0.483714,
+        "base_rate": 0.503429
+       },
+       "accuracy_by_need": {
+        "0": 1.0,
+        "1": 1.0,
+        "2": 1.0,
+        "3": 1.0,
+        "4": 0.548,
+        "5": 0.53,
+        "6": 0.498,
+        "7": 0.48,
+        "8": 0.516,
+        "9": 0.532,
+        "10": 0.52,
+        "11": 0.516
+       }
+      },
+      {
+       "pass": 3,
+       "can_exist": {
+        "n": 3500,
+        "accuracy": 0.878286,
+        "control_accuracy": 0.472,
+        "base_rate": 0.501714
+       },
+       "cannot_exist_yet": {
+        "n": 2500,
+        "accuracy": 0.4976,
+        "control_accuracy": 0.488,
+        "base_rate": 0.502
+       },
+       "accuracy_by_need": {
+        "0": 1.0,
+        "1": 1.0,
+        "2": 1.0,
+        "3": 1.0,
+        "4": 1.0,
+        "5": 0.658,
+        "6": 0.49,
+        "7": 0.49,
+        "8": 0.478,
+        "9": 0.532,
+        "10": 0.5,
+        "11": 0.488
+       }
+      },
+      {
+       "pass": 4,
+       "can_exist": {
+        "n": 4500,
+        "accuracy": 0.889778,
+        "control_accuracy": 0.462667,
+        "base_rate": 0.504
+       },
+       "cannot_exist_yet": {
+        "n": 1500,
+        "accuracy": 0.492,
+        "control_accuracy": 0.495333,
+        "base_rate": 0.504667
+       },
+       "accuracy_by_need": {
+        "0": 1.0,
+        "1": 1.0,
+        "2": 1.0,
+        "3": 1.0,
+        "4": 1.0,
+        "5": 1.0,
+        "6": 1.0,
+        "7": 0.514,
+        "8": 0.494,
+        "9": 0.458,
+        "10": 0.52,
+        "11": 0.498
+       }
+      },
+      {
+       "pass": 5,
+       "can_exist": {
+        "n": 5500,
+        "accuracy": 0.903273,
+        "control_accuracy": 0.496364,
+        "base_rate": 0.502727
+       },
+       "cannot_exist_yet": {
+        "n": 500,
+        "accuracy": 0.494,
+        "control_accuracy": 0.484,
+        "base_rate": 0.508
+       },
+       "accuracy_by_need": {
+        "0": 1.0,
+        "1": 1.0,
+        "2": 1.0,
+        "3": 1.0,
+        "4": 1.0,
+        "5": 1.0,
+        "6": 1.0,
+        "7": 1.0,
+        "8": 1.0,
+        "9": 0.472,
+        "10": 0.464,
+        "11": 0.494
+       }
+      },
+      {
+       "pass": 6,
+       "can_exist": {
+        "n": 6000,
+        "accuracy": 0.9605,
+        "control_accuracy": 0.528167,
+        "base_rate": 0.501833
+       },
+       "accuracy_by_need": {
+        "0": 1.0,
+        "1": 1.0,
+        "2": 1.0,
+        "3": 1.0,
+        "4": 1.0,
+        "5": 1.0,
+        "6": 1.0,
+        "7": 1.0,
+        "8": 1.0,
+        "9": 1.0,
+        "10": 1.0,
+        "11": 0.526
+       }
+      }
+     ]
+    }
+   },
+   "reach_per_pass": 2
+  }
+ },
+ "seconds": {
+  "content": 9.2
+ },
+ "config": "configs/phase1_toy_battery.yaml",
+ "config_sha256": "0d91c7bae5c96ddb462b9f79cb6f5c53abe05278aa0f52e3ac8e0920d572c22b",
+ "git_commit": "ee1de054829b400ca12e064c29373166c7039dbd",
+ "solved": false
+}

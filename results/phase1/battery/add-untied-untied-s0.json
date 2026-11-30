@@ -1,0 +1,196 @@
+{
+ "id": "add-untied-untied-s0",
+ "checkpoint_sha256": "a4d8c1094e389b7d571b1385d8744c0bbeb1dbdbb26e7b73a624ca0df1e92a07",
+ "sections": {
+  "content": {
+   "first_pass": 0,
+   "passes": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+   ],
+   "variables": {
+    "carry_in": {
+     "by_pass": [
+      {
+       "pass": 0,
+       "can_exist": {
+        "n": 500,
+        "accuracy": 1.0,
+        "control_accuracy": 1.0,
+        "base_rate": 1.0
+       },
+       "cannot_exist_yet": {
+        "n": 4000,
+        "accuracy": 0.57525,
+        "control_accuracy": 0.57125,
+        "base_rate": 0.57125
+       },
+       "accuracy_by_need": {
+        "0": 1.0,
+        "1": 0.580693,
+        "2": 0.57561,
+        "3": 0.580517,
+        "4": 0.524017,
+        "5": 0.588235,
+        "6": 0.508475,
+        "7": 0.566667,
+        "8": 0.6
+       }
+      },
+      {
+       "pass": 1,
+       "can_exist": {
+        "n": 3545,
+        "accuracy": 0.84598,
+        "control_accuracy": 0.631594,
+        "base_rate": 0.631594
+       },
+       "cannot_exist_yet": {
+        "n": 955,
+        "accuracy": 0.518325,
+        "control_accuracy": 0.571728,
+        "base_rate": 0.571728
+       },
+       "accuracy_by_need": {
+        "0": 1.0,
+        "1": 0.932673,
+        "2": 0.6,
+        "3": 0.522863,
+        "4": 0.489083,
+        "5": 0.495798,
+        "6": 0.59322,
+        "7": 0.533333,
+        "8": 0.666667
+       }
+      },
+      {
+       "pass": 2,
+       "can_exist": {
+        "n": 4277,
+        "accuracy": 0.864157,
+        "control_accuracy": 0.622399,
+        "base_rate": 0.622399
+       },
+       "cannot_exist_yet": {
+        "n": 223,
+        "accuracy": 0.609865,
+        "control_accuracy": 0.55157,
+        "base_rate": 0.55157
+       },
+       "accuracy_by_need": {
+        "0": 1.0,
+        "1": 0.979208,
+        "2": 0.782439,
+        "3": 0.588469,
+        "4": 0.524017,
+        "5": 0.588235,
+        "6": 0.59322,
+        "7": 0.666667,
+        "8": 0.733333
+       }
+      },
+      {
+       "pass": 3,
+       "can_exist": {
+        "n": 4455,
+        "accuracy": 0.913356,
+        "control_accuracy": 0.619304,
+        "base_rate": 0.619304
+       },
+       "cannot_exist_yet": {
+        "n": 45,
+        "accuracy": 0.666667,
+        "control_accuracy": 0.577778,
+        "base_rate": 0.577778
+       },
+       "accuracy_by_need": {
+        "0": 1.0,
+        "1": 0.995049,
+        "2": 0.97561,
+        "3": 0.671968,
+        "4": 0.545852,
+        "5": 0.521008,
+        "6": 0.576271,
+        "7": 0.633333,
+        "8": 0.733333
+       }
+      },
+      {
+       "pass": 4,
+       "can_exist": {
+        "n": 4500,
+        "accuracy": 0.970667,
+        "control_accuracy": 0.618889,
+        "base_rate": 0.618889
+       },
+       "accuracy_by_need": {
+        "0": 1.0,
+        "1": 1.0,
+        "2": 0.999024,
+        "3": 0.996024,
+        "4": 0.864629,
+        "5": 0.554622,
+        "6": 0.559322,
+        "7": 0.566667,
+        "8": 0.6
+       }
+      },
+      {
+       "pass": 5,
+       "can_exist": {
+        "n": 4500,
+        "accuracy": 0.996222,
+        "control_accuracy": 0.618889,
+        "base_rate": 0.618889
+       },
+       "accuracy_by_need": {
+        "0": 1.0,
+        "1": 1.0,
+        "2": 1.0,
+        "3": 1.0,
+        "4": 1.0,
+        "5": 1.0,
+        "6": 1.0,
+        "7": 0.633333,
+        "8": 0.6
+       }
+      },
+      {
+       "pass": 6,
+       "can_exist": {
+        "n": 4500,
+        "accuracy": 0.998,
+        "control_accuracy": 0.618889,
+        "base_rate": 0.618889
+       },
+       "accuracy_by_need": {
+        "0": 0.998,
+        "1": 0.99802,
+        "2": 1.0,
+        "3": 0.998012,
+        "4": 1.0,
+        "5": 1.0,
+        "6": 1.0,
+        "7": 0.9,
+        "8": 1.0
+       }
+      }
+     ]
+    }
+   },
+   "reach_per_pass": 2
+  }
+ },
+ "seconds": {
+  "content": 11.9
+ },
+ "config": "configs/phase1_toy_battery.yaml",
+ "config_sha256": "0d91c7bae5c96ddb462b9f79cb6f5c53abe05278aa0f52e3ac8e0920d572c22b",
+ "git_commit": "ee1de054829b400ca12e064c29373166c7039dbd",
+ "solved": true
+}

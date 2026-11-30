@@ -1,0 +1,1336 @@
+{
+ "id": "add-iter-fixed-s1",
+ "checkpoint_sha256": "5234cc1438a82f390140dbc446dd85a728e7053f7dab058c2ef5c07a333cb7ab",
+ "sections": {
+  "trajectory": {
+   "n_trajectories": 144,
+   "reference_labels": {
+    "converged": 144
+   },
+   "reference_labels_scored_positions": {
+    "converged": 144
+   },
+   "reference_periods": {},
+   "passes": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    8,
+    12,
+    16,
+    24,
+    32,
+    48,
+    64,
+    96,
+    128
+   ],
+   "relative_step_median": [
+    1.45406,
+    0.576473,
+    0.206011,
+    0.0692612,
+    0.0236512,
+    0.00861087,
+    0.00102044,
+    1.6643e-05,
+    6.08012e-07,
+    2.23249e-07,
+    2.20093e-07,
+    2.19602e-07,
+    2.21876e-07,
+    2.17902e-07,
+    2.16558e-07
+   ],
+   "relative_step_p90": [
+    1.58969,
+    0.853831,
+    0.384781,
+    0.174503,
+    0.0910827,
+    0.0315287,
+    0.00681658,
+    0.000385359,
+    3.65638e-05,
+    4.07333e-07,
+    2.84281e-07,
+    2.74087e-07,
+    2.92486e-07,
+    2.70516e-07,
+    2.87231e-07
+   ],
+   "relative_step_max": [
+    1.7711,
+    1.72353,
+    1.20538,
+    0.540732,
+    0.216416,
+    0.12073,
+    0.0488896,
+    0.00794952,
+    0.00121883,
+    2.79923e-05,
+    6.54032e-07,
+    3.72331e-07,
+    3.81911e-07,
+    3.9802e-07,
+    4.22285e-07
+   ],
+   "update_cosine_median": [
+    -0.243242,
+    -0.219531,
+    -0.170121,
+    -0.271444,
+    -0.241404,
+    -0.317103,
+    -0.168598,
+    -0.328712,
+    -0.535211,
+    -0.534529,
+    -0.520345,
+    -0.552126,
+    -0.512409,
+    -0.525442
+   ],
+   "decoded_kl_median": [
+    16.1181,
+    0.00045817,
+    2.49531e-08,
+    1.3417e-09,
+    1.13892e-10,
+    1.34471e-11,
+    2.56651e-13,
+    1.54389e-16,
+    3.8465e-17,
+    3.49519e-18,
+    8.04034e-18,
+    3.11373e-17,
+    -1.39026e-17,
+    9.02085e-18,
+    7.81433e-18
+   ],
+   "recurrence_at_last_pass_median": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "jacobian": {
+   "position": 8,
+   "operating_points": {
+    "1": {
+     "full_sequence": {
+      "dim": 576,
+      "spectral_radius": 0.466853,
+      "above_1": 0,
+      "above_0.9": 0,
+      "complex_near_unit_circle": 0,
+      "real_near_plus_1": 0,
+      "leading": [
+       [
+        -0.358139,
+        0.299481
+       ],
+       [
+        -0.358139,
+        -0.299481
+       ],
+       [
+        -0.250079,
+        0.367045
+       ],
+       [
+        -0.250079,
+        -0.367045
+       ],
+       [
+        -0.376982,
+        0.0647369
+       ],
+       [
+        -0.376982,
+        -0.0647369
+       ],
+       [
+        0.211329,
+        0.315148
+       ],
+       [
+        0.211329,
+        -0.315148
+       ]
+      ],
+      "frobenius": 7.40198,
+      "largest_singular_value": 1.8244
+     },
+     "one_position": {
+      "dim": 64,
+      "spectral_radius": 0.310478,
+      "above_1": 0,
+      "above_0.9": 0,
+      "complex_near_unit_circle": 0,
+      "real_near_plus_1": 0,
+      "leading": [
+       [
+        0.152989,
+        0.270168
+       ],
+       [
+        0.152989,
+        -0.270168
+       ],
+       [
+        -0.207553,
+        0.0821158
+       ],
+       [
+        -0.207553,
+        -0.0821158
+       ],
+       [
+        -0.0217022,
+        0.208063
+       ],
+       [
+        -0.0217022,
+        -0.208063
+       ],
+       [
+        0.0272439,
+        0.205788
+       ],
+       [
+        0.0272439,
+        -0.205788
+       ]
+      ]
+     },
+     "perturbation": {
+      "predicted_rms_ratio": 0.308416,
+      "measured_rms_ratio": {
+       "0.0001": 0.307633,
+       "0.01": 0.30762,
+       "0.1": 0.307764
+      }
+     }
+    },
+    "2": {
+     "full_sequence": {
+      "dim": 576,
+      "spectral_radius": 0.444981,
+      "above_1": 0,
+      "above_0.9": 0,
+      "complex_near_unit_circle": 0,
+      "real_near_plus_1": 0,
+      "leading": [
+       [
+        -0.161919,
+        0.414476
+       ],
+       [
+        -0.161919,
+        -0.414476
+       ],
+       [
+        -0.372818,
+        0.111811
+       ],
+       [
+        -0.372818,
+        -0.111811
+       ],
+       [
+        -0.175832,
+        0.297278
+       ],
+       [
+        -0.175832,
+        -0.297278
+       ],
+       [
+        -0.107954,
+        0.328013
+       ],
+       [
+        -0.107954,
+        -0.328013
+       ]
+      ],
+      "frobenius": 6.9233,
+      "largest_singular_value": 1.23431,
+      "arnoldi_max_error": 1.24851e-13
+     },
+     "one_position": {
+      "dim": 64,
+      "spectral_radius": 0.321671,
+      "above_1": 0,
+      "above_0.9": 0,
+      "complex_near_unit_circle": 0,
+      "real_near_plus_1": 0,
+      "leading": [
+       [
+        0.140732,
+        0.289251
+       ],
+       [
+        0.140732,
+        -0.289251
+       ],
+       [
+        -0.205912,
+        0.0884909
+       ],
+       [
+        -0.205912,
+        -0.0884909
+       ],
+       [
+        -0.0226509,
+        0.214062
+       ],
+       [
+        -0.0226509,
+        -0.214062
+       ],
+       [
+        -0.205219,
+        0.0
+       ],
+       [
+        0.0237311,
+        0.201802
+       ]
+      ]
+     },
+     "perturbation": {
+      "predicted_rms_ratio": 0.288471,
+      "measured_rms_ratio": {
+       "0.0001": 0.28756,
+       "0.01": 0.287551,
+       "0.1": 0.287629
+      }
+     }
+    },
+    "4": {
+     "full_sequence": {
+      "dim": 576,
+      "spectral_radius": 0.524023,
+      "above_1": 0,
+      "above_0.9": 0,
+      "complex_near_unit_circle": 0,
+      "real_near_plus_1": 0,
+      "leading": [
+       [
+        -0.217107,
+        0.476933
+       ],
+       [
+        -0.217107,
+        -0.476933
+       ],
+       [
+        -0.397868,
+        0.115344
+       ],
+       [
+        -0.397868,
+        -0.115344
+       ],
+       [
+        0.0328481,
+        0.367553
+       ],
+       [
+        0.0328481,
+        -0.367553
+       ],
+       [
+        -0.0314214,
+        0.35407
+       ],
+       [
+        -0.0314214,
+        -0.35407
+       ]
+      ],
+      "frobenius": 6.96123,
+      "largest_singular_value": 1.39994
+     },
+     "one_position": {
+      "dim": 64,
+      "spectral_radius": 0.330649,
+      "above_1": 0,
+      "above_0.9": 0,
+      "complex_near_unit_circle": 0,
+      "real_near_plus_1": 0,
+      "leading": [
+       [
+        0.136238,
+        0.301278
+       ],
+       [
+        0.136238,
+        -0.301278
+       ],
+       [
+        -0.20607,
+        0.0881667
+       ],
+       [
+        -0.20607,
+        -0.0881667
+       ],
+       [
+        -0.0209772,
+        0.209986
+       ],
+       [
+        -0.0209772,
+        -0.209986
+       ],
+       [
+        0.0228699,
+        0.205707
+       ],
+       [
+        0.0228699,
+        -0.205707
+       ]
+      ]
+     },
+     "perturbation": {
+      "predicted_rms_ratio": 0.290051,
+      "measured_rms_ratio": {
+       "0.0001": 0.289415,
+       "0.01": 0.289405,
+       "0.1": 0.28946
+      }
+     }
+    },
+    "8": {
+     "full_sequence": {
+      "dim": 576,
+      "spectral_radius": 0.50441,
+      "above_1": 0,
+      "above_0.9": 0,
+      "complex_near_unit_circle": 0,
+      "real_near_plus_1": 0,
+      "leading": [
+       [
+        -0.206936,
+        0.460008
+       ],
+       [
+        -0.206936,
+        -0.460008
+       ],
+       [
+        -0.403338,
+        0.114216
+       ],
+       [
+        -0.403338,
+        -0.114216
+       ],
+       [
+        0.044437,
+        0.359587
+       ],
+       [
+        0.044437,
+        -0.359587
+       ],
+       [
+        -0.102396,
+        0.338583
+       ],
+       [
+        -0.102396,
+        -0.338583
+       ]
+      ],
+      "frobenius": 6.93892,
+      "largest_singular_value": 1.35623
+     },
+     "one_position": {
+      "dim": 64,
+      "spectral_radius": 0.329839,
+      "above_1": 0,
+      "above_0.9": 0,
+      "complex_near_unit_circle": 0,
+      "real_near_plus_1": 0,
+      "leading": [
+       [
+        0.13791,
+        0.299625
+       ],
+       [
+        0.13791,
+        -0.299625
+       ],
+       [
+        -0.205544,
+        0.0878809
+       ],
+       [
+        -0.205544,
+        -0.0878809
+       ],
+       [
+        -0.0213784,
+        0.210062
+       ],
+       [
+        -0.0213784,
+        -0.210062
+       ],
+       [
+        0.0228705,
+        0.205044
+       ],
+       [
+        0.0228705,
+        -0.205044
+       ]
+      ]
+     },
+     "perturbation": {
+      "predicted_rms_ratio": 0.289122,
+      "measured_rms_ratio": {
+       "0.0001": 0.288464,
+       "0.01": 0.288453,
+       "0.1": 0.288505
+      }
+     }
+    },
+    "16": {
+     "full_sequence": {
+      "dim": 576,
+      "spectral_radius": 0.504896,
+      "above_1": 0,
+      "above_0.9": 0,
+      "complex_near_unit_circle": 0,
+      "real_near_plus_1": 0,
+      "leading": [
+       [
+        -0.207413,
+        0.460326
+       ],
+       [
+        -0.207413,
+        -0.460326
+       ],
+       [
+        -0.403419,
+        0.114156
+       ],
+       [
+        -0.403419,
+        -0.114156
+       ],
+       [
+        0.0446669,
+        0.359834
+       ],
+       [
+        0.0446669,
+        -0.359834
+       ],
+       [
+        -0.102401,
+        0.33862
+       ],
+       [
+        -0.102401,
+        -0.33862
+       ]
+      ],
+      "frobenius": 6.93962,
+      "largest_singular_value": 1.35682
+     },
+     "one_position": {
+      "dim": 64,
+      "spectral_radius": 0.329854,
+      "above_1": 0,
+      "above_0.9": 0,
+      "complex_near_unit_circle": 0,
+      "real_near_plus_1": 0,
+      "leading": [
+       [
+        0.137949,
+        0.299623
+       ],
+       [
+        0.137949,
+        -0.299623
+       ],
+       [
+        -0.205536,
+        0.087862
+       ],
+       [
+        -0.205536,
+        -0.087862
+       ],
+       [
+        -0.0213946,
+        0.210065
+       ],
+       [
+        -0.0213946,
+        -0.210065
+       ],
+       [
+        0.0228749,
+        0.205043
+       ],
+       [
+        0.0228749,
+        -0.205043
+       ]
+      ]
+     },
+     "perturbation": {
+      "predicted_rms_ratio": 0.289151,
+      "measured_rms_ratio": {
+       "0.0001": 0.288492,
+       "0.01": 0.288482,
+       "0.1": 0.288533
+      }
+     }
+    },
+    "64": {
+     "full_sequence": {
+      "dim": 576,
+      "spectral_radius": 0.504892,
+      "above_1": 0,
+      "above_0.9": 0,
+      "complex_near_unit_circle": 0,
+      "real_near_plus_1": 0,
+      "leading": [
+       [
+        -0.20741,
+        0.460323
+       ],
+       [
+        -0.20741,
+        -0.460323
+       ],
+       [
+        -0.403419,
+        0.114156
+       ],
+       [
+        -0.403419,
+        -0.114156
+       ],
+       [
+        0.044667,
+        0.359832
+       ],
+       [
+        0.044667,
+        -0.359832
+       ],
+       [
+        -0.102401,
+        0.33862
+       ],
+       [
+        -0.102401,
+        -0.33862
+       ]
+      ],
+      "frobenius": 6.93962,
+      "largest_singular_value": 1.35682,
+      "arnoldi_max_error": 2.32668e-15
+     },
+     "one_position": {
+      "dim": 64,
+      "spectral_radius": 0.329854,
+      "above_1": 0,
+      "above_0.9": 0,
+      "complex_near_unit_circle": 0,
+      "real_near_plus_1": 0,
+      "leading": [
+       [
+        0.137949,
+        0.299623
+       ],
+       [
+        0.137949,
+        -0.299623
+       ],
+       [
+        -0.205536,
+        0.087862
+       ],
+       [
+        -0.205536,
+        -0.087862
+       ],
+       [
+        -0.0213946,
+        0.210065
+       ],
+       [
+        -0.0213946,
+        -0.210065
+       ],
+       [
+        0.0228748,
+        0.205043
+       ],
+       [
+        0.0228748,
+        -0.205043
+       ]
+      ]
+     },
+     "perturbation": {
+      "predicted_rms_ratio": 0.289151,
+      "measured_rms_ratio": {
+       "0.0001": 0.288492,
+       "0.01": 0.288481,
+       "0.1": 0.288533
+      }
+     }
+    }
+   }
+  },
+  "content": {
+   "first_pass": 0,
+   "passes": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+   ],
+   "variables": {
+    "carry_in": {
+     "by_pass": [
+      {
+       "pass": 0,
+       "cannot_exist_yet": {
+        "n": 4500,
+        "accuracy": 0.635333,
+        "control_accuracy": 0.635333,
+        "base_rate": 0.635333
+       },
+       "accuracy_by_need": {
+        "0": 1.0,
+        "1": 0.573099,
+        "2": 0.579,
+        "3": 0.584867,
+        "4": 0.634043,
+        "5": 0.708333,
+        "6": 0.770492,
+        "7": 0.833333,
+        "8": 0.923077
+       }
+      },
+      {
+       "pass": 1,
+       "can_exist": {
+        "n": 3552,
+        "accuracy": 0.943412,
+        "control_accuracy": 0.634854,
+        "base_rate": 0.634854
+       },
+       "cannot_exist_yet": {
+        "n": 948,
+        "accuracy": 0.565401,
+        "control_accuracy": 0.637131,
+        "base_rate": 0.637131
+       },
+       "accuracy_by_need": {
+        "0": 1.0,
+        "1": 0.984405,
+        "2": 0.831,
+        "3": 0.529652,
+        "4": 0.531915,
+        "5": 0.633333,
+        "6": 0.655738,
+        "7": 0.9,
+        "8": 0.692308
+       }
+      },
+      {
+       "pass": 2,
+       "can_exist": {
+        "n": 4276,
+        "accuracy": 0.983396,
+        "control_accuracy": 0.629093,
+        "base_rate": 0.629093
+       },
+       "cannot_exist_yet": {
+        "n": 224,
+        "accuracy": 0.575893,
+        "control_accuracy": 0.754464,
+        "base_rate": 0.754464
+       },
+       "accuracy_by_need": {
+        "0": 1.0,
+        "1": 1.0,
+        "2": 0.996,
+        "3": 0.97137,
+        "4": 0.774468,
+        "5": 0.583333,
+        "6": 0.557377,
+        "7": 0.533333,
+        "8": 0.692308
+       }
+      },
+      {
+       "pass": 3,
+       "can_exist": {
+        "n": 4457,
+        "accuracy": 0.994166,
+        "control_accuracy": 0.633161,
+        "base_rate": 0.633161
+       },
+       "cannot_exist_yet": {
+        "n": 43,
+        "accuracy": 0.55814,
+        "control_accuracy": 0.860465,
+        "base_rate": 0.860465
+       },
+       "accuracy_by_need": {
+        "0": 1.0,
+        "1": 1.0,
+        "2": 1.0,
+        "3": 1.0,
+        "4": 0.995745,
+        "5": 0.933333,
+        "6": 0.721311,
+        "7": 0.633333,
+        "8": 0.384615
+       }
+      },
+      {
+       "pass": 4,
+       "can_exist": {
+        "n": 4500,
+        "accuracy": 0.998889,
+        "control_accuracy": 0.635333,
+        "base_rate": 0.635333
+       },
+       "accuracy_by_need": {
+        "0": 1.0,
+        "1": 1.0,
+        "2": 1.0,
+        "3": 1.0,
+        "4": 1.0,
+        "5": 1.0,
+        "6": 0.983607,
+        "7": 0.966667,
+        "8": 0.769231
+       }
+      },
+      {
+       "pass": 5,
+       "can_exist": {
+        "n": 4500,
+        "accuracy": 1.0,
+        "control_accuracy": 0.635333,
+        "base_rate": 0.635333
+       },
+       "accuracy_by_need": {
+        "0": 1.0,
+        "1": 1.0,
+        "2": 1.0,
+        "3": 1.0,
+        "4": 1.0,
+        "5": 1.0,
+        "6": 1.0,
+        "7": 1.0,
+        "8": 1.0
+       }
+      },
+      {
+       "pass": 6,
+       "can_exist": {
+        "n": 4500,
+        "accuracy": 1.0,
+        "control_accuracy": 0.635333,
+        "base_rate": 0.635333
+       },
+       "accuracy_by_need": {
+        "0": 1.0,
+        "1": 1.0,
+        "2": 1.0,
+        "3": 1.0,
+        "4": 1.0,
+        "5": 1.0,
+        "6": 1.0,
+        "7": 1.0,
+        "8": 1.0
+       }
+      }
+     ]
+    }
+   },
+   "reach_per_pass": 2
+  },
+  "pass_index": {
+   "passes": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+   ],
+   "accuracy": 0.352963,
+   "control_accuracy": 0.183704,
+   "selectivity": 0.169259,
+   "recall_by_pass": [
+    0.732222,
+    0.501111,
+    0.308889,
+    0.17,
+    0.162222,
+    0.243333
+   ],
+   "confusion": [
+    [
+     659,
+     122,
+     46,
+     27,
+     16,
+     30
+    ],
+    [
+     142,
+     451,
+     159,
+     57,
+     33,
+     58
+    ],
+    [
+     98,
+     214,
+     278,
+     106,
+     91,
+     113
+    ],
+    [
+     75,
+     172,
+     177,
+     153,
+     130,
+     193
+    ],
+    [
+     72,
+     176,
+     184,
+     127,
+     146,
+     195
+    ],
+    [
+     70,
+     162,
+     171,
+     132,
+     146,
+     219
+    ]
+   ]
+  },
+  "swap": null,
+  "clear": {
+   "cleared_after_pass": 6,
+   "reach_per_pass": 2,
+   "probe_accuracy_before": 1.0,
+   "linear_directions_found": 16,
+   "random_control": {
+    "candidate_dim": 16,
+    "candidate_variance_share": 0.184146,
+    "control_overlap_with_candidate_mean": 0.466234,
+    "chance_overlap": 0.25
+   },
+   "interventions": {
+    "nothing": {
+     "1": {
+      "output_accuracy_within_reach": 1.0,
+      "output_accuracy_beyond_reach": 1.0,
+      "probe_accuracy_within_reach": 1.0,
+      "probe_accuracy_beyond_reach": 1.0,
+      "output_accuracy_last_position": 1.0
+     },
+     "2": {
+      "output_accuracy_within_reach": 1.0,
+      "output_accuracy_beyond_reach": 1.0,
+      "probe_accuracy_within_reach": 1.0,
+      "probe_accuracy_beyond_reach": 1.0,
+      "output_accuracy_last_position": 1.0
+     },
+     "3": {
+      "output_accuracy_within_reach": 1.0,
+      "output_accuracy_beyond_reach": 1.0,
+      "probe_accuracy_within_reach": 1.0,
+      "probe_accuracy_beyond_reach": 1.0,
+      "output_accuracy_last_position": 1.0
+     },
+     "4": {
+      "output_accuracy_within_reach": 1.0,
+      "output_accuracy_beyond_reach": null,
+      "probe_accuracy_within_reach": 1.0,
+      "probe_accuracy_beyond_reach": null,
+      "output_accuracy_last_position": 1.0
+     },
+     "5": {
+      "output_accuracy_within_reach": 1.0,
+      "output_accuracy_beyond_reach": null,
+      "probe_accuracy_within_reach": 1.0,
+      "probe_accuracy_beyond_reach": null,
+      "output_accuracy_last_position": 1.0
+     },
+     "6": {
+      "output_accuracy_within_reach": 1.0,
+      "output_accuracy_beyond_reach": null,
+      "probe_accuracy_within_reach": 1.0,
+      "probe_accuracy_beyond_reach": null,
+      "output_accuracy_last_position": 1.0
+     }
+    },
+    "probe_direction_everywhere": {
+     "1": {
+      "output_accuracy_within_reach": 1.0,
+      "output_accuracy_beyond_reach": 1.0,
+      "probe_accuracy_within_reach": 1.0,
+      "probe_accuracy_beyond_reach": 1.0,
+      "output_accuracy_last_position": 1.0
+     },
+     "2": {
+      "output_accuracy_within_reach": 1.0,
+      "output_accuracy_beyond_reach": 1.0,
+      "probe_accuracy_within_reach": 1.0,
+      "probe_accuracy_beyond_reach": 1.0,
+      "output_accuracy_last_position": 1.0
+     },
+     "3": {
+      "output_accuracy_within_reach": 1.0,
+      "output_accuracy_beyond_reach": 1.0,
+      "probe_accuracy_within_reach": 1.0,
+      "probe_accuracy_beyond_reach": 1.0,
+      "output_accuracy_last_position": 1.0
+     },
+     "4": {
+      "output_accuracy_within_reach": 1.0,
+      "output_accuracy_beyond_reach": null,
+      "probe_accuracy_within_reach": 1.0,
+      "probe_accuracy_beyond_reach": null,
+      "output_accuracy_last_position": 1.0
+     },
+     "5": {
+      "output_accuracy_within_reach": 1.0,
+      "output_accuracy_beyond_reach": null,
+      "probe_accuracy_within_reach": 1.0,
+      "probe_accuracy_beyond_reach": null,
+      "output_accuracy_last_position": 1.0
+     },
+     "6": {
+      "output_accuracy_within_reach": 1.0,
+      "output_accuracy_beyond_reach": null,
+      "probe_accuracy_within_reach": 1.0,
+      "probe_accuracy_beyond_reach": null,
+      "output_accuracy_last_position": 1.0
+     }
+    },
+    "all_linear_directions_everywhere": {
+     "1": {
+      "output_accuracy_within_reach": 1.0,
+      "output_accuracy_beyond_reach": 1.0,
+      "probe_accuracy_within_reach": 1.0,
+      "probe_accuracy_beyond_reach": 1.0,
+      "output_accuracy_last_position": 1.0
+     },
+     "2": {
+      "output_accuracy_within_reach": 1.0,
+      "output_accuracy_beyond_reach": 1.0,
+      "probe_accuracy_within_reach": 1.0,
+      "probe_accuracy_beyond_reach": 1.0,
+      "output_accuracy_last_position": 1.0
+     },
+     "3": {
+      "output_accuracy_within_reach": 1.0,
+      "output_accuracy_beyond_reach": 1.0,
+      "probe_accuracy_within_reach": 1.0,
+      "probe_accuracy_beyond_reach": 1.0,
+      "output_accuracy_last_position": 1.0
+     },
+     "4": {
+      "output_accuracy_within_reach": 1.0,
+      "output_accuracy_beyond_reach": null,
+      "probe_accuracy_within_reach": 1.0,
+      "probe_accuracy_beyond_reach": null,
+      "output_accuracy_last_position": 1.0
+     },
+     "5": {
+      "output_accuracy_within_reach": 1.0,
+      "output_accuracy_beyond_reach": null,
+      "probe_accuracy_within_reach": 1.0,
+      "probe_accuracy_beyond_reach": null,
+      "output_accuracy_last_position": 1.0
+     },
+     "6": {
+      "output_accuracy_within_reach": 1.0,
+      "output_accuracy_beyond_reach": null,
+      "probe_accuracy_within_reach": 1.0,
+      "probe_accuracy_beyond_reach": null,
+      "output_accuracy_last_position": 1.0
+     }
+    },
+    "whole_state_everywhere": {
+     "1": {
+      "output_accuracy_within_reach": 0.868277,
+      "output_accuracy_beyond_reach": 0.493776,
+      "probe_accuracy_within_reach": 0.954994,
+      "probe_accuracy_beyond_reach": 0.558091,
+      "output_accuracy_last_position": 0.839844
+     },
+     "2": {
+      "output_accuracy_within_reach": 0.980063,
+      "output_accuracy_beyond_reach": 0.587629,
+      "probe_accuracy_within_reach": 0.990938,
+      "probe_accuracy_beyond_reach": 0.618557,
+      "output_accuracy_last_position": 0.941406
+     },
+     "3": {
+      "output_accuracy_within_reach": 0.995641,
+      "output_accuracy_beyond_reach": 0.8,
+      "probe_accuracy_within_reach": 0.99782,
+      "probe_accuracy_beyond_reach": 0.8,
+      "output_accuracy_last_position": 0.992188
+     },
+     "4": {
+      "output_accuracy_within_reach": 0.999132,
+      "output_accuracy_beyond_reach": null,
+      "probe_accuracy_within_reach": 0.999566,
+      "probe_accuracy_beyond_reach": null,
+      "output_accuracy_last_position": 0.996094
+     },
+     "5": {
+      "output_accuracy_within_reach": 1.0,
+      "output_accuracy_beyond_reach": null,
+      "probe_accuracy_within_reach": 1.0,
+      "probe_accuracy_beyond_reach": null,
+      "output_accuracy_last_position": 1.0
+     },
+     "6": {
+      "output_accuracy_within_reach": 1.0,
+      "output_accuracy_beyond_reach": null,
+      "probe_accuracy_within_reach": 1.0,
+      "probe_accuracy_beyond_reach": null,
+      "output_accuracy_last_position": 1.0
+     }
+    },
+    "whole_state_last_position": {
+     "1": {
+      "output_accuracy_within_reach": 1.0,
+      "output_accuracy_beyond_reach": 1.0,
+      "probe_accuracy_within_reach": 1.0,
+      "probe_accuracy_beyond_reach": 1.0,
+      "output_accuracy_last_position": 1.0
+     },
+     "2": {
+      "output_accuracy_within_reach": 1.0,
+      "output_accuracy_beyond_reach": 1.0,
+      "probe_accuracy_within_reach": 1.0,
+      "probe_accuracy_beyond_reach": 1.0,
+      "output_accuracy_last_position": 1.0
+     },
+     "3": {
+      "output_accuracy_within_reach": 1.0,
+      "output_accuracy_beyond_reach": 1.0,
+      "probe_accuracy_within_reach": 1.0,
+      "probe_accuracy_beyond_reach": 1.0,
+      "output_accuracy_last_position": 1.0
+     },
+     "4": {
+      "output_accuracy_within_reach": 1.0,
+      "output_accuracy_beyond_reach": null,
+      "probe_accuracy_within_reach": 1.0,
+      "probe_accuracy_beyond_reach": null,
+      "output_accuracy_last_position": 1.0
+     },
+     "5": {
+      "output_accuracy_within_reach": 1.0,
+      "output_accuracy_beyond_reach": null,
+      "probe_accuracy_within_reach": 1.0,
+      "probe_accuracy_beyond_reach": null,
+      "output_accuracy_last_position": 1.0
+     },
+     "6": {
+      "output_accuracy_within_reach": 1.0,
+      "output_accuracy_beyond_reach": null,
+      "probe_accuracy_within_reach": 1.0,
+      "probe_accuracy_beyond_reach": null,
+      "output_accuracy_last_position": 1.0
+     }
+    },
+    "random_subspace_everywhere": {
+     "1": {
+      "output_accuracy_within_reach": 1.0,
+      "output_accuracy_beyond_reach": 1.0,
+      "probe_accuracy_within_reach": 0.999945,
+      "probe_accuracy_beyond_reach": 0.999793,
+      "output_accuracy_last_position": 1.0
+     },
+     "2": {
+      "output_accuracy_within_reach": 1.0,
+      "output_accuracy_beyond_reach": 1.0,
+      "probe_accuracy_within_reach": 1.0,
+      "probe_accuracy_beyond_reach": 1.0,
+      "output_accuracy_last_position": 1.0
+     },
+     "3": {
+      "output_accuracy_within_reach": 1.0,
+      "output_accuracy_beyond_reach": 1.0,
+      "probe_accuracy_within_reach": 1.0,
+      "probe_accuracy_beyond_reach": 1.0,
+      "output_accuracy_last_position": 1.0
+     },
+     "4": {
+      "output_accuracy_within_reach": 1.0,
+      "output_accuracy_beyond_reach": null,
+      "probe_accuracy_within_reach": 1.0,
+      "probe_accuracy_beyond_reach": null,
+      "output_accuracy_last_position": 1.0
+     },
+     "5": {
+      "output_accuracy_within_reach": 1.0,
+      "output_accuracy_beyond_reach": null,
+      "probe_accuracy_within_reach": 1.0,
+      "probe_accuracy_beyond_reach": null,
+      "output_accuracy_last_position": 1.0
+     },
+     "6": {
+      "output_accuracy_within_reach": 1.0,
+      "output_accuracy_beyond_reach": null,
+      "probe_accuracy_within_reach": 1.0,
+      "probe_accuracy_beyond_reach": null,
+      "output_accuracy_last_position": 1.0
+     }
+    }
+   },
+   "persistence_probe_direction_everywhere": {
+    "inside_subspace": [
+     0.0829012,
+     0.0292174,
+     0.0133359,
+     0.00659157,
+     0.00380448,
+     0.00272853
+    ],
+    "anywhere": [
+     0.39249,
+     0.147826,
+     0.0612469,
+     0.0297506,
+     0.016967,
+     0.0106128
+    ]
+   },
+   "persistence_all_linear_directions_everywhere": {
+    "inside_subspace": [
+     0.159123,
+     0.0534638,
+     0.0217808,
+     0.00987043,
+     0.00507499,
+     0.00323642
+    ],
+    "anywhere": [
+     0.385659,
+     0.128132,
+     0.0499836,
+     0.0223199,
+     0.011605,
+     0.00691184
+    ]
+   },
+   "latch_probe_direction": {
+    "intact_update": 1.03034,
+    "cleared_update": 116.471,
+    "update_ratio": 113.041,
+    "restoring_cosine": 0.998926
+   }
+  },
+  "scratch": null,
+  "message": null,
+  "lenses": {
+   "by_pass": [
+    {
+     "pass": 1,
+     "coda_accuracy": 0.757812,
+     "logit_lens_accuracy": 0.677951,
+     "top1_agreement": 0.787977
+    },
+    {
+     "pass": 2,
+     "coda_accuracy": 0.964627,
+     "logit_lens_accuracy": 0.863932,
+     "top1_agreement": 0.879774
+    },
+    {
+     "pass": 3,
+     "coda_accuracy": 0.992188,
+     "logit_lens_accuracy": 0.900608,
+     "top1_agreement": 0.904297
+    },
+    {
+     "pass": 4,
+     "coda_accuracy": 0.999349,
+     "logit_lens_accuracy": 0.912977,
+     "top1_agreement": 0.913411
+    },
+    {
+     "pass": 5,
+     "coda_accuracy": 1.0,
+     "logit_lens_accuracy": 0.913845,
+     "top1_agreement": 0.913845
+    },
+    {
+     "pass": 6,
+     "coda_accuracy": 1.0,
+     "logit_lens_accuracy": 0.91428,
+     "top1_agreement": 0.91428
+    }
+   ]
+  }
+ },
+ "seconds": {
+  "trajectory": 32.7,
+  "jacobian": 41.4,
+  "content": 7.8,
+  "pass_index": 2.3,
+  "swap": 0.0,
+  "clear": 20.6,
+  "scratch": 0.0,
+  "message": 0.0,
+  "lenses": 0.3
+ },
+ "config": "configs/phase1_toy_battery.yaml",
+ "config_sha256": "0d91c7bae5c96ddb462b9f79cb6f5c53abe05278aa0f52e3ac8e0920d572c22b",
+ "git_commit": "ee1de054829b400ca12e064c29373166c7039dbd",
+ "solved": true
+}
