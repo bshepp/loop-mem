@@ -1,6 +1,6 @@
 """The Phase 3 entry points run in sequence on a tiny random model, through their config files, as they will be run
-on the real one: capture -> tables -> pass counter -> subspace tests -> content probes. Only the model loader is
-replaced."""
+on the real one: capture -> tables -> pass counter -> subspace tests -> content probes -> transplant. Only the
+model loader is replaced."""
 
 import json
 
@@ -13,7 +13,7 @@ pytest.importorskip("transformers.models.inkling2_loop", reason="needs the Inkli
 from transformers.models.inkling2_loop.configuration_inkling2_loop import Inkling2LoopTextConfig  # noqa: E402
 from transformers.models.inkling2_loop.modeling_inkling2_loop import Inkling2LoopForCausalLM  # noqa: E402
 
-from loopmem.runs import inkling_content, inkling_counter, inkling_phase3, inkling_subspaces, inkling_summary  # noqa: E402
+from loopmem.runs import inkling_content, inkling_counter, inkling_phase3, inkling_subspaces, inkling_summary, inkling_transplant  # noqa: E402
 
 HIDDEN = 64
 COUNTRIES = {"Aland": ["Ab", "Ac"], "Beland": ["Bb", "Bc"], "Celand": ["Cb", "Cc"]}
@@ -78,6 +78,7 @@ def test_capture_tables_counter_and_content_probes_run_from_their_configs(tmp_pa
     monkeypatch.setattr(inkling_phase3, "load_model", loader)
     monkeypatch.setattr(inkling_counter, "load_model", loader)
     monkeypatch.setattr(inkling_subspaces, "load_model", loader)
+    monkeypatch.setattr(inkling_transplant, "load_model", loader)
 
     run_cfg = {
         "run_id": "tiny_phase3", "output_dir": str(tmp_path / "run"), "threads": 2,
@@ -159,3 +160,27 @@ def test_capture_tables_counter_and_content_probes_run_from_their_configs(tmp_pa
     assert {r["site"] for r in found} == {"prelude output", "state of pass 1", "state of pass 2", "state of pass 3"}
     assert all("mlp" in r for r in found)
     assert "bridge_country" in (tmp_path / "content" / "content.md").read_text(encoding="utf-8")
+
+    transplant_cfg = {
+        "run_id": "tiny_transplant", "source_run": str(tmp_path / "run"), "output_dir": str(tmp_path / "transplant"), "threads": 2,
+        "probe": {"test_share": 0.3, "seed": 0},
+        "values": [{"category": "two_hop", "label": "bridge_country"}, {"category": "arithmetic", "label": "carry_out_of_digit_1"}],
+        "tests": {"ks": [1, 2], "receivers": 3, "seed": 0, "controls": 2},
+    }  # fmt: skip
+    transplant_path = tmp_path / "transplant.yaml"
+    transplant_path.write_text(yaml.safe_dump(transplant_cfg), encoding="utf-8")
+    inkling_transplant.main(str(transplant_path))
+    fits = json.loads((tmp_path / "transplant" / "fit.json").read_text(encoding="utf-8"))
+    assert set(fits) == {"two_hop.bridge_country", "arithmetic.carry_out_of_digit_1"}
+    assert fits["two_hop.bridge_country"]["classes"] == 3 and fits["two_hop.bridge_country"]["dim"] == {"1": 2, "2": 2}
+    by_id = {r["id"]: r for r in rows}
+    assert len(fits["two_hop.bridge_country"]["pairs"]) == 3
+    for receiver, donor in fits["two_hop.bridge_country"]["pairs"]:  # held-out cities, same relation, another country
+        a, b = by_id[receiver]["meta"], by_id[donor]["meta"]
+        assert a["relation"] == b["relation"] and a["bridge"] != b["bridge"]
+    moved = json.loads((tmp_path / "transplant" / "summary.json").read_text(encoding="utf-8"))
+    assert moved["two_hop.bridge_country"]["receivers"] == 3 and set(moved["two_hop.bridge_country"]["passes"]) == {"1", "2"}
+    assert len(list((tmp_path / "transplant" / "prompts" / "two_hop.bridge_country").glob("*.json"))) == 3
+    text = (tmp_path / "transplant" / "tables.md").read_text(encoding="utf-8")
+    assert "| two_hop.bridge_country | 1 | donor's content | 2 | 3 |" in text and "| arithmetic.carry_out_of_digit_1 | 2 | mean content | 1 |" in text
+    assert json.loads((tmp_path / "transplant" / "manifest.json").read_text(encoding="utf-8"))["frozen_controls_per_subspace"] == 20

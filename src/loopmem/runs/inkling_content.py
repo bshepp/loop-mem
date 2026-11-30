@@ -17,8 +17,8 @@ the cities it is tested on. Every accuracy is reported next to the shuffled-labe
 selectivity (accuracy minus control) reaches the frozen ``probe_decodable_selectivity``. A linear probe can miss a
 value the model reads out non-linearly (Phase 1, failure case F1), so a one-hidden-layer probe is run as well.
 
-Decodable does not mean used: the causal half of step 9 (transplanting the probe's subspace between prompts) needs
-the model and is a separate run.
+Decodable does not mean used: the causal half of step 9 (transplanting the value's subspace between prompts) needs
+the model and is a separate run, ``loopmem.runs.inkling_transplant``.
 """
 
 import json

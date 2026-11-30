@@ -1,0 +1,31 @@
+# Phase 3 step 9, second half, on Inkling 2 Mini as shipped: transplanting a decoded value between prompts, local
+# pilot on CPU (plan revision section 4; prediction 3 of the brief).
+#
+# NOT TO BE RUN before the Phase 2 replication note exists, and only after the content capture
+# (configs/phase3_inkling_content_local.yaml) and its probes (configs/phase3_content_probes.yaml) have finished:
+# the values to transplant are chosen from what the probes find decodable in the states of passes 1 and 2. The two
+# below are the ones the plan names; replace them if the probes say otherwise, and record why.
+#
+#     UV_PROJECT_ENVIRONMENT=.venv-inkling uv run --no-sync python -u -m loopmem.runs.inkling_transplant configs/phase3_transplant_local.yaml
+#
+# The model, its revision and its loader are those of the source run. The number of matched random subspaces is
+# the frozen random_controls_per_subspace of thresholds.yaml (20). `probe` must equal the split settings of the
+# content probes, so that the subspaces are fitted and tested on the same prompts as the probes were.
+#
+# Size. Per receiver, value and edited pass: 21 subspaces with two edits each and the whole view, 43 edited runs of
+# one or two core passes and a read-out. Two values, two passes and six receivers are about 1,000 edited runs:
+# several hours on this machine.
+run_id: phase3_transplant_local_v1
+source_run: results/phase3/content_local_v1
+output_dir: results/phase3/transplant_local_v1
+threads: 12
+probe:
+  test_share: 0.3                # as in configs/phase3_content_probes.yaml (two-hop questions: held-out cities)
+  seed: 0
+values:
+  - {category: two_hop, label: bridge_country}
+  - {category: arithmetic, label: carry_out_of_digit_1}
+tests:
+  ks: [1, 2]                     # the state of pass 1 as pass 2 reads it, and of pass 2 as pass 3 reads it
+  receivers: 6                   # held-out prompts per value, each with a donor of another value
+  seed: 0

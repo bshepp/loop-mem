@@ -387,3 +387,13 @@ turns per recurrence. Predicted at the mean state over recurrences 193 to 256: m
 2.6 radians; at position 9, modulus below 0.90. Added to `configs/phase2_huginn_slow_modes.yaml` and committed
 before the follow-up has run on the model at all. The follow-up also measures the turning angle from every
 recurrence of the last 32, which the pilot's records (18 reported recurrences) cannot give.
+
+**D47. Causal half of the content experiment written (Phase 3 step 9); not run (mine, under D24).** For a value the
+probes find decodable, the subspace transplanted is the one in which its class means differ at the last position
+(the linear-erasure subspace, as for the pass counter in D40), not the probe's own directions. The edit is made at
+the last position only, in the reader's view, with a held-out donor of another value; for two-hop questions the
+donor asks the same relation, so the transplant has a definite answer to produce (the donor's). Reported next to
+mean ablation of the same subspace, 20 matched random subspaces, and the transplant of the whole view at that
+position as the ceiling. A prompt given its own content back is left exactly as it was (tested). Limits to state
+with any result: the edit is at one position, so a value carried at another position is not tested; and the
+subspace has as many dimensions as the value has classes less one, fitted on few prompts per class.
