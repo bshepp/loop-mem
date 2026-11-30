@@ -1,0 +1,43 @@
+# Phase 3 on Inkling 2 Mini as shipped: capture of the three probing categories in full, local run on CPU.
+#
+# NOT TO BE RUN before the Phase 2 replication note exists (NOTES/decisions.md D24), and after the small pilot
+# (configs/phase3_inkling_local.yaml) has shown the runner agrees with the library's forward on the real model.
+#
+#     UV_PROJECT_ENVIRONMENT=.venv-inkling uv run --no-sync python -u -m loopmem.runs.inkling_phase3 configs/phase3_inkling_content_local.yaml
+#
+# Purpose: states at every position of every arithmetic, two-hop and pointer prompt of prompt set version 1 (942
+# prompts, about 18k positions under Inkling's tokenizer), for
+#   - the content probes of step 9 (configs/phase3_content_probes.yaml), which need a few hundred prompts per value;
+#   - a pass-counter fit with more positions than state coordinates (4,608), which the 42-prompt pilot cannot give.
+# Forward-only: no necessity or routing tests here (those are in the pilot), and the comparison with the library's
+# forward is left to the pilot, which halves the time per prompt.
+#
+# Time: not yet measured with the expert cache. Without it a three-pass forward took 18 to 45 s; at one forward and
+# three read-outs per prompt that is 6 to 12 hours. The run resumes from the prompts already written.
+run_id: phase3_inkling_content_local_v1
+output_dir: results/phase3/content_local_v1
+threads: 12
+model:
+  repo: thinkingmachines/Inkling-2-Mini
+  revision: c9d028302cd0f035fdf8e7e91f089a4ce94d2195
+  loader: lazy
+  slim_dir: models/inkling2mini_slim
+  dtype: float32
+  device: cpu
+  shipped_passes: 3
+  expert_cache_gb: 20
+prompts:
+  file: data/prompts_v1.jsonl
+  categories: [arithmetic, two_hop, pointer]
+  per_category: 400              # every prompt of each of the three categories
+  seed: 0
+  max_tokens: 64
+capture:
+  passes: 3
+  coordinates: [2027]
+  state_sample_rate: 1.0         # every position: about 1 GB of raw arrays (not committed)
+  seed: 0
+necessity:
+  mean_from_prompts: 0
+  prompts_per_category: 0
+verify: false

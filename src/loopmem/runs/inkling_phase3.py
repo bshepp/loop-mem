@@ -332,13 +332,16 @@ def to_jsonable(x):
 
 
 def select_prompts(cfg: dict, tokenizer) -> list[dict]:
-    """Up to ``per_category`` prompts per category within the token limit, in rounds of one per category."""
+    """Up to ``per_category`` prompts per category within the token limit, in rounds of one per category.
+    ``categories``, if given, restricts the run to those."""
     import random
 
     c = cfg["prompts"]
     by_category: dict[str, list] = {}
     for line in Path(c["file"]).read_text(encoding="utf-8").splitlines():
         row = json.loads(line)
+        if c.get("categories") and row["category"] not in c["categories"]:
+            continue
         row["input_ids"] = tokenizer.encode(row["text"], add_special_tokens=True)
         if len(row["input_ids"]) <= c["max_tokens"]:
             by_category.setdefault(row["category"], []).append(row)

@@ -145,3 +145,24 @@ def test_records_can_be_written_as_json(model):
 
     record, _, _ = phase3.analyse_prompt(model, A, CFG, phase3.mean_messages_over(model, [A], passes=3), None, None)
     json.dumps(phase3.to_jsonable(record))
+
+
+def test_prompts_are_selected_in_rounds_within_the_token_limit_and_the_categories_asked_for(tmp_path):
+    import json
+
+    class WordTokenizer:
+        def encode(self, text, add_special_tokens=True):
+            return [0] + [len(word) for word in text.split()]
+
+    rows = [{"id": f"{category}-{i}", "category": category, "text": " ".join(["w"] * (2 + i))} for category in ("a", "b", "c") for i in range(6)]
+    path = tmp_path / "prompts.jsonl"
+    path.write_text("\n".join(json.dumps(r) for r in rows) + "\n", encoding="utf-8")
+    cfg = {"prompts": {"file": str(path), "per_category": 2, "seed": 0, "max_tokens": 6}}
+    chosen = phase3.select_prompts(cfg, WordTokenizer())
+    assert [p["category"] for p in chosen] == ["a", "b", "c", "a", "b", "c"]  # one per category, then the next round
+    assert all(len(p["input_ids"]) <= 6 for p in chosen) and len({p["id"] for p in chosen}) == 6
+    assert chosen == phase3.select_prompts(cfg, WordTokenizer())
+    cfg["prompts"]["categories"] = ["c", "a"]
+    assert {p["category"] for p in phase3.select_prompts(cfg, WordTokenizer())} == {"a", "c"}
+    cfg["prompts"]["per_category"] = 100
+    assert len(phase3.select_prompts(cfg, WordTokenizer())) == 2 * 4  # four prompts per category fit the limit
