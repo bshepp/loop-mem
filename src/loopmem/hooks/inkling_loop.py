@@ -50,6 +50,7 @@ class InklingLoop(PassLoop):
             "full_attention": modeling.get_relative_distance(embeds, None, is_sliding=False),
             "sliding_attention": modeling.get_relative_distance(embeds, None, is_sliding=True),
         }
+        self._core_input = None  # set by ``reading_prelude`` for the duration of an edit
         no_blocks = embeds.new_zeros(*embeds.shape[:-1], 0, embeds.shape[-1])
         # after the prelude: the running sum is b1, and the finished blocks are [b0]
         self.prelude_output, self.blocks_before_core = self._run(self.prelude, embeds, no_blocks)
@@ -86,8 +87,24 @@ class InklingLoop(PassLoop):
 
     def _core(self, state: torch.Tensor | None) -> torch.Tensor:
         previous = None if state is None else self.split(state)
-        b3, blocks = self._run(self.core, self.prelude_output, self.blocks_before_core, previous)
+        start = self.prelude_output if self._core_input is None else self._core_input
+        b3, blocks = self._run(self.core, start, self.blocks_before_core, previous)
         return torch.cat([blocks[..., -1, :], b3], dim=-1)  # the block filed inside the core is b2
+
+    @contextmanager
+    def reading_prelude(self, prelude_output: torch.Tensor):
+        """For the duration, a pass starts from ``prelude_output`` instead of the prelude's own output (the block
+        sum ``b1``): an edit to the depth-wise input of a pass, the reference for edits to its cross-pass input.
+        The output layers go on reading the real ``b1``."""
+        self._core_input = prelude_output
+        try:
+            yield
+        finally:
+            self._core_input = None
+
+    def first_pass_state(self) -> torch.Tensor:
+        """The state of pass 1, run again (under ``reading_prelude`` it is pass 1 with that input)."""
+        return self._core(None)
 
     def step(self, state: torch.Tensor) -> torch.Tensor:
         """One pass that reads a message: ``S_{k-1} -> S_k`` for k >= 2."""

@@ -68,7 +68,8 @@ def test_tables_are_written_for_a_run_on_a_tiny_model(tmp_path):
         for name, param in model.named_parameters():
             if "message" in name:
                 param.normal_(std=0.3)
-    cfg = {"capture": {"passes": 3, "coordinates": [5, 17], "state_sample_rate": 0.5, "seed": 0}, "verify": True, "positions": {"controls": 2, "seed": 0}}
+    cfg = {"capture": {"passes": 3, "coordinates": [5, 17], "state_sample_rate": 0.5, "seed": 0}, "verify": True, "positions": {"controls": 2, "seed": 0},
+           "depth_reference": True}  # fmt: skip
     prompts = [
         {"id": "a", "category": "arithmetic", "input_ids": [5, 9, 2, 7, 1, 3, 11, 40], "position_classes": {"first": [0], "punctuation": [3], "repeat": []}},
         {"id": "b", "category": "arithmetic", "input_ids": [8, 4, 6, 1, 2, 9, 30, 12, 44, 3], "position_classes": {"first": [0], "punctuation": [2, 6], "repeat": [4]}},
@@ -93,8 +94,14 @@ def test_tables_are_written_for_a_run_on_a_tiny_model(tmp_path):
     text = (tmp_path / "tables.md").read_text(encoding="utf-8")
     for heading in ("## Run", "## Weight of the cross-pass readers on block 3", "## Tracked coordinates", "## Steps between passes",
                     "## Output by pass count", "## First answer token", "## Message necessity", "## Share of each layer input that comes from the message",
-                    "## Routing between passes", "## Forced routing", "## Routing under a replaced message", "## Low-information positions"):  # fmt: skip
+                    "## Routing between passes", "## Forced routing", "## Routing under a replaced message", "## Low-information positions",
+                    "## Depth-wise channel as the reference"):  # fmt: skip
         assert heading in text, heading
     assert "EXTRAPOLATION" in text  # pass counts 1 and 2 are out of distribution for a model trained at 3
     assert "3 of 3 prompts" in text and "nan" not in text.lower()
     assert "| punctuation | 3 | 2 |" in text and "| first | 2 | 2 |" in text  # class, reading pass, prompts
+    depth = text.split("## Depth-wise channel as the reference")[1].split("## ")[0]
+    rows = [line.split(" | ") for line in depth.splitlines() if line.startswith(("| 1 |", "| 2 |", "| 3 |"))]
+    assert [row[0] for row in rows] == ["| 1", "| 2", "| 3"] and all(row[1] == "16" for row in rows)  # two tested prompts: 7 + 9 positions
+    assert rows[0][5] == "–" and rows[0][6].startswith("–")  # pass 1 reads no message: nothing to set against
+    assert float(rows[2][6].rstrip(" |")) > 0  # at pass 3: message effect over prelude effect

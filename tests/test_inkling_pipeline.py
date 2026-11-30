@@ -87,6 +87,7 @@ def test_capture_tables_counter_and_content_probes_run_from_their_configs(tmp_pa
         "capture": {"passes": 3, "coordinates": [5], "state_sample_rate": 1.0, "seed": 0},
         "necessity": {"mean_from_prompts": 6, "prompts_per_category": 1},
         "positions": {"controls": 2, "seed": 0},
+        "depth_reference": True,
         "verify": True,
     }  # fmt: skip
     run_path = tmp_path / "run.yaml"
@@ -95,7 +96,7 @@ def test_capture_tables_counter_and_content_probes_run_from_their_configs(tmp_pa
     records = [json.loads(p.read_text(encoding="utf-8")) for p in sorted((tmp_path / "run" / "prompts").glob("*.json"))]
     assert len(records) == len(rows) == 24
     assert sum("necessity" in r for r in records) == 3 and sum("routing" in r for r in records) == 3  # one per category
-    assert sum("positions" in r for r in records) == 3
+    assert sum("positions" in r for r in records) == 3 and sum("depth_reference" in r for r in records) == 3
     arithmetic = next(r for r in records if "positions" in r and r["category"] == "arithmetic")
     assert set(arithmetic["positions"]) == {"first", "punctuation"}  # "+" and "=" are punctuation; nothing repeats
     assert max(r["library_forward_max_abs_logit_difference"] for r in records) < 1e-4

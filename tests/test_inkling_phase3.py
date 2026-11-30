@@ -68,13 +68,16 @@ def test_a_shorter_donor_is_repeated_and_a_longer_one_cut():
 
 def test_mean_messages_are_the_mean_over_positions_of_what_the_readers_take(model):
     means = phase3.mean_messages_over(model, [A, B], passes=3)
-    assert set(means) == {1, 2} and means[1].shape == (CORE_LAYERS, 4, HIDDEN)
+    assert set(means) == {0, 1, 2} and means[1].shape == (CORE_LAYERS, 4, HIDDEN) and means[0].shape == (HIDDEN,)
     with torch.no_grad():
         total = 0
         for prompt in (A, B):
             loop = inkling_loop.bind(model, torch.tensor(prompt["input_ids"])[None])
             total = total + phase3.messages_from_state(loop, loop.run(3)[1])[:, 0, 1:].sum(1)  # read by pass 3
     torch.testing.assert_close(means[2], total / (len(A["input_ids"]) + len(B["input_ids"]) - 2), rtol=0, atol=1e-5)
+    with torch.no_grad():  # key 0: the mean prelude output over the same positions
+        prelude = torch.cat([inkling_loop.bind(model, torch.tensor(p["input_ids"])[None]).prelude_output[0, 1:] for p in (A, B)])
+    torch.testing.assert_close(means[0], prelude.mean(0), rtol=0, atol=1e-5)
 
 
 def test_analyse_prompt_records_states_channel_decode_and_necessity(model):
@@ -230,3 +233,54 @@ def test_analyse_prompt_runs_the_position_tests_when_given_classes(model):
     assert len(record["positions"]["punctuation"]["read_by_pass3"]["controls"]) == 2
     assert "positions" not in phase3.analyse_prompt(model, prompt, CFG, means, None, None)[0]  # only when the config asks
     assert "positions" not in phase3.analyse_prompt(model, B, cfg, means, None, None)[0]  # and the prompt carries classes
+
+
+def test_a_pass_can_be_given_another_prelude_output(model):
+    with torch.no_grad():
+        loop = inkling_loop.bind(model, torch.tensor(A["input_ids"])[None])
+        states = loop.run(3)
+        with loop.reading_prelude(loop.prelude_output.clone()):  # its own: nothing changes
+            torch.testing.assert_close(loop.first_pass_state(), states[0], rtol=0, atol=0)
+            torch.testing.assert_close(loop.step(states[0]), states[1], rtol=0, atol=0)
+        other = inkling_loop.bind(model, torch.tensor(B["input_ids"][: len(A["input_ids"])])[None])
+        with loop.reading_prelude(other.prelude_output):
+            changed = loop.first_pass_state()
+        assert (changed - states[0]).abs().max() > 1e-4
+        torch.testing.assert_close(loop.first_pass_state(), states[0], rtol=0, atol=0)  # and it is undone afterwards
+        torch.testing.assert_close(loop.run(3), states, rtol=0, atol=0)
+
+
+def test_depth_reference_replaces_what_one_pass_reads_from_the_prelude(model):
+    means = phase3.mean_messages_over(model, [A, B], passes=3)
+    with torch.no_grad():
+        loop = inkling_loop.bind(model, torch.tensor(A["input_ids"])[None])
+        states = loop.run(3)
+        log_probs = [torch.log_softmax(loop.readout(s)[0].double(), dim=-1) for s in states]
+        out = phase3.depth_reference(loop, states, log_probs, means[0])
+        assert set(out) == {1, 2, 3}
+        replaced = loop.prelude_output.clone()
+        replaced[:, 1:] = means[0]
+        # read by the last pass: that pass alone runs from the mean, on the real state of the pass before
+        with loop.reading_prelude(replaced):
+            last = loop.step(states[1])
+        direct = torch.log_softmax(loop.readout(last)[0].double(), dim=-1)
+        np.testing.assert_allclose(out[3]["kl"], (log_probs[-1].exp() * (log_probs[-1] - direct)).sum(-1).numpy(), atol=1e-9)
+        # read by pass 1: passes 2 and 3 then run with the real prelude output on what pass 1 made of the mean
+        with loop.reading_prelude(replaced):
+            first = loop.first_pass_state()
+        direct = torch.log_softmax(loop.readout(loop.step(loop.step(first)))[0].double(), dim=-1)
+        np.testing.assert_allclose(out[1]["kl"], (log_probs[-1].exp() * (log_probs[-1] - direct)).sum(-1).numpy(), atol=1e-9)
+    for k in (1, 2, 3):
+        assert out[k]["kl"][1:].mean() > 1e-4 and out[k]["kl"].shape == (len(A["input_ids"]),)
+    torch.testing.assert_close(loop.run(3), states, rtol=0, atol=0)  # the loop is left as it was
+
+
+def test_analyse_prompt_runs_the_depth_reference_when_the_config_asks(model):
+    means = phase3.mean_messages_over(model, [A, B], passes=3)
+    record, arrays, _ = phase3.analyse_prompt(model, A, dict(CFG, depth_reference=True), means, None, None)
+    assert set(record["depth_reference"]) == {"read_by_pass1", "read_by_pass2", "read_by_pass3"} and "depth_reference" in record["seconds"]
+    assert arrays["depth/mean/read_by_pass2/kl"].shape == (len(A["input_ids"]),)
+    assert record["depth_reference"]["read_by_pass2"]["kl_mean"] == pytest.approx(float(arrays["depth/mean/read_by_pass2/kl"][1:].mean()), rel=1e-5)
+    assert "depth_reference" not in phase3.analyse_prompt(model, A, CFG, means, None, None)[0]
+    without = {k: v for k, v in means.items() if k != 0}  # means written before the prelude mean was kept
+    assert "depth_reference" not in phase3.analyse_prompt(model, A, dict(CFG, depth_reference=True), without, None, None)[0]

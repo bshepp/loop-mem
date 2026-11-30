@@ -248,6 +248,23 @@ def necessity_tables(records: list[dict], arrays: dict) -> str:
     return out
 
 
+def depth_table(records: list[dict], arrays: dict) -> str:
+    tested = [r for r in records if "depth_reference" in r]
+    if not tested:
+        return "_not run_\n"
+    rows = []
+    for k in range(1, tested[0]["passes"] + 1):
+        depth = pooled(arrays, f"depth/mean/read_by_pass{k}/kl")
+        if depth is None:
+            continue
+        message = pooled(arrays, f"necessity/mean_all/read_by_pass{k}/kl", only={r["id"] for r in tested})
+        share = "–" if message is None else fmt(float(np.mean(message) / np.mean(depth)), 4)
+        rows.append([k, depth.shape[0], mean(depth, 4), spread(depth, 4), mean(pooled(arrays, f"depth/mean/read_by_pass{k}/top1_same")), mean(message, 4), share])
+    header = ["pass that reads the replacement", "positions", "prelude output replaced by its mean: KL from the clean output, mean", "median (10th–90th)",
+              "top-1 unchanged", "messages replaced by their mean: KL, mean", "message effect over prelude effect"]  # fmt: skip
+    return table(header, rows)
+
+
 def share_table(arrays: dict) -> str:
     share = pooled(arrays, "channel/message_share")  # [reading passes, layers, readers, positions]
     if share is None:
@@ -343,6 +360,13 @@ def main(out_dir: str) -> None:
             "Pass k reads, instead of its own messages, the mean message of each reader (all four, or one alone), or the "
             "messages another prompt produces at the same positions. `no_message` makes the pass a repeat of pass 1, so its "
             f"row is the model at a smaller pass count: EXTRAPOLATION (trained at {shipped}).\n\n" + necessity_tables(records, arrays),
+        ),
+        (
+            "Depth-wise channel as the reference",
+            "The same replacement made to what a pass reads from the prelude: the pass starts from the mean prelude output at every "
+            "position after the first, and the other passes and the output layers read the real one. A pass reads the prompt through "
+            "this channel alone, so this is how much output there is to lose at one pass; the last column is the part of it lost when "
+            "the messages are replaced instead.\n\n" + depth_table(records, arrays),
         ),
         ("Share of each layer input that comes from the message", share_table(arrays)),
         (

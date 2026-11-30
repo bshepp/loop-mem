@@ -11,6 +11,9 @@ prompts, for all four readers and for each of query / key / value / mlp alone, (
 produces at the same positions, (c) no message, which makes the pass a repeat of pass 1, so the output is exactly
 that of the model with n - k passes and costs nothing extra. Reported as KL from the clean output and top-1 agreement.
 
+Depth reference (config ``depth_reference: true``, on the same prompts): each pass in turn starts from the mean
+prelude output instead of its own, the scale against which message necessity is read.
+
 Positions (config section ``positions``, on the prompts that get the necessity test): the mean message at the
 first position, at punctuation and at repeated tokens only, next to random sets of as many other positions.
 
@@ -130,6 +133,29 @@ def necessity(loop, states: torch.Tensor, log_probs: list[torch.Tensor], mean_me
             donor_messages = messages_from_state(loop, donor_states[k - 1].to(states.dtype))
             out["other_prompt"][k] = output_effect(clean, run_with(k, lambda messages, layer: donor_messages[layer].to(messages.dtype)))
     return {variant: by_k for variant, by_k in out.items() if by_k}
+
+
+@torch.no_grad()
+def depth_reference(loop, states: torch.Tensor, log_probs: list[torch.Tensor], mean_prelude: torch.Tensor) -> dict:
+    """The scale against which message necessity is read (plan revision, Phase 3 step 10): the same replacement made
+    to what a pass reads from the prelude. Pass k, for every k, starts from the mean prelude output (``[hidden]``,
+    over prompts and positions) at every position after the first; the other passes and the output layers read the
+    real one. Returns ``{k: effect}`` with k the pass that reads the replacement.
+
+    A pass reads the prompt through this channel alone, so the effect is expected to be large. It says how much
+    output there is to lose at one pass; the message-necessity numbers say how much of that the cross-pass channel
+    carries.
+    """
+    n = states.shape[0]
+    replaced = loop.prelude_output.clone()
+    replaced[:, 1:] = mean_prelude.to(replaced.dtype)
+    out = {}
+    for k in range(1, n + 1):
+        with loop.reading_prelude(replaced):
+            state = loop.first_pass_state() if k == 1 else loop.step(states[k - 2])
+        last = continue_from(loop, state, k, n) if k < n else state
+        out[k] = output_effect(log_probs[-1], torch.log_softmax(loop.readout(last)[0].double(), dim=-1))
+    return out
 
 
 def shared_experts(a: torch.Tensor, b: torch.Tensor) -> np.ndarray:
@@ -370,6 +396,16 @@ def analyse_prompt(model, prompt: dict, cfg: dict, mean_messages: dict | None, d
                     arrays[f"routing/message/{variant}/read_by_pass{k + 1}/{key}"] = value.astype(np.float32)
                 record["routing"]["message"][variant][f"read_by_pass{k + 1}"] = {key: float(value[:, 1:].mean()) for key, value in shares.items()}
         record["seconds"]["routing"] = round(time.time() - t0, 2)
+    if mean_messages is not None and cfg.get("depth_reference") and 0 in mean_messages:
+        t0 = time.time()
+        record["depth_reference"] = {}
+        for k, effect in depth_reference(loop, states, log_probs, mean_messages[0]).items():
+            arrays[f"depth/mean/read_by_pass{k}/kl"] = effect["kl"]
+            arrays[f"depth/mean/read_by_pass{k}/top1_same"] = effect["top1_same"]
+            record["depth_reference"][f"read_by_pass{k}"] = {
+                "kl_mean": float(effect["kl"][1:].mean()), "kl_last_position": float(effect["kl"][-1]), "top1_same": float(effect["top1_same"][1:].mean())
+            }  # fmt: skip
+        record["seconds"]["depth_reference"] = round(time.time() - t0, 2)
     if mean_messages is not None and cfg.get("positions") and prompt.get("position_classes"):
         t0 = time.time()
         record["positions"] = position_tests(loop, states, log_probs, mean_messages, prompt["position_classes"], cfg["positions"]["controls"], cfg["positions"]["seed"])
@@ -380,12 +416,14 @@ def analyse_prompt(model, prompt: dict, cfg: dict, mean_messages: dict | None, d
 @torch.no_grad()
 def mean_messages_over(model, prompts: list[dict], passes: int) -> dict:
     """Mean message per reader over all positions (first position left out) of the given prompts:
-    ``{k: [core_layers, 4, hidden]}`` for the messages read by pass k+1."""
+    ``{k: [core_layers, 4, hidden]}`` for the messages read by pass k+1. Under key 0: the mean prelude output over
+    the same positions, ``[hidden]``, which is what every pass reads through the depth-wise channel."""
     sums: dict = {}
     count = 0
     for prompt in prompts:
         loop = inkling_loop.bind(model, torch.tensor(prompt["input_ids"])[None])
         states = loop.run(passes)
+        sums[0] = sums.get(0, 0) + loop.prelude_output[0, 1:].double().sum(0)
         for k in range(1, passes):
             messages = messages_from_state(loop, states[k - 1])[:, 0, 1:]  # [layers, positions - 1, 4, hidden]
             sums[k] = sums.get(k, 0) + messages.double().sum(1)

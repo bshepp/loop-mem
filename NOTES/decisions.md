@@ -397,3 +397,13 @@ mean ablation of the same subspace, 20 matched random subspaces, and the transpl
 position as the ceiling. A prompt given its own content back is left exactly as it was (tested). Limits to state
 with any result: the edit is at one position, so a value carried at another position is not tested; and the
 subspace has as many dimensions as the value has classes less one, fitted on few prompts per class.
+
+**D48. Step 10, the internal control, written; not run (mine; the replacement itself was approved with the plan
+revision, D20).** The plan revision replaced the brief's dense-model baseline by internal controls: "the same
+ablations applied to the depth-wise channel (`b1` as read by the core), and the research model at n = 1". The first
+is now in the Phase 3 runner as `depth_reference`: each pass in turn starts from the mean prelude output (over the
+same prompts and positions as the mean messages) at every position after the first, while the other passes and the
+output layers read the real one. A pass reads the prompt through this channel alone, so the number is how much
+output there is to lose at one pass; message necessity is then reported as a share of it, pass by pass. It is not a
+like-for-like ablation of a subspace: the subspace version (the candidates of step 7 applied to `b1`) and the
+research model at n = 1 are not written.

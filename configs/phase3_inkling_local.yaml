@@ -38,6 +38,7 @@ capture:
 necessity:
   mean_from_prompts: 21          # mean message per reader over the first three rounds of prompts
   prompts_per_category: 3
+depth_reference: true            # on the same prompts: each pass in turn starts from the mean prelude output
 positions:                       # on the prompts that get the necessity test: messages at low-information positions
   controls: 20                   # random sets of as many other positions, per class and reading pass
   seed: 0
