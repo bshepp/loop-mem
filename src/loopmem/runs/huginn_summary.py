@@ -290,6 +290,18 @@ def late_decay_table(records: list[dict], near: float) -> str:
     return text + table(header, body)
 
 
+def swap_crossovers(pairs: list[dict]) -> dict:
+    """Per pair, the first recurrence after the swap at which the state is nearer the trajectory it was *not* taken
+    from: after a state swap, nearer the receiver's own than the donor's (how long the donor's state is remembered);
+    after an injection swap, nearer the donor's than the receiver's own (how long the receiver's state resists the
+    new input). None for a pair that has not crossed within the recurrences followed."""
+    out = {}
+    for label, near, far in (("state_swap", "relative_distance_to_own_state", "relative_distance_to_donor_state"),
+                             ("injection_swap", "relative_distance_to_donor_state", "relative_distance_to_own_state")):  # fmt: skip
+        out[label] = [next((e["steps_after"] for e in s[label] if e[near] < e[far]), None) for s in pairs]
+    return out
+
+
 def swap_tables(records: list[dict]) -> str:
     pairs = [r["swap"] for r in records if "swap" in r]
     if not pairs:
@@ -313,6 +325,14 @@ def swap_tables(records: list[dict]) -> str:
     header = ["what the receiver was given at the swap", "recurrences after", "output is the receiver's own final token",
               "output is the donor's final token", "distance to the receiver's own trajectory (median, relative)",
               "distance to the donor's trajectory"]  # fmt: skip
+    crossed = swap_crossovers(pairs)
+    followed = pairs[0]["state_swap"][-1]["steps_after"]
+    count = lambda values: ", ".join(f"{v if v is not None else f'more than {followed}'}: {values.count(v)}" for v in sorted(set(values), key=lambda v: (v is None, v)))  # noqa: E731
+    text += (
+        "Recurrences until the state is nearer the trajectory it was not taken from (value: number of pairs). After a state swap, "
+        f"nearer the receiver's own trajectory than the donor's: {count(crossed['state_swap'])}. After an injection swap, nearer the donor's "
+        f"trajectory than the receiver's own: {count(crossed['injection_swap'])}.\n\n"
+    )
     return text + table(header, rows)
 
 

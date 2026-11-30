@@ -243,3 +243,42 @@ def test_the_figure_takes_a_typical_a_slow_and_an_unsettled_prompt():
     assert [(c[1]["id"], c[2]) for c in chosen] == [("usual", None), ("slow", 3), ("orbit", 2)]  # the median of the settled ones, no position picked out
     assert chosen[0][0].startswith("Settles at the usual rate|") and "0.80" in chosen[0][0] and chosen[2][0] == "Does not settle|still moving at recurrence 512"
     assert [c[1]["id"] for c in plot_huginn_phase2.choose(records[:1])] == ["fast"]  # one prompt: one panel
+
+
+def test_swap_crossovers_count_the_recurrences_until_the_state_changes_sides():
+    from loopmem.runs import huginn_summary
+
+    def followed(own: list[float], donor: list[float]) -> list[dict]:
+        return [{"steps_after": g + 1, "top1_is_own_final": False, "top1_is_donor_final": True, "relative_distance_to_own_state": a,
+                 "relative_distance_to_donor_state": b} for g, (a, b) in enumerate(zip(own, donor))]  # fmt: skip
+
+    quick = {"own_and_donor_answers_differ": True, "state_swap": followed([0.6, 0.4, 0.3], [0.3, 0.5, 0.6]), "injection_swap": followed([0.3, 0.5, 0.6], [0.6, 0.4, 0.3])}
+    never = {"own_and_donor_answers_differ": False, "state_swap": followed([0.9, 0.8, 0.7], [0.1, 0.2, 0.3]), "injection_swap": followed([0.1, 0.2, 0.6], [0.9, 0.8, 0.5])}
+    assert huginn_summary.swap_crossovers([quick, never]) == {"state_swap": [2, None], "injection_swap": [2, 3]}
+    text = huginn_summary.swap_tables([{"swap": quick}, {"swap": never}])
+    assert "nearer the receiver's own trajectory than the donor's: 2: 1, more than 3: 1." in text
+    assert "nearer the donor's trajectory than the receiver's own: 2: 1, 3: 1." in text
+
+
+def test_swap_follow_up_pairs_prompts_of_equal_length_both_ways(tiny_model):
+    from loopmem.runs import huginn_swaps
+
+    prompts = [prompt([5, 9, 2], "c"), prompt([8, 4, 6], "a"), prompt([1, 2, 3], "b"), prompt([7, 7], "d"), prompt([3, 4, 5, 6], "e"), prompt([6, 5, 4, 3], "f")]
+    pairs = huginn_swaps.ordered_pairs(prompts, per_length=12, seed=0)
+    assert [(a["id"], b["id"]) for a, b in pairs] == [("a", "b"), ("a", "c"), ("b", "a"), ("b", "c"), ("c", "a"), ("c", "b"), ("e", "f"), ("f", "e")]
+    few = huginn_swaps.ordered_pairs(prompts, per_length=2, seed=0)
+    assert len(few) == 4 and few == huginn_swaps.ordered_pairs(prompts, per_length=2, seed=0)  # two of the six, and both of the two
+    assert all(len(a["input_ids"]) == len(b["input_ids"]) and a["id"] != b["id"] for a, b in few)
+    # the test itself on runs that stop at the recurrence taken as final, as the follow-up makes them
+    cfg = {"swap": {"at_step": 4, "follow_steps": 3}}
+    runs = {}
+    for p in prompts[:2]:
+        loop = huginn.bind(tiny_model, torch.tensor(p["input_ids"])[None], seed=0)
+        with torch.no_grad():
+            runs[p["id"]] = (loop, loop.run(10)[:, 0])
+    out = phase2.swap_tests(tiny_model, runs["a"][0], runs["c"][0], runs["a"][1], runs["c"][1], cfg)
+    assert len(out["state_swap"]) == 3 and out["state_swap"][-1]["steps_after"] == 3
+    with torch.no_grad():
+        expected = huginn.core_step(tiny_model, runs["a"][1][4][None], runs["c"][0].injected)[0]  # its own state, the donor's input
+    distance = float(torch.linalg.vector_norm(expected - runs["a"][1][5]) / torch.linalg.vector_norm(runs["a"][1][5]))
+    assert np.isclose(out["injection_swap"][0]["relative_distance_to_own_state"], distance)

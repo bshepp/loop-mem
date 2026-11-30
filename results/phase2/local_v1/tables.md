@@ -294,6 +294,8 @@ By category, size 0.1, all positions (median over prompts):
 
 1 pairs of equal token length; the two prompts' final top-1 tokens differ in 1. The output rows use those 1; the distance rows use all pairs.
 
+Recurrences until the state is nearer the trajectory it was not taken from (value: number of pairs). After a state swap, nearer the receiver's own trajectory than the donor's: 3: 1. After an injection swap, nearer the donor's trajectory than the receiver's own: 3: 1.
+
 | what the receiver was given at the swap | recurrences after | output is the receiver's own final token | output is the donor's final token | distance to the receiver's own trajectory (median, relative) | distance to the donor's trajectory |
 |---|---|---|---|---|---|
 | state swap | 1 | 0/1 | 1/1 | 0.5686 | 0.3272 |

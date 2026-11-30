@@ -1,0 +1,26 @@
+# Phase 2 follow-up: state swap and injection swap on every pair of pilot prompts of equal token length
+# (NOTES/decisions.md, D50). Run after the pilot: the workstation cannot hold two model processes (D45).
+#
+#     uv run --no-sync python -u -m loopmem.runs.huginn_swaps configs/phase2_huginn_swaps.yaml > results/phase2/swaps_v1/run.log 2>&1
+#
+# The pilot's 42 prompts hold 12 groups of equal length, 34 prompts in all; with at most 12 ordered pairs per group
+# that is 58 pairs. Each prompt is run to recurrence 64 once; each pair costs 16 recurrences and their decodes.
+#
+# Expected (arXiv 2609.01924; written into the plan before any run): the output follows the injected input, and a
+# swapped state is forgotten within about two recurrences.
+run_id: phase2_huginn_swaps_v1
+output_dir: results/phase2/swaps_v1
+pilot_config: configs/phase2_huginn_local.yaml   # the prompts are the pilot's, chosen by the pilot's rule
+threads: 12
+model:
+  dtype: float32
+  device: cpu
+trajectory:
+  seed: 0                        # the pilot's initial state
+  final_step: 64                 # a prompt's final answer is its decoded top-1 here (the pilot uses 512)
+swap:
+  at_step: 32                    # as in the pilot
+  follow_steps: 8
+pairs:
+  per_length: 12                 # ordered pairs per group of equal length; a larger group is sampled
+  seed: 0

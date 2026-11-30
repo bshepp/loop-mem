@@ -418,3 +418,14 @@ along the eigenvector; it is not a scaling of the state's own coordinate in the 
 eigenvectors, and the state's coordinate along the direction is reported so the two can be related. The
 directions are stored per prompt and position. Whether they are alike enough across positions and prompts to be
 tested as one subspace in step 7 is a question for the real data.
+
+**D50. The pilot starves its own swap test; a follow-up runs it on every pair of equal length (mine).** The pilot
+pairs a prompt with an earlier one of the same token length that it still holds, and holds three. The three slots
+filled with lengths 16, 40 and 15 within the first nine prompts, so later prompts of other lengths are neither
+paired nor kept: one pair in the first fifteen prompts, where the six arithmetic prompts alone (13 tokens each)
+could have given several. The pilot is left to finish as it is. `loopmem.runs.huginn_swaps` then runs the same
+test (the same function) on ordered pairs within each group of equal length among the pilot's prompts: 58 pairs
+among 34 prompts. Each prompt is run to recurrence 64 only, and its decoded top-1 there stands for its final
+answer; the pilot's own pairs use recurrence 512. What is expected was written into the plan before any run
+(section 4, Phase 2): the output follows the injected input and a swapped state is forgotten within about two
+recurrences; a harness that finds stored memory in Huginn is suspect.
