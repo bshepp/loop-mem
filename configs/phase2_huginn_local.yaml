@@ -32,7 +32,7 @@ trajectory:
 extras:
   prompts_per_category: 2       # perturbation table on the first prompts of each category
   jacobian_prompts_per_category: 1
-  swap_candidates_kept: 6       # prompts held in memory while waiting for another of the same token length
+  swap_candidates_kept: 3       # prompts held in memory while waiting for another of the same token length (RAM: 48 GB, 26 free)
 perturbation:
   inject_at_steps: [4, 16, 32]
   rel_eps: [0.1, 0.01]          # 0.1 is the "10% of state norm" of arXiv 2609.19934
