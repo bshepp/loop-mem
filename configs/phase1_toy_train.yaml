@@ -6,8 +6,8 @@
 run_id: phase1_toy_v1
 output_dir: results/phase1
 device: cpu            # the workstation GPU is small and shared; these models train faster on CPU cores
-workers: 3
-threads_per_worker: 6
+workers: 6
+threads_per_worker: 3
 seeds: [0, 1]
 archs: [iter, msg]
 
@@ -48,14 +48,14 @@ tasks:
     n_fixed: 6
     n_min: 1
     n_max: 8
-    steps: 6000
+    steps: 4000
   add:
     task_args: {n_digits: 8}
     variants: [fixed, sampled, untied]
     n_fixed: 6
     n_min: 1
     n_max: 8
-    steps: 6000
+    steps: 4000
   cnt_mod:
     # the pass counter as a cycle: target (start + passes) mod 5
     task_args: {modulus: 5, max_passes: 12}
@@ -64,9 +64,10 @@ tasks:
     n_max: 12
     steps: 2000
   cnt_lin:
-    # the pass counter as a drift: target start + passes, trained up to 32 passes
-    task_args: {modulus: 5, max_passes: 32}
+    # the pass counter as a drift: target start + passes, trained up to 16 passes (a calibration run did not learn
+    # to count to 32 in a comparable budget)
+    task_args: {modulus: 5, max_passes: 16}
     variants: [sampled]
     n_min: 1
-    n_max: 32
-    steps: 4000
+    n_max: 16
+    steps: 5000

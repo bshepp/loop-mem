@@ -192,14 +192,31 @@ def _halves(loaded: Loaded, states: torch.Tensor) -> dict:
     return {"state": states, "b2": states[..., :d], "b3": states[..., d:]}
 
 
+def reach_per_pass(loaded: Loaded) -> int:
+    """How many positions information can travel in one pass under local attention: its number of attention layers."""
+    cfg = loaded.model.cfg
+    return cfg.n_core if cfg.core_attention == "all" else 1
+
+
+@torch.no_grad()
+def _states_for_probing(loaded: Loaded, n_prompts: int, seed: int, n: int):
+    """``(batch, states, first_pass, prelude_output)``. For the untied baseline the "passes" are its pseudo-passes:
+    state 0 is the residual stream after the prelude, state k the stream after the k-th group of core-sized layers."""
+    if loaded.spec.arch != "untied":
+        batch, states, first_pass = collect_states(loaded, n_prompts, seed, n)
+        return batch, states, first_pass, loaded.model.encode(batch.fields)
+    batch = loaded.task.sample(n_prompts, generator(seed))
+    states = loaded.model(batch.fields).states
+    return batch, states, 0, states[0]
+
+
 @torch.no_grad()
 def section_content(loaded: Loaded, cfg: dict) -> dict:
     c = cfg["probes"]
     task, name = loaded.task, loaded.spec.task
     n = analysis_passes(loaded)
-    batch, states, first_pass = collect_states(loaded, c["n_prompts"], c["seed"], n)
+    batch, states, first_pass, context = _states_for_probing(loaded, c["n_prompts"], c["seed"], n)
     fit, test = _split(c["n_prompts"], c["n_fit"])
-    context = loaded.model.encode(batch.fields)
     out = {"first_pass": first_pass, "passes": list(range(first_pass, n + 1)), "variables": {}}
 
     def probe_rows(x: torch.Tensor, y: torch.Tensor, keep: torch.Tensor, n_classes: int) -> dict | None:
@@ -224,7 +241,7 @@ def section_content(loaded: Loaded, cfg: dict) -> dict:
     if name in ("par", "add"):
         # one binary variable per position; a position's value can exist after pass k only if the positions it
         # depends on are within reach, which grows by ``reach`` positions per pass
-        reach = sum(1 for i in range(loaded.model.cfg.n_core) if loaded.model.core[i].attn is not None)
+        reach = reach_per_pass(loaded)
         if name == "par":
             y, need = batch.targets, torch.arange(task.seq_len).expand_as(batch.targets)
             label = "prefix_parity"
@@ -450,7 +467,7 @@ def section_clear(loaded: Loaded, cfg: dict) -> dict | None:
         return None
     c = cfg["clear"]
     task, model = loaded.task, loaded.model
-    reach = sum(1 for layer in model.core if layer.attn is not None)
+    reach = reach_per_pass(loaded)
     k = analysis_passes(loaded)  # clear after the last trained pass, when everything has been computed
     extra = c["follow_passes"]
     batch = task.sample(c["n_prompts"], generator(c["seed"]))
@@ -674,11 +691,14 @@ SECTIONS = {
 }
 
 
+UNTIED_SECTIONS = ("content",)  # the untied baseline has no loop to intervene on; it is probed layer group by layer group
+
+
 def run_model_battery(checkpoint: Path, cfg: dict) -> dict:
     loaded = load(checkpoint)
     result = {"id": loaded.spec.id, "checkpoint_sha256": file_sha256(checkpoint), "sections": {}, "seconds": {}}
     for name, section in SECTIONS.items():
-        if name not in cfg["sections"]:
+        if name not in cfg["sections"] or (loaded.spec.arch == "untied" and name not in UNTIED_SECTIONS):
             continue
         started = time.time()
         result["sections"][name] = rounded(section(loaded, cfg))
@@ -695,7 +715,7 @@ def main(config_path: str, only: list[str]) -> None:
     manifest = json.loads((out_dir / "train_manifest.json").read_text(encoding="utf-8"))
     commit = git_commit()
     for model_id, entry in manifest["models"].items():
-        if entry["spec"]["arch"] == "untied" or (only and model_id not in only):
+        if only and model_id not in only:
             continue
         target = battery_dir / f"{model_id}.json"
         if target.exists() and not only:

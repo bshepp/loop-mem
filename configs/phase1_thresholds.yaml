@@ -1,0 +1,18 @@
+# Phase 1 step 5: fit the trajectory-class thresholds by the rule in thresholds.yaml (selection_rule).
+# Inputs: the trained toy models (results/phase1/train_manifest.json) and synthetic systems of known class.
+# Nothing from Huginn or Inkling is read.
+run_id: phase1_thresholds_v1
+output_dir: results/phase1
+threads: 8
+toy:
+  n_prompts: 16          # trajectories per model: prompts x positions
+  seed: 600000
+  window_passes: 128
+synthetic:
+  kinds: [contraction, cycle, drift, chaos, quasi_periodic]
+  seeds: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13]   # even seeds fit, odd seeds held out; 14 covers every cycle period in both
+  dim: 64
+  n_starts: 12
+  window_passes: 128
+windows: [8, 16, 32, 64, 128]
+score_windows: [16, 32, 64]
