@@ -110,3 +110,35 @@ def test_matched_random_subspace_reports_when_the_variance_cannot_be_matched():
     # the only way to match is to return (nearly) the same direction; the caller can see that from the overlap
     assert torch.allclose(captured_variance(cov, basis), torch.tensor(100.0), rtol=1e-3)
     assert float((basis @ top.T).abs()) > 0.99
+
+
+# --- non-linear probe ---------------------------------------------------------------------------------------------
+
+
+def parity_coded(n: int, seed: int):
+    """A binary variable that is the product of two coordinates' signs: present, but not linearly readable."""
+    x = torch.randn(n, 12, generator=gen(seed))
+    return x, ((x[:, 0] > 0) ^ (x[:, 1] > 0)).long()
+
+
+def test_mlp_probe_reads_what_a_linear_probe_cannot_and_the_control_stays_at_chance():
+    from loopmem.probes.linear import mlp_probe_selectivity
+
+    x_fit, y_fit = parity_coded(4000, seed=1)
+    x_test, y_test = parity_coded(1000, seed=2)
+    linear = probe_selectivity(x_fit, y_fit, x_test, y_test, n_classes=2, generator=gen())
+    assert abs(linear["accuracy"] - 0.5) < 0.08
+    mlp = mlp_probe_selectivity(x_fit, y_fit, x_test, y_test, n_classes=2, generator=gen(), seed=0)
+    assert mlp["accuracy"] > 0.9
+    assert abs(mlp["control_accuracy"] - 0.5) < 0.08
+    assert mlp["selectivity"] > 0.35
+
+
+def test_mlp_probe_is_reproducible_from_its_seed():
+    from loopmem.probes.linear import mlp_probe_selectivity
+
+    x_fit, y_fit = parity_coded(1000, seed=1)
+    x_test, y_test = parity_coded(500, seed=2)
+    one = mlp_probe_selectivity(x_fit, y_fit, x_test, y_test, n_classes=2, generator=gen(), seed=3)
+    two = mlp_probe_selectivity(x_fit, y_fit, x_test, y_test, n_classes=2, generator=gen(), seed=3)
+    assert one == two

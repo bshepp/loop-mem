@@ -140,13 +140,17 @@ def pointer_probe_table(manifest: dict, battery: dict) -> str:
             row += [fmt(probe_first), fmt(output_first)]
         prelude = content["variables"]["node_after_1_hops"]["prelude_output"]
         row.append(fmt(None if prelude is None else prelude["selectivity"]))
+        answer = content["variables"]["answer"]["state"][-1]
+        row.append(fmt(None if answer is None else answer["accuracy"]))
+        row.append(fmt(None if answer is None or "mlp" not in answer else answer["mlp"]["accuracy"]))
         hop_count = content["variables"]["hop_count"]
         row.append(span([None if r is None else r["selectivity"] for r in hop_count["state"][minimum:]]))
         rows.append(row)
     header = ["model"]
     for j in range(1, 5):
         header += [f"node after {j} hops: first pass decodable", f"first pass output right for {j}-hop queries"]
-    header += ["node after 1 hop from the prelude output (selectivity)", "hop count from the state (selectivity)"]
+    header += ["node after 1 hop from the prelude output (selectivity)", "answer at the last pass: linear probe accuracy",
+               "non-linear probe accuracy", "hop count from the state (selectivity)"]
     return table(header, rows)
 
 
@@ -191,21 +195,29 @@ def pointer_swap_table(battery: dict) -> str:
         if not swap or "time_shift" in swap:
             continue
         for hops, entry in swap.items():
+            h = int(hops.split("=")[1])
             for k, at in entry["swap_after_pass"].items():
-                row = [model_id, hops.split("=")[1], k]
-                for label in ("whole_state", "pointer_subspace"):
-                    shares = at[label]["predicted_by_hops_remaining"]
-                    best = max(shares, key=lambda r: shares[r])
-                    row += [f"{fmt(shares[best])} (r={best})", fmt(at[label]["receiver_own_answer"])]
+                shares = at["whole_state"]["predicted_by_hops_remaining"]
+                best = max(shares, key=lambda r: shares[r])
+                pipeline = str(at["passes_remaining"])
+                links = at["links"]
+                best_link = max(links, key=lambda j: links[j]["matches_prediction_for_this_link"])
                 control = at["random_subspace"]
-                row += [
-                    at["pointer_probe"]["dim"], fmt(control["receiver_own_answer_mean"]),
-                    fmt(control.get("candidate_variance_share")), fmt(control.get("control_overlap_with_candidate_mean")),
-                ]  # fmt: skip
-                rows.append(row)
-    header = ["model", "hops", "swap after pass", "whole state: share matching the best prediction", "share keeping own answer",
-              "pointer subspace: share matching the best prediction", "share keeping own answer", "subspace dim",
-              "random control: share keeping own answer", "candidate's share of variance", "control overlap with candidate"]  # fmt: skip
+                rows.append(
+                    [
+                        model_id, h, k, at["passes_remaining"], fmt(at["whole_state"]["receiver_own_answer"]),
+                        f"{fmt(shares[best])} (r={best})", fmt(shares.get(pipeline)),
+                        f"{fmt(links[best_link]['matches_prediction_for_this_link'])} (link {best_link})",
+                        fmt(links[best_link]["receiver_own_answer"]), control["matched_to_link"],
+                        fmt(control["receiver_own_answer_mean"]), fmt(control.get("candidate_variance_share")),
+                        fmt(control.get("control_overlap_with_candidate_mean")),
+                    ]
+                )  # fmt: skip
+    header = ["model", "hops", "swap after pass", "passes remaining", "whole state: share keeping own answer",
+              "share matching the best prediction", "share matching the pipeline prediction (r = passes remaining)",
+              "one link's subspace: best share matching its prediction", "share keeping own answer for that link",
+              "controls matched to link", "controls: share keeping own answer", "that link's share of variance",
+              "control overlap with it"]  # fmt: skip
     return table(header, rows)
 
 

@@ -37,7 +37,7 @@ from loopmem.jacobian.dense import dense_jacobian, spectrum, spectrum_summary
 from loopmem.jacobian.operator import jacobian_operator, leading_eigenvalues
 from loopmem.metrics.perturbation import perturbation_ratio
 from loopmem.metrics.trajectory import kl_consecutive, recurrence, relative_step, update_cosine
-from loopmem.probes.linear import fit_probe, probe_selectivity
+from loopmem.probes.linear import fit_probe, mlp_probe_selectivity, probe_selectivity
 from loopmem.runs.common import file_sha256, git_commit, log
 from loopmem.toy.analysis import Loaded, collect_states, generator, load, reference_run, window_run
 from loopmem.toy.loops import bind
@@ -221,11 +221,18 @@ def section_content(loaded: Loaded, cfg: dict) -> dict:
     fit, test = _split(c["n_prompts"], c["n_fit"])
     out = {"first_pass": first_pass, "passes": list(range(first_pass, n + 1)), "variables": {}}
 
-    def probe_rows(x: torch.Tensor, y: torch.Tensor, keep: torch.Tensor, n_classes: int) -> dict | None:
-        """``x`` [prompts, rows, dim], ``y``/``keep`` [prompts, rows]: fit on fit prompts, test on test prompts."""
+    def probe_rows(x: torch.Tensor, y: torch.Tensor, keep: torch.Tensor, n_classes: int, nonlinear: bool = False) -> dict | None:
+        """``x`` [prompts, rows, dim], ``y``/``keep`` [prompts, rows]: fit on fit prompts, test on test prompts.
+
+        With ``nonlinear`` the result also carries the same three numbers for a one-hidden-layer probe, under ``mlp``.
+        """
         if int(keep[fit].sum()) < 50 * n_classes or int(keep[test].sum()) < 10 * n_classes:
             return None
-        return _probe(x[fit][keep[fit]], y[fit][keep[fit]], x[test][keep[test]], y[test][keep[test]], n_classes, c["seed"])
+        rows = (x[fit][keep[fit]], y[fit][keep[fit]], x[test][keep[test]], y[test][keep[test]])
+        result = _probe(*rows, n_classes, c["seed"])
+        if nonlinear:
+            result["mlp"] = mlp_probe_selectivity(*rows, n_classes, generator(c["seed"]), seed=c["seed"])
+        return result
 
     if name == "ptr":
         q = slice(task.n_nodes, task.seq_len)
@@ -234,9 +241,9 @@ def section_content(loaded: Loaded, cfg: dict) -> dict:
         variables["hop_count"] = (hops - 1, torch.ones_like(hops, dtype=torch.bool), task.max_hops)
         variables["answer"] = (batch.targets[:, q], torch.ones_like(hops, dtype=torch.bool), task.n_nodes)
         for var, (y, keep, n_classes) in variables.items():
-            entry = {"prelude_output": probe_rows(context[:, q], y, keep, n_classes)}
+            entry = {"prelude_output": probe_rows(context[:, q], y, keep, n_classes, nonlinear=True)}
             for view, s in _halves(loaded, states).items():
-                entry[view] = [probe_rows(s[i][:, q], y, keep, n_classes) for i in range(s.shape[0])]
+                entry[view] = [probe_rows(s[i][:, q], y, keep, n_classes, nonlinear=view == "state") for i in range(s.shape[0])]
             out["variables"][var] = entry
         return out
 
@@ -357,10 +364,14 @@ def _random_controls(states_at: torch.Tensor, basis: torch.Tensor, n: int, seed:
 def _pointer_swap(loaded: Loaded, cfg: dict) -> dict:
     """Swap state between two prompts at the query positions and compare with the exactly computed prediction.
 
-    Both prompts have the same hop count h at every query. If the state after pass k carries "current node c and
-    r hops still to go", the receiver must end at the node r hops from the donor's c along the *receiver's* table.
-    The donor's own run tells us c for every candidate r (it is the node h - r hops along the donor's chain), so each
-    candidate r gives one predicted answer; the share of outputs matching each is reported.
+    Both prompts have the same hop count h at every query. Whatever the model's schedule, if the swapped content is
+    "the node after j hops" and the remaining passes carry it on for the remaining h - j hops, the receiver must end
+    at the node h - j hops from the donor's node j along the *receiver's* table. That is one exactly computable
+    answer per j; the share of outputs matching each is reported (indexed by r = h - j, the hops still to go).
+
+    Two kinds of swap: the whole state, and for every link j the subspace a linear probe for "node after j hops"
+    reads. A model that refreshes every link at every pass (a pipeline) lets a swapped link through to the output
+    only when exactly h - j passes remain; a model that holds one moving pointer follows the donor from any pass.
     """
     c = cfg["swap"]
     task, model = loaded.task, loaded.model
@@ -383,35 +394,42 @@ def _pointer_swap(loaded: Loaded, cfg: dict) -> dict:
             return node
 
         predicted = {r: follow(chain[donors][..., h - r], r) for r in range(h + 1)}
-        clean_right = float((loop.readout(clean[-1]).argmax(-1)[:, queries] == own).float().mean())
+        answers = lambda basis, k: swap_test(loop, basis, donors, k, n, positions=queries)["logits"].argmax(-1)[:, queries]
+        share = lambda answer, target: float((answer == target).float().mean())
+        clean_right = share(loop.readout(clean[-1]).argmax(-1)[:, queries], own)
         identity = torch.eye(clean.shape[-1], dtype=clean.dtype)
         per_pass = {}
         for k in range(max(loop.first_pass, 1), n):
+            remaining = n - k
             at_k = loop.state_after(clean, k)[:, queries]
-            # the pointer subspace: what a probe for "the node the walk has reached by pass k" reads, for whichever
-            # hop index is best decodable at this pass
-            best = None
+            whole = answers(identity, k)
+            entry = {
+                "passes_remaining": remaining,
+                "whole_state": {
+                    "receiver_own_answer": share(whole, own),
+                    "donor_own_answer": share(whole, donor_answer),
+                    "predicted_by_hops_remaining": {r: share(whole, predicted[r]) for r in predicted},
+                },
+                "links": {},
+            }
+            bases = {}
             for j in range(h + 1):
                 probe = fit_probe(at_k.flatten(0, 1).double(), chain[..., j].flatten(), task.n_nodes)
-                accuracy = probe.accuracy(at_k.flatten(0, 1).double(), chain[..., j].flatten())
-                if best is None or accuracy > best[0]:
-                    best = (accuracy, j, probe)
-            pointer = best[2].subspace().to(clean.dtype)
-            subspaces = {"whole_state": identity, "pointer_subspace": pointer}
-            entry = {"pointer_probe": {"best_hop_index": best[1], "fit_accuracy": best[0], "dim": int(pointer.shape[0])}}
-            for label, basis in subspaces.items():
-                answer = swap_test(loop, basis, donors, k, n, positions=queries)["logits"].argmax(-1)[:, queries]
-                entry[label] = {
-                    "receiver_own_answer": float((answer == own).float().mean()),
-                    "donor_own_answer": float((answer == donor_answer).float().mean()),
-                    "predicted_by_hops_remaining": {r: float((answer == predicted[r]).float().mean()) for r in predicted},
+                bases[j] = probe.subspace().to(clean.dtype)
+                answer = answers(bases[j], k)
+                entry["links"][j] = {
+                    "probe_fit_accuracy": probe.accuracy(at_k.flatten(0, 1).double(), chain[..., j].flatten()),
+                    "dim": int(bases[j].shape[0]),
+                    "receiver_own_answer": share(answer, own),
+                    "matches_prediction_for_this_link": share(answer, predicted[h - j]),
                 }
-            controls, control_info = _random_controls(at_k, pointer, c["n_controls"], c["seed"] + 100 * k)
-            kept = [
-                float((swap_test(loop, b, donors, k, n, positions=queries)["logits"].argmax(-1)[:, queries] == own).float().mean())
-                for b in controls
-            ]
+            # controls matched to the link that a pipeline would let through with this many passes left; if no link
+            # is that close to the output, to the last link
+            link = h - remaining if 0 <= h - remaining <= h else h
+            controls, control_info = _random_controls(at_k, bases[link], c["n_controls"], c["seed"] + 100 * k)
+            kept = [share(answers(b, k), own) for b in controls]
             entry["random_subspace"] = {
+                "matched_to_link": link,
                 "receiver_own_answer_mean": float(np.mean(kept)),
                 "receiver_own_answer_min": float(np.min(kept)),
                 **control_info,
@@ -630,6 +648,11 @@ def section_scratch(loaded: Loaded, cfg: dict) -> dict | None:
     candidates["answer_at_last_pass"] = answer_probe.subspace()
     hops_probe = fit_probe(middle, (batch.truth["hops"] - 1).flatten(), task.max_hops)
     candidates["hop_count"] = hops_probe.subspace()
+    for j in range(1, task.max_hops):  # the links before the last: needed by the next pass, not by the output
+        at_j = loop.state_after(clean, min(max(j, loop.first_pass), n))[:, queries]
+        keep = batch.truth["hops"] > j
+        if int(keep.sum()) >= 50 * task.n_nodes:
+            candidates[f"node_after_{j}_hops"] = fit_probe(at_j[keep].double(), batch.truth["chain"][..., j][keep], task.n_nodes).subspace()
     centred = middle - middle.mean(0)
     candidates["top_principal_directions"] = torch.linalg.svd(centred, full_matrices=False)[2][: c["pca_dim"]]
     input_centred = input_state[:, queries].flatten(0, 1).double()
