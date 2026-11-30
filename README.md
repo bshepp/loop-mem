@@ -6,19 +6,18 @@ and its variable-loop research sibling. Validation model: Huginn-0125.
 The project brief is [`LOOPMEM.md`](LOOPMEM.md). Read it first; it defines the questions, the ground rules and the
 phases. It has not been edited since it was written.
 
-## Status (2026-11-25)
+## Status (2026-11-29)
 
-Phase 0. Done: machine inventory; verification of the brief's facts against primary sources; a full read of both
-models' code; prior-art review; compute estimate; a proposed restatement of the plan for Inkling's actual
-architecture (awaiting approval); tested analysis code; a low-memory loader that runs Inkling 2 Mini on the local
-workstation; first-light runs on both real models. Inkling 2 Mini reproduces Goodfire's published statistics
-(`results/first_light/first_light_inkling_v1/SUMMARY.md`); Huginn's step driver matches the model bit for bit and
-its recurrence contracts to a seed-independent fixed point on the prompts tried
-(`results/first_light/first_light_huginn_v1/SUMMARY.md`). Phase 0's exit criterion (both models load and generate;
-hooks verified; architecture notes written) is met. Not done: nothing has been run on cloud hardware and nothing
-has been spent; no phase result exists yet.
+Phase 0 is complete: machine inventory; the brief's facts verified against primary sources; both models' code read in
+full; prior-art review; compute estimate; tested analysis code; a low-memory loader that runs Inkling 2 Mini on the
+local workstation; first-light runs on both real models
+(`results/first_light/first_light_inkling_v1/SUMMARY.md`, `results/first_light/first_light_huginn_v1/SUMMARY.md`).
 
-Code lives on the `first-light` branch until the plan revision is approved.
+The plan revision for Inkling's actual architecture was approved on 2026-11-29, together with the reading of the
+precision rule, a $50 cloud budget on Hugging Face Jobs, and the brief's run order (`NOTES/decisions.md`, D20–D24).
+
+Phase 1 (toy models with known answers, then the threshold freeze) is in progress. Nothing has been spent on cloud
+hardware yet.
 
 Start here:
 
@@ -28,7 +27,7 @@ Start here:
 | [`NOTES/architecture_inkling.md`](NOTES/architecture_inkling.md) | How Inkling's loop actually works, from the code |
 | [`NOTES/architecture_huginn.md`](NOTES/architecture_huginn.md) | Huginn's loop, and the security review of its remote code |
 | [`NOTES/prior_art.md`](NOTES/prior_art.md) | What has already been done, and on what |
-| [`NOTES/plan_revision_proposal.md`](NOTES/plan_revision_proposal.md) | Proposed changes to the experiment plan — awaiting approval |
+| [`NOTES/plan_revision_proposal.md`](NOTES/plan_revision_proposal.md) | The approved revision of the experiment plan for Inkling's real architecture |
 | [`NOTES/compute.md`](NOTES/compute.md), [`NOTES/machine.md`](NOTES/machine.md) | Hardware, cloud options, cost estimate per phase |
 | [`NOTES/decisions.md`](NOTES/decisions.md) | Dated log of every judgement call |
 | `NOTES/research_notes/` | Full-text digests of the reading list, one file per group of papers |

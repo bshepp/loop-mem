@@ -107,3 +107,30 @@ real runs: a larger Krylov space with a looser tolerance, or, since the per-posi
 for Huginn and 4,608 for Inkling, building the full Jacobian with batched products on a GPU and taking a dense
 eigendecomposition, which gives the whole spectrum exactly. The second is the better default once a GPU is available.
 
+## 2026-11-29 — Brian's answers
+
+Five questions had been open since 2026-11-25. Each was put to Brian with a recommendation; his answer was "go with
+your recommendations on all 5". What that settles, in the terms the recommendations were made in:
+
+**D20. Plan revision approved (Brian; closes D5).** `plan_revision_proposal.md` is now the plan for Phases 1, 3, 4
+and 5 on Inkling: cross-pass state `S_k = (b2[k], b3[k])`, two toy architectures, the message-necessity test, the
+restated subspace tests. The brief is still not edited and still governs wherever the revision is silent.
+
+**D21. Precision rule (Brian; closes D3).** "Full-precision weights only" is read as: the official checkpoint at its
+pinned revision, in its native format; never GGUF, MLX or any other re-quantisation; every result states the precision
+it was computed in.
+
+**D22. Cloud budget (Brian).** Cap of **$50**, on Hugging Face Jobs (A100 80 GB at $2.50/h as the reference flavor).
+Intended for the full-size comparison of the low-memory loader against stock transformers and for the first Phase 3
+capture. Spend is logged in `compute.md` as it happens. Anything that would take the total past $50, and any use of
+AWS, is a new ASK.
+
+**D23. Variable-loop research model downloaded (Brian).** `thinkingmachines/TML-d24-varloop-research` at revision
+`91a57fe2…`, 19.5 GB, `mtp.safetensors` excluded, to the Hugging Face cache on C:. Nothing is run on it before the
+threshold freeze beyond what D11 allows.
+
+**D24. Run order (Brian).** The brief's order stands: toy models, then Huginn, then Inkling. No early look at a fourth
+pass on Inkling. D11 stays in force until `thresholds.yaml` is frozen.
+
+**D25. `first-light` merged into `main` (mine).** The branch existed only because the plan was unapproved. With D20
+it is merged and work continues on `main`.

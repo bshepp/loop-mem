@@ -1,8 +1,10 @@
-# Proposed revision of the experiment plan
+# Revision of the experiment plan
 
-Status: **proposal, not approved.** Written 2026-11-25 after reading the model code. `LOOPMEM.md` is unchanged. The
+Status: **approved by Brian on 2026-11-29** ("go with your recommendations on all 5"; `decisions.md`, D20). Written
+2026-11-25 after reading the model code. `LOOPMEM.md` is unchanged and still governs wherever this file is silent. The
 phase order stays 0 → 1 → 2 → 3 → 4 → 5; what changes is what Phases 1, 3, 4 and 5 measure, because Inkling 2 Mini's
 loop is not the loop the brief assumed. Background: `architecture_inkling.md`, `prior_art.md`, `verification.md`.
+(The file keeps its original name so that earlier notes and summaries still point at it.)
 
 ## 1. Why a revision is needed
 
@@ -211,10 +213,16 @@ first-light numbers; each can fail.
 4. A short causal result on the pass counter, if it holds.
 5. In-distribution versus extrapolation, and methods including the Huginn replication.
 
-## 6. Decisions needed
+## 6. Decisions
 
-1. Approve, amend or reject this restatement (D5).
-2. Confirm the reading of the precision rule (D3).
-3. Set a cloud budget cap and choose Hugging Face Jobs or AWS (`compute.md`).
-4. Baseline for Phase 3 step 10: internal controls, dense model, or both.
-5. Whether to download both Inkling checkpoints to the workstation (about 40 GB) or keep them cloud-side only.
+Resolved 2026-11-29 (`decisions.md`, D20–D24):
+
+1. This restatement: approved (D20, closing D5).
+2. Reading of the precision rule: confirmed (D21, closing D3).
+3. Cloud budget: cap of $50 on Hugging Face Jobs (D22).
+4. Both Inkling checkpoints on the workstation: yes; the research model is downloaded at its pinned revision (D23).
+5. Run order: the brief's order, with no early look at a fourth pass on Inkling (D24).
+
+Still open, not needed before Phase 3:
+
+- Baseline for Phase 3 step 10: internal controls, dense model, or both.

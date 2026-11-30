@@ -86,3 +86,14 @@ Which GPU budget should the plan assume? Two concrete options:
    and more idle risk.
 
 Until a cap is set, nothing is launched.
+
+## Update 2026-11-29: budget set
+
+Brian set a cap of **$50 on Hugging Face Jobs** (`decisions.md`, D22). The research model is being downloaded to the
+workstation (D23); Huginn and Inkling 2 Mini are already there.
+
+### Spend log
+
+| Date | Job | Flavor | Minutes | Cost | Running total |
+|---|---|---|---|---|---|
+| — | nothing launched yet | | | $0 | $0 of $50 |
