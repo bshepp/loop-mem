@@ -15,8 +15,7 @@
 #   shuffle-0088, position 9:  below 0.955 (step shrinks by 0.90 over 64-96; less certain: 0.965 over 48-64)
 run_id: phase2_huginn_slow_modes_v1
 output_dir: results/phase2/slow_modes_v1
-threads: 6
-low_priority: true               # started next to the pilot, which keeps its twelve threads
+threads: 12                      # run after the pilot: the workstation has no memory for both (D43)
 model:
   repo: tomg-group-umd/huginn-0125
   revision: bb6621b65e90b6a4b9b29ef88dc83866d450470c

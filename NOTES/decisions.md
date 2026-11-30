@@ -336,5 +336,7 @@ position 10 and below 0.955 at position 9 of `shuffle-0088` (the last is the lea
 `configs/phase2_huginn_slow_modes.yaml`, committed with this entry before the run; the result is reported whichever
 way it falls. If it holds, two things follow: the late decay of the step is a cheap estimate of a prompt's leading
 eigenvalue, usable on every prompt of the full run; and Huginn has modes within 0.05 of the unit circle (the frozen
-`jacobian_near_unit_circle`) that a Jacobian at the last position only does not see. The follow-up runs at low
-priority next to the pilot, on 6 threads.
+`jacobian_near_unit_circle`) that a Jacobian at the last position only does not see. The follow-up was started next to
+the pilot and stopped before it had loaded the model: with the pilot holding 19 GB the workstation had about 5 GB of
+commit left, too little for a second model process, which stalled without an error. It runs when the pilot has
+finished. The predictions are unchanged; only `threads` and `low_priority` in the config were edited.
