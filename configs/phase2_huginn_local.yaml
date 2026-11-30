@@ -3,6 +3,10 @@
 # A subset of the prompt set, because 512 recurrences on CPU cost minutes per prompt. Enough to check the harness at
 # full depth and to reproduce the convergence picture; too few positions to estimate how rare the non-converging
 # tokens are (published: 0.05-0.14% of tokens), which needs the full prompt set on a GPU.
+#
+# Sized from a timed smoke run on this machine (2026-11-30): about 0.43 s per recurrence at 13 tokens, and 5 to 13
+# minutes per Arnoldi run of 600 Jacobian products. Prompts are taken in rounds, one per category, so a run that
+# is interrupted is still balanced, and it resumes from the prompts already written.
 run_id: phase2_huginn_local_v1
 output_dir: results/phase2/local_v1
 threads: 12
@@ -13,9 +17,9 @@ model:
   device: cpu
 prompts:
   file: data/prompts_v1.jsonl
-  per_category: 8
+  per_category: 6
   seed: 0
-  max_tokens: 64
+  max_tokens: 48               # every category has prompts this short; longer ones wait for the GPU run
 trajectory:
   num_steps: 512
   seed: 0
@@ -38,9 +42,9 @@ swap:
   at_step: 32
   follow_steps: 8
 jacobian:
-  at_steps: [4, 16, 64]
+  at_steps: [16, 64]            # the plan's 4, 8 and 32 wait for the GPU run
   k: 8
   ncv: 60
   tol: 1.0e-4
-  maxiter: 30
+  maxiter: 10                   # at most 600 Jacobian products per run; an unconverged run is recorded as such
   full_sequence_max_tokens: 16
