@@ -144,3 +144,38 @@ def fit_thresholds(sets: list[LabelledSet], grid: dict, windows: list[int], scor
         "n_tied": len(tied),
         "n_grid": len(candidates),
     }
+
+
+def fit_cutoff(ratios: np.ndarray, much_less: np.ndarray, split: np.ndarray, grid: list[float]) -> dict:
+    """Choose the cut-off below which a ratio of effect sizes counts as "much less" (``selection_rule.subspace_tests``).
+
+    ``ratios`` [cases]: effect after the last pass over effect between passes. ``much_less`` [cases]: the status
+    known by construction. ``split`` [cases]: "fit" or "held_out". A case is called much less when its ratio is
+    below the cut-off. Score: balanced accuracy on the fitting cases; among cut-offs within the tie margin of the
+    best, the smallest. Returns ``cutoff``, ``fit_score``, ``held_out_score``, ``n_tied`` and ``by_cutoff``, which
+    has for every cut-off and split the balanced accuracy, the number of cases and the recall of each status.
+    """
+    truth = np.where(much_less, "much_less", "not_much_less").astype(object)
+    by_cutoff = {}
+    for cutoff in grid:
+        predicted = np.where(ratios < cutoff, "much_less", "not_much_less").astype(object)
+        by_cutoff[cutoff] = {}
+        for name in ("fit", "held_out"):
+            here = split == name
+            recall = lambda c: float((predicted[here & (truth == c)] == c).mean()) if (here & (truth == c)).any() else None
+            by_cutoff[cutoff][name] = {
+                "balanced_accuracy": balanced_accuracy(predicted[here], truth[here]),
+                "n": int(here.sum()),
+                "recall_much_less": recall("much_less"),
+                "recall_not_much_less": recall("not_much_less"),
+            }
+    best = max(by_cutoff[c]["fit"]["balanced_accuracy"] for c in grid)
+    tied = [c for c in grid if by_cutoff[c]["fit"]["balanced_accuracy"] >= best - TIE_MARGIN]
+    chosen = min(tied)
+    return {
+        "cutoff": chosen,
+        "fit_score": by_cutoff[chosen]["fit"]["balanced_accuracy"],
+        "held_out_score": by_cutoff[chosen]["held_out"]["balanced_accuracy"],
+        "n_tied": len(tied),
+        "by_cutoff": by_cutoff,
+    }

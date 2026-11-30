@@ -233,3 +233,17 @@ remaining, and that is what the swap section reports for every m. The same previ
 final node at 39% where the model's own output layers read it at 100%: the coda is not linear. The battery gained
 per-link swaps and a small non-linear probe for that reason.
 
+
+**D34. Which toy subspaces count as "known by construction" for the scratch test's cut-off (mine; written before the
+full battery had run).** `thresholds.yaml` says the "much less" cut-off is fitted on toy subspaces whose status is
+known by construction. Declared in the battery code before any model was probed: the antisymmetric subspace of the
+Inkling-like toy (the output layers take b2 + b3 and cannot read it: much less, exactly) and the subspace a linear
+probe for the final answer reads (expected to be read by the output layers: not much less). The preview on two
+models (both seed 0, the fitting split) showed the second expectation can fail, because the output layers are not
+linear and need not read the answer along the directions a linear probe finds. I keep the declared set for choosing
+the cut-off, and report next to it a set with one case added after the preview: the symmetric subspace b2 + b3,
+which is everything the output layers read of the state. A limit known before the fit: the only subspaces that are
+scratch by construction have a ratio of exactly zero, so every cut-off on the grid accepts them and the tie rule
+(smallest cut-off) is likely to decide. If it does, the summary says the cut-off was set by the rule and not by data.
+One toy model did not reach the 98% bar (`par-untied-untied-s1`, 96%); it is an untied baseline, used for content
+probes only, and is reported as unsolved.

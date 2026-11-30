@@ -95,3 +95,44 @@ def test_a_label_can_be_limited_to_short_windows():
     stats = evaluate([drift], Thresholds(tail=4, max_lag=8, converged_step=1e-4, drift_update_cosine=0.9, drift_step_ratio=0.9, chaos_rate=0.3), windows=[16, 32])
     assert stats[16]["fit"]["n_labelled"] == 6
     assert stats[32]["fit"]["n_labelled"] == 0
+
+
+# --- the cut-off of the scratch test's "changes the output much less" ---------------------------------------------
+
+CUTOFFS = [0.05, 0.1, 0.2, 0.33, 0.5]
+
+
+def cutoff_case(ratios, truth, split=None):
+    split = split or ["fit"] * len(ratios)
+    return np.array(ratios, dtype=float), np.array(truth, dtype=bool), np.array(split, dtype=object)
+
+
+def test_cutoff_fit_takes_the_smallest_cutoff_among_those_that_separate_equally_well():
+    from loopmem.metrics.threshold_fit import fit_cutoff
+
+    result = fit_cutoff(*cutoff_case([0.0, 0.01, 0.4, 0.9], [True, True, False, False]), CUTOFFS)
+    assert result["cutoff"] == 0.05
+    assert result["fit_score"] == 1.0
+    assert result["n_tied"] == 4  # 0.5 puts the 0.4 on the wrong side
+
+
+def test_cutoff_fit_moves_up_when_the_smallest_cutoff_misses_the_known_cases():
+    from loopmem.metrics.threshold_fit import fit_cutoff
+
+    result = fit_cutoff(*cutoff_case([0.06, 0.07, 0.3, 0.9], [True, True, False, False]), CUTOFFS)
+    assert result["cutoff"] == 0.1
+    assert result["by_cutoff"][0.05]["fit"]["balanced_accuracy"] == 0.5
+    assert result["by_cutoff"][0.33]["fit"]["balanced_accuracy"] == 0.75
+
+
+def test_cutoff_fit_scores_held_out_cases_separately_and_never_fits_on_them():
+    from loopmem.metrics.threshold_fit import fit_cutoff
+
+    ratios, truth, split = cutoff_case(
+        [0.0, 0.9, 0.3, 0.3], [True, False, True, True], ["fit", "fit", "held_out", "held_out"]
+    )
+    result = fit_cutoff(ratios, truth, split, CUTOFFS)
+    assert result["cutoff"] == 0.05  # the held-out cases would ask for 0.33; they are not consulted
+    assert result["fit_score"] == 1.0
+    assert result["held_out_score"] == 0.0
+    assert result["by_cutoff"][0.05]["held_out"] == {"balanced_accuracy": 0.0, "n": 2, "recall_much_less": 0.0, "recall_not_much_less": None}
