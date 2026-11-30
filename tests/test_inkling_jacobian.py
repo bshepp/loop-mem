@@ -110,3 +110,25 @@ def test_arnoldi_on_one_position_agrees_with_the_dense_spectrum(run):
     assert found["converged"] and found["dim"] == 2 * HIDDEN and found["n_returned"] == 4
     moduli = np.abs(np.array(found["real"]) + 1j * np.array(found["imag"]))
     np.testing.assert_allclose(moduli, np.abs(spectrum(dense_jacobian(f, point)))[:4], rtol=2e-3)
+
+
+def test_spectra_for_a_prompt_carry_the_counts_and_the_step_sizes(run):
+    from loopmem.runs import inkling_jacobian
+
+    loop, _ = run
+    cfg = {
+        "passes": 3,
+        "seed": 0,
+        "jacobian": {"k": 2, "ncv": 8, "tol": 1e-3, "maxiter": 3, "singular_k": 1, "singular_ncv": 4, "singular_maxiter": 3,
+                     "positions": ["last"], "full_sequence_max_tokens": 0},
+    }  # fmt: skip
+    before = loop.model.config._experts_implementation
+    record = inkling_jacobian.spectra_for_prompt(loop.model, {"id": "p", "category": "test", "input_ids": [5, 9, 2, 7, 1, 3]}, cfg, near=0.05)
+    assert loop.model.config._experts_implementation == before
+    assert record["n_tokens"] == POSITIONS and set(record["operating_points"]) == {"S1", "S2"}
+    entry = record["operating_points"]["S1"]["one_position"][str(POSITIONS - 1)]
+    assert entry["dim"] == 2 * HIDDEN and "full_sequence" not in record["operating_points"]["S1"]
+    if entry["real"]:
+        assert set(entry["counts_among_returned"]) == {"spectral_radius", "above_1", "above_0.9", "complex_near_unit_circle", "real_near_plus_1"}
+    assert len(record["relative_step_at_measured_positions"][str(POSITIONS - 1)]) == 2
+    assert "one_position" in record["product_of_all_passes"]

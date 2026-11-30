@@ -51,11 +51,11 @@ def arnoldi(op, k: int, ncv: int | None = None, tol: float = 0.0, maxiter: int |
     return {"dim": int(op.shape[1]), "converged": converged, "n_returned": int(len(values)), "real": values.real.tolist(), "imag": values.imag.tolist()}
 
 
-def singular_values(op, k: int, tol: float = 0.0, seed: int = 0) -> list[float]:
+def singular_values(op, k: int, tol: float = 0.0, seed: int = 0, ncv: int | None = None, maxiter: int | None = None) -> list[float]:
     """The ``k`` largest singular values, largest first; an empty list if ARPACK does not converge."""
     v0 = np.random.default_rng(seed).standard_normal(min(op.shape))
     try:
-        values = svds(op, k=k, which="LM", v0=v0, tol=tol, return_singular_vectors=False)
+        values = svds(op, k=k, which="LM", v0=v0, tol=tol, ncv=ncv, maxiter=maxiter, return_singular_vectors=False)
     except ArpackNoConvergence:
         return []
     return np.sort(values)[::-1].tolist()
@@ -90,8 +90,9 @@ def pass_spectra(loop: PassLoop, states: torch.Tensor, cfg: dict, seed: int = 0)
     """Spectra at every operating point of one prompt's run and singular values of the product of all its maps.
 
     ``states`` is what ``loop.run`` returned for a batch of one prompt. ``cfg``: ``k`` eigenvalues per map with
-    ``ncv``, ``tol``, ``maxiter`` for Arnoldi; ``singular_k`` singular values; ``positions`` (indices, or "last");
-    ``full_sequence_max_tokens``, above which the whole-sequence maps are skipped.
+    ``ncv``, ``tol``, ``maxiter`` for Arnoldi; ``singular_k`` singular values (optionally ``singular_ncv`` and
+    ``singular_maxiter``); ``positions`` (indices, or "last"); ``full_sequence_max_tokens``, above which the
+    whole-sequence maps are skipped.
     """
     n_states, _, n_positions, _ = states.shape
     first = loop.first_pass
@@ -103,7 +104,9 @@ def pass_spectra(loop: PassLoop, states: torch.Tensor, cfg: dict, seed: int = 0)
         t0 = time.time()
         op = jacobian_operator(f, point)
         entry = arnoldi(op, **eig) if eigenvalues else {"dim": int(op.shape[1])}
-        entry["singular_values"] = singular_values(op, cfg["singular_k"], tol=cfg.get("tol", 0.0), seed=seed)
+        entry["singular_values"] = singular_values(
+            op, cfg["singular_k"], tol=cfg.get("tol", 0.0), seed=seed, ncv=cfg.get("singular_ncv"), maxiter=cfg.get("singular_maxiter")
+        )
         entry["seconds"] = round(time.time() - t0, 1)
         return entry
 

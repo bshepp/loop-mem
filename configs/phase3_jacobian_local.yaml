@@ -1,0 +1,42 @@
+# Phase 3 step 6 on Inkling 2 Mini as shipped: Jacobian spectra of the pass maps, local pilot on CPU.
+#
+# NOT TO BE RUN before the Phase 2 replication note exists (NOTES/decisions.md D24).
+#
+#     UV_PROJECT_ENVIRONMENT=.venv-inkling uv run --no-sync python -u -m loopmem.runs.inkling_jacobian configs/phase3_jacobian_local.yaml
+#
+# Sized blind: no Jacobian product has been timed on the real model yet. One product costs about three passes over
+# the prompt. The solver bounds below allow at most 100 products per eigenvalue run and about as many per
+# singular-value run, 12 such runs per prompt. Time the first prompt before trusting the rest of the schedule; a run
+# that hits its bound is recorded as not converged, with what it found.
+#
+# Short prompts only (one per category that has any within the limit), so that the whole-sequence maps are included.
+# Products are float32; routing is held at the observed selection (NOTES/decisions.md D41).
+run_id: phase3_jacobian_local_v1
+output_dir: results/phase3/jacobian_local_v1
+threads: 12
+seed: 0
+passes: 3
+model:
+  repo: thinkingmachines/Inkling-2-Mini
+  revision: c9d028302cd0f035fdf8e7e91f089a4ce94d2195
+  loader: lazy
+  slim_dir: models/inkling2mini_slim
+  dtype: float32
+  device: cpu
+  shipped_passes: 3
+  expert_cache_gb: 20
+prompts:
+  file: data/prompts_v1.jsonl
+  per_category: 1
+  seed: 0
+  max_tokens: 16
+jacobian:
+  k: 6
+  ncv: 20
+  tol: 1.0e-4
+  maxiter: 5
+  singular_k: 3
+  singular_ncv: 12
+  singular_maxiter: 5
+  positions: [last]
+  full_sequence_max_tokens: 16
