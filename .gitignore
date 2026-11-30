@@ -40,3 +40,10 @@ Thumbs.db
 # Secrets
 .env
 .env.*
+
+# Source texts for the prompt set are fetched by the build; only the built file is committed
+data/sources/
+
+# Toy checkpoints are small and are what the thresholds were fitted to (NOTES/decisions.md D29)
+!results/phase1/models/*.pt
+!results/phase1/models/*.log

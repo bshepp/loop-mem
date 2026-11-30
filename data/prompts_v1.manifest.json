@@ -1,0 +1,51 @@
+{
+ "version": "v1",
+ "file": "prompts_v1.jsonl",
+ "sha256": "3d6ccd9aa982fe6b529967c331bc8614a5be3748cf7523e562020fac6358b7db",
+ "counts": {
+  "arithmetic": 300,
+  "two_hop": 342,
+  "pointer": 300,
+  "prose": 300,
+  "code": 285,
+  "control_repeat": 150,
+  "control_shuffle": 150
+ },
+ "total": 1827,
+ "seeds": {
+  "arithmetic": 1,
+  "pointer": 2,
+  "prose": 3,
+  "code": 4,
+  "control_repeat": 5,
+  "control_shuffle": 6
+ },
+ "prose_sources": {
+  "darwin_origin_of_species": {
+   "gutenberg_ebook": 1228,
+   "sha256_as_fetched": "ff6f6f4d08831ae2bcf583e7559799243f1672c82457db1c176ee06af08779ff"
+  },
+  "austen_pride_and_prejudice": {
+   "gutenberg_ebook": 1342,
+   "sha256_as_fetched": "81300b79e8a8d65ac530a97578417d06137e3bbc90622a10a65e5036183d2500"
+  },
+  "melville_moby_dick": {
+   "gutenberg_ebook": 2701,
+   "sha256_as_fetched": "f12eb530502755ef2b8f535e2ecef3e95802eab584e60ac7992ccf856256fdbe"
+  },
+  "shelley_frankenstein": {
+   "gutenberg_ebook": 84,
+   "sha256_as_fetched": "06c37d2c52d208d3d81eb12c3b10b5edbd7728b73554325ddceadbe2fb427e77"
+  },
+  "doyle_adventures_of_sherlock_holmes": {
+   "gutenberg_ebook": 1661,
+   "sha256_as_fetched": "b9c105a5c0cf9fcb37c7d0211658851ed56074519c9455d15e20f04c0c5a3174"
+  },
+  "smith_wealth_of_nations": {
+   "gutenberg_ebook": 3300,
+   "sha256_as_fetched": "fe05629110d3eafcd4ab86c36511a5b9d4d9b9e8152daaa816cd9cc2dbc603fe"
+  }
+ },
+ "code_source": "CPython 3.12.12 standard library",
+ "git_commit": "25ae0ebfa800d404363b68a98651c3bd7226dc69+dirty"
+}
