@@ -157,3 +157,27 @@ def scratch_conditions(
         "effect_between": between,
         "effect_last": output_effect(clean_logits, loop.readout(last_edit(clean[-1])), scored)["kl"],
     }
+
+
+def scratch_verdict(candidate: dict, controls: list[dict], much_less: float) -> dict:
+    """The four conditions of the scratch-subspace test as yes/no, from measurements of a candidate and its controls.
+
+    ``candidate`` and every entry of ``controls`` (matched random subspaces) have ``input_variance``,
+    ``state_variance_first_passes`` (after passes 1 and 2), ``effect_between_max`` and ``effect_last``.
+
+    1. low variance in the input: below the input variance of every control;
+    2. variance appears in the loop: the variance after pass 1 or 2 exceeds the candidate's own input variance (the
+       controls are matched to the candidate in loop variance, so they cannot serve as the comparison here);
+    3. the next pass reads it: the effect of ablating between passes exceeds that of every control;
+    4. the output layers read it much less: the effect of ablating after the last pass is below ``much_less`` times
+       the effect between passes, and below the effect after the last pass of every control.
+    """
+    between, last = candidate["effect_between_max"], candidate["effect_last"]
+    verdict = {
+        "1_low_variance_in_input": all(candidate["input_variance"] < c["input_variance"] for c in controls),
+        "2_variance_appears_in_loop": max(candidate["state_variance_first_passes"]) > candidate["input_variance"],
+        "3_read_by_next_pass": between > 0 and all(between > c["effect_between_max"] for c in controls),
+        "4_output_reads_much_less": between > 0 and last < much_less * between and all(last < c["effect_last"] for c in controls),
+    }
+    verdict["qualifies"] = all(verdict.values())
+    return verdict

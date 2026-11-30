@@ -146,3 +146,55 @@ def test_scratch_conditions_tell_a_loop_written_unread_subspace_from_the_others(
     # 4. ablating in what the output layers read: held matters (it is read), sink does not
     assert report["held"]["effect_last"] > 1e-3
     assert report["sink"]["effect_last"] < 1e-12
+
+
+# --- the verdict of the scratch-subspace test ----------------------------------------------------------------------
+
+
+def measured(input_variance=0.01, first_passes=(2.0, 3.0), between=1.0, last=0.01):
+    return {"input_variance": input_variance, "state_variance_first_passes": list(first_passes), "effect_between_max": between, "effect_last": last}
+
+
+CONTROLS = [measured(input_variance=1.0 + 0.1 * i, between=0.2 + 0.01 * i, last=0.2 + 0.01 * i) for i in range(20)]
+
+
+def test_scratch_verdict_qualifies_a_subspace_that_meets_all_four_conditions_and_beats_every_control():
+    from loopmem.interventions.memory_tests import scratch_verdict
+
+    verdict = scratch_verdict(measured(), CONTROLS, much_less=0.05)
+    assert verdict == {
+        "1_low_variance_in_input": True,
+        "2_variance_appears_in_loop": True,
+        "3_read_by_next_pass": True,
+        "4_output_reads_much_less": True,
+        "qualifies": True,
+    }
+
+
+def test_scratch_verdict_fails_exactly_the_condition_that_is_violated():
+    from loopmem.interventions.memory_tests import scratch_verdict
+
+    cases = {
+        "1_low_variance_in_input": measured(input_variance=1.05),  # one control has less
+        "2_variance_appears_in_loop": measured(input_variance=0.01, first_passes=(0.001, 0.002)),
+        "3_read_by_next_pass": measured(between=0.3, last=0.001),  # one control has a larger effect between passes
+        "4_output_reads_much_less": measured(last=0.06),  # ratio 0.06, above the cut-off
+    }
+    for failed, case in cases.items():
+        verdict = scratch_verdict(case, CONTROLS, much_less=0.05)
+        assert [name for name, ok in verdict.items() if not ok] == [failed, "qualifies"], failed
+
+
+def test_scratch_verdict_condition_4_also_needs_the_output_effect_below_every_control():
+    from loopmem.interventions.memory_tests import scratch_verdict
+
+    weak_controls = [measured(input_variance=1.0, between=0.2, last=0.001) for _ in range(20)]
+    verdict = scratch_verdict(measured(between=1.0, last=0.01), weak_controls, much_less=0.05)
+    assert verdict["4_output_reads_much_less"] is False  # ratio 0.01, but random subspaces move the output even less
+
+
+def test_scratch_verdict_with_no_effect_between_passes_cannot_qualify():
+    from loopmem.interventions.memory_tests import scratch_verdict
+
+    verdict = scratch_verdict(measured(between=0.0, last=0.0), CONTROLS, much_less=0.05)
+    assert verdict["3_read_by_next_pass"] is False and verdict["4_output_reads_much_less"] is False and verdict["qualifies"] is False

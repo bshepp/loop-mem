@@ -720,6 +720,9 @@ def section_scratch(loaded: Loaded, cfg: dict) -> dict | None:
             key: {"max": float(max(x[key] for x in controls)), "median": float(np.median([x[key] for x in controls]))}
             for key in ("input_variance", "effect_between_max", "effect_last")
         }
+        # every control's own measurements: the verdict (``scratch_verdict``) compares the candidate with each of them
+        keep = ("input_variance", "state_variance_first_passes", "effect_between_max", "effect_last")
+        entry["random_controls"]["each"] = [{key: x[key] for key in keep} for x in controls]
         entry["beats_every_control"] = {
             "effect_between": entry["effect_between_max"] > entry["random_controls"]["effect_between_max"]["max"],
             "effect_last": entry["effect_last"] > entry["random_controls"]["effect_last"]["max"],
