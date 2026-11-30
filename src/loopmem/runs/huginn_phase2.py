@@ -356,13 +356,19 @@ def main(config_path: str) -> None:
         wants_extras = extra_count.get(prompt["category"], 0) < extras["prompts_per_category"]
         if wants_extras:
             extra_count[prompt["category"]] = extra_count.get(prompt["category"], 0) + 1
+            t1 = time.time()
             record["perturbation"] = perturbation_table(loop, states, cfg, seed=cfg["trajectory"]["seed"] + 10)
+            record["seconds"]["perturbation"] = round(time.time() - t1, 1)
             if extra_count[prompt["category"]] <= extras["jacobian_prompts_per_category"]:
+                t1 = time.time()
                 record["jacobian"] = jacobian_eigenvalues(model, torch.tensor(prompt["input_ids"]), states, cfg, seed=0)
+                record["seconds"]["jacobian"] = round(time.time() - t1, 1)
         length = len(prompt["input_ids"])
         if length in last_of_length:  # an earlier prompt of the same length is waiting: it becomes the donor
             donor_prompt, donor_loop, donor_states = last_of_length.pop(length)
+            t1 = time.time()
             record["swap"] = {"donor": donor_prompt["id"], **swap_tests(model, loop, donor_loop, states, donor_states, cfg)}
+            record["seconds"]["swap"] = round(time.time() - t1, 1)
         elif len(last_of_length) < extras["swap_candidates_kept"]:
             last_of_length[length] = (prompt, loop, states)
         record["seconds"]["total"] = round(time.time() - t0, 1)
