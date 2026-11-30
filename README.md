@@ -6,7 +6,7 @@ and its variable-loop research sibling. Validation model: Huginn-0125.
 The project brief is [`LOOPMEM.md`](LOOPMEM.md). Read it first; it defines the questions, the ground rules and the
 phases. It has not been edited since it was written.
 
-## Status (2026-11-29)
+## Status (2026-11-30)
 
 Phase 0 is complete: machine inventory; the brief's facts verified against primary sources; both models' code read in
 full; prior-art review; compute estimate; tested analysis code; a low-memory loader that runs Inkling 2 Mini on the
@@ -16,9 +16,13 @@ local workstation; first-light runs on both real models
 The plan revision for Inkling's actual architecture was approved on 2026-11-29, together with the reading of the
 precision rule, a $50 cloud budget on Hugging Face Jobs, and the brief's run order (`NOTES/decisions.md`, D20–D24).
 
-Phase 1 (toy models with known answers, then the threshold freeze) is in progress. Cloud spend so far: about $0.10,
-for the full-size check of the low-memory loader against stock transformers (they agree to float32 round-off;
-`NOTES/verification.md`).
+Phase 1 is complete: 38 toy models with known answers, every probe run against them, and the classification
+thresholds frozen in `thresholds.yaml`. The result, including ten cases where a probe failed or misleads, is in
+[`results/phase1/SUMMARY.md`](results/phase1/SUMMARY.md); the tables behind it are in `results/phase1/tables.md`.
+
+Phase 2 (Huginn replication) is next, starting with a pilot on the workstation's CPU. No analysis has been run on
+Inkling beyond loading, generation and hook checks. Cloud spend so far: about $0.29 of the $50 cap, for two reference
+runs of the stock model (`NOTES/compute.md`).
 
 Start here:
 
@@ -31,6 +35,7 @@ Start here:
 | [`NOTES/plan_revision_proposal.md`](NOTES/plan_revision_proposal.md) | The approved revision of the experiment plan for Inkling's real architecture |
 | [`NOTES/compute.md`](NOTES/compute.md), [`NOTES/machine.md`](NOTES/machine.md) | Hardware, cloud options, cost estimate per phase |
 | [`NOTES/decisions.md`](NOTES/decisions.md) | Dated log of every judgement call |
+| [`results/phase1/SUMMARY.md`](results/phase1/SUMMARY.md) | Phase 1: each probe against known answers, the failure cases, the frozen thresholds |
 | `NOTES/research_notes/` | Full-text digests of the reading list, one file per group of papers |
 
 ## Layout
