@@ -1,0 +1,39 @@
+# Phase 3, forward-only steps on Inkling 2 Mini as shipped: local pilot on CPU (LOOPMEM.md Phase 3; plan revision
+# section 4, steps 1 to 3 and the data for steps 4 and 5).
+#
+# NOT TO BE RUN before the Phase 2 replication note exists (NOTES/decisions.md D24: toy, then Huginn, then Inkling).
+#
+# A subset of the prompt set, because one three-pass forward costs 18 to 45 s on this machine with the lazy loader.
+# Enough to check the runner on the real model and to give first numbers for message necessity; the capture of
+# 200k positions (data/prompts_v2.jsonl) needs a GPU.
+#
+#     UV_PROJECT_ENVIRONMENT=.venv-inkling uv run --no-sync python -u -m loopmem.runs.inkling_phase3 configs/phase3_inkling_local.yaml
+#
+# Precision: the official checkpoint, expert weights decoded to float32 on demand; no re-quantised build.
+# Pass counts: the checkpoint was trained at 3 passes. The decoded output at pass counts 1 and 2 (which is also the
+# "no message" variant of the necessity test) is EXTRAPOLATION and is labelled so in the manifest.
+run_id: phase3_inkling_local_v1
+output_dir: results/phase3/local_v1
+threads: 12
+model:
+  repo: thinkingmachines/Inkling-2-Mini
+  revision: c9d028302cd0f035fdf8e7e91f089a4ce94d2195
+  loader: lazy
+  slim_dir: models/inkling2mini_slim
+  dtype: float32
+  device: cpu
+  shipped_passes: 3
+prompts:
+  file: data/prompts_v1.jsonl
+  per_category: 6
+  seed: 0
+  max_tokens: 48
+capture:
+  passes: 3
+  coordinates: [2027]            # Goodfire's outlier coordinate
+  state_sample_rate: 1.0         # the pilot is small: keep the state of every position
+  seed: 0
+necessity:
+  mean_from_prompts: 21          # mean message per reader over the first three rounds of prompts
+  prompts_per_category: 3
+verify: true                     # compare the driver's logits with the library's forward on every prompt

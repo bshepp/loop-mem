@@ -1,0 +1,29 @@
+# Phase 3 step 4 on Inkling 2 Mini as shipped: the pass counter, local pilot on CPU (plan revision section 4).
+#
+# NOT TO BE RUN before the Phase 2 replication note exists, and only after configs/phase3_inkling_local.yaml has
+# finished: this run reads the states that run stores.
+#
+#     UV_PROJECT_ENVIRONMENT=.venv-inkling uv run --no-sync python -u -m loopmem.runs.inkling_counter configs/phase3_counter_local.yaml
+#
+# The model, its revision and its loader are those of the source run. The number of matched random subspaces per
+# candidate is not set here: it is the frozen random_controls_per_subspace of thresholds.yaml (20).
+#
+# Size: three candidates and the whole-state replay, with 20 controls each for the candidates, are 64 edited
+# passes per prompt, each one core pass and one read-out. The source pilot holds about 1,300 positions from 42
+# prompts, fewer than the 4,608 coordinates of the state, so a probe can fit anything it is given: read the
+# held-out accuracy against the shuffled-label control, not on its own.
+run_id: phase3_counter_local_v1
+source_run: results/phase3/local_v1
+output_dir: results/phase3/counter_local_v1
+threads: 12
+probe:
+  test_share: 0.3              # whole prompts held out
+  seed: 0
+  l2: 1.0e-3
+  rounds: 4                    # rounds of probe-direction removal, as a diagnostic
+replay:
+  k: 2                         # pass 3 reads the state of pass 2 ...
+  source: 1                    # ... with the candidate subspace taken from pass 1
+  prompts: 7                   # held-out prompts replayed
+  coordinates: [2027]          # Goodfire's outlier coordinate
+  seed: 0

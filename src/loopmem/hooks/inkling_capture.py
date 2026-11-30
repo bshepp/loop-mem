@@ -44,6 +44,89 @@ def reader_weights(message_input, b2: torch.Tensor, b3: torch.Tensor, layer: int
     return torch.softmax(logits, dim=-1)[..., 1]
 
 
+class _Recorder:
+    """Forward hooks on the message reader, the message gates and the routers of the core, for one pass at a time."""
+
+    def __init__(self, loop: InklingLoop, coordinates: list[int] | tuple = ()):
+        self.core = list(loop.core)
+        self.batch, self.positions = loop.prelude_output.shape[:2]
+        self.coordinates = list(coordinates)
+        self.per_reader = ("keep", "gain", "message_share") + (("keep_at", "gain_at") if self.coordinates else ())
+        self.current: dict = {}
+        self.handles = [loop.text.message_input.register_forward_hook(self._message_hook)]
+        for i, layer in enumerate(self.core):
+            self.handles.append(layer.mlp.gate.register_forward_hook(self._router_hook(i)))
+            self.handles += [getattr(layer, name).register_forward_hook(self._gate_hook(i, r)) for r, name in enumerate(GATES)]
+
+    def _message_hook(self, module, args, output):
+        current = self.current
+        if current.get("inside_edit"):  # an edit may call the message reader itself (e.g. on another prompt's state)
+            return None
+        b2, b3, layer = args
+        current["beta3"][layer] = reader_weights(module, b2, b3, layer).cpu()
+        edit = current["message_edit"]
+        if edit is None:
+            return None
+        current["inside_edit"] = True
+        try:
+            return edit(output, layer)
+        finally:
+            current["inside_edit"] = False
+
+    def _gate_hook(self, layer: int, reader: int):
+        def hook(module, args, output):
+            current = self.current
+            keep, gain = gate_values(module, *args)
+            kept = torch.linalg.vector_norm(keep * args[0].float(), dim=-1)
+            passed = torch.linalg.vector_norm(gain * args[1].float(), dim=-1)
+            current["keep"][layer][reader] = keep.mean(-1).cpu()
+            current["gain"][layer][reader] = gain.mean(-1).cpu()
+            current["message_share"][layer][reader] = (passed / (kept + passed)).cpu()
+            if self.coordinates:
+                current["keep_at"][layer][reader] = keep[..., self.coordinates].cpu()
+                current["gain_at"][layer][reader] = gain[..., self.coordinates].cpu()
+
+        return hook
+
+    def _router_hook(self, layer: int):
+        def hook(module, args, output):
+            logits, weights, indices = output
+            forced = self.current["forced"]
+            if forced is not None:
+                indices = forced[layer].reshape(-1, forced.shape[-1]).to(indices.device)
+                scores = module.score_fn(logits)
+                weights = scores.gather(1, indices)
+                weights = weights / (weights.sum(dim=-1, keepdim=True) + 1e-20) * module.routed_scaling_factor
+            self.current["experts"][layer] = indices.reshape(self.batch, self.positions, -1).cpu()
+            return None if forced is None else (logits, weights, indices)
+
+        return hook
+
+    def begin(self, message_edit=None, forced=None) -> None:
+        """Call before a pass: what it records starts empty, and it runs with this message edit and forced routing."""
+        self.current.clear()
+        self.current.update(
+            beta3=[None] * len(self.core),
+            experts=[None] * len(self.core),
+            message_edit=message_edit,
+            forced=forced,
+            **{key: [[None] * len(GATES) for _ in self.core] for key in self.per_reader},
+        )
+
+    def record(self, k: int, read_a_message: bool) -> dict:
+        """Call after a pass: what the hooks saw during it."""
+        record = {"pass": k, "experts": torch.stack(self.current["experts"])}
+        if read_a_message:
+            record["beta3"] = torch.stack(self.current["beta3"])
+            for key in self.per_reader:
+                record[key] = torch.stack([torch.stack(row) for row in self.current[key]])
+        return record
+
+    def close(self) -> None:
+        for handle in self.handles:
+            handle.remove()
+
+
 @torch.no_grad()
 def run_recorded(
     loop: InklingLoop,
@@ -62,86 +145,39 @@ def run_recorded(
     - ``coordinates``: state coordinates at which ``keep`` and ``gain`` are also kept one by one.
     """
     edits, message_edits, forced_experts = edits or {}, message_edits or {}, forced_experts or {}
-    core = list(loop.core)
-    batch, positions = loop.prelude_output.shape[:2]
-    coordinates = list(coordinates)
-    current: dict = {}
-
-    def message_hook(module, args, output):
-        if current.get("inside_edit"):  # an edit may call the message reader itself (e.g. on another prompt's state)
-            return None
-        b2, b3, layer = args
-        current["beta3"][layer] = reader_weights(module, b2, b3, layer).cpu()
-        edit = current["message_edit"]
-        if edit is None:
-            return None
-        current["inside_edit"] = True
-        try:
-            return edit(output, layer)
-        finally:
-            current["inside_edit"] = False
-
-    def gate_hook(layer: int, reader: int):
-        def hook(module, args, output):
-            keep, gain = gate_values(module, *args)
-            kept = torch.linalg.vector_norm(keep * args[0].float(), dim=-1)
-            passed = torch.linalg.vector_norm(gain * args[1].float(), dim=-1)
-            current["keep"][layer][reader] = keep.mean(-1).cpu()
-            current["gain"][layer][reader] = gain.mean(-1).cpu()
-            current["message_share"][layer][reader] = (passed / (kept + passed)).cpu()
-            if coordinates:
-                current["keep_at"][layer][reader] = keep[..., coordinates].cpu()
-                current["gain_at"][layer][reader] = gain[..., coordinates].cpu()
-
-        return hook
-
-    def router_hook(layer: int):
-        def hook(module, args, output):
-            logits, weights, indices = output
-            forced = current["forced"]
-            if forced is not None:
-                indices = forced[layer].reshape(-1, forced.shape[-1]).to(indices.device)
-                scores = module.score_fn(logits)
-                weights = scores.gather(1, indices)
-                weights = weights / (weights.sum(dim=-1, keepdim=True) + 1e-20) * module.routed_scaling_factor
-            current["experts"][layer] = indices.reshape(batch, positions, -1).cpu()
-            return None if forced is None else (logits, weights, indices)
-
-        return hook
-
-    handles = [loop.text.message_input.register_forward_hook(message_hook)]
-    for i, layer in enumerate(core):
-        handles.append(layer.mlp.gate.register_forward_hook(router_hook(i)))
-        handles += [getattr(layer, name).register_forward_hook(gate_hook(i, r)) for r, name in enumerate(GATES)]
-
-    per_reader = ("keep", "gain", "message_share") + (("keep_at", "gain_at") if coordinates else ())
+    recorder = _Recorder(loop, coordinates)
     states, records = [], []
     try:
         state = None
         for k in range(1, n_passes + 1):
-            current.clear()
-            current.update(
-                beta3=[None] * len(core),
-                experts=[None] * len(core),
-                message_edit=message_edits.get(k - 1),
-                forced=forced_experts.get(k),
-                **{key: [[None] * len(GATES) for _ in core] for key in per_reader},
-            )
+            recorder.begin(message_edits.get(k - 1), forced_experts.get(k))
             if k == 1:
                 state = loop._core(None)
             else:
                 state = loop.step(edits[k - 1](state) if k - 1 in edits else state)
             states.append(state)
-            record = {"pass": k, "experts": torch.stack(current["experts"])}
-            if k > 1:
-                record["beta3"] = torch.stack(current["beta3"])
-                for key in per_reader:
-                    record[key] = torch.stack([torch.stack(row) for row in current[key]])
-            records.append(record)
+            records.append(recorder.record(k, read_a_message=k > 1))
     finally:
-        for handle in handles:
-            handle.remove()
+        recorder.close()
     return torch.stack(states), records
+
+
+@torch.no_grad()
+def step_recorded(
+    loop: InklingLoop, state: torch.Tensor, k: int, message_edit=None, forced_experts=None, coordinates: list[int] | tuple = ()
+) -> tuple[torch.Tensor, dict]:
+    """One recorded pass: pass k+1 reading ``state`` as the state of pass k. Returns its state and its record.
+
+    Arguments as for one pass of ``run_recorded``: ``message_edit`` acts on the messages this pass reads,
+    ``forced_experts`` on the routing of this pass.
+    """
+    recorder = _Recorder(loop, coordinates)
+    try:
+        recorder.begin(message_edit, forced_experts)
+        new_state = loop.step(state)
+        return new_state, recorder.record(k + 1, read_a_message=True)
+    finally:
+        recorder.close()
 
 
 @torch.no_grad()
