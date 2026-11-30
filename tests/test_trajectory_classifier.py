@@ -158,3 +158,23 @@ def test_a_contraction_that_has_not_arrived_yet_is_not_called_drifting():
     target = torch.tensor([1.0, -2.0, 0.5], dtype=torch.float64)
     states = iterate(lambda x: target + 0.9 * (x - target), torch.zeros(3, dtype=torch.float64), 40)
     assert classify_trajectory(states, T) == "unclassified"
+
+
+def test_a_long_steady_drift_is_labelled_converged_but_still_meets_the_drift_rule():
+    # A constant step is a shrinking share of a growing state, so the relative step falls below any threshold in the
+    # end and the first rule wins. The rules met are reported separately so that this case can be counted.
+    from loopmem.metrics.classify import classify_from_statistics, rules_met, trajectory_statistics
+
+    velocity = torch.tensor([0.05, 0.0, 0.0], dtype=torch.float64)
+    start = torch.tensor([1.0, 1.0, 1.0], dtype=torch.float64)
+    states = iterate(lambda x: x + velocity, start, 2000)[:, None]
+    stats = trajectory_statistics(states, T.tail, T.max_lag)
+    assert classify_from_statistics(stats, T).tolist() == ["converged"]
+    met = rules_met(stats, T)
+    assert met["converged"].tolist() == [True] and met["drifting"].tolist() == [True]
+    assert met["cyclic"].tolist() == [True]  # coming back to within the same small distance is implied by a tiny step
+    assert met["chaotic"].tolist() == [False]
+
+    arrived = iterate(lambda x: start + 0.5 * (x - start), torch.zeros(3, dtype=torch.float64), 30)[:, None]
+    met = rules_met(trajectory_statistics(arrived, T.tail, T.max_lag), T)
+    assert met["converged"].tolist() == [True] and met["drifting"].tolist() == [False]

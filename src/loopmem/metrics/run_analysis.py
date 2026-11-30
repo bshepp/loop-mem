@@ -10,7 +10,7 @@ are still returned and the labels are left empty.
 import numpy as np
 import torch
 
-from loopmem.metrics.classify import Thresholds, classify_from_statistics, trajectory_statistics
+from loopmem.metrics.classify import Thresholds, classify_from_statistics, rules_met, trajectory_statistics
 from loopmem.metrics.trajectory import relative_step, state_norm, update_cosine
 
 STATISTICS = ("step", "return_distance", "separation_rate", "update_cosine", "step_ratio")
@@ -32,7 +32,8 @@ def analyse_run(
     - ``relative_step``, ``update_cosine``, ``state_norm``, ``twin_distance``: ``[len(report_passes), *batch]``, the
       value at each reported pass (NaN where it does not exist yet);
     - ``statistics[w]``: the classifier's five statistics for the window of w passes;
-    - ``labels[w]``: the class for that window (only with thresholds).
+    - ``labels[w]``: the class for that window (only with thresholds);
+    - ``rules_met[w]``: for each class, whether its rule holds on its own, before precedence (only with thresholds).
 
     ``tail`` and ``max_lag`` are used for the statistics when no thresholds are given.
     """
@@ -55,7 +56,7 @@ def analyse_run(
     for key in ("relative_step", "update_cosine", "state_norm", "twin_distance"):
         out[key] = np.stack(out[key])
 
-    out["statistics"], out["labels"] = {}, {}
+    out["statistics"], out["labels"], out["rules_met"] = {}, {}, {}
     for w in windows:
         if w > last_pass:
             continue
@@ -64,4 +65,5 @@ def analyse_run(
         out["statistics"][w] = {k: stats[k].double().cpu().numpy() for k in STATISTICS}
         if thresholds is not None:
             out["labels"][w] = classify_from_statistics(stats, thresholds)
+            out["rules_met"][w] = rules_met(stats, thresholds)
     return out

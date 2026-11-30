@@ -206,6 +206,7 @@ def analyse_prompt(model, prompt: dict, cfg: dict, thresholds, answer_id: int | 
         "twin_distance": run["twin_distance"],
         "statistics": run["statistics"],
         "labels": {w: v.tolist() for w, v in run["labels"].items()},
+        "rules_met": {w: {name: holds.tolist() for name, holds in rules.items()} for w, rules in run["rules_met"].items()},
         **decoded,
     }
     if second_seed:
@@ -270,7 +271,11 @@ def pool(records: list[dict]) -> dict:
     classes: dict = {}
     for r in records:
         for window, labels in r["labels"].items():
-            entry = classes.setdefault(str(window), {"all": {}, "by_category": {}})
+            # A long steady drift has a small relative step and takes the label converged; counted here so that the
+            # label cannot hide it (see the Phase 1 summary).
+            entry = classes.setdefault(str(window), {"all": {}, "by_category": {}, "labelled_converged_and_meets_drift_rule": 0})
+            drift = r["rules_met"][window]["drifting"]
+            entry["labelled_converged_and_meets_drift_rule"] += sum(a == "converged" and b for a, b in zip(labels[1:], drift[1:]))
             for label in labels[1:]:
                 entry["all"][label] = entry["all"].get(label, 0) + 1
                 by = entry["by_category"].setdefault(r["category"], {})

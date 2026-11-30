@@ -122,19 +122,34 @@ def trajectory_statistics(
     }
 
 
-def classify_from_statistics(stats: dict, thresholds: Thresholds) -> np.ndarray:
-    """Class of every trajectory from its statistics. Earlier rules win: converged, cyclic, chaotic, drifting."""
-    t = thresholds
-    labels = np.full(tuple(stats["step"].shape), "unclassified", dtype=object)
-    if not stats["enough"]:
-        return labels
-    rules = [
+def _rules(stats: dict, t: Thresholds) -> list[tuple[str, torch.Tensor]]:
+    """Each class's rule as a boolean per trajectory, from the weakest claim to the strongest."""
+    return [
         ("drifting", (stats["update_cosine"] > t.drift_update_cosine) & (stats["step_ratio"] > t.drift_step_ratio)),
         ("chaotic", stats["separation_rate"] > t.chaos_rate),  # NaN compares false: no twin, no chaos label
         ("cyclic", stats["return_distance"] < t.converged_step),
         ("converged", stats["step"] < t.converged_step),
     ]
-    for name, holds in rules:  # applied from the weakest claim to the strongest, so the strongest is what remains
+
+
+def rules_met(stats: dict, thresholds: Thresholds) -> dict[str, np.ndarray]:
+    """Which class rules each trajectory meets, before precedence picks one label.
+
+    Reported next to the labels because the rules overlap: a steady drift that has run long enough has a relative
+    step below the convergence threshold and is labelled converged, while still meeting the drift rule.
+    """
+    shape = tuple(stats["step"].shape)
+    if not stats["enough"]:
+        return {name: np.zeros(shape, dtype=bool) for name in ("drifting", "chaotic", "cyclic", "converged")}
+    return {name: holds.cpu().numpy().astype(bool) for name, holds in _rules(stats, thresholds)}
+
+
+def classify_from_statistics(stats: dict, thresholds: Thresholds) -> np.ndarray:
+    """Class of every trajectory from its statistics. Earlier rules win: converged, cyclic, chaotic, drifting."""
+    labels = np.full(tuple(stats["step"].shape), "unclassified", dtype=object)
+    if not stats["enough"]:
+        return labels
+    for name, holds in _rules(stats, thresholds):  # the strongest claim is applied last, so it is what remains
         labels[holds.cpu().numpy()] = name
     return labels
 

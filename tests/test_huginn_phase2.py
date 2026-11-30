@@ -57,6 +57,7 @@ def test_analyse_prompt_records_metrics_classes_and_decodes_per_position(tiny_mo
     assert states.shape == (25, 6, 64)
     assert record["relative_step"].shape == (4, 6) and record["coda_kl"].shape == (4, 6)
     assert set(record["labels"]) == {4, 16} and len(record["labels"][16]) == 6
+    assert set(record["rules_met"][16]) == {"converged", "cyclic", "chaotic", "drifting"} and len(record["rules_met"][16]["drifting"]) == 6
     assert len(record["answer_is_top1"]) == 4 and 0.0 <= record["answer_probability"][0] <= 1.0
     assert record["second_seed"]["relative_distance"].shape == (4, 6)
     # the decode at step 24 is the model's own output for 24 recurrences from the same initial state
@@ -104,6 +105,13 @@ def test_pool_leaves_out_the_first_position_and_counts_classes(tiny_model):
     pooled = phase2.pool(records)
     assert pooled["n_prompts"] == 2 and pooled["n_positions"] == 10
     assert sum(pooled["classes_by_window"]["16"]["all"].values()) == 10
+    overlap = pooled["classes_by_window"]["16"]["labelled_converged_and_meets_drift_rule"]
+    expected = sum(
+        label == "converged" and drift
+        for r in records
+        for label, drift in zip(r["labels"]["16"][1:], r["rules_met"]["16"]["drifting"][1:])
+    )
+    assert overlap == expected <= pooled["classes_by_window"]["16"]["all"].get("converged", 0)
     assert pooled["first_answer_token"]["test"]["n"] == 2
     assert pooled["second_seed"]["n_prompts"] == 1
     assert len(pooled["relative_step"]["median"]) == 4
