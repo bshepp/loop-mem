@@ -25,8 +25,8 @@ made.
   unit circle where I predicted outside. Both misses are described below with the same weight as the hits.
   `[measured]`
 - Positions that have not settled by recurrence 512 are more common here than published: 9 of 575 positions, in 2
-  of 19 prompts, against 0.05 to 0.14% of tokens. The sample is small, and the published detector would probably not count orbits as small
-  as these, so this is not yet a disagreement. `[measured]`, the last part `[inferred]`
+  of 19 prompts, against 0.05 to 0.14% of tokens. The sample is small, and the published detector would probably
+  not count orbits as small as these, so this is not yet a disagreement. `[measured]`, the last part `[inferred]`
 - The classifier with the frozen thresholds under-counts. It labels 566 of 575 positions converged, while 27 are
   still moving at recurrence 512. `[measured]`
 - The swap tests find recomputation, not storage, which is the known answer for Huginn. `[replicated]`
@@ -99,10 +99,11 @@ published detector, whose code is public, next to ours.
 
 **What the classifier calls converged.** The frozen rule is a relative step below 1% over the last three
 recurrences. At recurrence 512, 27 positions still move by more than 1e-5, twelve times the noise level: the 9
-that the classifier labels cyclic or unclassified; 14 more positions of `prose-0048`, which alternate
-with a constant step of 0.15 to 0.99% up to the last recurrence and are labelled converged; and 4 positions of `arith-0020`, still spiralling
-in with a step of 2e-5 to 4e-5. `[measured]` The thresholds stay frozen. From here on both numbers are reported:
-the classifier's label, and the count of positions whose step is above the noise level.
+that the classifier labels cyclic or unclassified; 14 more positions of `prose-0048`, which alternate with a
+constant step of 0.15 to 0.99% up to the last recurrence and are labelled converged; and 4 positions of
+`arith-0020`, still spiralling in with a step of 2e-5 to 4e-5. `[measured]` The thresholds stay frozen. From here
+on both numbers are reported: the classifier's label, and the count of positions whose step is above the noise
+level.
 
 **Step size at recurrence 32.** Published 0.019; here 0.0024 (median) to 0.0042 (mean). `[measured]` The published
 curve levels off after step 16, while ours keeps shrinking by about 0.83 per recurrence until it reaches float32
