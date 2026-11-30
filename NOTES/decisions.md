@@ -266,3 +266,12 @@ kept aside and compared; differences, if any, are stated in the Phase 1 summary.
 long-run class and the step size of its prompt at each operating point (without them a spectrum cannot be read
 against what the trajectory does), and the scratch section now keeps every control's measurements (the verdict needs
 them).
+
+**D37. Thresholds frozen on 2026-11-30 (mine, under D24).** `thresholds.yaml` now carries the values chosen by the
+selection rule: tail 3, converged step 0.01, drift cosine 0.95 and step ratio 0.9, chaos rate 0.1 per pass, scratch
+cut-off 0.05; recurrence lag 8, twin distance 1e-4, probe selectivity 0.5 and 20 controls were fixed in advance. The
+fit was run three times (the second and third only to give the report a clean commit and file hashes that match the
+repository) and gave identical numbers each time. From here on a change to the file is a recorded decision, with
+results reported under both versions (LOOPMEM.md section 4). What the frozen classifier cannot do is listed in
+`results/phase1/SUMMARY.md` (failure cases F3 to F6); none of those limits was fixed by changing the rule after
+seeing the fit, and one reporting addition (which rules each trajectory meets) was made instead.
