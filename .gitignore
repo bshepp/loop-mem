@@ -24,6 +24,7 @@ hf_cache/
 
 # Large raw outputs: keep manifests, summaries and figures, not the arrays
 results/**/raw/
+results/**/run.log
 *.npz
 *.npy
 *.parquet
