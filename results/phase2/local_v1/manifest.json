@@ -1,0 +1,236 @@
+{
+ "run_id": "phase2_huginn_local_v1",
+ "config": "configs/phase2_huginn_local.yaml",
+ "config_sha256": "d2491cad122a377ac2cbe317880a7d7173966281e6524df40056ad6b8f98f55f",
+ "git_commit": "c4185b0ec61d6ed2ac6604969d8cd6da0985199a",
+ "started": "2026-11-30 01:03:18",
+ "model_revision": "bb6621b65e90b6a4b9b29ef88dc83866d450470c",
+ "reviewed_code_sha256": {
+  "raven_modeling_minimal.py": "a1d447da93c605a6dc11fbc17cbc7185663f4a41ae12335b34b5847edf0f84aa",
+  "raven_config_minimal.py": "36a39939e76dc9e8f7563187c6498e012ca7f64a3d86b32ff1daa7f4c41a4278"
+ },
+ "thresholds_yaml_sha256": "0aea6cbcc1564ecf6691ee92e5ba1d52ff014969851f3f6bc9a3121456e984be",
+ "prompt_file_sha256": "3d6ccd9aa982fe6b529967c331bc8614a5be3748cf7523e562020fac6358b7db",
+ "prompts": [
+  {
+   "id": "arith-0197",
+   "category": "arithmetic",
+   "n_tokens": 13
+  },
+  {
+   "id": "twohop-0207",
+   "category": "two_hop",
+   "n_tokens": 16
+  },
+  {
+   "id": "pointer-0258",
+   "category": "pointer",
+   "n_tokens": 40
+  },
+  {
+   "id": "prose-0265",
+   "category": "prose",
+   "n_tokens": 46
+  },
+  {
+   "id": "code-0036",
+   "category": "code",
+   "n_tokens": 41
+  },
+  {
+   "id": "repeat-0116",
+   "category": "control_repeat",
+   "n_tokens": 29
+  },
+  {
+   "id": "shuffle-0088",
+   "category": "control_shuffle",
+   "n_tokens": 45
+  },
+  {
+   "id": "arith-0215",
+   "category": "arithmetic",
+   "n_tokens": 13
+  },
+  {
+   "id": "twohop-0155",
+   "category": "two_hop",
+   "n_tokens": 15
+  },
+  {
+   "id": "pointer-0071",
+   "category": "pointer",
+   "n_tokens": 44
+  },
+  {
+   "id": "prose-0218",
+   "category": "prose",
+   "n_tokens": 47
+  },
+  {
+   "id": "code-0185",
+   "category": "code",
+   "n_tokens": 48
+  },
+  {
+   "id": "repeat-0083",
+   "category": "control_repeat",
+   "n_tokens": 9
+  },
+  {
+   "id": "shuffle-0043",
+   "category": "control_shuffle",
+   "n_tokens": 44
+  },
+  {
+   "id": "arith-0020",
+   "category": "arithmetic",
+   "n_tokens": 13
+  },
+  {
+   "id": "twohop-0244",
+   "category": "two_hop",
+   "n_tokens": 13
+  },
+  {
+   "id": "pointer-0144",
+   "category": "pointer",
+   "n_tokens": 36
+  },
+  {
+   "id": "prose-0048",
+   "category": "prose",
+   "n_tokens": 44
+  },
+  {
+   "id": "code-0240",
+   "category": "code",
+   "n_tokens": 38
+  },
+  {
+   "id": "repeat-0054",
+   "category": "control_repeat",
+   "n_tokens": 25
+  },
+  {
+   "id": "shuffle-0009",
+   "category": "control_shuffle",
+   "n_tokens": 47
+  },
+  {
+   "id": "arith-0132",
+   "category": "arithmetic",
+   "n_tokens": 13
+  },
+  {
+   "id": "twohop-0183",
+   "category": "two_hop",
+   "n_tokens": 14
+  },
+  {
+   "id": "pointer-0048",
+   "category": "pointer",
+   "n_tokens": 44
+  },
+  {
+   "id": "prose-0100",
+   "category": "prose",
+   "n_tokens": 44
+  },
+  {
+   "id": "code-0265",
+   "category": "code",
+   "n_tokens": 40
+  },
+  {
+   "id": "repeat-0149",
+   "category": "control_repeat",
+   "n_tokens": 29
+  },
+  {
+   "id": "shuffle-0092",
+   "category": "control_shuffle",
+   "n_tokens": 46
+  },
+  {
+   "id": "arith-0261",
+   "category": "arithmetic",
+   "n_tokens": 13
+  },
+  {
+   "id": "twohop-0298",
+   "category": "two_hop",
+   "n_tokens": 12
+  },
+  {
+   "id": "pointer-0128",
+   "category": "pointer",
+   "n_tokens": 40
+  },
+  {
+   "id": "prose-0039",
+   "category": "prose",
+   "n_tokens": 48
+  },
+  {
+   "id": "code-0048",
+   "category": "code",
+   "n_tokens": 32
+  },
+  {
+   "id": "repeat-0128",
+   "category": "control_repeat",
+   "n_tokens": 43
+  },
+  {
+   "id": "shuffle-0002",
+   "category": "control_shuffle",
+   "n_tokens": 40
+  },
+  {
+   "id": "arith-0248",
+   "category": "arithmetic",
+   "n_tokens": 12
+  },
+  {
+   "id": "twohop-0111",
+   "category": "two_hop",
+   "n_tokens": 15
+  },
+  {
+   "id": "pointer-0272",
+   "category": "pointer",
+   "n_tokens": 36
+  },
+  {
+   "id": "prose-0275",
+   "category": "prose",
+   "n_tokens": 48
+  },
+  {
+   "id": "code-0198",
+   "category": "code",
+   "n_tokens": 43
+  },
+  {
+   "id": "repeat-0118",
+   "category": "control_repeat",
+   "n_tokens": 20
+  },
+  {
+   "id": "shuffle-0023",
+   "category": "control_shuffle",
+   "n_tokens": 45
+  }
+ ],
+ "versions": {
+  "python": "3.12.12",
+  "torch": "2.11.0+cu128",
+  "transformers": "4.53.3"
+ },
+ "host": {
+  "platform": "Windows-11-10.0.26200-SP0",
+  "torch_threads": 12
+ },
+ "precision": "weights float32, forward float32, statistics float32, decoded distributions float64"
+}
