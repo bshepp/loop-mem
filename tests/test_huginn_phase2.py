@@ -150,3 +150,29 @@ def test_summary_tables_are_built_from_the_run_files(tiny_model, tmp_path):
     row = next(line for line in text.splitlines() if line.startswith("| 16 | 10 |"))
     for name, n in counts.items():
         assert f"{n} (" in row
+
+
+def test_an_optional_section_that_fails_is_recorded_and_does_not_stop_the_run():
+    record = {"seconds": {}}
+    phase2.attempt(record, "perturbation", lambda: [{"ok": True}])
+    assert record["perturbation"] == [{"ok": True}] and "errors" not in record and record["seconds"]["perturbation"] >= 0
+
+    def broken():
+        raise RuntimeError("no convergence at all")
+
+    phase2.attempt(record, "jacobian", broken)
+    assert "jacobian" not in record
+    assert record["errors"] == {"jacobian": "RuntimeError: no convergence at all"}
+    assert record["seconds"]["jacobian"] >= 0
+
+
+def test_a_resumed_run_counts_the_optional_sections_already_on_disk():
+    records = [
+        {"category": "arithmetic", "perturbation": [], "jacobian": {}},
+        {"category": "arithmetic", "perturbation": []},
+        {"category": "prose", "errors": {"jacobian": "RuntimeError: x"}, "perturbation": []},
+        {"category": "prose"},
+    ]
+    counts = phase2.sections_on_disk(records)
+    assert counts["perturbation"] == {"arithmetic": 2, "prose": 1}
+    assert counts["jacobian"] == {"arithmetic": 1, "prose": 1}  # an attempt that failed is not tried again on another prompt

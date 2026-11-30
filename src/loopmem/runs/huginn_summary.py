@@ -36,11 +36,13 @@ def run_table(manifest: dict, records: list[dict]) -> str:
             [
                 category, f"{len(done)}/{planned}", sum(t - 1 for t in tokens), f"{min(tokens)}–{max(tokens)}" if tokens else "–",
                 sum("perturbation" in r for r in done), sum("jacobian" in r for r in done), sum("swap" in r for r in done),
-                sum("second_seed" in r for r in done), fmt(sum(r["seconds"]["total"] for r in done) / 3600) if done else "–",
+                sum("second_seed" in r for r in done), sum(len(r.get("errors", {})) for r in done),
+                fmt(sum(r["seconds"]["total"] for r in done) / 3600) if done else "–",
             ]
         )  # fmt: skip
     header = ["category", "prompts done", "positions analysed (first position left out)", "tokens per prompt",
-              "with perturbation table", "with Jacobian", "with swap test", "with second initial state", "CPU hours"]  # fmt: skip
+              "with perturbation table", "with Jacobian", "with swap test", "with second initial state",
+              "optional sections that failed", "hours"]  # fmt: skip
     return table(header, rows)
 
 

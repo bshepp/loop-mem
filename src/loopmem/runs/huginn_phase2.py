@@ -224,6 +224,29 @@ def analyse_prompt(model, prompt: dict, cfg: dict, thresholds, answer_id: int | 
     return record, loop, states
 
 
+def attempt(record: dict, name: str, compute) -> None:
+    """Run one optional section and time it. A failure is written into the record under ``errors`` and the run goes
+    on: an unattended run should not lose its trajectories to a side measurement."""
+    t0 = time.time()
+    try:
+        record[name] = compute()
+    except Exception as exc:  # noqa: BLE001
+        record.setdefault("errors", {})[name] = f"{type(exc).__name__}: {exc}"
+        log(f"{record.get('id', '?')}: {name} failed: {type(exc).__name__}: {exc}")
+    record["seconds"][name] = round(time.time() - t0, 1)
+
+
+def sections_on_disk(records: list[dict]) -> dict[str, dict[str, int]]:
+    """Per category, how many finished prompts already carry (or tried and failed) each optional section, so that a
+    resumed run does not spend its budget of slow sections a second time."""
+    counts: dict[str, dict[str, int]] = {"perturbation": {}, "jacobian": {}}
+    for r in records:
+        for name, by_category in counts.items():
+            if name in r or name in r.get("errors", {}):
+                by_category[r["category"]] = by_category.get(r["category"], 0) + 1
+    return counts
+
+
 def to_jsonable(x):
     if isinstance(x, dict):
         return {str(k): to_jsonable(v) for k, v in x.items()}
@@ -341,7 +364,8 @@ def main(config_path: str) -> None:
     log(f"{len(prompts)} prompts, {sum(len(p['input_ids']) for p in prompts)} tokens, {cfg['trajectory']['num_steps']} steps each")
 
     extras = cfg["extras"]
-    extra_count: dict[str, int] = {}
+    on_disk = sections_on_disk([json.loads(p.read_text(encoding="utf-8")) for p in raw_dir.glob("*.json")])
+    perturbed, with_jacobian = on_disk["perturbation"], on_disk["jacobian"]
     last_of_length: dict[int, tuple] = {}  # an earlier prompt of each token length, kept for the swap tests
     for index, prompt in enumerate(prompts):
         target = raw_dir / f"{prompt['id']}.json"
@@ -353,22 +377,19 @@ def main(config_path: str) -> None:
             answer_id = tokenizer.encode(prompt["answer"], add_special_tokens=False)[0]
         second = index % cfg["trajectory"]["second_seed_every"] == 0
         record, loop, states = analyse_prompt(model, prompt, cfg, thresholds, answer_id, second)
-        wants_extras = extra_count.get(prompt["category"], 0) < extras["prompts_per_category"]
-        if wants_extras:
-            extra_count[prompt["category"]] = extra_count.get(prompt["category"], 0) + 1
-            t1 = time.time()
-            record["perturbation"] = perturbation_table(loop, states, cfg, seed=cfg["trajectory"]["seed"] + 10)
-            record["seconds"]["perturbation"] = round(time.time() - t1, 1)
-            if extra_count[prompt["category"]] <= extras["jacobian_prompts_per_category"]:
-                t1 = time.time()
-                record["jacobian"] = jacobian_eigenvalues(model, torch.tensor(prompt["input_ids"]), states, cfg, seed=0)
-                record["seconds"]["jacobian"] = round(time.time() - t1, 1)
+        category = prompt["category"]
+        if perturbed.get(category, 0) < extras["prompts_per_category"]:
+            perturbed[category] = perturbed.get(category, 0) + 1
+            attempt(record, "perturbation", lambda: perturbation_table(loop, states, cfg, seed=cfg["trajectory"]["seed"] + 10))
+        if with_jacobian.get(category, 0) < extras["jacobian_prompts_per_category"]:
+            with_jacobian[category] = with_jacobian.get(category, 0) + 1
+            attempt(record, "jacobian", lambda: jacobian_eigenvalues(model, torch.tensor(prompt["input_ids"]), states, cfg, seed=0))
         length = len(prompt["input_ids"])
         if length in last_of_length:  # an earlier prompt of the same length is waiting: it becomes the donor
             donor_prompt, donor_loop, donor_states = last_of_length.pop(length)
-            t1 = time.time()
-            record["swap"] = {"donor": donor_prompt["id"], **swap_tests(model, loop, donor_loop, states, donor_states, cfg)}
-            record["seconds"]["swap"] = round(time.time() - t1, 1)
+            attempt(
+                record, "swap", lambda: {"donor": donor_prompt["id"], **swap_tests(model, loop, donor_loop, states, donor_states, cfg)}
+            )
         elif len(last_of_length) < extras["swap_candidates_kept"]:
             last_of_length[length] = (prompt, loop, states)
         record["seconds"]["total"] = round(time.time() - t0, 1)
