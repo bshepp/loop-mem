@@ -299,9 +299,12 @@ def sample_positions(prompt_id: str, n_positions: int, rate: float, seed: int) -
 
 
 @torch.no_grad()
-def analyse_prompt(model, prompt: dict, cfg: dict, mean_messages: dict | None, donor_states: torch.Tensor | None, answer_id: int | None) -> tuple:
+def analyse_prompt(
+    model, prompt: dict, cfg: dict, mean_messages: dict | None, donor_states: torch.Tensor | None, answer_id: int | None, positions_test: bool = True
+) -> tuple:
     """Everything recorded for one prompt. Returns ``(record, arrays, states)``: json summaries, per-position numpy
-    arrays, and the states ``[passes, 1, positions, 2 * hidden]`` (kept by the caller only as a donor)."""
+    arrays, and the states ``[passes, 1, positions, 2 * hidden]`` (kept by the caller only as a donor).
+    ``positions_test`` false leaves out the test of low-information positions, which is most of the cost."""
     c = cfg["capture"]
     ids = torch.tensor(prompt["input_ids"])[None]
     t0 = time.time()
@@ -406,7 +409,7 @@ def analyse_prompt(model, prompt: dict, cfg: dict, mean_messages: dict | None, d
                 "kl_mean": float(effect["kl"][1:].mean()), "kl_last_position": float(effect["kl"][-1]), "top1_same": float(effect["top1_same"][1:].mean())
             }  # fmt: skip
         record["seconds"]["depth_reference"] = round(time.time() - t0, 2)
-    if mean_messages is not None and cfg.get("positions") and prompt.get("position_classes"):
+    if mean_messages is not None and positions_test and cfg.get("positions") and prompt.get("position_classes"):
         t0 = time.time()
         record["positions"] = position_tests(loop, states, log_probs, mean_messages, prompt["position_classes"], cfg["positions"]["controls"], cfg["positions"]["seed"])
         record["seconds"]["positions"] = round(time.time() - t0, 2)
@@ -534,10 +537,14 @@ def main(config_path: str) -> None:
     log(f"mean messages from {min(n['mean_from_prompts'], len(prompts))} prompts. {memory_line()}")
 
     tested: dict[str, int] = {}
+    positioned: dict[str, int] = {}
     for path in (out_dir / "prompts").glob("*.json"):
         r = json.loads(path.read_text(encoding="utf-8"))
         if "necessity" in r:
             tested[r["category"]] = tested.get(r["category"], 0) + 1
+        if "positions" in r:
+            positioned[r["category"]] = positioned.get(r["category"], 0) + 1
+    positions_per_category = (cfg.get("positions") or {}).get("prompts_per_category", n["prompts_per_category"])
     donor = None
     for index, prompt in enumerate(prompts):
         target = out_dir / "prompts" / f"{prompt['id']}.json"
@@ -546,9 +553,12 @@ def main(config_path: str) -> None:
         require_memory(floor)
         answer_id = tokenizer.encode(prompt["answer"], add_special_tokens=False)[0] if prompt.get("answer") else None
         wants = tested.get(prompt["category"], 0) < n["prompts_per_category"]
-        record, arrays, states = analyse_prompt(model, prompt, cfg, mean_messages if wants else None, donor if wants else None, answer_id)
+        with_positions = wants and positioned.get(prompt["category"], 0) < positions_per_category
+        record, arrays, states = analyse_prompt(model, prompt, cfg, mean_messages if wants else None, donor if wants else None, answer_id, with_positions)
         if wants:
             tested[prompt["category"]] = tested.get(prompt["category"], 0) + 1
+        if "positions" in record:
+            positioned[prompt["category"]] = positioned.get(prompt["category"], 0) + 1
         donor = states
         np.savez_compressed(out_dir / "raw" / f"{prompt['id']}.npz", **arrays)
         target.write_text(json.dumps(to_jsonable(record)), encoding="utf-8", newline="\n")

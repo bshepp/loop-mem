@@ -561,3 +561,10 @@ Changed, without running the model:
 Whether the map was the whole cause is known only when the pilot is run again. At 38 s a forward the pilot as
 configured needs 5 to 14 hours on this machine, about three quarters of it the position tests with their 20
 control sets per class.
+
+**D57. In the local pilot the positions test runs on one prompt per category (mine).** The test of
+low-information positions costs 42 edited runs per class of positions and prompt, about three quarters of what a
+prompt costs. The local config now gives it to the first prompt of each category instead of the first three
+(`positions.prompts_per_category: 1`); each still gets the 20 control sets. Message necessity, the depth-wise
+reference and the routing tests stay on three prompts per category. That roughly halves the pilot. The full
+capture on a GPU keeps the test on every prompt that gets the necessity test.

@@ -44,4 +44,6 @@ depth_reference: true            # on the same prompts: each pass in turn starts
 positions:                       # on the prompts that get the necessity test: messages at low-information positions
   controls: 20                   # random sets of as many other positions, per class and reading pass
   seed: 0
+  prompts_per_category: 1        # of the prompts that get the necessity test: this test is three quarters of the
+                                 # cost of a prompt (42 runs per class), and a forward takes 38 s here (D56)
 verify: true                     # compare the driver's logits with the library's forward on every prompt

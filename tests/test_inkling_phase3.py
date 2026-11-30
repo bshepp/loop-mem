@@ -233,6 +233,8 @@ def test_analyse_prompt_runs_the_position_tests_when_given_classes(model):
     assert len(record["positions"]["punctuation"]["read_by_pass3"]["controls"]) == 2
     assert "positions" not in phase3.analyse_prompt(model, prompt, CFG, means, None, None)[0]  # only when the config asks
     assert "positions" not in phase3.analyse_prompt(model, B, cfg, means, None, None)[0]  # and the prompt carries classes
+    skipped = phase3.analyse_prompt(model, prompt, cfg, means, None, None, positions_test=False)[0]  # and the caller wants it
+    assert "positions" not in skipped and "necessity" in skipped
 
 
 def test_a_pass_can_be_given_another_prelude_output(model):
