@@ -1,0 +1,126 @@
+"""The Phase 3 entry points run in sequence on a tiny random model, through their config files, as they will be run
+on the real one: capture -> tables -> pass counter -> content probes. Only the model loader is replaced."""
+
+import json
+
+import pytest
+import torch
+import yaml
+
+pytest.importorskip("transformers.models.inkling2_loop", reason="needs the Inkling environment (transformers >= 5.24)")
+
+from transformers.models.inkling2_loop.configuration_inkling2_loop import Inkling2LoopTextConfig  # noqa: E402
+from transformers.models.inkling2_loop.modeling_inkling2_loop import Inkling2LoopForCausalLM  # noqa: E402
+
+from loopmem.runs import inkling_content, inkling_counter, inkling_phase3, inkling_summary  # noqa: E402
+
+HIDDEN = 64
+COUNTRIES = {"Aland": ["Ab", "Ac"], "Beland": ["Bb", "Bc"], "Celand": ["Cb", "Cc"]}
+
+
+class WordTokenizer:
+    """Every distinct word is a token; the first token of every prompt is a start token."""
+
+    def __init__(self):
+        self.ids: dict[str, int] = {}
+
+    def encode(self, text: str, add_special_tokens: bool = True) -> list[int]:
+        ids = [self.ids.setdefault(word, 2 + len(self.ids) % 110) for word in text.split()]
+        return ([1] if add_special_tokens else []) + ids
+
+
+def tiny_model():
+    config = Inkling2LoopTextConfig(
+        vocab_size=128, unpadded_vocab_size=120, hidden_size=HIDDEN, num_hidden_layers=8,
+        num_attention_heads=4, num_key_value_heads=2, head_dim=16,
+        swa_num_attention_heads=4, swa_num_key_value_heads=2, swa_head_dim=16,
+        sliding_window_size=8, d_rel=4, rel_extent=16, max_position_embeddings=64,
+        layer_types=["hybrid_sliding", "hybrid"] * 4, n_layers_per_attn_res_block=2,
+        moe_intermediate_size=32, n_routed_experts=4, num_experts_per_tok=2,
+        loop_layer_index_start=2, loop_layer_index_end=6, loop_num_passes=3, loop_gate_rank=8,
+        eos_token_id=1,
+    )  # fmt: skip
+    torch.manual_seed(0)
+    model = Inkling2LoopForCausalLM(config).eval().requires_grad_(False)
+    with torch.no_grad():
+        for name, param in model.named_parameters():
+            if "message" in name:
+                param.normal_(std=0.3)
+    return model
+
+
+def test_capture_tables_counter_and_content_probes_run_from_their_configs(tmp_path, monkeypatch):
+    rows = []
+    for country, cities in COUNTRIES.items():
+        for city in cities:
+            for relation in ("capital", "currency"):
+                rows.append(
+                    {"id": f"twohop-{len(rows):04d}", "category": "two_hop", "text": f"the {relation} of the land of {city} is", "answer": f" {country}x",
+                     "meta": {"city": city, "bridge": country, "relation": relation}}
+                )  # fmt: skip
+    for i in range(8):
+        a, b = 10 + 7 * i, 15 + 3 * i
+        carries = [int(a % 10 + b % 10 >= 10), int(a // 10 + b // 10 + (a % 10 + b % 10 >= 10) >= 10)]
+        rows.append({"id": f"arith-{i:04d}", "category": "arithmetic", "text": f"{a} + {b} =", "answer": f" {a + b}",
+                     "meta": {"a": a, "b": b, "sum": a + b, "carries": carries, "longest_carry_chain": sum(carries)}})  # fmt: skip
+    for i in range(4):
+        rows.append({"id": f"prose-{i:04d}", "category": "prose", "text": " ".join(f"word{i}{j}" for j in range(5 + i)), "answer": None, "meta": {"source": "s"}})
+    prompt_file = tmp_path / "prompts.jsonl"
+    prompt_file.write_text("\n".join(json.dumps(r) for r in rows) + "\n", encoding="utf-8")
+
+    model, tokenizer = tiny_model(), WordTokenizer()
+    loader = lambda cfg: (model, tokenizer, "tiny random model")  # noqa: E731
+    monkeypatch.setattr(inkling_phase3, "load_model", loader)
+    monkeypatch.setattr(inkling_counter, "load_model", loader)
+
+    run_cfg = {
+        "run_id": "tiny_phase3", "output_dir": str(tmp_path / "run"), "threads": 2,
+        "model": {"repo": "none", "revision": "none", "loader": "lazy", "slim_dir": "none", "dtype": "float32", "device": "cpu", "shipped_passes": 3},
+        "prompts": {"file": str(prompt_file), "per_category": 18, "seed": 0, "max_tokens": 12},
+        "capture": {"passes": 3, "coordinates": [5], "state_sample_rate": 1.0, "seed": 0},
+        "necessity": {"mean_from_prompts": 6, "prompts_per_category": 1},
+        "verify": True,
+    }  # fmt: skip
+    run_path = tmp_path / "run.yaml"
+    run_path.write_text(yaml.safe_dump(run_cfg), encoding="utf-8")
+    inkling_phase3.main(str(run_path))
+    records = [json.loads(p.read_text(encoding="utf-8")) for p in sorted((tmp_path / "run" / "prompts").glob("*.json"))]
+    assert len(records) == len(rows) == 24
+    assert sum("necessity" in r for r in records) == 3 and sum("routing" in r for r in records) == 3  # one per category
+    assert max(r["library_forward_max_abs_logit_difference"] for r in records) < 1e-4
+    assert json.loads((tmp_path / "run" / "manifest.json").read_text(encoding="utf-8"))["capture"]["coordinates"] == [5]
+    inkling_phase3.main(str(run_path))  # a second call finds everything done and changes nothing
+    assert len(list((tmp_path / "run" / "prompts").glob("*.json"))) == 24
+
+    inkling_summary.main(str(tmp_path / "run"))
+    tables = (tmp_path / "run" / "tables.md").read_text(encoding="utf-8")
+    assert "24 of 24 prompts" in tables and "| 5 | block 3 after pass 3 |" in tables
+
+    counter_cfg = {
+        "run_id": "tiny_counter", "source_run": str(tmp_path / "run"), "output_dir": str(tmp_path / "counter"), "threads": 2,
+        "probe": {"test_share": 0.3, "seed": 0, "l2": 1e-3, "rounds": 2},
+        "replay": {"k": 2, "source": 1, "prompts": 2, "coordinates": [5], "seed": 0, "controls": 2},
+    }  # fmt: skip
+    counter_path = tmp_path / "counter.yaml"
+    counter_path.write_text(yaml.safe_dump(counter_cfg), encoding="utf-8")
+    inkling_counter.main(str(counter_path))
+    manifest = json.loads((tmp_path / "counter" / "manifest.json").read_text(encoding="utf-8"))
+    assert manifest["controls_per_subspace"] == 2 and manifest["frozen_controls_per_subspace"] == 20
+    summary = json.loads((tmp_path / "counter" / "summary.json").read_text(encoding="utf-8"))
+    assert summary["prompts"] == 2 and set(summary["subspaces"]) == {"class_means", "probe", "pass2_minus_pass1", "whole_state"}
+    assert summary["subspaces"]["whole_state"]["state_likeness"]["candidate"] == pytest.approx(1.0, abs=1e-3)
+    fit = json.loads((tmp_path / "counter" / "fit.json").read_text(encoding="utf-8"))
+    assert len(fit["test_prompts"]) == round(0.3 * 24) and fit["positions"]["fit"] > 0
+
+    content_cfg = {
+        "run_id": "tiny_content", "source_run": str(tmp_path / "run"), "output_dir": str(tmp_path / "content"), "hidden_size": HIDDEN,
+        "probe": {"test_share": 0.3, "seed": 0, "l2": 1e-3, "min_prompts": 8, "mlp": True, "mlp_steps": 20},
+    }  # fmt: skip
+    content_path = tmp_path / "content.yaml"
+    content_path.write_text(yaml.safe_dump(content_cfg), encoding="utf-8")
+    inkling_content.main(str(content_path))
+    found = json.loads((tmp_path / "content" / "content.json").read_text(encoding="utf-8"))
+    assert {(r["category"], r["label"]) for r in found} >= {("two_hop", "bridge_country"), ("two_hop", "relation"), ("arithmetic", "carry_out_of_digit_1")}
+    assert {r["site"] for r in found} == {"prelude output", "state of pass 1", "state of pass 2", "state of pass 3"}
+    assert all("mlp" in r for r in found)
+    assert "bridge_country" in (tmp_path / "content" / "content.md").read_text(encoding="utf-8")

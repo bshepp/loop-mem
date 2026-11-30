@@ -108,7 +108,8 @@ def last_position_sites(run_dir: Path, ids: list[str], hidden: int) -> dict:
 
 def probe_run(run_dir: Path, prompt_file: Path, hidden: int, cfg: dict, decodable: float) -> list[dict]:
     """One row per category, value and site. ``cfg``: ``test_share``, ``seed``, ``l2``, ``min_prompts`` (values with
-    fewer prompts, or with one class only, are left out), ``mlp`` (also run the non-linear probe)."""
+    fewer prompts, or with one class only, are left out), ``mlp`` (also run the non-linear probe; ``mlp_steps``
+    training steps, 400 unless given)."""
     rows_by_category: dict[str, list[dict]] = {}
     for line in Path(prompt_file).read_text(encoding="utf-8").splitlines():
         row = json.loads(line)
@@ -148,7 +149,7 @@ def probe_run(run_dir: Path, prompt_file: Path, hidden: int, cfg: dict, decodabl
                 }
                 best = linear["selectivity"]
                 if cfg.get("mlp"):
-                    row["mlp"] = mlp_probe_selectivity(x_fit, y_fit, x_test, y_test, len(classes), g, seed=cfg["seed"])
+                    row["mlp"] = mlp_probe_selectivity(x_fit, y_fit, x_test, y_test, len(classes), g, seed=cfg["seed"], steps=cfg.get("mlp_steps", 400))
                     best = max(best, row["mlp"]["selectivity"])
                 row["decodable"] = bool(best >= decodable)
                 out.append(row)
