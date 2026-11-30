@@ -123,7 +123,8 @@ def test_spectra_for_a_prompt_carry_the_counts_and_the_step_sizes(run):
                      "positions": ["last"], "full_sequence_max_tokens": 0},
     }  # fmt: skip
     before = loop.model.config._experts_implementation
-    record = inkling_jacobian.spectra_for_prompt(loop.model, {"id": "p", "category": "test", "input_ids": [5, 9, 2, 7, 1, 3]}, cfg, near=0.05)
+    record, directions = inkling_jacobian.spectra_for_prompt(loop.model, {"id": "p", "category": "test", "input_ids": [5, 9, 2, 7, 1, 3]}, cfg, near=0.05)
+    assert directions == {} and "mode_checks" not in record  # only with a ``modes`` section
     assert loop.model.config._experts_implementation == before
     assert record["n_tokens"] == POSITIONS and set(record["operating_points"]) == {"S1", "S2"}
     entry = record["operating_points"]["S1"]["one_position"][str(POSITIONS - 1)]
@@ -132,3 +133,63 @@ def test_spectra_for_a_prompt_carry_the_counts_and_the_step_sizes(run):
         assert set(entry["counts_among_returned"]) == {"spectral_radius", "above_1", "above_0.9", "complex_near_unit_circle", "real_near_plus_1"}
     assert len(record["relative_step_at_measured_positions"][str(POSITIONS - 1)]) == 2
     assert "one_position" in record["product_of_all_passes"]
+
+
+def test_arnoldi_returns_the_eigenvectors_of_the_eigenvalues_it_keeps(run):
+    loop, states = run
+    position = 2
+    f, point = loop.position_map(states[0], position), states[0, 0, position].clone()
+    op = jacobian_operator(f, point)
+    found = passes.arnoldi(op, k=3, ncv=30, tol=1e-5, maxiter=30, seed=0, vectors=True)
+    assert found["vectors"].shape == (3, 2 * HIDDEN)
+    values = np.array(found["real"]) + 1j * np.array(found["imag"])
+    for value, vector in zip(values, found["vectors"]):
+        image = op.matvec(vector.real) + 1j * op.matvec(vector.imag)
+        np.testing.assert_allclose(image, value * vector, atol=2e-3 * abs(value))
+    assert "vectors" not in passes.arnoldi(op, k=3, ncv=30, tol=1e-5, maxiter=30, seed=0)
+
+
+def test_real_directions_take_one_member_of_each_pair():
+    from loopmem.runs import inkling_jacobian
+
+    a = np.array([1.0, 0, 0, 0]) + 1j * np.array([0, 2.0, 0, 0])
+    values = np.array([0.5 + 0.5j, 0.5 - 0.5j, 0.4, 0.1 + 0.2j])
+    vectors = np.stack([a, np.conj(a), np.array([0, 0, 3.0, 0]) + 0j, np.array([0, 0, 0, 1.0]) + 1j * np.array([1.0, 0, 0, 0])])
+    found = inkling_jacobian.real_directions(values, vectors, n=2)
+    assert [(d["eigenvalue"], d["part"]) for d in found] == [(0.5 + 0.5j, "real part"), (0.5 + 0.5j, "imaginary part"), (0.4 + 0j, "real part")]
+    np.testing.assert_allclose([d["direction"] for d in found], [[1, 0, 0, 0], [0, 1, 0, 0], [0, 0, 1, 0]])
+    assert len(inkling_jacobian.real_directions(values, vectors, n=3)) == 5 and inkling_jacobian.real_directions(values[:0], vectors[:0], n=2) == []
+
+
+def test_mode_checks_set_the_response_to_a_finite_change_against_the_jacobian(run, tmp_path):
+    from loopmem.runs import inkling_jacobian
+
+    loop, _ = run
+    cfg = {
+        "passes": 3,
+        "seed": 0,
+        "jacobian": {"k": 3, "ncv": 30, "tol": 1e-5, "maxiter": 30, "singular_k": 1, "singular_ncv": 6, "singular_maxiter": 10,
+                     "positions": [2], "full_sequence_max_tokens": 0},
+        "modes": {"eigenvalues": 1, "sizes": [1e-3, 0.3]},
+    }  # fmt: skip
+    record, directions = inkling_jacobian.spectra_for_prompt(loop.model, {"id": "p", "category": "test", "input_ids": [5, 9, 2, 7, 1, 3]}, cfg, near=0.05)
+    assert set(record["mode_checks"]) == {"S1", "S2"} and set(directions) == {"S1/position2", "S2/position2"}
+    entry = record["operating_points"]["S1"]["one_position"]["2"]
+    assert "vectors" not in entry and entry["n_returned"] == 3
+    rows = record["mode_checks"]["S1"]["2"]
+    assert 1 <= len(rows) <= 2 and directions["S1/position2"].shape == (len(rows), 2 * HIDDEN)  # one eigenvalue: one direction, or two for a pair
+    np.testing.assert_allclose(np.linalg.norm(directions["S1/position2"], axis=1), 1.0, rtol=1e-5)
+    for row in rows:
+        assert row["modulus"] == pytest.approx(np.hypot(*row["eigenvalue"])) and set(row["by_size"]) == {1e-3, 0.3}
+        small, large = row["by_size"][1e-3], row["by_size"][0.3]
+        # a small change: the pass answers as the Jacobian says, on the experts it had
+        assert small["relative_error"] < 0.05 and small["cosine"] > 0.99 and small["gain"] == pytest.approx(row["linear_gain"], rel=0.05)
+        assert small["experts_changed"] == 0.0 and small["layers_with_a_changed_expert"] == 0
+        assert large["relative_error"] > small["relative_error"]  # a change of 30% of the state is not small
+        assert 0.0 <= large["experts_changed"] <= 1.0
+    # for an eigenvector the Jacobian's gain along its real part is at most the eigenvalue's modulus over the part's share
+    stored = __import__("json").loads(__import__("json").dumps(inkling_jacobian.to_jsonable(record)))
+    text = inkling_jacobian.tables([stored], near=0.05)
+    assert "## Single maps" in text and "## Product of all the passes" in text and "## Mode-wise check" in text
+    assert "| p | S1 | 2 |" in text and "nan" not in text.lower()
+    assert "## Mode-wise check" not in inkling_jacobian.tables([{k: v for k, v in stored.items() if k != "mode_checks"}], near=0.05)

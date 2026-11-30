@@ -30,9 +30,10 @@ from loopmem.loop import PassLoop
 Map = Callable[[torch.Tensor], torch.Tensor]
 
 
-def arnoldi(op, k: int, ncv: int | None = None, tol: float = 0.0, maxiter: int | None = None, seed: int = 0) -> dict:
+def arnoldi(op, k: int, ncv: int | None = None, tol: float = 0.0, maxiter: int | None = None, seed: int = 0, vectors: bool = False) -> dict:
     """The ``k`` leading eigenvalues, largest modulus first. A run that does not converge is recorded as such, with
-    whatever eigenvalues ARPACK returns.
+    whatever eigenvalues ARPACK returns. With ``vectors``, the result also has their eigenvectors under ``vectors``
+    (complex, ``[kept, dim]``, unit length), which is not something to write to json.
 
     ARPACK is asked for one eigenvalue more than wanted and the extra one is dropped: it keeps complex-conjugate
     pairs together, so when a pair straddles the cut the last eigenvalue it returns can be one from further down the
@@ -43,12 +44,18 @@ def arnoldi(op, k: int, ncv: int | None = None, tol: float = 0.0, maxiter: int |
     if ncv is not None:
         ncv = min(max(ncv, asked + 2), n)
     v0 = np.random.default_rng(seed).standard_normal(n)
+    found = None
     try:
-        values, converged = eigs(op, k=asked, which="LM", v0=v0, ncv=ncv, tol=tol, maxiter=maxiter, return_eigenvectors=False), True
+        result = eigs(op, k=asked, which="LM", v0=v0, ncv=ncv, tol=tol, maxiter=maxiter, return_eigenvectors=vectors)
+        values, found, converged = (*result, True) if vectors else (result, None, True)
     except ArpackNoConvergence as exc:
-        values, converged = exc.eigenvalues, False
-    values = values[np.argsort(-np.abs(values), kind="stable")][:k]
-    return {"dim": int(op.shape[1]), "converged": converged, "n_returned": int(len(values)), "real": values.real.tolist(), "imag": values.imag.tolist()}
+        values, found, converged = exc.eigenvalues, exc.eigenvectors if vectors else None, False
+    order = np.argsort(-np.abs(values), kind="stable")[:k]
+    values = values[order]
+    out = {"dim": int(op.shape[1]), "converged": converged, "n_returned": int(len(values)), "real": values.real.tolist(), "imag": values.imag.tolist()}
+    if vectors:
+        out["vectors"] = found[:, order].T if len(values) else np.zeros((0, n), dtype=complex)
+    return out
 
 
 def singular_values(op, k: int, tol: float = 0.0, seed: int = 0, ncv: int | None = None, maxiter: int | None = None) -> list[float]:
@@ -86,13 +93,14 @@ def full_chain(loop: PassLoop, n_maps: int) -> Map:
     return chain
 
 
-def pass_spectra(loop: PassLoop, states: torch.Tensor, cfg: dict, seed: int = 0) -> dict:
+def pass_spectra(loop: PassLoop, states: torch.Tensor, cfg: dict, seed: int = 0, vectors: bool = False) -> dict:
     """Spectra at every operating point of one prompt's run and singular values of the product of all its maps.
 
     ``states`` is what ``loop.run`` returned for a batch of one prompt. ``cfg``: ``k`` eigenvalues per map with
     ``ncv``, ``tol``, ``maxiter`` for Arnoldi; ``singular_k`` singular values (optionally ``singular_ncv`` and
     ``singular_maxiter``); ``positions`` (indices, or "last"); ``full_sequence_max_tokens``, above which the
-    whole-sequence maps are skipped.
+    whole-sequence maps are skipped. With ``vectors``, the one-position entries also carry their eigenvectors (see
+    ``arnoldi``); the caller takes them out before writing the result.
     """
     n_states, _, n_positions, _ = states.shape
     first = loop.first_pass
@@ -100,10 +108,10 @@ def pass_spectra(loop: PassLoop, states: torch.Tensor, cfg: dict, seed: int = 0)
     whole = n_positions <= cfg["full_sequence_max_tokens"]
     eig = {"k": cfg["k"], "ncv": cfg.get("ncv"), "tol": cfg.get("tol", 0.0), "maxiter": cfg.get("maxiter"), "seed": seed}
 
-    def measure(f: Map, point: torch.Tensor, eigenvalues: bool) -> dict:
+    def measure(f: Map, point: torch.Tensor, eigenvalues: bool, keep_vectors: bool = False) -> dict:
         t0 = time.time()
         op = jacobian_operator(f, point)
-        entry = arnoldi(op, **eig) if eigenvalues else {"dim": int(op.shape[1])}
+        entry = arnoldi(op, **eig, vectors=keep_vectors) if eigenvalues else {"dim": int(op.shape[1])}
         entry["singular_values"] = singular_values(
             op, cfg["singular_k"], tol=cfg.get("tol", 0.0), seed=seed, ncv=cfg.get("singular_ncv"), maxiter=cfg.get("singular_maxiter")
         )
@@ -115,7 +123,7 @@ def pass_spectra(loop: PassLoop, states: torch.Tensor, cfg: dict, seed: int = 0)
         k = first + index
         point: dict = {"reads": f"pass {k + 1}", "one_position": {}}
         for position in positions:
-            point["one_position"][str(position)] = measure(loop.position_map(states[index], position), states[index, 0, position].clone(), True)
+            point["one_position"][str(position)] = measure(loop.position_map(states[index], position), states[index, 0, position].clone(), True, vectors)
         if whole:
             point["full_sequence"] = measure(loop.step, states[index].clone(), True)
         out["operating_points"][f"S{k}"] = point

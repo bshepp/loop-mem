@@ -407,3 +407,14 @@ output layers read the real one. A pass reads the prompt through this channel al
 output there is to lose at one pass; message necessity is then reported as a share of it, pass by pass. It is not a
 like-for-like ablation of a subspace: the subspace version (the candidates of step 7 applied to `b1`) and the
 research model at n = 1 are not written.
+
+**D49. Mode-wise check and tables for the Jacobian run written (Phase 3 step 6); not run (mine, under D24).** The
+spectra hold the routing at the selection of the operating point. To say up to what size of change that describes
+the map, the run now also moves the state at one position along a leading eigenvector (real part, and imaginary
+part for a complex pair) by 0.1% to 10% of its length, runs the pass again, and reports the response per unit of
+change next to the Jacobian's prediction, with the share of experts at that position the pass no longer selects.
+On the tiny model a change of 0.1% reproduces the prediction on unchanged experts (tested). The change is added
+along the eigenvector; it is not a scaling of the state's own coordinate in the eigenbasis, which would need left
+eigenvectors, and the state's coordinate along the direction is reported so the two can be related. The
+directions are stored per prompt and position. Whether they are alike enough across positions and prompts to be
+tested as one subspace in step 7 is a question for the real data.

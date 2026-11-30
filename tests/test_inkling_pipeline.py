@@ -1,6 +1,6 @@
 """The Phase 3 entry points run in sequence on a tiny random model, through their config files, as they will be run
-on the real one: capture -> tables -> pass counter -> subspace tests -> content probes -> transplant. Only the
-model loader is replaced."""
+on the real one: capture -> tables -> pass counter -> subspace tests -> content probes -> transplant -> Jacobian
+spectra. Only the model loader is replaced."""
 
 import json
 
@@ -13,7 +13,7 @@ pytest.importorskip("transformers.models.inkling2_loop", reason="needs the Inkli
 from transformers.models.inkling2_loop.configuration_inkling2_loop import Inkling2LoopTextConfig  # noqa: E402
 from transformers.models.inkling2_loop.modeling_inkling2_loop import Inkling2LoopForCausalLM  # noqa: E402
 
-from loopmem.runs import inkling_content, inkling_counter, inkling_phase3, inkling_subspaces, inkling_summary, inkling_transplant  # noqa: E402
+from loopmem.runs import inkling_content, inkling_counter, inkling_jacobian, inkling_phase3, inkling_subspaces, inkling_summary, inkling_transplant  # noqa: E402
 
 HIDDEN = 64
 COUNTRIES = {"Aland": ["Ab", "Ac"], "Beland": ["Bb", "Bc"], "Celand": ["Cb", "Cc"]}
@@ -79,6 +79,7 @@ def test_capture_tables_counter_and_content_probes_run_from_their_configs(tmp_pa
     monkeypatch.setattr(inkling_counter, "load_model", loader)
     monkeypatch.setattr(inkling_subspaces, "load_model", loader)
     monkeypatch.setattr(inkling_transplant, "load_model", loader)
+    monkeypatch.setattr(inkling_jacobian, "load_model", loader)
 
     run_cfg = {
         "run_id": "tiny_phase3", "output_dir": str(tmp_path / "run"), "threads": 2,
@@ -185,3 +186,22 @@ def test_capture_tables_counter_and_content_probes_run_from_their_configs(tmp_pa
     text = (tmp_path / "transplant" / "tables.md").read_text(encoding="utf-8")
     assert "| two_hop.bridge_country | 1 | donor's content | 2 | 3 |" in text and "| arithmetic.carry_out_of_digit_1 | 2 | mean content | 1 |" in text
     assert json.loads((tmp_path / "transplant" / "manifest.json").read_text(encoding="utf-8"))["frozen_controls_per_subspace"] == 20
+
+    jacobian_cfg = {
+        "run_id": "tiny_jacobian", "output_dir": str(tmp_path / "jacobian"), "threads": 2, "seed": 0, "passes": 3,
+        "model": run_cfg["model"], "prompts": {"file": str(prompt_file), "per_category": 1, "seed": 0, "max_tokens": 6},
+        "jacobian": {"k": 2, "ncv": 10, "tol": 1e-3, "maxiter": 5, "singular_k": 1, "singular_ncv": 4, "singular_maxiter": 5,
+                     "positions": ["last"], "full_sequence_max_tokens": 5},
+        "modes": {"eigenvalues": 1, "sizes": [0.001, 0.1]},
+    }  # fmt: skip
+    jacobian_path = tmp_path / "jacobian.yaml"
+    jacobian_path.write_text(yaml.safe_dump(jacobian_cfg), encoding="utf-8")
+    inkling_jacobian.main(str(jacobian_path))
+    spectra = [json.loads(p.read_text(encoding="utf-8")) for p in sorted((tmp_path / "jacobian" / "prompts").glob("*.json"))]
+    assert {r["category"] for r in spectra} == {"arithmetic", "prose"}  # the two-hop prompts are longer than six tokens
+    short = next(r for r in spectra if r["category"] == "arithmetic")  # "10 + 15 =" with the start token: five tokens
+    assert "full_sequence" in short["operating_points"]["S1"] and set(short["mode_checks"]) == {"S1", "S2"}
+    assert len(list((tmp_path / "jacobian" / "raw").glob("*.npz"))) == len(spectra)
+    text = (tmp_path / "jacobian" / "tables.md").read_text(encoding="utf-8")
+    assert "## Single maps" in text and "## Mode-wise check" in text and "whole sequence" in text
+    assert json.loads((tmp_path / "jacobian" / "manifest.json").read_text(encoding="utf-8"))["near_unit_circle"] == 0.05

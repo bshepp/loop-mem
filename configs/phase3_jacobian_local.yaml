@@ -41,3 +41,6 @@ jacobian:
   singular_maxiter: 5
   positions: [last]
   full_sequence_max_tokens: 16
+modes:                           # mode-wise check: a finite change along a leading eigenvector, against the Jacobian
+  eigenvalues: 2                 # leading eigenvalues followed per operating point (a complex pair gives two directions)
+  sizes: [0.001, 0.01, 0.03, 0.1]  # the change, as a share of the length of the state at that position
