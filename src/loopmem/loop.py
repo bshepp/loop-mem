@@ -39,3 +39,19 @@ class PassLoop:
     def state_after(self, states: torch.Tensor, pass_k: int) -> torch.Tensor:
         """The state after pass ``pass_k`` from a tensor returned by ``run``."""
         return states[pass_k - self.first_pass]
+
+    def position_map(self, state: torch.Tensor, position: int, row: int = 0) -> Callable[[torch.Tensor], torch.Tensor]:
+        """The pass map restricted to one position of one prompt, every other position held at ``state``.
+
+        Returns ``f(v)``: the next state at that position when the state there is ``v``. Differentiable in either mode.
+        """
+        frozen = state.detach()
+        select = torch.zeros(frozen.shape[0], frozen.shape[1], 1, dtype=frozen.dtype, device=frozen.device)
+        select[row, position] = 1.0
+
+        def f(v: torch.Tensor) -> torch.Tensor:
+            mixed = frozen * (1 - select) + v * select  # out of place, so it can be differentiated in either mode
+            return self.step(mixed)[row, position]
+
+        return f
+

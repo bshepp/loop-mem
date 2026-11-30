@@ -139,3 +139,34 @@ def test_logit_lens_skips_the_coda(tiny_model, ids):
         expected = tiny_model.lm_head(tiny_model.transformer.ln_f(traj.states[-1])).float()
     torch.testing.assert_close(huginn.logit_lens(tiny_model, traj.states[-1]), expected, rtol=0, atol=1e-6)
     assert not torch.allclose(huginn.logit_lens(tiny_model, traj.states[-1]), huginn.coda_logits(tiny_model, traj.states[-1]), atol=1e-3)
+
+
+# --- the common loop interface ------------------------------------------------------------------------------------
+
+
+def test_loop_interface_reproduces_the_stepwise_driver(tiny_model, ids):
+    loop = huginn.bind(tiny_model, ids, seed=0)
+    traj = huginn.run_trajectory(tiny_model, ids, num_steps=4, seed=0)
+    assert loop.first_pass == 0
+    states = loop.run(4)
+    assert torch.equal(states, traj.states)
+    assert torch.equal(loop.readout(states[-1]), huginn.coda_logits(tiny_model, traj.states[-1]))
+
+
+def test_loop_interface_supports_edits_between_recurrences(tiny_model, ids):
+    loop = huginn.bind(tiny_model, ids, seed=0)
+    clean = loop.run(4)
+    edited = loop.run(4, edits={2: lambda s: s * 0.5})
+    assert torch.equal(edited[:3], clean[:3])
+    assert not torch.allclose(edited[3], clean[3])
+    assert torch.equal(edited[3], loop.step(clean[2] * 0.5))
+
+
+def test_loop_position_map_freezes_the_other_positions(tiny_model, ids):
+    loop = huginn.bind(tiny_model, ids, seed=0)
+    state = loop.run(2)[-1]
+    f = loop.position_map(state, position=4)
+    torch.testing.assert_close(f(state[0, 4]), loop.step(state)[0, 4], rtol=0, atol=1e-5)
+    moved = state.clone()
+    moved[0, 4] += 0.1
+    torch.testing.assert_close(f(moved[0, 4]), loop.step(moved)[0, 4], rtol=0, atol=1e-5)

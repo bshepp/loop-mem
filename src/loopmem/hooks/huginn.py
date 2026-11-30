@@ -15,6 +15,8 @@ from pathlib import Path
 import torch
 from torch.nn.attention import SDPBackend, sdpa_kernel
 
+from loopmem.loop import PassLoop
+
 HUGINN_REPO = "tomg-group-umd/huginn-0125"
 HUGINN_REVISION = "bb6621b65e90b6a4b9b29ef88dc83866d450470c"
 
@@ -136,3 +138,32 @@ def logit_lens(model, state: torch.Tensor) -> torch.Tensor:
     """Logit lens: final norm and head only, skipping the coda blocks."""
     with torch.no_grad():
         return model.lm_head(model.transformer.ln_f(state)).float()
+
+
+@dataclass
+class HuginnLoop(PassLoop):
+    """Huginn bound to one batch of prompts, behind the interface every probe and intervention is written against.
+
+    The trajectory is ``x_0, x_1, ...`` with ``x_0`` the seeded initial state (``first_pass`` is 0). ``forward_ad``
+    switches the step to the attention backend that supports forward-mode products (see ``core_step``).
+    """
+
+    model: torch.nn.Module
+    injected: torch.Tensor
+    start: torch.Tensor
+    first_pass: int = 0
+    forward_ad: bool = False
+
+    def step(self, state: torch.Tensor) -> torch.Tensor:
+        return core_step(self.model, state, self.injected, forward_ad=self.forward_ad)
+
+    def readout(self, state: torch.Tensor) -> torch.Tensor:
+        return coda_logits(self.model, state)
+
+
+def bind(model, input_ids: torch.Tensor, seed: int = 0, start: torch.Tensor | None = None, forward_ad: bool = False) -> HuginnLoop:
+    """Bind the model to a batch of prompts. ``seed`` fixes the initial state; ``start`` overrides it."""
+    injected = embed(model, input_ids)
+    state = initial_state(model, injected, seed) if start is None else start
+    return HuginnLoop(model, injected, state, forward_ad=forward_ad)
+
