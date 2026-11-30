@@ -548,6 +548,7 @@ def section_clear(loaded: Loaded, cfg: dict) -> dict | None:
         return out
 
     edits = {
+        "nothing": lambda state: state,  # the clean run, for models whose accuracy changes past their trained count
         "probe_direction_everywhere": subspace_edit(one_direction, mean),
         "all_linear_directions_everywhere": subspace_edit(every_direction, mean),
         "whole_state_everywhere": lambda state: mean.expand_as(state).clone(),
