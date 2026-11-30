@@ -19,7 +19,7 @@ import yaml
 
 from loopmem.metrics.perturbation import random_perturbation
 from loopmem.metrics.reference import reference_labels
-from loopmem.metrics.threshold_fit import UNLABELLED, LabelledSet, fit_thresholds
+from loopmem.metrics.threshold_fit import UNLABELLED, LabelledSet, evaluate, fit_thresholds
 from loopmem.runs.common import file_sha256, git_commit, log
 from loopmem.toy.analysis import (
     REFERENCE_MAX_PERIOD,
@@ -62,6 +62,7 @@ def composition(item: LabelledSet) -> dict:
 
 def main(config_path: str) -> None:
     cfg = yaml.safe_load(Path(config_path).read_text(encoding="utf-8"))
+    commit = git_commit()  # the code that runs is the code at the start
     torch.set_num_threads(cfg.get("threads", 6))
     out_dir = Path(cfg["output_dir"])
     rule = yaml.safe_load(Path("thresholds.yaml").read_text(encoding="utf-8"))["selection_rule"]["trajectory_classes"]
@@ -94,6 +95,14 @@ def main(config_path: str) -> None:
     log(f"{len(sets)} sets, {sum(i.states.shape[1] for i in sets)} trajectories")
 
     result = fit_thresholds(sets, rule["grid"], cfg["windows"], cfg["score_windows"], rule["fixed_in_advance"]["max_lag"])
+    # what the chosen thresholds make of each set on its own: {set: {window: {reference label: {given label: count}}}}
+    by_set = {}
+    for item in sets:
+        alone = evaluate([item], result["thresholds"], cfg["windows"])
+        by_set[item.name] = {
+            str(w): {**e[item.split]["confusion"], **({UNLABELLED: e[item.split]["unlabelled"]} if e[item.split]["unlabelled"] else {})}
+            for w, e in alone.items()
+        }
     totals = {}
     for item in sets:
         for label, count in composition(item).items():
@@ -105,7 +114,7 @@ def main(config_path: str) -> None:
         "config_sha256": file_sha256(Path(config_path)),
         "thresholds_yaml_sha256": file_sha256(Path("thresholds.yaml")),
         "train_manifest_sha256": file_sha256(out_dir / "train_manifest.json"),
-        "git_commit": git_commit(),
+        "git_commit": commit,
         "thresholds": asdict(result["thresholds"]),
         "fit_score": result["fit_score"],
         "held_out_score": result["held_out_score"],
@@ -114,6 +123,7 @@ def main(config_path: str) -> None:
         "reference_label_totals": totals,
         "unlabelled_marker": UNLABELLED,
         "by_window": result["by_window"],
+        "by_set": by_set,
         "sources": sources,
     }
     (out_dir / "thresholds_fit.json").write_text(json.dumps(report, indent=1), encoding="utf-8")

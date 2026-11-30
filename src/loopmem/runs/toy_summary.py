@@ -10,6 +10,8 @@ import json
 import sys
 from pathlib import Path
 
+from loopmem.interventions.memory_tests import scratch_verdict
+
 DECODABLE = 0.5  # thresholds.yaml: selection_rule.probes.decodable
 
 
@@ -279,7 +281,7 @@ def clear_control_table(battery: dict) -> str:
     return table(header, rows)
 
 
-def scratch_table(battery: dict) -> str:
+def scratch_table(battery: dict, much_less: float | None) -> str:
     rows = []
     for model_id, sections in battery.items():
         scratch = sections.get("scratch")
@@ -287,18 +289,51 @@ def scratch_table(battery: dict) -> str:
             continue
         for label, e in scratch.items():
             c = e["random_controls"]
+            verdict = scratch_verdict(e, c["each"], much_less) if much_less is not None and "each" in c else None
+            marks = ["–"] * 5 if verdict is None else [fmt(v) for v in verdict.values()]
+            low = lambda key: fmt(min(x[key] for x in c["each"]), 3) if "each" in c else "–"
             rows.append(
                 [
-                    model_id, label, e["dim"], fmt(e["input_variance"], 3), span(e["state_variance_first_passes"], 3),
+                    model_id, label, e["dim"], fmt(e["input_variance"], 3), low("input_variance"),
+                    span(e["state_variance_first_passes"], 3),
                     fmt(e["effect_between_max"], 3), fmt(c["effect_between_max"]["max"], 3),
-                    fmt(e["effect_last"], 3), fmt(c["effect_last"]["max"], 3),
+                    fmt(e["effect_last"], 3), low("effect_last"), fmt(c["effect_last"]["max"], 3),
                     fmt(e["last_over_between"], 3), fmt(e.get("variance_share")), fmt(e.get("control_overlap_with_candidate_mean")),
                 ]
+                + marks
             )  # fmt: skip
-    header = ["model", "candidate subspace", "dim", "1: variance in the prelude output", "2: variance after passes 1–2",
-              "3: effect of ablating between passes (KL, largest)", "largest among 20 controls", "4: effect of ablating at the output",
-              "largest among 20 controls", "ratio 4 / 3", "share of state variance", "control overlap"]  # fmt: skip
+    header = ["model", "candidate subspace", "dim", "1: variance in the input state", "smallest among 20 controls",
+              "2: variance after passes 1–2", "3: effect of ablating between passes (KL, largest)", "largest among 20 controls",
+              "4: effect of ablating at the output", "smallest among 20 controls", "largest among 20 controls", "ratio 4 / 3",
+              "share of state variance", "control overlap", "1 holds", "2 holds", "3 holds", "4 holds", "qualifies"]  # fmt: skip
     return table(header, rows)
+
+
+def much_less_tables(out_dir: Path) -> tuple[str, float | None]:
+    path = out_dir / "much_less_fit.json"
+    if not path.exists():
+        return "_not fitted yet_\n", None
+    fit = json.loads(path.read_text(encoding="utf-8"))
+    parts = [f"Cut-off chosen: **{fit['cutoff']}** (from the cases declared in advance).\n\n"]
+    rows = []
+    for name in ("declared_in_advance", "with_case_added_after_preview"):
+        for cutoff, by_split in fit[name]["by_cutoff"].items():
+            rows.append(
+                [name.replace("_", " "), cutoff]
+                + [f"{fmt(by_split[k]['balanced_accuracy'], 3)} (n={by_split[k]['n']})" for k in ("fit", "held_out")]
+                + [fmt(by_split[k][r]) for k in ("fit", "held_out") for r in ("recall_much_less", "recall_not_much_less")]
+            )
+    header = ["set of cases", "cut-off", "balanced accuracy, fitting models", "held-out models", "fit: recall of much-less cases",
+              "fit: recall of the others", "held out: recall of much-less cases", "held out: recall of the others"]  # fmt: skip
+    parts.append(table(header, rows))
+    rows = [
+        [c["model"], c["candidate"], c["split"], "much less" if c["much_less_by_construction"] else "not much less",
+         fmt(c["effect_between_max"], 3), fmt(c["effect_last"], 3), fmt(c["ratio"], 3)]
+        for c in fit["cases"]
+    ]  # fmt: skip
+    header = ["model", "candidate subspace", "split", "status by construction", "effect between passes", "effect at the output", "ratio"]
+    parts.append("\nCases:\n\n" + table(header, rows))
+    return "".join(parts), fit["cutoff"]
 
 
 def message_table(battery: dict) -> str:
@@ -329,16 +364,21 @@ def jacobian_table(battery: dict) -> str:
             large.append(p["measured_rms_ratio"]["0.1"])
         arnoldi = [e["full_sequence"]["arnoldi_max_error"] for e in points.values() if "arnoldi_max_error" in e["full_sequence"]]
         cycle = jac.get("cycle_product")
+        step = last.get("relative_step_into_this_pass") or {}
+        period = jac.get("reference_period_at_position")
         rows.append(
             [
                 model_id, json.dumps(traj["reference_labels_scored_positions"]).replace('"', "") if traj else "–",
+                jac.get("reference_label_at_position", "–") + (f" (period {period})" if period and period > 1 else ""),
+                fmt(step.get("largest"), 3),
                 max(points, key=int), fmt(full["spectral_radius"], 3), full["above_0.9"], full["complex_near_unit_circle"],
                 full["real_near_plus_1"], full["above_1"], fmt(full["largest_singular_value"]), fmt(one["spectral_radius"], 3),
                 fmt(cycle["spectral_radius"], 3) if cycle else "–",
                 fmt(max(errors), 3), span(large, 3), fmt(max(arnoldi)) if arnoldi else "–",
             ]
         )  # fmt: skip
-    header = ["model", "reference class of scored positions", "operating point (pass)", "spectral radius, full sequence",
+    header = ["model", "reference class of scored positions (16 prompts)", "reference class of the Jacobian's prompt at its position",
+              "relative step into the operating point (largest over positions)", "operating point (pass)", "spectral radius, full sequence",
               "eigenvalues above 0.9", "complex near unit circle", "real near +1", "above 1", "largest singular value",
               "spectral radius, one position", "spectral radius of the 5-pass product",
               "perturbation ratio: largest relative gap, measured vs Jacobian", "measured ratio at 10% perturbation",
@@ -417,6 +457,7 @@ def thresholds_tables(out_dir: Path) -> str:
 def main(out_dir: str) -> None:
     out = Path(out_dir)
     manifest, battery = load(out)
+    much_less_text, much_less = much_less_tables(out)
     sections = [
         ("Models", models_table(manifest)),
         ("Output accuracy by sequential work and pass count", staircase_table(manifest)),
@@ -428,7 +469,8 @@ def main(out_dir: str) -> None:
         ("Swap test: pass counter", counter_swap_table(battery)),
         ("Clear test: parity and addition", clear_table(battery)),
         ("Clear test: controls and latch", clear_control_table(battery)),
-        ("Scratch-subspace conditions: pointer task", scratch_table(battery)),
+        ("Scratch-subspace conditions: pointer task", scratch_table(battery, much_less)),
+        ("Scratch-subspace test: the much-less cut-off", much_less_text),
         ("Message necessity (msg)", message_table(battery)),
         ("Jacobian and perturbation", jacobian_table(battery)),
         ("Trajectories and reference labels", trajectory_table(battery)),

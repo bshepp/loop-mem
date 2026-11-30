@@ -71,6 +71,14 @@ selection_rule:
       last pass over between passes. Its cut-off is chosen from the grid 0.05, 0.1, 0.2, 0.33, 0.5 to maximise balanced
       accuracy on toy subspaces whose status is known by construction, with the same split and tie rule (prefer the
       smaller cut-off).
+    verdict: >
+      Written 2026-11-29 after the toy battery had run and before the freeze; no real-model data existed. How the four
+      conditions of the scratch-subspace test become yes or no (code: loopmem.interventions.memory_tests.scratch_verdict).
+      1: the candidate's variance in the input state is below that of every matched control. 2: its variance after
+      pass 1 or 2 exceeds its own variance in the input state (the controls are matched to it in loop variance, so
+      they cannot be the comparison). 3: the effect of ablating it between passes exceeds that of every control.
+      4: the effect of ablating it after the last pass is below the much_less cut-off times the effect between passes,
+      and below the effect after the last pass of every control. A subspace qualifies when all four hold.
 
   jacobian:
     counts: >
