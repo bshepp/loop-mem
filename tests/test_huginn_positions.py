@@ -186,3 +186,22 @@ def test_a_midpoint_case_is_followed_and_tabulated(tiny_model):
     assert np.isclose(record["runs"]["1.0"]["first_step"], expected, rtol=1e-4, atol=1e-9)
     stored = json.loads(json.dumps(positions.to_jsonable(record)))
     assert midpoint.tables([stored]).count("\n| p |") == 2
+
+
+def test_the_response_to_a_small_displacement_is_the_jacobian_product(tiny_model):
+    from loopmem.runs import huginn_midpoint as midpoint
+
+    ids = torch.tensor(IDS)[None]
+    plain, forward = huginn.bind(tiny_model, ids, seed=0), huginn.bind(tiny_model, ids, seed=0, forward_ad=True)
+    with torch.no_grad():
+        base = plain.run(6)[-1, 0]
+    direction = torch.randn(base.shape[-1], generator=torch.Generator().manual_seed(3))
+    out = midpoint.response_along(plain, forward, base, 3, direction, [0.001, 0.3])
+    small, large = out["by_size"][0], out["by_size"][2]
+    assert small["size"] == 0.001 and out["by_size"][1]["size"] == -0.001 and large["size"] == 0.3
+    assert small["relative_error"] < 0.02 and small["cosine_with_linear"] > 0.999  # a small one is the linear response
+    assert large["relative_error"] > 2 * small["relative_error"]  # a large one is not
+    assert np.isclose(small["along"], out["linear"]["along"], atol=0.02 * out["linear"]["norm"])
+    cfg = {"trajectory": {"num_steps": 40, "seed": 0}, "response": {"sizes": [0.01]}}
+    record = midpoint.response_case(tiny_model, IDS, {"prompt": "p", "position": 3, "mean_over": [30, 40]}, cfg)
+    assert midpoint.response_tables([json.loads(json.dumps(positions.to_jsonable(record)))]).count("\n| p |") == 3

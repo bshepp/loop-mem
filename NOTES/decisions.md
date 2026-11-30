@@ -493,3 +493,28 @@ entry before the run: on `twohop-0155` the state should leave the mean, the step
 recurrence, and rejoin the orbit; on `prose-0048`, settling to a fixed point with steps that flip and shrink by
 about 0.87 would mean the eigenvalue was right and the cycle coexists with a fixed point that attracts, and a
 return to the cycle would mean the eigenvalue found at the mean does not describe the map there.
+
+**D54. The check of D53: started at the mean state, both prompts go back to their orbit; one more measurement
+(mine).** `results/phase2/midpoint_v1`, run on 2026-11-30 with the config as committed in D53 (its manifest and log
+are kept as `manifest_followed_runs.json` and `run_followed_runs.log`).
+
+- `twohop-0155`, position 10. From the mean state the step grows by 1.037 per recurrence over recurrences 8 to 40,
+  each step turned by 2.31 radians from the one before, and the state is on the orbit by recurrence 128. The
+  eigenvalue found at the mean (modulus 1.027, angle 2.34) describes what the map does there.
+- `prose-0048`, position 26. From the mean state the first step is 1.6% of the state; the steps flip (cosine -0.82,
+  then -0.95, then -1.00 from the ninth on) and grow, and the state is within 1e-4 of the two-state cycle by
+  recurrence 24. Starts a quarter and half of the way to the cycle end the same way. No start settled. The
+  eigenvalue found at the mean (negative, modulus 0.873) does not describe what the map does there: the second
+  reading of D53.
+
+These runs cannot say why. Either the Arnoldi run, which had not converged, missed the leading eigenvalue, or the
+Jacobian is right about displacements small enough and the map is not linear at the scale that matters: one
+recurrence moves the mean state itself by 1.6% of its length, a third of the way to the cycle's states (5.2%), so
+the mean is not near a fixed point in any linear sense. One Jacobian product separates the two.
+`huginn_midpoint` now also moves the state at the mean along the unit direction to the orbit state (for the cycle,
+the direction of the flip) by 0.1% to 10% of its length, applies the map at that position, and reports the response
+per unit of displacement next to the Jacobian's product with the same direction. Readings, written before the run:
+a product whose component along the direction is beyond -1 means the Arnoldi estimate missed the leading
+eigenvalue; a component between -1 and 0, with a response beyond -1 at displacements of a few percent, means the
+Jacobian is right and silent about the cycle. On `twohop-0155` the response at 0.1% should equal the product; that
+is the mode-wise check of D49, made for Inkling, on a real model for the first time.

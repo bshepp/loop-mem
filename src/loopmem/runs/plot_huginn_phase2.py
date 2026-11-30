@@ -80,7 +80,9 @@ def main(run_dir: str) -> None:
         ax.yaxis.set_minor_locator(matplotlib.ticker.NullLocator())
         ax.set_xlabel("recurrence", fontsize=9, color=TEXT_2)
         kind, detail = title.split("|")
-        ax.set_title(f"{kind}\n{record['id']}, {record['n_tokens']} tokens", fontsize=10, color=TEXT, loc="left", pad=8, linespacing=1.45)
+        # two texts on fixed baselines: a two-line title sits higher in a panel whose first line has a descender
+        ax.text(0.0, 1.135, kind, transform=ax.transAxes, fontsize=10, color=TEXT, ha="left", va="baseline")
+        ax.text(0.0, 1.045, f"{record['id']}, {record['n_tokens']} tokens", transform=ax.transAxes, fontsize=10, color=TEXT, ha="left", va="baseline")
         if picked:
             n_late = steps.shape[1] - first_slow
             detail = (f"positions {first_slow} to {steps.shape[1] - 1}" if n_late > 1 else f"position {first_slow}") + "\n" + detail
@@ -89,10 +91,10 @@ def main(run_dir: str) -> None:
     axes[0][0].set_ylabel("step into a recurrence, relative to the state", fontsize=9, color=TEXT_2)
     axes[0][0].annotate("float32 noise", (1.15, 1e-6), textcoords="offset points", xytext=(0, 4), fontsize=8, color=TEXT_2)
     handles = [plt.Line2D([], [], color=EARLY, linewidth=2, alpha=0.6), plt.Line2D([], [], color=LATE, linewidth=2)]
-    fig.legend(handles, ["positions that settle at the usual rate", "from the first slow position on (named in the panel)"], loc="lower center",
+    fig.legend(handles, ["earlier positions", "from the first position that is slow or still moving at the end (named in the panel)"], loc="lower center",
                bbox_to_anchor=(0.5, 0.0), ncol=2, frameon=False, fontsize=9, labelcolor=TEXT, columnspacing=2.0)  # fmt: skip
     positions = sum(r["n_tokens"] - 1 for r in records)
-    fig.text(0.075, 0.955, "Huginn-0125: most positions reach a fixed point within about 100 recurrences; a few take hundreds, or never do",
+    fig.text(0.075, 0.955, "Huginn-0125: most positions reach a fixed point within about 100 recurrences; a few take hundreds, or have not by 512",
              fontsize=12, color=TEXT, ha="left", va="center")  # fmt: skip
     fig.text(0.075, 0.885, f"One line per token position, 512 recurrences from a seeded random state. Three of the {len(records)} prompts "
              f"({positions} positions) of the pilot run.", fontsize=9, color=TEXT_2, ha="left", va="center")  # fmt: skip

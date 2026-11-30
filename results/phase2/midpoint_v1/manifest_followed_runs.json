@@ -1,0 +1,53 @@
+{
+ "run_id": "phase2_huginn_midpoint_v1",
+ "config": "configs/phase2_huginn_midpoint.yaml",
+ "config_sha256": "5a85f42f792c2ab7fd879950bf0f902cb8ab274087610e46bf326dd96666a946",
+ "git_commit": "79f8be502a2696c5b7d167e042f5d4130627501e",
+ "started": "2026-11-30 10:49:47",
+ "model_revision": "bb6621b65e90b6a4b9b29ef88dc83866d450470c",
+ "reviewed_code_sha256": {
+  "raven_modeling_minimal.py": "a1d447da93c605a6dc11fbc17cbc7185663f4a41ae12335b34b5847edf0f84aa",
+  "raven_config_minimal.py": "36a39939e76dc9e8f7563187c6498e012ca7f64a3d86b32ff1daa7f4c41a4278"
+ },
+ "prompt_file_sha256": "3d6ccd9aa982fe6b529967c331bc8614a5be3748cf7523e562020fac6358b7db",
+ "cases": [
+  {
+   "prompt": "twohop-0155",
+   "position": 10,
+   "mean_over": [
+    193,
+    256
+   ],
+   "shares": [
+    0.0,
+    0.25,
+    0.5,
+    1.0
+   ]
+  },
+  {
+   "prompt": "prose-0048",
+   "position": 26,
+   "mean_over": [
+    193,
+    256
+   ],
+   "shares": [
+    0.0,
+    0.25,
+    0.5,
+    1.0
+   ]
+  }
+ ],
+ "versions": {
+  "python": "3.12.12",
+  "torch": "2.11.0+cu128",
+  "transformers": "4.53.3"
+ },
+ "host": {
+  "platform": "Windows-11-10.0.26200-SP0",
+  "torch_threads": 12
+ },
+ "precision": "weights float32, forward float32, steps and distances taken in float64, Jacobian products float32, Arnoldi float64"
+}

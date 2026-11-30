@@ -138,6 +138,77 @@ def analyse_case(model, input_ids: list[int], case: dict, cfg: dict) -> tuple[di
     return record, raw
 
 
+def response_along(plain, forward, base: torch.Tensor, position: int, direction: torch.Tensor, sizes: list[float]) -> dict:
+    """What the map at one position does to a displacement of the state there along ``direction``, from ``base``
+    (``[positions, hidden]``; the other positions stay at ``base``).
+
+    ``linear``: the Jacobian's product with the unit direction, one forward-mode product, no Arnoldi. ``by_size``:
+    the change of the output per unit of displacement, for displacements of ``sizes`` (shares of the length of the
+    state at the position) in both senses. ``along`` is the component of either along the direction itself: -1 is a
+    displacement returned with its sign flipped and its size kept, a modulus above 1 one that comes back larger.
+    ``plain`` and ``forward`` are the same loop without and with the forward-mode attention backend."""
+    norm = torch.linalg.vector_norm
+    state = base[position]
+    length = float(norm(state))
+    u = direction.double() / norm(direction.double())
+    op = jacobian_operator(forward.position_map(base[None], position), state.clone())
+    linear = torch.as_tensor(op.matvec(u.numpy()))
+    f = plain.position_map(base[None], position)
+    rows = []
+    with torch.no_grad():
+        centre = f(state).double()
+        for size in sizes:
+            for sign in (1.0, -1.0):
+                moved = f(state + (sign * size * length * u).to(state.dtype)).double()
+                response = (moved - centre) / (sign * size * length)
+                rows.append({
+                    "size": sign * size,
+                    "norm": float(norm(response)),
+                    "along": float(response @ u),
+                    "cosine_with_linear": float(torch.nn.functional.cosine_similarity(response, linear, dim=0)),
+                    "relative_error": float(norm(response - linear) / norm(linear)),
+                })  # fmt: skip
+    return {"step_at_base": float(norm(centre - state.double()) / length), "linear": {"norm": float(norm(linear)), "along": float(linear @ u)}, "by_size": rows}
+
+
+def response_case(model, input_ids: list[int], case: dict, cfg: dict) -> dict:
+    """The response of the map at the case's position, at the mean state, along the direction from the mean to the
+    last state of the trajectory (for a two-state cycle, the direction of the flip)."""
+    c = cfg["trajectory"]
+    ids, position = torch.tensor(input_ids), case["position"]
+    with torch.no_grad():
+        states = huginn.bind(model, ids[None], seed=c["seed"]).run(c["num_steps"])[:, 0]
+    a, b = case["mean_over"]
+    mean = states[a : b + 1].mean(0)
+    plain = huginn.bind(model, ids[None], seed=c["seed"])
+    forward = huginn.bind(model, ids[None], seed=c["seed"], forward_ad=True)
+    offset = states[-1, position] - mean[position]
+    out = response_along(plain, forward, mean, position, offset, cfg["response"]["sizes"])
+    out.update({"id": case["prompt"], "position": position, "orbit_state_at": float(torch.linalg.vector_norm(offset) / torch.linalg.vector_norm(mean[position]))})
+    log(f"{case['prompt']} position {position}: Jacobian product along the direction to the orbit {out['linear']['along']:+.3f} (length {out['linear']['norm']:.3f})")
+    return out
+
+
+def response_tables(records: list[dict]) -> str:
+    header = ["prompt", "position", "displacement (share of the state's length)", "response per unit: length", "component along the direction",
+              "cosine with the Jacobian's product", "relative difference from it"]  # fmt: skip
+    lines = ["| " + " | ".join(header) + " |", "|" + "---|" * len(header)]
+    for r in records:
+        lines.append(f"| {r['id']} | {r['position']} | infinitesimal: the Jacobian's product | {fmt(r['linear']['norm'])} | {fmt(r['linear']['along'])} | – | – |")
+        for row in r["by_size"]:
+            lines.append(f"| {r['id']} | {r['position']} | {row['size']:+.3f} | {fmt(row['norm'])} | {fmt(row['along'])} | {fmt(row['cosine_with_linear'])} | {fmt(row['relative_error'])} |")
+    where = ", ".join(f"{r['id']} {fmt(r['orbit_state_at'], 4)}" for r in records)
+    text = (
+        "\n## The map at the mean state, along the direction to the orbit\n\nThe state at the position is moved from the mean state along the "
+        "unit direction towards the orbit state, by the share of its length given, and the map at that position is applied. The response is the "
+        "change of the output per unit of displacement. The first row of each prompt is the Jacobian's product with the direction: the response "
+        "to a displacement small enough. A component of -1 along the direction is a displacement returned flipped at the same size. The orbit "
+        f"state itself is at a displacement of: {where}. The map moves the mean state itself by (relative step): "
+        + ", ".join(f"{r['id']} {fmt(r['step_at_base'], 4)}" for r in records) + ".\n\n"
+    )
+    return text + "\n".join(lines) + "\n"
+
+
 def tables(records: list[dict]) -> str:
     header = ["prompt", "position", "start (share of the way from the mean to the orbit)", "start: distance to the mean", "to the nearest orbit state",
               "step at recurrence 1", "step changes per recurrence by (early)", "over recurrences", "angle between steps there",
@@ -203,8 +274,12 @@ def main(config_path: str) -> None:
             record, raw = analyse_case(model, ids, case, cfg)
             np.savez_compressed(raw_dir / f"{case['prompt']}.npz", **raw)
             target.write_text(json.dumps(to_jsonable(record)), encoding="utf-8", newline="\n")
-        done = [json.loads((raw_dir / f"{c['prompt']}.json").read_text(encoding="utf-8")) for c in cfg["cases"] if (raw_dir / f"{c['prompt']}.json").exists()]
-        (out_dir / "tables.md").write_text(tables(done), encoding="utf-8", newline="\n")
+        if cfg.get("response") and not (raw_dir / f"{case['prompt']}.response.json").exists():
+            ids = tokenizer.encode(rows[case["prompt"]]["text"], add_special_tokens=True)
+            (raw_dir / f"{case['prompt']}.response.json").write_text(json.dumps(to_jsonable(response_case(model, ids, case, cfg))), encoding="utf-8", newline="\n")
+        read = lambda suffix: [json.loads(q.read_text(encoding="utf-8")) for c in cfg["cases"] if (q := raw_dir / f"{c['prompt']}{suffix}").exists()]  # noqa: E731
+        responses = read(".response.json")
+        (out_dir / "tables.md").write_text(tables(read(".json")) + (response_tables(responses) if responses else ""), encoding="utf-8", newline="\n")
     log("done")
 
 

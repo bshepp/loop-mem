@@ -44,6 +44,8 @@ jacobian:                        # at the end of a run from the mean that reache
   tol: 1.0e-4
   maxiter: 30
   seed: 0
+response:                        # added after the runs above were read (D54): the map at the mean state, moved along
+  sizes: [0.001, 0.01, 0.03, 0.05, 0.1]   # the direction to the orbit state, next to the Jacobian's product with it
 cases:
   - prompt: twohop-0155
     position: 10
