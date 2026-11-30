@@ -131,3 +131,5 @@ def test_a_case_is_analysed_and_tabulated(tiny_model):
     elsewhere = positions.tables([dict(stored, predicted_at="mean33-40")])
     assert "| mean of recurrences 33-40 |" in elsewhere and elsewhere.count("not predicted") == 4
     assert positions.tables([dict(stored, predicted_at=None)]).count("not predicted") == 0
+    only = positions.analyse_case(tiny_model, IDS, [f"t{i}" for i in IDS], {"prompt": "p", "positions": {2: [0.0, 5.0]}, "at_steps": [40]}, cfg)
+    assert set(only["positions"]["2"]["jacobian"]) == {"step40"}  # a case can name its own operating points

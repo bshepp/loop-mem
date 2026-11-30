@@ -121,7 +121,7 @@ def analyse_case(model, input_ids: list[int], pieces: list[str], case: dict, cfg
     with torch.no_grad():
         states = huginn.bind(model, ids[None], seed=c["seed"]).run(c["num_steps"])[:, 0]
     steps = relative_steps(states)
-    points = {f"step{step}": states[step] for step in j["at_steps"]}
+    points = {f"step{step}": states[step] for step in case.get("at_steps", j["at_steps"])}  # a case may name its own
     if case.get("mean_over"):
         a, b = case["mean_over"]
         points[f"mean{a}-{b}"] = states[a : b + 1].mean(0)

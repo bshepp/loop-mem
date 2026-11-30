@@ -20,6 +20,16 @@
 # small orbit around an unstable fixed point looks like. Predicted for the one-position map at position 10, at the
 # mean state over recurrences 193 to 256 (the nearest thing to that fixed point): the leading eigenvalues are a
 # complex pair of modulus 0.98 to 1.10 and angle 1.9 to 2.6 radians. At position 9, which settles: below 0.90.
+#
+# Two more cases from the prompts the pilot went on to finish, added on 2026-11-30, again before any of this was run
+# (D52). The angle of an eigenvalue is 0 for a positive real one, pi for a negative real one.
+#   prose-0048 flips: from position 26 on the state alternates between two values (cosine between consecutive steps
+#     -1.00, step constant at 10% of the state at position 26, from recurrence 32 to 512). Predicted at position 26,
+#     at the mean state over recurrences 193 to 256 (the midpoint of the two values): a negative real leading
+#     eigenvalue of modulus 1.0 to 1.5 (angle 3.0 to pi). At position 25, which settles: below 0.97.
+#   arith-0020 slides: from position 8 on consecutive steps point the same way (cosine 0.9) and shrink by 0.985 per
+#     recurrence, steadily from 128 to 512. Predicted at position 8, at recurrence 256: a positive real leading
+#     eigenvalue of 0.980 to 0.990 (angle below 0.1). At position 7, which settles by recurrence 96: below 0.90.
 run_id: phase2_huginn_slow_modes_v1
 output_dir: results/phase2/slow_modes_v1
 threads: 12                      # run after the pilot: the workstation has no memory for both (D43)
@@ -59,3 +69,14 @@ cases:
     positions:
       10: {modulus: [0.98, 1.10], angle: [1.9, 2.6]}
       9: [0.0, 0.90]
+  - prompt: prose-0048
+    at_steps: [256]                # one point on the cycle, next to its midpoint
+    mean_over: [193, 256]
+    predicted_at: mean193-256
+    positions:
+      26: {modulus: [1.0, 1.5], angle: [3.0, 3.1416]}
+      25: [0.0, 0.97]
+  - prompt: arith-0020
+    positions:
+      8: {modulus: [0.980, 0.990], angle: [0.0, 0.1]}
+      7: [0.0, 0.90]

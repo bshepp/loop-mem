@@ -438,3 +438,24 @@ that is run once per category (perturbation tables, Jacobians); rounds 4 to 6 wo
 which needs the full prompt set on a GPU. The prompts are taken in rounds so that a run cut short is balanced. The
 note is written on the 21 prompts and says so; the remaining 21 can be added later with the same config, which
 resumes from the prompts on disk, and the tables regenerated.
+
+**D52. The pilot ended at 19 prompts, not 21; two more predictions recorded (mine; amends D51).** Shortly after 08:01
+on 2026-11-30 Claude Code stopped the pilot because the machine was critically short of memory. The pilot held
+about 20 GB; test suites that I ran next to it took what was left. Its 19 records are complete and parse (three
+prompts in five categories, two in the two control categories); the prompt it was on is lost. It is not restarted
+without Brian asking: the note is written on the 19 prompts, and no test suite is run next to a model process
+again. The prompts finished since D46 show the two other behaviours the Huginn paper describes, each at one
+position and everything after it:
+
+- `prose-0048` flips. From position 26 on the state alternates between two values from recurrence 32 to 512: the
+  cosine between consecutive steps is -1.00 and the step stays at 10% of the state at position 26. The twin ends on
+  the same cycle. The frozen classifier labels the four positions with a step above 1% cyclic and the fourteen
+  with a smaller, equally persistent step converged, because its convergence rule is a step below 1%.
+- `arith-0020` slides. From position 8 on consecutive steps point the same way (cosine about 0.9) and shrink by
+  0.985 per recurrence; the step is still 4e-5 at recurrence 512.
+
+Predicted for the one-position map, and added to `configs/phase2_huginn_slow_modes.yaml` before the follow-up has
+run on the model: at position 26 of `prose-0048`, at the mean state over recurrences 193 to 256, a negative real
+leading eigenvalue of modulus 1.0 to 1.5, and below 0.97 at position 25; at position 8 of `arith-0020`, at
+recurrence 256, a positive real leading eigenvalue of 0.980 to 0.990, and below 0.90 at position 7. Together with
+D43 and D46 that is five prompts and ten positions, each with a range stated in advance.
