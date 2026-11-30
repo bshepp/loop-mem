@@ -18,7 +18,7 @@ jacobian:
   arnoldi_k: 6
   arnoldi_ncv: 60
   rel_eps: [1.0e-4, 1.0e-2, 1.0e-1]   # 0.1 mirrors the "10% of state norm" of arXiv 2609.19934
-  n_samples: 64
+  n_samples: 256
   cycle_period: 5
 
 probes:
@@ -40,6 +40,7 @@ clear:
   n_prompts: 512
   follow_passes: 6
   n_controls: 20
+  max_dim: 16            # most directions the iterative linear search may remove
 
 scratch:
   seed: 550000

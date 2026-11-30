@@ -1,0 +1,396 @@
+{
+ "run_id": "phase1_toy_v1",
+ "config": "configs/phase1_toy_train.yaml",
+ "config_sha256": "81f9bdc9514bd14d17a0bbbfb8c2d3cfdfeb392c33679f1db6bfa443c1fd352f",
+ "git_commit": "e4b13029a5b30d597c7c912dc2a586a9b9a956e7",
+ "torch": "2.11.0+cu128",
+ "device": "cpu",
+ "started": "2026-11-29 19:49:42",
+ "models": {
+  "cnt_lin-iter-sampled-s0": {
+   "id": "cnt_lin-iter-sampled-s0",
+   "spec": {
+    "id": "cnt_lin-iter-sampled-s0",
+    "task": "cnt_lin",
+    "arch": "iter",
+    "variant": "sampled",
+    "seed": 0,
+    "task_args": {
+     "modulus": 5,
+     "max_passes": 16
+    },
+    "model_args": {
+     "d_model": 64,
+     "n_heads": 4,
+     "outer_attention": false
+    },
+    "n_fixed": 16,
+    "n_min": 1,
+    "n_max": 16,
+    "steps": 5000,
+    "batch_size": 128,
+    "lr": 0.001,
+    "warmup": 200,
+    "weight_decay": 0.01,
+    "grad_clip": 1.0
+   },
+   "parameters": 175765,
+   "train_seconds": 639.2589664459229,
+   "loaded_existing_checkpoint": false,
+   "checkpoint": "results/phase1/models/cnt_lin-iter-sampled-s0.pt",
+   "checkpoint_sha256": "ee5c2ea56ca7ca27f66de342d5cd78073b5d2bad70bc0358dc28884e011baf64",
+   "accuracy_by_passes": {
+    "1": 1.0,
+    "2": 1.0,
+    "3": 1.0,
+    "4": 1.0,
+    "5": 1.0,
+    "6": 1.0,
+    "8": 1.0,
+    "12": 1.0,
+    "16": 1.0,
+    "32": NaN,
+    "64": NaN
+   },
+   "accuracy_by_work": {
+    "1": {
+     "all": 1.0
+    },
+    "2": {
+     "all": 1.0
+    },
+    "3": {
+     "all": 1.0
+    },
+    "4": {
+     "all": 1.0
+    },
+    "5": {
+     "all": 1.0
+    },
+    "6": {
+     "all": 1.0
+    },
+    "8": {
+     "all": 1.0
+    },
+    "12": {
+     "all": 1.0
+    },
+    "16": {
+     "all": 1.0
+    },
+    "32": {},
+    "64": {}
+   },
+   "accuracy_at_trained_passes": {
+    "1": 1.0,
+    "2": 1.0,
+    "3": 1.0,
+    "4": 1.0,
+    "5": 1.0,
+    "6": 1.0,
+    "7": 1.0,
+    "8": 1.0,
+    "9": 1.0,
+    "10": 1.0,
+    "11": 1.0,
+    "12": 1.0,
+    "13": 1.0,
+    "14": 1.0,
+    "15": 1.0,
+    "16": 1.0
+   },
+   "solved": true
+  },
+  "cnt_lin-msg-sampled-s0": {
+   "id": "cnt_lin-msg-sampled-s0",
+   "spec": {
+    "id": "cnt_lin-msg-sampled-s0",
+    "task": "cnt_lin",
+    "arch": "msg",
+    "variant": "sampled",
+    "seed": 0,
+    "task_args": {
+     "modulus": 5,
+     "max_passes": 16
+    },
+    "model_args": {
+     "d_model": 64,
+     "n_heads": 4,
+     "outer_attention": false
+    },
+    "n_fixed": 16,
+    "n_min": 1,
+    "n_max": 16,
+    "steps": 5000,
+    "batch_size": 128,
+    "lr": 0.001,
+    "warmup": 200,
+    "weight_decay": 0.01,
+    "grad_clip": 1.0
+   },
+   "parameters": 171797,
+   "train_seconds": 1046.197829246521,
+   "loaded_existing_checkpoint": false,
+   "checkpoint": "results/phase1/models/cnt_lin-msg-sampled-s0.pt",
+   "checkpoint_sha256": "e5a0e2183956d61031073c921918c89845860903ff9de4a8c0351812e3a155a8",
+   "accuracy_by_passes": {
+    "1": 1.0,
+    "2": 1.0,
+    "3": 1.0,
+    "4": 1.0,
+    "5": 1.0,
+    "6": 1.0,
+    "8": 1.0,
+    "12": 1.0,
+    "16": 1.0,
+    "32": NaN,
+    "64": NaN
+   },
+   "accuracy_by_work": {
+    "1": {
+     "all": 1.0
+    },
+    "2": {
+     "all": 1.0
+    },
+    "3": {
+     "all": 1.0
+    },
+    "4": {
+     "all": 1.0
+    },
+    "5": {
+     "all": 1.0
+    },
+    "6": {
+     "all": 1.0
+    },
+    "8": {
+     "all": 1.0
+    },
+    "12": {
+     "all": 1.0
+    },
+    "16": {
+     "all": 1.0
+    },
+    "32": {},
+    "64": {}
+   },
+   "accuracy_at_trained_passes": {
+    "1": 1.0,
+    "2": 1.0,
+    "3": 1.0,
+    "4": 1.0,
+    "5": 1.0,
+    "6": 1.0,
+    "7": 1.0,
+    "8": 1.0,
+    "9": 1.0,
+    "10": 1.0,
+    "11": 1.0,
+    "12": 1.0,
+    "13": 1.0,
+    "14": 1.0,
+    "15": 1.0,
+    "16": 1.0
+   },
+   "solved": true
+  },
+  "cnt_lin-iter-sampled-s1": {
+   "id": "cnt_lin-iter-sampled-s1",
+   "spec": {
+    "id": "cnt_lin-iter-sampled-s1",
+    "task": "cnt_lin",
+    "arch": "iter",
+    "variant": "sampled",
+    "seed": 1,
+    "task_args": {
+     "modulus": 5,
+     "max_passes": 16
+    },
+    "model_args": {
+     "d_model": 64,
+     "n_heads": 4,
+     "outer_attention": false
+    },
+    "n_fixed": 16,
+    "n_min": 1,
+    "n_max": 16,
+    "steps": 5000,
+    "batch_size": 128,
+    "lr": 0.001,
+    "warmup": 200,
+    "weight_decay": 0.01,
+    "grad_clip": 1.0
+   },
+   "parameters": 175765,
+   "train_seconds": 636.0014624595642,
+   "loaded_existing_checkpoint": false,
+   "checkpoint": "results/phase1/models/cnt_lin-iter-sampled-s1.pt",
+   "checkpoint_sha256": "dcaf74e891608e9290500da2eeb99b9e79a2ac1abceb274535ffac45069194e1",
+   "accuracy_by_passes": {
+    "1": 1.0,
+    "2": 1.0,
+    "3": 1.0,
+    "4": 1.0,
+    "5": 1.0,
+    "6": 1.0,
+    "8": 1.0,
+    "12": 1.0,
+    "16": 1.0,
+    "32": NaN,
+    "64": NaN
+   },
+   "accuracy_by_work": {
+    "1": {
+     "all": 1.0
+    },
+    "2": {
+     "all": 1.0
+    },
+    "3": {
+     "all": 1.0
+    },
+    "4": {
+     "all": 1.0
+    },
+    "5": {
+     "all": 1.0
+    },
+    "6": {
+     "all": 1.0
+    },
+    "8": {
+     "all": 1.0
+    },
+    "12": {
+     "all": 1.0
+    },
+    "16": {
+     "all": 1.0
+    },
+    "32": {},
+    "64": {}
+   },
+   "accuracy_at_trained_passes": {
+    "1": 1.0,
+    "2": 1.0,
+    "3": 1.0,
+    "4": 1.0,
+    "5": 1.0,
+    "6": 1.0,
+    "7": 1.0,
+    "8": 1.0,
+    "9": 1.0,
+    "10": 1.0,
+    "11": 1.0,
+    "12": 1.0,
+    "13": 1.0,
+    "14": 1.0,
+    "15": 1.0,
+    "16": 1.0
+   },
+   "solved": true
+  },
+  "cnt_lin-msg-sampled-s1": {
+   "id": "cnt_lin-msg-sampled-s1",
+   "spec": {
+    "id": "cnt_lin-msg-sampled-s1",
+    "task": "cnt_lin",
+    "arch": "msg",
+    "variant": "sampled",
+    "seed": 1,
+    "task_args": {
+     "modulus": 5,
+     "max_passes": 16
+    },
+    "model_args": {
+     "d_model": 64,
+     "n_heads": 4,
+     "outer_attention": false
+    },
+    "n_fixed": 16,
+    "n_min": 1,
+    "n_max": 16,
+    "steps": 5000,
+    "batch_size": 128,
+    "lr": 0.001,
+    "warmup": 200,
+    "weight_decay": 0.01,
+    "grad_clip": 1.0
+   },
+   "parameters": 171797,
+   "train_seconds": 1055.8903453350067,
+   "loaded_existing_checkpoint": false,
+   "checkpoint": "results/phase1/models/cnt_lin-msg-sampled-s1.pt",
+   "checkpoint_sha256": "94a46e30664e885d17d47b33bf23fe9f5c64cd08c31db269a0211af382836e02",
+   "accuracy_by_passes": {
+    "1": 1.0,
+    "2": 1.0,
+    "3": 1.0,
+    "4": 1.0,
+    "5": 1.0,
+    "6": 1.0,
+    "8": 1.0,
+    "12": 1.0,
+    "16": 1.0,
+    "32": NaN,
+    "64": NaN
+   },
+   "accuracy_by_work": {
+    "1": {
+     "all": 1.0
+    },
+    "2": {
+     "all": 1.0
+    },
+    "3": {
+     "all": 1.0
+    },
+    "4": {
+     "all": 1.0
+    },
+    "5": {
+     "all": 1.0
+    },
+    "6": {
+     "all": 1.0
+    },
+    "8": {
+     "all": 1.0
+    },
+    "12": {
+     "all": 1.0
+    },
+    "16": {
+     "all": 1.0
+    },
+    "32": {},
+    "64": {}
+   },
+   "accuracy_at_trained_passes": {
+    "1": 1.0,
+    "2": 1.0,
+    "3": 1.0,
+    "4": 1.0,
+    "5": 1.0,
+    "6": 1.0,
+    "7": 1.0,
+    "8": 1.0,
+    "9": 1.0,
+    "10": 1.0,
+    "11": 1.0,
+    "12": 1.0,
+    "13": 1.0,
+    "14": 1.0,
+    "15": 1.0,
+    "16": 1.0
+   },
+   "solved": true
+  }
+ },
+ "finished": "2026-11-29 20:07:47"
+}

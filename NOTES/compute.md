@@ -96,4 +96,4 @@ workstation (D23); Huginn and Inkling 2 Mini are already there.
 
 | Date | Job | Flavor | Minutes | Cost | Running total |
 |---|---|---|---|---|---|
-| — | nothing launched yet | | | $0 | $0 of $50 |
+| 2026-11-29 | `6b0cf68854072e8b7171bdb8`: stock transformers, float32, six first-light prompts, for comparison with the low-memory loader (`cloud/inkling_stock_logits.py`) | cpu-performance (32 vCPU, 256 GB), $1.90/h, 45 min cap | running | at most $1.43 | pending |

@@ -259,6 +259,8 @@ def section_content(loaded: Loaded, cfg: dict) -> dict:
             right = probe.predict(x[test].double()) == y[test]
             control_right = control.predict(x[test].double()) == y[test]
             within = need[test] <= reach * k
+            if loaded.spec.arch == "iter" and k == 0:
+                within = torch.zeros_like(within)  # the noise state that precedes the first pass holds nothing
             row = {"pass": k}
             for group, mask in (("can_exist", within), ("cannot_exist_yet", ~within)):
                 if mask.any():
@@ -326,10 +328,27 @@ def section_pass_index(loaded: Loaded, cfg: dict) -> dict:
 # --- swap ---------------------------------------------------------------------------------------------------------
 
 
-def _random_controls(states_at: torch.Tensor, basis: torch.Tensor, n: int, seed: int) -> list[torch.Tensor]:
-    """``n`` random subspaces with the dimension and captured variance of ``basis``, under the states' covariance."""
+def _overlap(a: torch.Tensor, b: torch.Tensor) -> float:
+    """Shared share of two subspaces of equal dimension: 1 if they are the same subspace, 0 if orthogonal."""
+    return float((a.double() @ b.double().T).pow(2).sum() / a.shape[0])
+
+
+def _random_controls(states_at: torch.Tensor, basis: torch.Tensor, n: int, seed: int) -> tuple[list[torch.Tensor], dict]:
+    """``n`` random subspaces with the dimension and captured variance of ``basis``, under the states' covariance.
+
+    Also returns how much of the states' total variance the candidate captures and how much the controls overlap it.
+    A candidate that holds a large share of the variance cannot have a matched control that is far from it: the
+    control then removes much of the same content, and "beats the control" stops being a test of specificity.
+    """
     cov = torch.cov(states_at.flatten(0, -2).double().T)
-    return [matched_random_subspace(cov, basis.double(), generator(seed + i)).to(basis.dtype) for i in range(n)]
+    controls = [matched_random_subspace(cov, basis.double(), generator(seed + i)).to(basis.dtype) for i in range(n)]
+    info = {
+        "candidate_dim": int(basis.shape[0]),
+        "candidate_variance_share": float(captured_variance(cov, basis.double()) / torch.trace(cov)),
+        "control_overlap_with_candidate_mean": float(np.mean([_overlap(b, basis) for b in controls])),
+        "chance_overlap": basis.shape[0] / basis.shape[1],
+    }
+    return controls, info
 
 
 @torch.no_grad()
@@ -385,12 +404,16 @@ def _pointer_swap(loaded: Loaded, cfg: dict) -> dict:
                     "donor_own_answer": float((answer == donor_answer).float().mean()),
                     "predicted_by_hops_remaining": {r: float((answer == predicted[r]).float().mean()) for r in predicted},
                 }
-            controls = _random_controls(at_k, pointer, c["n_controls"], c["seed"] + 100 * k)
+            controls, control_info = _random_controls(at_k, pointer, c["n_controls"], c["seed"] + 100 * k)
             kept = [
                 float((swap_test(loop, b, donors, k, n, positions=queries)["logits"].argmax(-1)[:, queries] == own).float().mean())
                 for b in controls
             ]
-            entry["random_subspace"] = {"receiver_own_answer_mean": float(np.mean(kept)), "receiver_own_answer_min": float(np.min(kept))}
+            entry["random_subspace"] = {
+                "receiver_own_answer_mean": float(np.mean(kept)),
+                "receiver_own_answer_min": float(np.min(kept)),
+                **control_info,
+            }
             per_pass[k] = entry
         out[f"hops={h}"] = {"clean_accuracy": clean_right, "swap_after_pass": per_pass}
     return out
@@ -453,14 +476,44 @@ def section_swap(loaded: Loaded, cfg: dict) -> dict | None:
 # --- clear --------------------------------------------------------------------------------------------------------
 
 
+def _linear_directions(x_fit, y_fit, x_test, y_test, max_dim: int, margin: float = 0.02) -> torch.Tensor:
+    """Directions a linear probe can read a binary variable from, found one at a time.
+
+    Fit a probe, take its direction, project it out of the data, and repeat until a fresh probe is within ``margin``
+    of the base rate on held-out data (iterative null-space projection). Returns an orthonormal basis ``[k, dim]``.
+    """
+    mean = x_fit.mean(dim=0)
+    fit, test = x_fit - mean, x_test - mean
+    base_rate = float(max(y_test.float().mean(), 1 - y_test.float().mean()))
+    found: list[torch.Tensor] = []
+    for _ in range(max_dim):
+        probe = fit_probe(fit, y_fit, 2)
+        if probe.accuracy(test, y_test) < base_rate + margin:
+            break
+        direction = probe.subspace()[0]
+        for earlier in found:  # numerical hygiene: the data no longer varies along earlier directions
+            direction = direction - (direction @ earlier) * earlier
+        direction = direction / torch.linalg.vector_norm(direction)
+        found.append(direction)
+        fit = fit - (fit @ direction)[:, None] * direction
+        test = test - (test @ direction)[:, None] * direction
+    return torch.stack(found)
+
+
 @torch.no_grad()
 def section_clear(loaded: Loaded, cfg: dict) -> dict | None:
-    """Mean-ablate the subspace a probe reads, at every position, once the computation has finished, and follow it.
+    """Remove content after the computation has finished and watch whether, and when, it is rewritten.
 
-    For ``par`` and ``add`` the ground truth is exact. After the content is removed everywhere, a position's value
-    can come back only by rippling from the left again, ``reach`` positions per pass: the positions within reach of
-    the passes run since the edit can be rewritten, the others cannot. So the content was *stored*, and the wave of
-    rewriting is the measure of how fast it can be *recomputed*.
+    ``par`` and ``add`` only, because there the answer is known exactly. Information travels ``reach`` positions per
+    pass and no faster, so:
+
+    - if the *whole state* is replaced by its mean at every position, a position whose value depends on ``need``
+      earlier positions can be right again only once ``reach * passes_since >= need``: a wave of rewriting that
+      repeats the original computation (the content was nowhere else: stored);
+    - if the whole state is replaced at *one* position, its left neighbours still hold what it needs and one pass
+      suffices (recomputed from stored neighbours);
+    - removing only the *directions a linear probe reads*, at every position, sits in between and shows how much of
+      the content a linear ablation actually removes.
     """
     name = loaded.spec.task
     if name not in ("par", "add"):
@@ -477,49 +530,65 @@ def section_clear(loaded: Loaded, cfg: dict) -> dict | None:
     y = batch.targets if name == "par" else batch.truth["carry_in"]
     need = torch.arange(task.seq_len).expand_as(y) if name == "par" else batch.truth["carry_depth"]
     half = c["n_prompts"] // 2
-    probe = fit_probe(at_k[:half].flatten(0, 1).double(), y[:half].flatten(), 2)
-    basis = probe.subspace().to(at_k.dtype)
+    fit_rows, test_rows = slice(0, half), slice(half, None)
+    flat = lambda x: x.flatten(0, 1).double()
+    probe = fit_probe(flat(at_k[fit_rows]), y[fit_rows].flatten(), 2)
+    one_direction = probe.subspace().to(at_k.dtype)
+    every_direction = _linear_directions(
+        flat(at_k[fit_rows]), y[fit_rows].flatten(), flat(at_k[test_rows]), y[test_rows].flatten(), c["max_dim"]
+    ).to(at_k.dtype)
     mean = at_k.mean(dim=(0, 1), keepdim=True)
-    held_out = slice(half, None)
+    last = task.seq_len - 1
 
-    def run_with(subspace: torch.Tensor) -> torch.Tensor:
-        return loop.run(k + extra, edits={k: subspace_edit(subspace, mean)})
+    def only_last_position(state: torch.Tensor) -> torch.Tensor:
+        out = state.clone()
+        out[:, last] = mean[:, 0]
+        return out
 
-    def accuracy_by_need(states: torch.Tensor, pass_k: int) -> dict:
-        right = loop.readout(loop.state_after(states, pass_k)).argmax(-1) == batch.targets
-        return {int(d): float(right[held_out][need[held_out] == d].float().mean()) for d in need.unique().tolist()}
+    edits = {
+        "probe_direction_everywhere": subspace_edit(one_direction, mean),
+        "all_linear_directions_everywhere": subspace_edit(every_direction, mean),
+        "whole_state_everywhere": lambda state: mean.expand_as(state).clone(),
+        "whole_state_last_position": only_last_position,
+    }
+    controls, control_info = _random_controls(at_k, every_direction, c["n_controls"], c["seed"])
 
-    edited = run_with(basis)
-    controls = [run_with(b) for b in _random_controls(at_k, basis, c["n_controls"], c["seed"])]
-    probe_right = lambda states, pass_k: probe.predict(loop.state_after(states, pass_k)[held_out].double()) == y[held_out]
+    def follow(states: torch.Tensor) -> dict:
+        rows = {}
+        for j in range(1, extra + 1):
+            state = loop.state_after(states, k + j)
+            right = (loop.readout(state).argmax(-1) == batch.targets)[test_rows]
+            read = probe.predict(state[test_rows].double()) == y[test_rows]
+            within = need[test_rows] <= reach * j
+            rows[j] = {
+                "output_accuracy_within_reach": float(right[within].float().mean()) if within.any() else None,
+                "output_accuracy_beyond_reach": float(right[~within].float().mean()) if (~within).any() else None,
+                "probe_accuracy_within_reach": float(read[within].float().mean()) if within.any() else None,
+                "probe_accuracy_beyond_reach": float(read[~within].float().mean()) if (~within).any() else None,
+                "output_accuracy_last_position": float(right[:, last].float().mean()),
+            }
+        return rows
+
     out = {
         "cleared_after_pass": k,
         "reach_per_pass": reach,
-        "subspace_dim": int(basis.shape[0]),
-        "probe_accuracy_before": float(probe_right(clean, k).float().mean()),
-        "clean_output_accuracy_by_need": accuracy_by_need(clean, k + extra),
-        "after": {},
+        "probe_accuracy_before": float((probe.predict(at_k[test_rows].double()) == y[test_rows]).float().mean()),
+        "linear_directions_found": int(every_direction.shape[0]),
+        "random_control": control_info,
+        "interventions": {label: follow(loop.run(k + extra, edits={k: edit})) for label, edit in edits.items()},
     }
-    result = clear_test(loop, basis, mean, k, k + extra)
-    out["persistence"] = result["persistence"].tolist()
-    out["persistence_anywhere"] = result["persistence_anywhere"].tolist()
-    for j in range(1, extra + 1):
-        can_be_rewritten = need[held_out] <= reach * j
-        right = probe_right(edited, k + j)
-        out["after"][j] = {
-            "output_accuracy_by_need": accuracy_by_need(edited, k + j),
-            "probe_accuracy_within_reach": float(right[can_be_rewritten].float().mean()) if can_be_rewritten.any() else None,
-            "probe_accuracy_beyond_reach": float(right[~can_be_rewritten].float().mean()) if (~can_be_rewritten).any() else None,
-            "random_subspace_output_accuracy": float(
-                np.mean(
-                    [
-                        (loop.readout(loop.state_after(s, k + j)).argmax(-1) == batch.targets)[held_out].float().mean()
-                        for s in controls
-                    ]
-                )
-            ),
+    random_rows = [follow(loop.run(k + extra, edits={k: subspace_edit(b, mean)})) for b in controls]
+    out["interventions"]["random_subspace_everywhere"] = {
+        j: {
+            key: (None if random_rows[0][j][key] is None else float(np.mean([r[j][key] for r in random_rows])))
+            for key in random_rows[0][j]
         }
-    out["latch"] = {key: v for key, v in latch_test(loop, basis, mean, k).items()}
+        for j in random_rows[0]
+    }
+    for label, basis in (("probe_direction_everywhere", one_direction), ("all_linear_directions_everywhere", every_direction)):
+        result = clear_test(loop, basis, mean, k, k + extra)
+        out[f"persistence_{label}"] = {"inside_subspace": result["persistence"].tolist(), "anywhere": result["persistence_anywhere"].tolist()}
+    out["latch_probe_direction"] = latch_test(loop, one_direction, mean, k)
     return out
 
 
@@ -587,7 +656,11 @@ def section_scratch(loaded: Loaded, cfg: dict) -> dict | None:
     for label, basis in candidates.items():
         basis = orthonormalise(basis)
         entry = {"dim": int(basis.shape[0]), "captured_variance": float(captured_variance(cov, basis)), **measure(basis)}
-        controls = [measure(matched_random_subspace(cov, basis, generator(c["seed"] + i))) for i in range(c["n_controls"])]
+        control_bases = [matched_random_subspace(cov, basis, generator(c["seed"] + i)) for i in range(c["n_controls"])]
+        controls = [measure(b) for b in control_bases]
+        entry["variance_share"] = entry["captured_variance"] / float(torch.trace(cov))
+        entry["control_overlap_with_candidate_mean"] = float(np.mean([_overlap(b, basis) for b in control_bases]))
+        entry["chance_overlap"] = basis.shape[0] / basis.shape[1]
         entry["random_controls"] = {
             key: {"max": float(max(x[key] for x in controls)), "median": float(np.median([x[key] for x in controls]))}
             for key in ("input_variance", "effect_between_max", "effect_last")
@@ -656,12 +729,12 @@ def section_lenses(loaded: Loaded, cfg: dict) -> dict:
     batch = task.sample(c["n_prompts"], generator(c["seed"]))
     loop = bind(model, batch.fields, seed=c["seed"])
     states = loop.run(n)
-    targets = task.targets(batch, n)
-    scored = targets != IGNORE
     d = model.cfg.d_model
     rows = []
     for i, state in enumerate(states):
         k = loop.first_pass + i
+        targets = task.targets(batch, k)  # the counter's target depends on the number of passes
+        scored = targets != IGNORE
         if k < 1 or not scored.any():
             continue
         coda = loop.readout(state)
