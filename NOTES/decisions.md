@@ -291,3 +291,34 @@ categories under their own names: 300 prose passages of 250 to 350 words from th
 No added prompt contains the text of a version 1 prose or code prompt, so held-out splits by prompt stay clean.
 Measured with Inkling's tokenizer: 347,329 positions in all (longest prompt 817 tokens). Huginn runs keep version 1,
 which the pilot already uses; whether the long prompts are also run on Huginn is left to the GPU sweep.
+
+**D40. Phase 3 preparation written while the Huginn pilot runs; nothing run on Inkling (mine, under D24).** Code and
+tiny-model tests only: the pass-counter probe and partial replay (plan revision step 4), routing interventions
+(step 5), Jacobian spectra of the pass maps (step 6), tables for a run. Two design points settled by tests rather
+than by taste:
+
+- *Counter subspace.* On data with a known code, removing the directions a probe reads leaves the code linearly
+  readable for several more rounds, while removing the span of the class-mean differences leaves a linear probe at
+  chance in one step (equal class means are exactly the condition for that). The candidate subspaces are therefore
+  the class-mean differences first, the probe directions second, and iterated probe removal is kept as a diagnostic
+  only.
+- *Space of the edit.* Subspaces are defined in the reader's view of the state (each block sum RMS-normalised),
+  because that is all the next pass reads. The edited view is put back at the scale of the state it came from, so an
+  empty subspace is an exact no-op.
+
+**D41. Facts about Jacobian products on Inkling, found on the tiny model (mine).** (a) The library runs in float32
+only: its routers cast to float32 and its expert kernel refuses float64. Jacobian products on Inkling are therefore
+float32, which the brief allows; ARPACK is driven in float64 on top of them, with tolerances no tighter than about
+1e-6. (b) The library's default expert kernel has no forward-mode derivative. The stock model is switched to the
+library's reference expert loop around every product (`inkling_loop.reference_experts`), which gives the same
+values to rounding; the low-memory loader has its own loop and needs no switch. Both loaders give the same products
+(tested). (c) ARPACK keeps conjugate pairs together, so when a pair straddles the cut its last returned eigenvalue
+can come from further down the spectrum. The Inkling code asks for one more than wanted and drops it. The Huginn
+pilot was started before this was noticed and asks for exactly 8: in its tables the eighth eigenvalue of a run is
+not reliable; the leading ones and the counts above 0.9 and above 1 are unaffected unless the count reaches 8.
+
+**D42. Cache of decoded experts in the low-memory loader (mine).** Decoding one expert of the official checkpoint
+takes about 0.2 s and was repeated on every use; it dominates a local forward. The store can now keep decoded
+matrices up to a byte budget, dropping the one used longest ago. Values are identical with and without it (tested
+bit for bit); only memory and time change. The local Phase 3 configs set 20 GB, which with the 9 GB the loader
+holds fits the workstation once the Huginn pilot has finished.

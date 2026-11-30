@@ -160,10 +160,12 @@ def _lazy_moe_block_class(modeling):
     return LazySparseMoeBlock
 
 
-def load_lazy(expertless_dir: Path, packed_file: Path, dtype: torch.dtype = torch.float32, device: str = "cpu"):
+def load_lazy(expertless_dir: Path, packed_file: Path, dtype: torch.dtype = torch.float32, device: str = "cpu", cache_gb: float = 0.0):
     """Text-only Inkling model whose experts are decoded on demand from ``packed_file``.
 
     ``expertless_dir`` is a directory written by ``write_expertless_copy``. Nothing is fetched from the network.
+    ``cache_gb`` keeps decoded experts in memory up to that size (see ``PackedExpertStore``); the values computed
+    are the same with and without it.
     """
     from transformers.models.inkling2_loop import modeling_inkling2_loop as modeling
 
@@ -173,7 +175,7 @@ def load_lazy(expertless_dir: Path, packed_file: Path, dtype: torch.dtype = torc
         model = modeling.Inkling2LoopForCausalLM.from_pretrained(str(expertless_dir), dtype=dtype, local_files_only=True)
     finally:
         modeling.Inkling2LoopSparseMoeBlock = original
-    store = PackedExpertStore(packed_file)
+    store = PackedExpertStore(packed_file, cache_bytes=int(cache_gb * 2**30))
     for layer_idx, layer in enumerate(model.model.layers):
         layer.mlp.experts.bind(store, layer_idx)
     return model.to(device).eval().requires_grad_(False)

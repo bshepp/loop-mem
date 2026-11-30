@@ -9,6 +9,8 @@ step, in float32, so the two agree bit for bit. See NOTES/architecture_inkling.m
 
 import json
 import struct
+import threading
+from collections import OrderedDict
 from pathlib import Path
 
 import numpy as np
@@ -67,11 +69,21 @@ class PackedExpertStore:
 
     Nothing is read until an expert is asked for; each request decodes that one expert's matrix to float32. A layer
     is treated as NVFP4 if it has ``*_amax`` tensors and as MXFP8 otherwise, the same rule transformers uses.
+
+    With ``cache_bytes`` above zero, decoded matrices are kept up to that many bytes and the one used longest ago
+    is dropped first. Decoding is the slow step (about 0.2 s per expert of the full-size model), and the passes of a
+    loop and repeated runs on one prompt select mostly the same experts. Cached arrays are handed out as they are:
+    callers must not write to them. Safe to call from several threads.
     """
 
-    def __init__(self, path: Path, layer_prefix: str = "model.llm.layers"):
+    def __init__(self, path: Path, layer_prefix: str = "model.llm.layers", cache_bytes: int = 0):
         self.path = Path(path)
         self.layer_prefix = layer_prefix
+        self.cache_budget = int(cache_bytes)
+        self._cache: OrderedDict = OrderedDict()
+        self._cache_bytes = 0
+        self._hits = self._misses = 0
+        self._lock = threading.Lock()
         with open(self.path, "rb") as fh:
             (header_len,) = struct.unpack("<Q", fh.read(8))
             header = json.loads(fh.read(header_len))
@@ -102,10 +114,33 @@ class PackedExpertStore:
             return decode_nvfp4(weight, scale, factor=amax / denominator)
         return decode_mxfp8(weight, scale)
 
+    def _cached(self, key: tuple, decode) -> np.ndarray:
+        if not self.cache_budget:
+            return decode()
+        with self._lock:
+            if key in self._cache:
+                self._cache.move_to_end(key)
+                self._hits += 1
+                return self._cache[key]
+            self._misses += 1
+        value = decode()  # outside the lock: several experts are decoded at once
+        with self._lock:
+            if key not in self._cache and value.nbytes <= self.cache_budget:
+                self._cache[key] = value
+                self._cache_bytes += value.nbytes
+                while self._cache_bytes > self.cache_budget:
+                    _, dropped = self._cache.popitem(last=False)
+                    self._cache_bytes -= dropped.nbytes
+        return value
+
+    def cache_statistics(self) -> dict:
+        with self._lock:
+            return {"hits": self._hits, "misses": self._misses, "held": len(self._cache), "bytes": self._cache_bytes, "budget": self.cache_budget}
+
     def gate_up(self, layer: int, expert: int) -> np.ndarray:
         """``[2 * intermediate, hidden]`` in model order: gate rows, then up rows."""
-        return deinterleave_rows(self._decode(layer, "w13", expert))
+        return self._cached((layer, "w13", expert), lambda: deinterleave_rows(self._decode(layer, "w13", expert)))
 
     def down(self, layer: int, expert: int) -> np.ndarray:
         """``[hidden, intermediate]``."""
-        return self._decode(layer, "w2", expert)
+        return self._cached((layer, "w2", expert), lambda: self._decode(layer, "w2", expert))

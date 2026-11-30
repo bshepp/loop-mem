@@ -363,7 +363,7 @@ def load_model(cfg: dict):
         slim = Path(m["slim_dir"])
         if not (slim / "model.safetensors").exists():
             inkling.write_expertless_copy(snapshot, slim)
-        model = inkling.load_lazy(slim, inkling.checkpoint_file(snapshot), dtype=dtype, device=m["device"])
+        model = inkling.load_lazy(slim, inkling.checkpoint_file(snapshot), dtype=dtype, device=m["device"], cache_gb=m.get("expert_cache_gb", 0.0))
         return model, AutoTokenizer.from_pretrained(str(slim)), "expert weights decoded on demand to float32 from the native checkpoint"
     from transformers import AutoModelForCausalLM
 

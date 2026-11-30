@@ -124,3 +124,38 @@ def test_store_uses_mxfp8_decoding_for_a_layer_without_amax(tmp_path):
     assert store.gate_up(layer=1, expert=1).shape == (64, 32)
     assert np.all(store.gate_up(layer=1, expert=1) == 0.5)
     assert np.all(store.down(layer=1, expert=0) == 2.0)
+
+
+def test_a_cached_store_returns_the_same_arrays_and_does_not_decode_twice(tmp_path):
+    from loopmem.hooks.inkling_packed import PackedExpertStore
+
+    _write_checkpoint(tmp_path / "model.safetensors")
+    plain = PackedExpertStore(tmp_path / "model.safetensors")
+    cached = PackedExpertStore(tmp_path / "model.safetensors", cache_bytes=1 << 20)
+    for layer in (0, 1):
+        for expert in (0, 1):
+            np.testing.assert_array_equal(cached.gate_up(layer, expert), plain.gate_up(layer, expert))
+            np.testing.assert_array_equal(cached.down(layer, expert), plain.down(layer, expert))
+    assert cached.cache_statistics() == {"hits": 0, "misses": 8, "held": 8, "bytes": 2 * (2048 + 1024) + 2 * (8192 + 4096), "budget": 1 << 20}
+    first = cached.gate_up(1, 0)
+    assert first is cached.gate_up(1, 0)  # the array that was decoded before, not a new one
+    assert cached.cache_statistics()["hits"] == 2 and cached.cache_statistics()["misses"] == 8
+    assert plain.cache_statistics()["held"] == 0 and plain.gate_up(1, 0) is not plain.gate_up(1, 0)  # no cache unless asked for
+
+
+def test_the_cache_stays_within_its_budget_and_drops_what_was_used_longest_ago(tmp_path):
+    from loopmem.hooks.inkling_packed import PackedExpertStore
+
+    _write_checkpoint(tmp_path / "model.safetensors")
+    store = PackedExpertStore(tmp_path / "model.safetensors", cache_bytes=8192 + 4096)  # room for one layer-1 expert
+    gate_up, down = store.gate_up(1, 0), store.down(1, 0)
+    store.gate_up(1, 0)  # used again: the down matrix of expert 0 is now the one used longest ago
+    store.down(1, 1)  # needs 4096 bytes
+    assert store.cache_statistics()["bytes"] == 8192 + 4096 and store.cache_statistics()["held"] == 2
+    assert store.gate_up(1, 0) is gate_up
+    again = store.down(1, 0)
+    assert again is not down
+    np.testing.assert_array_equal(again, down)
+    tiny = PackedExpertStore(tmp_path / "model.safetensors", cache_bytes=100)
+    tiny.gate_up(1, 0)
+    assert tiny.cache_statistics()["held"] == 0  # larger than the whole budget: returned, not kept

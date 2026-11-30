@@ -163,3 +163,16 @@ def test_jacobian_products_go_through_the_lazy_expert_loop_and_match_the_stock_m
     assert forward_stock.abs().max() > 1e-3 and reverse_stock.abs().max() > 1e-3
     torch.testing.assert_close(forward, forward_stock, rtol=0, atol=1e-4 * float(forward_stock.abs().max()))
     torch.testing.assert_close(reverse, reverse_stock, rtol=0, atol=1e-4 * float(reverse_stock.abs().max()))
+
+
+def test_a_lazy_model_with_an_expert_cache_computes_the_same_logits(packed_dir, lazy_model, ids, tmp_path):
+    inkling.write_expertless_copy(packed_dir, tmp_path)
+    cached = inkling.load_lazy(tmp_path, packed_dir / "model.safetensors", cache_gb=0.01)
+    with torch.no_grad():
+        want = lazy_model(input_ids=ids, use_cache=False).logits
+        first = cached(input_ids=ids, use_cache=False).logits
+        second = cached(input_ids=ids, use_cache=False).logits
+    assert torch.equal(first, want) and torch.equal(second, want)
+    statistics = cached.model.layers[0].mlp.experts.store.cache_statistics()
+    assert statistics["hits"] >= statistics["misses"] > 0  # the second forward decoded nothing
+    assert statistics["bytes"] <= statistics["budget"] == int(0.01 * 2**30)
