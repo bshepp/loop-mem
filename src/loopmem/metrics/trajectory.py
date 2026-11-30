@@ -8,6 +8,10 @@ the last axis is the state dimension. All functions reduce over the last axis on
 import torch
 import torch.nn.functional as F
 
+# PyTorch's cosine clamps each norm at 1e-8 by default, which silently shrinks the cosine of small vectors. Updates
+# near convergence are small, so every cosine here uses a floor that only guards against exact zeros.
+_EPS = 1e-30
+
 
 def relative_step(states: torch.Tensor) -> torch.Tensor:
     """``|h_k - h_{k-1}| / |h_{k-1}|`` for k = 1..K. Shape ``[K, *batch]``."""
@@ -17,13 +21,13 @@ def relative_step(states: torch.Tensor) -> torch.Tensor:
 
 def consecutive_cosine(states: torch.Tensor) -> torch.Tensor:
     """``cos(h_k, h_{k-1})`` for k = 1..K. Shape ``[K, *batch]``."""
-    return F.cosine_similarity(states[1:], states[:-1], dim=-1)
+    return F.cosine_similarity(states[1:], states[:-1], dim=-1, eps=_EPS)
 
 
 def update_cosine(states: torch.Tensor) -> torch.Tensor:
     """Cosine between consecutive updates ``h_k - h_{k-1}`` and ``h_{k-1} - h_{k-2}``, k = 2..K. Shape ``[K-1, *batch]``."""
     updates = states[1:] - states[:-1]
-    return F.cosine_similarity(updates[1:], updates[:-1], dim=-1)
+    return F.cosine_similarity(updates[1:], updates[:-1], dim=-1, eps=_EPS)
 
 
 def state_norm(states: torch.Tensor) -> torch.Tensor:
@@ -35,7 +39,7 @@ def recurrence(states: torch.Tensor, max_lag: int = 8) -> torch.Tensor:
     """``cos(h_k, h_{k-j})`` for j = 1..max_lag. Shape ``[K+1, *batch, max_lag]``; NaN where ``k - j < 0``."""
     out = states.new_full((*states.shape[:-1], max_lag), float("nan"))
     for lag in range(1, min(max_lag, states.shape[0] - 1) + 1):
-        out[lag:, ..., lag - 1] = F.cosine_similarity(states[lag:], states[:-lag], dim=-1)
+        out[lag:, ..., lag - 1] = F.cosine_similarity(states[lag:], states[:-lag], dim=-1, eps=_EPS)
     return out
 
 

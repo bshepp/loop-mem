@@ -6,11 +6,15 @@ refuses a file that is not marked frozen.
 
 A trajectory is ``[passes + 1, state_dim]`` with ``states[0]`` the state entering the first pass. Each criterion must
 hold over the last ``tail`` steps. A label is never forced: anything that meets no rule is ``"unclassified"``.
+
+Chaos needs a *twin*: the same system started from a slightly perturbed state. Its separation rate is fitted over the
+growth phase only (see ``_separation_rate``).
 """
 
 from dataclasses import dataclass
 from pathlib import Path
 
+import numpy as np
 import torch
 import yaml
 
@@ -39,33 +43,89 @@ def _return_distance(states: torch.Tensor, lag: int) -> torch.Tensor:
     return torch.linalg.vector_norm(states[lag:] - states[:-lag], dim=-1) / torch.linalg.vector_norm(states[:-lag], dim=-1)
 
 
-def _separation_rate(states: torch.Tensor, twin: torch.Tensor) -> float:
-    """Least-squares slope of log distance to the twin against step index."""
-    distance = torch.linalg.vector_norm(states - twin, dim=-1).double().clamp_min(1e-300).log()
-    steps = torch.arange(distance.shape[0], dtype=torch.float64)
-    steps = steps - steps.mean()
-    return float((steps * (distance - distance.mean())).sum() / steps.square().sum())
+def _separation_rate(states: torch.Tensor, twin: torch.Tensor, saturation: float) -> torch.Tensor:
+    """Growth rate per step of the log relative distance to the twin, fitted over the growth phase only.
+
+    The fit runs from the first state to the first one at which the relative distance exceeds ``saturation`` (or to
+    the end if it never does): once two trajectories of a bounded system are far apart their distance stops growing,
+    and fitting through that plateau would hide an exponential start. NaN if the twin starts beyond ``saturation``.
+    """
+    distance = torch.linalg.vector_norm(states - twin, dim=-1) / torch.linalg.vector_norm(states, dim=-1)
+    log_distance = distance.double().clamp_min(1e-300).log()  # [K+1, *batch]
+    index = torch.arange(distance.shape[0], dtype=torch.float64, device=distance.device)
+    index = index.reshape(-1, *[1] * (distance.dim() - 1))
+    beyond = distance > saturation
+    last = torch.where(beyond.any(dim=0), beyond.double().argmax(dim=0), distance.shape[0] - 1)  # index of the fit's end
+    used = (index <= last).double()
+    count = used.sum(dim=0)
+    mean_index = (used * index).sum(dim=0) / count
+    mean_log = (used * log_distance).sum(dim=0) / count
+    slope = (used * (index - mean_index) * (log_distance - mean_log)).sum(dim=0) / (used * (index - mean_index).square()).sum(dim=0)
+    return torch.where(last >= 1, slope, torch.full_like(slope, float("nan")))
+
+
+def trajectory_statistics(
+    states: torch.Tensor, tail: int, max_lag: int, twin: torch.Tensor | None = None, saturation: float = 0.1
+) -> dict:
+    """The four numbers the rules compare against thresholds, for every trajectory in a batch.
+
+    ``states`` is ``[passes + 1, *batch, state_dim]``. Returns tensors of shape ``[*batch]``:
+
+    - ``step``: largest relative step over the last ``tail`` steps;
+    - ``return_distance``: over lags 2..``max_lag``, the smallest "largest relative return distance over the last
+      ``tail`` steps" (infinite if no lag has ``tail`` returns);
+    - ``separation_rate``: growth rate of the log distance to the twin (NaN without a twin);
+    - ``update_cosine``: smallest cosine between consecutive updates over the last ``tail`` (minus infinity if there
+      are too few updates);
+
+    and ``enough``: whether the trajectory has at least ``tail`` steps at all.
+    """
+    batch_shape = states.shape[1:-1]
+    n_steps = states.shape[0] - 1
+    enough = n_steps >= tail
+    nan = torch.full(batch_shape, float("nan"), dtype=torch.float64, device=states.device)
+    if not enough:
+        return {"enough": False, "step": nan, "return_distance": nan, "separation_rate": nan, "update_cosine": nan}
+
+    step = relative_step(states)[-tail:].max(dim=0).values
+    return_distance = torch.full(batch_shape, float("inf"), dtype=step.dtype, device=states.device)
+    for lag in range(2, max_lag + 1):
+        returns = _return_distance(states, lag)
+        if returns.shape[0] >= tail:
+            return_distance = torch.minimum(return_distance, returns[-tail:].max(dim=0).values)
+    turning = update_cosine(states)
+    if turning.shape[0] >= tail:
+        turning = turning[-tail:].min(dim=0).values
+    else:
+        turning = torch.full(batch_shape, float("-inf"), dtype=step.dtype, device=states.device)
+    rate = nan if twin is None else _separation_rate(states, twin, saturation)
+    return {"enough": True, "step": step, "return_distance": return_distance, "separation_rate": rate, "update_cosine": turning}
+
+
+def classify_from_statistics(stats: dict, thresholds: Thresholds) -> np.ndarray:
+    """Class of every trajectory from its statistics. Earlier rules win: converged, cyclic, chaotic, drifting."""
+    t = thresholds
+    labels = np.full(tuple(stats["step"].shape), "unclassified", dtype=object)
+    if not stats["enough"]:
+        return labels
+    rules = [
+        ("drifting", stats["update_cosine"] > t.drift_update_cosine),
+        ("chaotic", stats["separation_rate"] > t.chaos_rate),  # NaN compares false: no twin, no chaos label
+        ("cyclic", stats["return_distance"] < t.converged_step),
+        ("converged", stats["step"] < t.converged_step),
+    ]
+    for name, holds in rules:  # applied from the weakest claim to the strongest, so the strongest is what remains
+        labels[holds.cpu().numpy()] = name
+    return labels
+
+
+def classify_batch(states: torch.Tensor, thresholds: Thresholds, twin: torch.Tensor | None = None) -> np.ndarray:
+    """Class of every trajectory in ``states`` (``[passes + 1, *batch, state_dim]``), as an array of strings."""
+    stats = trajectory_statistics(states, thresholds.tail, thresholds.max_lag, twin)
+    return classify_from_statistics(stats, thresholds)
 
 
 def classify_trajectory(states: torch.Tensor, thresholds: Thresholds, twin: torch.Tensor | None = None) -> str:
     """Class of one trajectory. ``twin`` is the same system started from a slightly perturbed state (needed for chaos)."""
-    t = thresholds
-    if states.shape[0] - 1 < t.tail:
-        return "unclassified"
-
-    if relative_step(states)[-t.tail :].max() < t.converged_step:
-        return "converged"
-
-    for lag in range(2, t.max_lag + 1):
-        returns = _return_distance(states, lag)
-        if returns.shape[0] >= t.tail and returns[-t.tail :].max() < t.converged_step:
-            return "cyclic"
-
-    if twin is not None and _separation_rate(states, twin) > t.chaos_rate:
-        return "chaotic"
-
-    turning = update_cosine(states)
-    if turning.shape[0] >= t.tail and turning[-t.tail :].min() > t.drift_update_cosine:
-        return "drifting"
-
-    return "unclassified"
+    labels = classify_batch(states[:, None], thresholds, None if twin is None else twin[:, None])
+    return str(labels[0])

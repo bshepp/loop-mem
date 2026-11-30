@@ -97,3 +97,55 @@ def test_frozen_thresholds_file_is_loaded(tmp_path):
         encoding="utf-8",
     )
     assert load_thresholds(path) == Thresholds(tail=8, max_lag=6, converged_step=0.01, drift_update_cosine=0.8, chaos_rate=0.05)
+
+
+# --- vectorised statistics and batch classification --------------------------------------------------------------
+
+
+def test_a_chaotic_system_is_still_chaotic_long_after_the_twin_distance_has_saturated():
+    def logistic(x):
+        return 4.0 * x * (1.0 - x)
+
+    start = torch.tensor([0.123, 0.456, 0.789, 0.321], dtype=torch.float64)
+    states = iterate(logistic, start, 200)  # the twin reaches order-one distance within about 30 steps
+    twin = iterate(logistic, start + 1e-8, 200)
+    assert classify_trajectory(states, T, twin=twin) == "chaotic"
+
+
+def test_batch_classification_matches_one_at_a_time():
+    from loopmem.metrics.classify import classify_batch
+
+    quarter_turn = rotation(90)
+    target = torch.tensor([1.0, -2.0], dtype=torch.float64)
+    velocity = torch.tensor([0.05, 0.0], dtype=torch.float64)
+    slow_turn = rotation(37)
+    systems = [
+        lambda x: target + 0.5 * (x - target),
+        lambda x: quarter_turn @ x,
+        lambda x: x + velocity,
+        lambda x: slow_turn @ x,
+        lambda x: 4.0 * x * (1.0 - x),
+    ]
+    starts = [torch.zeros(2), torch.tensor([1.0, 0.3]), torch.ones(2), torch.tensor([1.0, 0.3]), torch.tensor([0.123, 0.456])]
+    runs = [iterate(f, x0.double(), 40) for f, x0 in zip(systems, starts)]
+    twins = [iterate(f, x0.double() + 1e-9, 40) for f, x0 in zip(systems, starts)]
+    states, twin = torch.stack(runs, dim=1), torch.stack(twins, dim=1)  # [41, 5, 2]
+    one_by_one = [classify_trajectory(r, T, twin=t) for r, t in zip(runs, twins)]
+    assert one_by_one == ["converged", "cyclic", "drifting", "unclassified", "chaotic"]
+    assert classify_batch(states, T, twin=twin).tolist() == one_by_one
+    without_twin = classify_batch(states, T).tolist()
+    assert without_twin == ["converged", "cyclic", "drifting", "unclassified", "unclassified"]
+
+
+def test_statistics_are_what_the_rules_compare_against_thresholds():
+    from loopmem.metrics.classify import trajectory_statistics
+
+    target = torch.tensor([1.0, -2.0, 0.5], dtype=torch.float64)
+    states = iterate(lambda x: target + 0.5 * (x - target), torch.zeros(3, dtype=torch.float64), 40)[:, None]
+    stats = trajectory_statistics(states, tail=8, max_lag=8)
+    steps = torch.linalg.vector_norm(states[1:] - states[:-1], dim=-1) / torch.linalg.vector_norm(states[:-1], dim=-1)
+    assert torch.allclose(stats["step"], steps[-8:].max(dim=0).values)
+    assert stats["update_cosine"].item() > 0.999  # a straight approach: consecutive updates are parallel
+    assert torch.isnan(stats["separation_rate"]).all()  # no twin given
+    short = trajectory_statistics(states[:5], tail=8, max_lag=8)
+    assert not short["enough"]
