@@ -1,9 +1,10 @@
 """Phase 1 battery: run every probe on every trained toy model and record it next to the task's ground truth.
 
-    uv run python -m loopmem.runs.toy_battery configs/phase1_toy_battery.yaml [model-id ...]
+    uv run python -m loopmem.runs.toy_battery configs/phase1_toy_battery.yaml [model-id ...] [--sections=a,b]
 
 One JSON per model under ``<output_dir>/battery/``. A model whose JSON exists is skipped unless it is named on the
-command line. Nothing here classifies trajectories: that needs thresholds, which are fitted afterwards from the same
+command line. With ``--sections`` only those sections are recomputed, inside the existing files, and the file records
+that they were redone and at which commit. Nothing here classifies trajectories: that needs thresholds, which are fitted afterwards from the same
 models (``loopmem.runs.toy_thresholds``).
 
 Sections (each a function returning a JSON-able dict):
@@ -126,16 +127,28 @@ def section_jacobian(loaded: Loaded, cfg: dict) -> dict:
     batch = task.sample(1, generator(c["seed"]))
     loop = bind(model, batch.fields, seed=c["seed"])
     position = scored_positions(loaded)[-1]
-    out = {"position": position, "operating_points": {}}
+    # what this prompt's trajectory does in the long run, so a spectrum can be read against it
+    labels, periods = reference_run(loaded, batch, c["seed"])
+    count = lambda values: {str(k): int(v) for k, v in zip(*np.unique(values.astype(str), return_counts=True))}
+    out = {
+        "position": position,
+        "reference_labels_this_prompt": count(labels),
+        "reference_label_at_position": str(labels[0, position]),
+        "reference_period_at_position": int(periods[0, position]),
+        "operating_points": {},
+    }
     with torch.no_grad():
         states = loop.run(max(c["at_passes"]))
+        steps = relative_step(states)  # [steps, 1, positions]
     for k in c["at_passes"]:
         if k < max(loop.first_pass, 1):
             continue
         state = loop.state_after(states, k)
         full = dense_jacobian(loop.step, state)
         values = spectrum(full)
+        row = k - loop.first_pass - 1  # the step that ends at pass k
         entry = {
+            "relative_step_into_this_pass": None if row < 0 else {"largest": float(steps[row].max()), "at_position": float(steps[row, 0, position])},
             "full_sequence": {
                 "dim": int(full.shape[0]),
                 **spectrum_summary(values),
@@ -809,11 +822,16 @@ SECTIONS = {
 UNTIED_SECTIONS = ("content",)  # the untied baseline has no loop to intervene on; it is probed layer group by layer group
 
 
-def run_model_battery(checkpoint: Path, cfg: dict) -> dict:
+def run_model_battery(checkpoint: Path, cfg: dict, only_sections: list[str] | None = None, previous: dict | None = None) -> dict:
+    """All sections for one model, or only ``only_sections`` written over those of a ``previous`` result."""
     loaded = load(checkpoint)
-    result = {"id": loaded.spec.id, "checkpoint_sha256": file_sha256(checkpoint), "sections": {}, "seconds": {}}
+    result = previous or {"id": loaded.spec.id, "checkpoint_sha256": file_sha256(checkpoint), "sections": {}, "seconds": {}}
+    if result["checkpoint_sha256"] != file_sha256(checkpoint):
+        raise RuntimeError(f"{loaded.spec.id}: the earlier result was made from a different checkpoint")
     for name, section in SECTIONS.items():
         if name not in cfg["sections"] or (loaded.spec.arch == "untied" and name not in UNTIED_SECTIONS):
+            continue
+        if only_sections and name not in only_sections:
             continue
         started = time.time()
         result["sections"][name] = rounded(section(loaded, cfg))
@@ -821,17 +839,32 @@ def run_model_battery(checkpoint: Path, cfg: dict) -> dict:
     return result
 
 
-def _one_model(model_id: str, entry: dict, cfg: dict, config_path: str, commit: str, target: str) -> tuple[str, float, dict]:
-    """Worker: the whole battery for one model, written to its own file."""
+def _one_model(
+    model_id: str, entry: dict, cfg: dict, config_path: str, commit: str, target: str, only_sections: list[str] | None = None
+) -> tuple[str, float, dict]:
+    """Worker: the whole battery for one model, written to its own file; or named sections redone in that file."""
     torch.set_num_threads(cfg.get("threads", 3))
     started = time.time()
-    result = run_model_battery(Path(entry["checkpoint"]), cfg)
-    result.update(config=config_path, config_sha256=file_sha256(Path(config_path)), git_commit=commit, solved=entry["solved"])
-    Path(target).write_text(json.dumps(result, indent=1), encoding="utf-8")
-    return model_id, time.time() - started, result["seconds"]
+    if only_sections:
+        previous = json.loads(Path(target).read_text(encoding="utf-8"))
+        result = run_model_battery(Path(entry["checkpoint"]), cfg, only_sections, previous)
+        redone = {"sections": only_sections, "git_commit": commit, "config_sha256": file_sha256(Path(config_path))}
+        result.setdefault("sections_redone", []).append(redone)
+    else:
+        result = run_model_battery(Path(entry["checkpoint"]), cfg)
+        result.update(config=config_path, config_sha256=file_sha256(Path(config_path)), git_commit=commit, solved=entry["solved"])
+    Path(target).write_text(json.dumps(result, indent=1), encoding="utf-8", newline="\n")
+    return model_id, time.time() - started, {k: v for k, v in result["seconds"].items() if not only_sections or k in only_sections}
 
 
 def main(config_path: str, only: list[str]) -> None:
+    """``only``: model ids to (re)run in full; an argument ``--sections=a,b`` instead redoes just those sections in
+    the existing files of every model (or of the models named)."""
+    only_sections = [name for arg in only if arg.startswith("--sections=") for name in arg.split("=", 1)[1].split(",")]
+    only = [arg for arg in only if not arg.startswith("--sections=")]
+    unknown = [name for name in only_sections if name not in SECTIONS]
+    if unknown:
+        raise SystemExit(f"unknown sections: {unknown}")
     cfg = yaml.safe_load(Path(config_path).read_text(encoding="utf-8"))
     out_dir = Path(cfg["output_dir"])
     battery_dir = out_dir / "battery"
@@ -841,9 +874,15 @@ def main(config_path: str, only: list[str]) -> None:
     jobs = []
     for model_id, entry in manifest["models"].items():
         target = battery_dir / f"{model_id}.json"
-        if (only and model_id not in only) or (target.exists() and not only):
+        if only and model_id not in only:
             continue
-        jobs.append((model_id, entry, cfg, config_path, commit, str(target)))
+        if only_sections and entry["spec"]["arch"] == "untied" and not set(only_sections) & set(UNTIED_SECTIONS):
+            continue
+        if only_sections and not target.exists():
+            raise SystemExit(f"{target} does not exist: run the full battery for {model_id} first")
+        if target.exists() and not only and not only_sections:
+            continue
+        jobs.append((model_id, entry, cfg, config_path, commit, str(target), only_sections))
     log(f"{len(jobs)} models, {cfg.get('workers', 1)} workers x {cfg.get('threads', 3)} threads")
     with ProcessPoolExecutor(max_workers=cfg.get("workers", 1), mp_context=get_context("spawn")) as pool:
         for future in as_completed([pool.submit(_one_model, *job) for job in jobs]):
