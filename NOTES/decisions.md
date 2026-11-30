@@ -275,3 +275,19 @@ repository) and gave identical numbers each time. From here on a change to the f
 results reported under both versions (LOOPMEM.md section 4). What the frozen classifier cannot do is listed in
 `results/phase1/SUMMARY.md` (failure cases F3 to F6); none of those limits was fixed by changing the rule after
 seeing the fit, and one reporting addition (which rules each trajectory meets) was made instead.
+
+**D38. Phase 2 local pilot is a subset; Jacobian steps trimmed (mine).** The pilot (`configs/phase2_huginn_local.yaml`)
+runs 42 prompts (6 per category, at most 48 tokens) to 512 recurrences on the workstation CPU, with the frozen
+thresholds. One Arnoldi run of 600 Jacobian products takes 4 to 12 minutes here, so the pilot computes spectra at
+recurrences 16 and 64 only, on one prompt per category; the plan's 4, 8 and 32 and the full prompt set wait for a GPU
+run. The pilot can show whether the harness reproduces the published convergence picture; it has too few positions
+to estimate a rate of 0.05 to 0.14% of tokens, and the replication note will say so.
+
+**D39. Prompt set version 2 for Phase 3 (mine).** Version 1 has about 69k token positions under Inkling's tokenizer,
+short of the 200k the brief asks Phase 3 to capture. Version 2 (`data/prompts_v2.jsonl`) keeps every row of version 1
+unchanged and in place (the manifest carries the hash of those rows, equal to version 1's file hash) and adds four
+categories under their own names: 300 prose passages of 250 to 350 words from the same six books, 200 stretches of
+40 to 60 lines of standard-library code, 40 long repeats of one word, and 100 passages with their words shuffled.
+No added prompt contains the text of a version 1 prose or code prompt, so held-out splits by prompt stay clean.
+Measured with Inkling's tokenizer: 347,329 positions in all (longest prompt 817 tokens). Huginn runs keep version 1,
+which the pilot already uses; whether the long prompts are also run on Huginn is left to the GPU sweep.
