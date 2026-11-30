@@ -116,6 +116,7 @@ def test_recorded_experts_are_the_routers_choices(model, loop):
             scores = torch.sigmoid(out.router_logits[index(start + layer, k) - 1].float()) + router.e_score_correction_bias
             expected = scores.topk(TOP_K, dim=-1).indices.reshape(2, 8, TOP_K).sort(-1).values
             assert torch.equal(records[k - 1]["experts"][layer].sort(-1).values, expected), (k, layer)
+            assert torch.equal(records[k - 1]["top1"][layer], scores.argmax(-1).reshape(2, 8)), (k, layer)
 
 
 def test_editing_every_readers_message_equals_editing_the_state(loop):
@@ -150,6 +151,7 @@ def test_forcing_a_pass_to_use_given_experts(loop):
         reused, reused_records = capture.run_recorded(loop, 3, forced_experts={3: records[0]["experts"]})
     torch.testing.assert_close(own, clean, rtol=0, atol=1e-6)  # forcing a pass's own choices changes nothing
     assert torch.equal(reused_records[2]["experts"], records[0]["experts"])
+    assert (reused_records[2]["top1"][..., None] == records[0]["experts"]).any(-1).all()  # the first choice is among those used
     assert not torch.equal(records[2]["experts"].sort(-1).values, records[0]["experts"].sort(-1).values)  # the test has teeth
     assert not torch.allclose(reused[-1], clean[-1], atol=1e-5)
     assert torch.equal(reused[:-1], clean[:-1])

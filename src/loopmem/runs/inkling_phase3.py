@@ -28,7 +28,7 @@ import yaml
 
 from loopmem.hooks import inkling_loop
 from loopmem.hooks.inkling import rms_normalise
-from loopmem.hooks.inkling_capture import READERS, continue_from, run_recorded
+from loopmem.hooks.inkling_capture import READERS, continue_from, run_recorded, step_recorded
 from loopmem.metrics.trajectory import kl_consecutive
 from loopmem.runs.common import file_sha256, git_commit, log
 
@@ -127,6 +127,63 @@ def necessity(loop, states: torch.Tensor, log_probs: list[torch.Tensor], mean_me
     return {variant: by_k for variant, by_k in out.items() if by_k}
 
 
+def shared_experts(a: torch.Tensor, b: torch.Tensor) -> np.ndarray:
+    """Share of the experts in ``a`` that ``b`` also chose at the same layer and position:
+    ``[core_layers, 1, positions, top_k]`` in, ``[core_layers, positions]`` out."""
+    return (a[:, 0, :, :, None] == b[:, 0, :, None, :]).any(-1).float().mean(-1).numpy()
+
+
+@torch.no_grad()
+def routing_tests(loop, states: torch.Tensor, records: list[dict], log_probs: list[torch.Tensor], mean_messages: dict) -> dict:
+    """Routing interventions (plan revision, Phase 3 step 5), on one prompt.
+
+    ``forced``: every pass after the first is made to use (a) the experts pass 1 chose at the same layer and
+    position, (b) as a control, its own experts moved one position along: routing of the right kind in the wrong
+    place. Reported as KL from the clean output and top-1 agreement, per position.
+
+    ``message``: for every pass that reads a message, the experts it chooses when the message to the expert
+    layers alone (``mean_mlp``), or to all four readers (``mean_all``), is replaced by the mean message: the share
+    of those experts that the unedited pass chose, and that pass 1 chose. With no message at all the pass is a
+    repeat of pass 1, so its routing is that of pass 1; ``clean`` gives the unedited pass against pass 1.
+    """
+    n = states.shape[0]
+    clean = log_probs[-1]
+    first = records[0]["experts"]
+    out: dict = {"forced": {}, "message": {"clean": {}, "mean_mlp": {}, "mean_all": {}}}
+
+    forced = {
+        "pass1_experts": {k: first for k in range(2, n + 1)},
+        "own_experts_one_position_along": {k: torch.roll(records[k - 1]["experts"], 1, dims=2) for k in range(2, n + 1)},
+    }
+    for variant, by_pass in forced.items():
+        edited, _ = run_recorded(loop, n, forced_experts=by_pass)
+        out["forced"][variant] = output_effect(clean, torch.log_softmax(loop.readout(edited[-1])[0].double(), dim=-1))
+
+    mlp = READERS.index("mlp")
+    for k in range(1, n):
+        own = records[k]["experts"]  # of pass k+1
+        out["message"]["clean"][k] = {"shared_with_pass1": shared_experts(own, first)}
+        mean = mean_messages.get(k)
+        if mean is None:
+            continue
+        mean = mean.to(states.dtype)
+
+        def replace(readers):
+            def edit(messages, layer):
+                edited = messages.clone()
+                for r in readers:
+                    edited[..., r, :] = mean[layer, r].to(messages.dtype)
+                return edited
+
+            return edit
+
+        for variant, readers in (("mean_mlp", [mlp]), ("mean_all", range(len(READERS)))):
+            _, record = step_recorded(loop, states[k - 1], k, message_edit=replace(readers))
+            out["message"][variant][k] = {"shared_with_clean": shared_experts(record["experts"], own), "shared_with_pass1": shared_experts(record["experts"], first)}
+    out["message"] = {variant: by_k for variant, by_k in out["message"].items() if by_k}
+    return out
+
+
 def fit_donor(donor: torch.Tensor, positions: int) -> torch.Tensor:
     """Another prompt's states laid over ``positions`` positions: cut if longer, repeated cyclically if shorter."""
     index = torch.arange(positions) % donor.shape[2]
@@ -159,6 +216,7 @@ def analyse_prompt(model, prompt: dict, cfg: dict, mean_messages: dict | None, d
     arrays = {f"metric/{k}": v for k, v in pass_metrics(states[:, 0], hidden).items()}
     arrays.update({f"decode/{k}": v for k, v in decode_metrics(log_probs, ids[0], answer_id).items()})
     arrays["experts"] = torch.stack([p["experts"][:, 0] for p in passes]).numpy().astype(np.int16)  # [passes, layers, positions, k]
+    arrays["experts_top1"] = torch.stack([p["top1"][:, 0] for p in passes]).numpy().astype(np.int16)  # [passes, layers, positions]
     for key in ("beta3", "keep", "gain", "message_share", "keep_at", "gain_at"):
         if key in passes[-1]:
             arrays[f"channel/{key}"] = torch.stack([p[key][:, :, 0] for p in passes[1:]]).numpy().astype(np.float32)
@@ -220,6 +278,23 @@ def analyse_prompt(model, prompt: dict, cfg: dict, mean_messages: dict | None, d
             for variant, by_k in result.items()
         }
         record["seconds"]["necessity"] = round(time.time() - t0, 2)
+    if mean_messages is not None:
+        t0 = time.time()
+        result = routing_tests(loop, states, passes, log_probs, mean_messages)
+        record["routing"] = {"forced": {}, "message": {}}
+        for variant, effect in result["forced"].items():
+            arrays[f"routing/forced/{variant}/kl"] = effect["kl"]
+            arrays[f"routing/forced/{variant}/top1_same"] = effect["top1_same"]
+            record["routing"]["forced"][variant] = {
+                "kl_mean": float(effect["kl"][1:].mean()), "kl_last_position": float(effect["kl"][-1]), "top1_same": float(effect["top1_same"][1:].mean())
+            }  # fmt: skip
+        for variant, by_k in result["message"].items():
+            record["routing"]["message"][variant] = {}
+            for k, shares in by_k.items():
+                for key, value in shares.items():
+                    arrays[f"routing/message/{variant}/read_by_pass{k + 1}/{key}"] = value.astype(np.float32)
+                record["routing"]["message"][variant][f"read_by_pass{k + 1}"] = {key: float(value[:, 1:].mean()) for key, value in shares.items()}
+        record["seconds"]["routing"] = round(time.time() - t0, 2)
     return record, arrays, states
 
 

@@ -8,7 +8,8 @@ own modules record
 - ``keep`` and ``gain``: for each of the gates that merge a message into a layer input, ``x' = keep * x + gain * m``
   with ``keep = 1 - tanh(F z)`` and ``gain = tanh(G z)``; recorded as means over coordinates, optionally also at
   chosen coordinates, with ``message_share = |gain * m| / (|keep * x| + |gain * m|)``;
-- ``experts``: the expert indices each core layer's router selected.
+- ``experts``: the expert indices each core layer's router selected (unordered, as the router returns them), and
+  ``top1``: the one among them with the highest selection score.
 
 The same hooks can change what a pass reads: ``message_edits`` replaces the messages built from the previous pass's
 state (per reader, so one of query / key / value / mlp can be changed alone), and ``forced_experts`` makes the routers
@@ -92,12 +93,16 @@ class _Recorder:
         def hook(module, args, output):
             logits, weights, indices = output
             forced = self.current["forced"]
+            scores = module.score_fn(logits)
             if forced is not None:
                 indices = forced[layer].reshape(-1, forced.shape[-1]).to(indices.device)
-                scores = module.score_fn(logits)
                 weights = scores.gather(1, indices)
                 weights = weights / (weights.sum(dim=-1, keepdim=True) + 1e-20) * module.routed_scaling_factor
+            # the router returns its choices unordered: the first choice is the one with the highest selection score
+            selection = (scores + module.e_score_correction_bias).gather(1, indices)
+            top1 = indices.gather(1, selection.argmax(dim=-1, keepdim=True))
             self.current["experts"][layer] = indices.reshape(self.batch, self.positions, -1).cpu()
+            self.current["top1"][layer] = top1.reshape(self.batch, self.positions).cpu()
             return None if forced is None else (logits, weights, indices)
 
         return hook
@@ -108,6 +113,7 @@ class _Recorder:
         self.current.update(
             beta3=[None] * len(self.core),
             experts=[None] * len(self.core),
+            top1=[None] * len(self.core),
             message_edit=message_edit,
             forced=forced,
             **{key: [[None] * len(GATES) for _ in self.core] for key in self.per_reader},
@@ -115,7 +121,7 @@ class _Recorder:
 
     def record(self, k: int, read_a_message: bool) -> dict:
         """Call after a pass: what the hooks saw during it."""
-        record = {"pass": k, "experts": torch.stack(self.current["experts"])}
+        record = {"pass": k, "experts": torch.stack(self.current["experts"]), "top1": torch.stack(self.current["top1"])}
         if read_a_message:
             record["beta3"] = torch.stack(self.current["beta3"])
             for key in self.per_reader:

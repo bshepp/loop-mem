@@ -106,6 +106,31 @@ def test_analyse_prompt_records_states_channel_decode_and_necessity(model):
     assert set(record["necessity"]) == {"no_message", "mean_all", "mean_query", "mean_key", "mean_value", "mean_mlp", "other_prompt"}
 
 
+def test_routing_tests_report_forced_routing_and_what_the_message_does_to_routing(model):
+    means = phase3.mean_messages_over(model, [A, B], passes=3)
+    record, arrays, _ = phase3.analyse_prompt(model, A, CFG, means, None, None)
+    t = len(A["input_ids"])
+    assert arrays["experts_top1"].shape == (3, CORE_LAYERS, t)
+    assert (arrays["experts_top1"][..., None] == arrays["experts"]).any(-1).all()
+    for variant in ("pass1_experts", "own_experts_one_position_along"):
+        kl = arrays[f"routing/forced/{variant}/kl"]
+        assert kl.shape == (t,) and (kl > -1e-9).all() and kl.max() > 1e-8
+        assert arrays[f"routing/forced/{variant}/top1_same"].shape == (t,)
+    experts = arrays["experts"]
+    for k in (2, 3):
+        clean = arrays[f"routing/message/clean/read_by_pass{k}/shared_with_pass1"]
+        expected = (experts[k - 1][..., :, None] == experts[0][..., None, :]).any(-1).mean(-1)
+        np.testing.assert_allclose(clean, expected, atol=1e-7)
+        for variant in ("mean_mlp", "mean_all"):
+            for key in ("shared_with_clean", "shared_with_pass1"):
+                shared = arrays[f"routing/message/{variant}/read_by_pass{k}/{key}"]
+                assert shared.shape == (CORE_LAYERS, t) and shared.min() >= 0 and shared.max() <= 1
+    assert arrays["routing/message/mean_all/read_by_pass3/shared_with_clean"].min() < 1.0  # the message moves some routing
+    assert set(record["routing"]) == {"forced", "message"}
+    assert set(record["routing"]["message"]) == {"clean", "mean_mlp", "mean_all"}
+    assert "routing" not in phase3.analyse_prompt(model, A, CFG, None, None, None)[0]  # only with the necessity test
+
+
 def test_a_prompt_given_its_own_messages_as_the_other_prompt_is_unchanged(model):
     _, _, own = phase3.analyse_prompt(model, A, CFG, None, None, None)
     record, arrays, _ = phase3.analyse_prompt(model, A, CFG, None, own, None)
