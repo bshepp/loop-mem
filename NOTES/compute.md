@@ -97,6 +97,7 @@ workstation (D23); Huginn and Inkling 2 Mini are already there.
 | Date | Job | Flavor | Minutes | Cost | Running total |
 |---|---|---|---|---|---|
 | 2026-11-29 | `6b0cf68854072e8b7171bdb8`: stock transformers, float32, six first-light prompts, for comparison with the low-memory loader (`cloud/inkling_stock_logits.py`) | cpu-performance (32 vCPU, 256 GB), $1.90/h | about 3 (script ran 135 s) | about $0.10 (from job timestamps, not from a bill) | about $0.10 of $50 |
+| 2026-11-29 | `6b0cff3b54072e8b7171c98e`: stock transformers, bf16, one GPU, same six prompts, plus forward throughput (`cloud/inkling_stock_logits_gpu.py`) | a100-large (A100 80 GB), $2.50/h, 30 min cap | running | at most $1.25 | pending |
 
 ### What the first job measured (2026-11-29)
 
