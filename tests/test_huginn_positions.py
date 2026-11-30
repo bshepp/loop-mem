@@ -77,31 +77,57 @@ def test_the_whole_sequence_jacobian_is_block_lower_triangular(tiny_model):
     np.testing.assert_allclose(np.sort(np.abs(whole))[-8:], np.sort(np.abs(blocks))[-8:], rtol=1e-4)
 
 
+def test_turning_angle_of_a_rotation_is_its_angle():
+    theta = 2.2
+    n = torch.arange(41, dtype=torch.float64)
+    plane = torch.stack([torch.cos(theta * n), torch.sin(theta * n)], dim=-1)  # a circle, one turn of theta per recurrence
+    still = torch.cat([0.97**n[:, None], torch.zeros(41, 1, dtype=torch.float64)], dim=-1)  # shrinks along a line: no turning
+    states = torch.stack([torch.nn.functional.pad(plane, (0, 2)), torch.nn.functional.pad(still, (0, 2))], dim=1)  # [recurrences, 2 positions, 4]
+    angle = positions.turning_angle(states, 9, 40)
+    assert np.isclose(angle[0], theta) and np.isclose(angle[1], 0.0, atol=1e-6)
+
+
+def test_predictions_are_read_and_judged_on_modulus_and_angle():
+    assert positions.prediction([0.9, 1.0]) == {"modulus": [0.9, 1.0], "angle": None}
+    both = positions.prediction({"modulus": [0.95, 1.1], "angle": [1.9, 2.6]})
+    pair = {"n_returned": 3, "real": [-0.6, -0.6, 0.5], "imag": [0.8, -0.8, 0.0]}  # modulus 1.0 at 2.21 rad, then 0.5
+    modulus, angle = positions.leading(pair)
+    assert np.isclose(modulus, 1.0) and np.isclose(angle, np.arctan2(0.8, -0.6))
+    assert positions.verdict(both, pair) == "yes" and positions.verdict(positions.prediction([0.9, 1.1]), pair) == "yes"
+    assert positions.verdict(positions.prediction({"modulus": [0.95, 1.1], "angle": [0.0, 1.0]}), pair) == "NO"  # right size, wrong angle
+    assert positions.verdict(positions.prediction([0.0, 0.9]), pair) == "NO"
+    assert np.isnan(positions.leading({"n_returned": 0, "real": [], "imag": []})[0])
+
+
 def test_a_case_is_analysed_and_tabulated(tiny_model):
     cfg = {
         "trajectory": {"num_steps": 40, "seed": 0, "floor": 1e-5, "rate_span": 8, "settled_from": 16},
-        "jacobian": {"at_steps": [8, 40], "k": 3, "ncv": 20, "tol": 1e-6, "maxiter": 50},
+        "jacobian": {"at_steps": [8, 40], "predicted_at": 40, "k": 3, "ncv": 20, "tol": 1e-6, "maxiter": 50},
     }
-    case = {"prompt": "p", "positions": {2: [0.0, 5.0], 5: [7.0, 8.0]}}
+    case = {"prompt": "p", "positions": {2: [0.0, 5.0], 5: {"modulus": [7.0, 8.0], "angle": [0.0, 3.2]}}, "mean_over": [33, 40]}
     record = positions.analyse_case(tiny_model, IDS, [f"t{i}" for i in IDS], case, cfg)
     assert record["relative_step"].shape == (40, 6) and len(record["decay_by_position"]) == 6
-    assert set(record["positions"]) == {"2", "5"}
+    assert set(record["positions"]) == {"2", "5"} and record["predicted_at"] == "step40"
     entry = record["positions"]["2"]
-    assert entry["token"] == "t2" and set(entry["jacobian"]) == {"step8", "step40"}
+    assert entry["token"] == "t2" and set(entry["jacobian"]) == {"step8", "step40", "mean33-40"}
+    assert entry["predicted"] == {"modulus": [0.0, 5.0], "angle": None} and 0.0 <= entry["turning_angle_late"] <= np.pi
     result = entry["jacobian"]["step40"]
     assert result["dim"] == 64 and result["n_returned"] == 3 and result["seconds"] >= 0
     # the eigenvalue found is the leading one of the dense one-position Jacobian at that state
     loop = huginn.bind(tiny_model, torch.tensor(IDS)[None], seed=0, forward_ad=True)
     with torch.no_grad():
-        base = loop.run(40)[-1]
-    block = jacobian_operator(loop.position_map(base, 2), base[0, 2].clone())
-    dense = np.stack([block.matvec(e) for e in np.eye(64)], axis=1)
-    assert np.isclose(positions.leading_modulus(result), np.abs(np.linalg.eigvals(dense)).max(), rtol=1e-4)
+        states = loop.run(40)
+    for label, base in (("step40", states[-1]), ("mean33-40", states[33:41].mean(0))):
+        block = jacobian_operator(loop.position_map(base, 2), base[0, 2].clone())
+        dense = np.stack([block.matvec(e) for e in np.eye(64)], axis=1)
+        assert np.isclose(positions.leading_modulus(entry["jacobian"][label]), np.abs(np.linalg.eigvals(dense)).max(), rtol=1e-4), label
 
     stored = json.loads(json.dumps(positions.to_jsonable(record)))
     text = positions.tables([stored])
-    assert "| p | 2 | `'t2'` | 0.000 to 5.000 | 8 |" in text and "| yes |" in text
-    assert "| p | 5 | `'t3'` | 7.000 to 8.000 | 40 |" in text and "| NO |" in text  # a missed prediction is said plainly
-    assert "Rate by position" in text
-    late = positions.tables([stored], predicted_at=40)
-    assert "| p | 2 | `'t2'` | 0.000 to 5.000 | 8 |" in late and late.count("not predicted") == 2  # one per position, at recurrence 8
+    assert "| p | 2 | `'t2'` | 0.000 to 5.000 | – | recurrence 40 |" in text and "| yes | yes |" in text
+    assert "| p | 5 | `'t3'` | 7.000 to 8.000 | 0.000 to 3.200 | recurrence 40 |" in text and "| yes | NO |" in text  # a miss is said plainly
+    assert text.count("not predicted") == 4  # recurrence 8 and the mean point, at both positions
+    assert "mean of recurrences 33-40" in text and "Rate by position" in text
+    elsewhere = positions.tables([dict(stored, predicted_at="mean33-40")])
+    assert "| mean of recurrences 33-40 |" in elsewhere and elsewhere.count("not predicted") == 4
+    assert positions.tables([dict(stored, predicted_at=None)]).count("not predicted") == 0

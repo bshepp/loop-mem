@@ -13,13 +13,17 @@ The output layers read the held and the recomputed parts.
 import torch
 
 from loopmem.interventions.memory_tests import (
+    StateSpace,
     clear_test,
+    latch_from,
     latch_test,
     output_effect,
     scratch_conditions,
     subspace_edit,
+    swap_from,
     swap_test,
 )
+from loopmem.interventions.subspace import replace_component
 from loopmem.loop import PassLoop
 
 HELD = torch.eye(8)[0:2]
@@ -198,3 +202,121 @@ def test_scratch_verdict_with_no_effect_between_passes_cannot_qualify():
 
     verdict = scratch_verdict(measured(between=0.0, last=0.0), CONTROLS, much_less=0.05)
     assert verdict["3_read_by_next_pass"] is False and verdict["4_output_reads_much_less"] is False and verdict["qualifies"] is False
+
+
+# --- pieces added for Inkling: reuse of an unedited run, a donor from another run, the reader's coordinates --------
+
+
+class CountingLoop(BuiltLoop):
+    steps = 0
+
+    def step(self, state: torch.Tensor) -> torch.Tensor:
+        self.steps += 1
+        return super().step(state)
+
+
+def test_reusing_an_unedited_run_gives_the_same_states_with_fewer_passes():
+    loop = CountingLoop()
+    clean = loop.run(4)
+    means = mean_states(loop, 4)
+    for k in (0, 1, 3):
+        edit = subspace_edit(HELD, means[k])
+        loop.steps = 0
+        reused = loop.run(4, edits={k: edit}, clean=clean)
+        assert loop.steps == 4 - k  # only the passes from the edited one on
+        assert torch.equal(reused, loop.run(4, edits={k: edit}))
+    both = {1: subspace_edit(HELD, means[1]), 2: subspace_edit(SINK, means[2])}
+    assert torch.equal(loop.run(4, edits=both, clean=clean), loop.run(4, edits=both))
+    loop.steps = 0
+    assert torch.equal(loop.run(4, clean=clean), clean) and torch.equal(loop.run(3, clean=clean), clean[:4]) and loop.steps == 0
+    # the tests give the same numbers with the run handed in
+    with_clean = clear_test(loop, ATTRACTOR, means[1], k=1, n_passes=4, clean=clean)
+    without = clear_test(loop, ATTRACTOR, means[1], k=1, n_passes=4)
+    assert torch.equal(with_clean["persistence"], without["persistence"]) and with_clean["output"] == without["output"]
+    a = scratch_conditions(loop, HELD, means, n_passes=4, input_state=loop.start, clean=clean)
+    assert a == scratch_conditions(loop, HELD, means, n_passes=4, input_state=loop.start)
+
+
+def test_swap_from_takes_the_content_of_another_run():
+    receiver, donor = BuiltLoop(seed=0), BuiltLoop(seed=1)
+    donor_clean = donor.run(4)
+    held = swap_from(receiver, HELD, donor_clean, k=1, n_passes=4)
+    rebuilt = swap_from(receiver, RECOMPUTED, donor_clean, k=1, n_passes=4)
+    assert torch.allclose(held["donor_likeness"], torch.ones(3, dtype=torch.float64), atol=1e-9)
+    assert torch.allclose(rebuilt["donor_likeness"], torch.zeros(3, dtype=torch.float64), atol=1e-9)
+    clean = receiver.run(4)
+    expected = clean[-1].clone()
+    expected[..., 0:2] = donor_clean[-1][..., 0:2]
+    assert torch.allclose(held["logits"], receiver.readout(expected), atol=1e-9)
+    # inside one batch it is the swap test
+    rows = torch.tensor([1, 2, 3, 4, 5, 0])
+    assert torch.equal(swap_from(receiver, HELD, clean[:, rows], k=1, n_passes=4)["states"], swap_test(receiver, HELD, rows, k=1, n_passes=4)["states"])
+
+
+def test_latch_from_is_the_latch_test_on_states_already_computed():
+    loop = BuiltLoop()
+    means = mean_states(loop, 4)
+    at_k = loop.state_after(loop.run(3), 3)
+    cleared = subspace_edit(ATTRACTOR, means[3])(at_k)
+    assert latch_from(at_k, cleared, loop.step(at_k), loop.step(cleared), ATTRACTOR) == latch_test(loop, ATTRACTOR, means[3], k=3)
+
+
+def _length(state: torch.Tensor) -> torch.Tensor:
+    return torch.linalg.vector_norm(state, dim=-1, keepdim=True)
+
+
+class DirectionLoop(PassLoop):
+    """A loop whose passes and output layers read only the direction of the state. A pass copies the first two
+    numbers of what it read, takes the other two from the context, and triples the length, which nothing reads.
+    ``lengths`` stretches the first state of each prompt without turning it."""
+
+    first_pass = 0
+
+    def __init__(self, lengths, seed: int = 0):
+        g = torch.Generator().manual_seed(seed)
+        self.context = torch.randn(5, 3, 2, generator=g, dtype=torch.float64)
+        self.start = torch.as_tensor(lengths, dtype=torch.float64).reshape(-1, 1, 1) * torch.randn(5, 3, 4, generator=g, dtype=torch.float64)
+        self.readout_matrix = torch.randn(4, 5, generator=torch.Generator().manual_seed(99), dtype=torch.float64)
+
+    def step(self, state: torch.Tensor) -> torch.Tensor:
+        seen = state / _length(state)
+        return 3.0 * torch.cat([seen[..., :2], self.context], dim=-1)
+
+    def readout(self, state: torch.Tensor) -> torch.Tensor:
+        return (state / _length(state)) @ self.readout_matrix
+
+
+def _direction_edit(basis, donor, positions=None):
+    def edit(state: torch.Tensor) -> torch.Tensor:
+        return replace_component(state / _length(state), basis, donor.expand_as(state)) * _length(state)
+
+    return edit
+
+
+DIRECTION = StateSpace(view=lambda state: state / _length(state), edit=_direction_edit)
+
+
+def test_tests_in_the_readers_coordinates_do_not_depend_on_what_the_reader_cannot_see():
+    first_two = torch.eye(4, dtype=torch.float64)[:2]
+    every_length = ([1.0] * 5, [1.0, 7.0, 0.2, 3.0, 12.0])  # the same directions, stretched differently
+    results = []
+    for lengths in every_length:
+        loop = DirectionLoop(lengths)
+        clean = loop.run(3)
+        mean_view = DIRECTION.view(clean).mean(dim=(1, 2), keepdim=True)
+        assert torch.allclose(DIRECTION.edit(first_two[:0], mean_view[0])(clean[0]), clean[0], atol=1e-12)  # an empty subspace
+        cleared = clear_test(loop, first_two, mean_view[0], k=0, n_passes=3, space=DIRECTION)
+        swapped = swap_from(loop, first_two, DirectionLoop(lengths, seed=1).run(3), k=0, n_passes=3, space=DIRECTION)
+        latch = latch_test(loop, first_two, mean_view[0], k=0, space=DIRECTION)
+        scratch = scratch_conditions(loop, first_two, mean_view, n_passes=3, input_state=loop.start, space=DIRECTION)
+        results.append((cleared["persistence"], cleared["output"]["kl"], swapped["donor_likeness"], latch["update_ratio"],
+                        scratch["effect_between"], scratch["effect_last"], scratch["input_variance"]))  # fmt: skip
+        assert cleared["output"]["kl"] > 1e-4 and float(cleared["persistence"][0]) > 0.5  # the copied direction is carried, not rebuilt
+    for a, b in zip(*results):
+        assert torch.allclose(torch.as_tensor(a), torch.as_tensor(b), rtol=1e-9, atol=1e-12)
+    # in raw coordinates the same test does depend on the lengths: the raw mean is dominated by the long states
+    raw = []
+    for lengths in every_length:
+        loop = DirectionLoop(lengths)
+        raw.append(clear_test(loop, first_two, loop.start.mean(dim=(0, 1), keepdim=True), k=0, n_passes=3)["output"]["kl"])
+    assert abs(raw[0] - raw[1]) > 1e-3

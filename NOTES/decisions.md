@@ -321,7 +321,7 @@ not reliable; the leading ones and the counts above 0.9 and above 1 are unaffect
 takes about 0.2 s and was repeated on every use; it dominates a local forward. The store can now keep decoded
 matrices up to a byte budget, dropping the one used longest ago. Values are identical with and without it (tested
 bit for bit); only memory and time change. The local Phase 3 configs set 20 GB, which with the 9 GB the loader
-holds fits the workstation once the Huginn pilot has finished.
+holds fits the workstation once the Huginn pilot has finished. (The 20 GB did not fit: see D45.)
 
 **D43. A prediction from the pilot, recorded before it is tested (mine).** Two of the first eight pilot prompts
 converge far more slowly than the rest: the step of `code-0036` shrinks by about 0.98 per recurrence and that of
@@ -340,3 +340,50 @@ eigenvalue, usable on every prompt of the full run; and Huginn has modes within 
 the pilot and stopped before it had loaded the model: with the pilot holding 19 GB the workstation had about 5 GB of
 commit left, too little for a second model process, which stalled without an error. It runs when the pilot has
 finished. The predictions are unchanged; only `threads` and `low_priority` in the config were edited.
+
+**D44. Subspace tests for Inkling written (Phase 3 step 7); nothing run on Inkling (mine, under D24).** Design
+points, each settled by a test on a system with a known answer:
+
+- *One implementation for both kinds of loop.* The clear, swap, latch and scratch-condition code that Phase 1
+  validated on the toy models now takes the coordinates a subspace is defined in as an argument
+  (`memory_tests.StateSpace`). The default is the raw state and gives the toy battery the same arithmetic as before.
+  For Inkling it is the reader's view (D40): donors, projections and variances are all taken there. On a built loop
+  whose passes read only the direction of the state, the tests in the reader's coordinates give the same numbers
+  whatever the lengths of the states, and the raw-coordinate tests do not.
+- *Mean ablation in the reader's view.* The donor is the mean reader's view of that pass over the fit prompts, not
+  the view of a mean raw state. Edits and scores leave out the first position (its state does not depend on the
+  prompt, and its view is far from the mean of the others).
+- *Condition 4 on the last state.* The output layers read the last state at its own scale. The edit there replaces
+  the subspace content of each normalised block sum and keeps the block's length, so the same subspace and the same
+  donor serve conditions 3 and 4.
+- *Conditions 1 and 2 are population statistics* and come from the stored states of the capture run (the prelude
+  output laid out like a state for condition 1), not from the few prompts the model-based tests run on.
+- *Matched controls at 4,608 dimensions.* The Phase 1 routine decomposes the covariance once per direction, hours
+  for a 48-dimensional candidate. `matched_random_subspaces` decomposes it once and works in principal coordinates;
+  it meets the same checks (dimension, orthonormality, variance matched direction by direction, forced choice
+  visible in the overlap). The counter run keeps the Phase 1 routine.
+- *Candidates read off the weights.* A cross-pass reader with query `q` weighs block 3 by a function of the view
+  along `[-q; q]` only (checked against the library's own reader weights), so the 48 readers give a subspace of at
+  most 48 dimensions. The gates read the message through rank-8 maps; their leading directions `w` are lifted to
+  the state as `[w; w]`, because the message is a mixture of the two block views. Leading Jacobian directions enter
+  as stored bases once the Jacobian run saves vectors; that is not written yet.
+- *Swap donor.* Another held-out prompt, laid over the receiver's positions as in the message-necessity test. The
+  output measure is how far the edited output moved from the receiver's own towards the donor's.
+
+**D45. Workstation memory (mine).** With nothing of mine running, about 22 GB of the 48 GB is committed by the rest
+of the machine. Two model processes do not fit next to each other (D43), and the low-memory Inkling loader (9 GB)
+with a 20 GB expert cache would not fit either. The local Phase 3 configs now set the cache to 12 GB. Free memory is
+checked before each local run and the cache set from it.
+
+**D46. A second prediction, for the prompt that does not settle (mine).** `twohop-0155` ("The currency used in the
+country where Pécs is located is the") is the ninth pilot prompt. Positions 10 to 14 never settle: the relative step
+stays between 1% and 8% from recurrence 48 to 512, consecutive steps point against each other (cosine -0.45 to
+-0.80 at position 10), the twin started 1e-4 away ends within 1e-5 of the trajectory, and the decoded top-1 token at
+the last position does not change after recurrence 12. The classifier with the frozen thresholds labels four of the five positions cyclic and one
+unclassified. Positions 1 to 9 settle like every other prompt. The picture is a small orbit around an unstable fixed
+point of the one-position map at position 10, inherited by the later positions. If so, the Jacobian there has a
+complex pair of eigenvalues at or just outside the unit circle whose angle is the angle by which the trajectory
+turns per recurrence. Predicted at the mean state over recurrences 193 to 256: modulus 0.98 to 1.10, angle 1.9 to
+2.6 radians; at position 9, modulus below 0.90. Added to `configs/phase2_huginn_slow_modes.yaml` and committed
+before the follow-up has run on the model at all. The follow-up also measures the turning angle from every
+recurrence of the last 32, which the pilot's records (18 reported recurrences) cannot give.

@@ -18,6 +18,7 @@ import torch
 
 from loopmem.hooks.inkling import rms_normalise
 from loopmem.hooks.inkling_capture import continue_from, step_recorded
+from loopmem.interventions.memory_tests import StateSpace
 from loopmem.interventions.subspace import replace_component
 from loopmem.loop import Edit
 
@@ -27,25 +28,45 @@ def reader_view(state: torch.Tensor, hidden: int) -> torch.Tensor:
     return torch.cat([rms_normalise(state[..., :hidden].float()), rms_normalise(state[..., hidden:].float())], dim=-1)
 
 
-def view_edit(basis: torch.Tensor, donor_state: torch.Tensor, hidden: int) -> Edit:
-    """Edit that replaces, in the reader's view, the component of a state inside ``basis`` by the donor state's.
+def edit_in_view(basis: torch.Tensor, donor_view: torch.Tensor, hidden: int, positions=None) -> Edit:
+    """Edit that replaces, in the reader's view, the component of a state inside ``basis`` by that of ``donor_view``
+    (already a reader's view: of another state, or a mean of views), at all positions or only at ``positions``.
 
     The edited view is returned at the scale of the state it came from, block by block, so that an empty subspace
     leaves the state exactly as it was. The next pass normalises again, so the scale is otherwise immaterial (up to
-    the small constant inside the model's normalisation, which only matters for states of very small norm).
+    the small constant inside the model's normalisation, which only matters for states of very small norm). The
+    output layers read the last state at its own scale: there the edit changes the direction of each block sum and
+    keeps its length.
     """
-    donor = reader_view(donor_state, hidden)
 
     def edit(state: torch.Tensor) -> torch.Tensor:
         view = reader_view(state, hidden)
-        new = replace_component(view, basis, donor)
+        new = replace_component(view, basis, donor_view.to(view.dtype).expand_as(view))
         scales = [
             torch.linalg.vector_norm(block.float(), dim=-1, keepdim=True) / torch.linalg.vector_norm(seen, dim=-1, keepdim=True)
             for block, seen in ((state[..., :hidden], view[..., :hidden]), (state[..., hidden:], view[..., hidden:]))
         ]
-        return torch.cat([new[..., :hidden] * scales[0], new[..., hidden:] * scales[1]], dim=-1).to(state.dtype)
+        edited = torch.cat([new[..., :hidden] * scales[0], new[..., hidden:] * scales[1]], dim=-1).to(state.dtype)
+        if positions is None:
+            return edited
+        out = state.clone()
+        out[:, positions] = edited[:, positions]
+        return out
 
     return edit
+
+
+def view_edit(basis: torch.Tensor, donor_state: torch.Tensor, hidden: int) -> Edit:
+    """``edit_in_view`` with the donor given as a state."""
+    return edit_in_view(basis, reader_view(donor_state, hidden), hidden)
+
+
+def reader_space(hidden: int) -> StateSpace:
+    """The reader's view as the coordinates of the clear, swap, latch and scratch-subspace tests."""
+    return StateSpace(
+        view=lambda state: reader_view(state, hidden),
+        edit=lambda basis, donor_view, positions=None: edit_in_view(basis, donor_view, hidden, positions),
+    )
 
 
 def likeness(edited: torch.Tensor, a: torch.Tensor, b: torch.Tensor) -> float:

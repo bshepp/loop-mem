@@ -78,3 +78,56 @@ def matched_random_subspace(cov: torch.Tensor, candidate: torch.Tensor, generato
 
 def _reachable(target: torch.Tensor, available: torch.Tensor) -> bool:
     return bool(available[0] <= target <= available[-1])
+
+
+def matched_random_subspaces(
+    cov: torch.Tensor, candidate: torch.Tensor, n: int, generator: torch.Generator, margin: int = 8
+) -> list[torch.Tensor]:
+    """``n`` random subspaces with the candidate's dimension and captured variance, direction by direction, as
+    ``matched_random_subspace`` gives one, at a cost that allows states of a few thousand dimensions.
+
+    The covariance is decomposed once and everything is done in its principal coordinates, where a variance is a
+    weighted sum of squares. Each direction is a random direction orthogonal to the ones already chosen, mixed with
+    an anchor by exactly the amount that hits the target variance. The anchor is the direction of most variance
+    (least, when less is wanted) orthogonal to the chosen ones within the span of the leading (trailing) principal
+    directions, ``margin`` more of them than directions chosen so far; ``matched_random_subspace`` searches the whole
+    space, which needs a decomposition per direction. When even the anchor does not reach the target, the anchor is
+    used and the caller can see the forced choice from the overlap with the candidate.
+    """
+    c, basis = cov.double(), candidate.double()
+    dim = c.shape[0]
+    targets = torch.linalg.eigvalsh(basis @ c @ basis.T).flip(0)  # variances inside the candidate, largest first
+    spectrum, principal = torch.linalg.eigh(c)  # smallest variance first; columns are directions
+    spectrum = spectrum.clamp(min=0.0)
+    variance = lambda y: float((spectrum * y * y).sum())  # noqa: E731  (of a unit vector in principal coordinates)
+
+    def anchor(chosen: torch.Tensor, more: bool) -> torch.Tensor:
+        m = min(len(chosen) + margin, dim)
+        ends = torch.zeros(m, dim, dtype=torch.float64)
+        ends[torch.arange(m), (dim - 1 - torch.arange(m)) if more else torch.arange(m)] = 1.0
+        span = orthonormalise(ends - (ends @ chosen.T) @ chosen)  # what those directions leave outside the chosen ones
+        vectors = torch.linalg.eigh((span * spectrum) @ span.T)[1]
+        return _unit((vectors[:, -1] if more else vectors[:, 0]) @ span)
+
+    out = []
+    for _ in range(n):
+        chosen = torch.zeros(0, dim, dtype=torch.float64)
+        for target in targets.tolist():
+            g = torch.randn(dim, generator=generator, dtype=torch.float64)
+            g = _unit(g - (g @ chosen.T) @ chosen)
+            more = variance(g) < target
+            a = anchor(chosen, more)
+            if (variance(a) < target) if more else (variance(a) > target):
+                direction = a
+            else:
+                low, high = 0.0, 1.0  # share of the anchor in the mix
+                for _ in range(60):
+                    mid = 0.5 * (low + high)
+                    if (variance(_unit((1 - mid) * g + mid * a)) < target) == more:
+                        low = mid
+                    else:
+                        high = mid
+                direction = _unit((1 - high) * g + high * a)
+            chosen = torch.cat([chosen, _unit(direction - (direction @ chosen.T) @ chosen)[None]])
+        out.append((chosen @ principal.T).to(cov.dtype))
+    return out

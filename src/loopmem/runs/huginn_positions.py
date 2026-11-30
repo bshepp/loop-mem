@@ -1,4 +1,4 @@
-"""Phase 2 follow-up: at which position a prompt's slowest mode sits.
+"""Phase 2 follow-up: at which position a prompt's slowest mode sits, and what turns at a position that never settles.
 
     uv run python -m loopmem.runs.huginn_positions configs/phase2_huginn_slow_modes.yaml
 
@@ -7,12 +7,15 @@ Jacobian of the whole-sequence map is therefore block lower triangular, and its 
 one-position maps, position by position. Near the fixed point the step at position p shrinks per recurrence by the
 largest eigenvalue modulus over the positions up to p. A prompt whose step shrinks more slowly than the leading
 eigenvalue at its last position must hold a slower mode at an earlier position: the first one still moving late in
-the run.
+the run. A position that keeps moving at a steady size, each step turned by a steady angle from the one before,
+should show a complex pair of eigenvalues at the unit circle with that angle.
 
-The config lists cases: a prompt, positions in it, and for each position the range predicted for the leading
-eigenvalue modulus, written down from the pilot's step sizes before this script was run on the model. For each case
-the trajectory is recomputed, the step at every position and recurrence is kept, and the leading eigenvalues of the
-one-position map are computed at the listed positions and recurrences.
+The config lists cases: a prompt, positions in it, and for each position what is predicted for the leading
+eigenvalue (a range for its modulus, optionally one for its angle), written down from the pilot's trajectories
+before this script was run on the model. For each case the trajectory is recomputed, the step at every position and
+recurrence is kept, and the leading eigenvalues of the one-position map are computed at the listed positions and
+operating points: the states at the listed recurrences and, for a case with ``mean_over``, the mean state over a
+stretch of recurrences (for an orbit, the nearest thing to the fixed point it circles).
 
 Resumable: one JSON per prompt under ``<output_dir>/prompts/``; ``tables.md`` is rewritten after every prompt.
 """
@@ -54,6 +57,14 @@ def relative_steps(states: torch.Tensor) -> np.ndarray:
     return step.double().numpy()
 
 
+def turning_angle(states: torch.Tensor, first: int, last: int) -> np.ndarray:
+    """Per position: the angle in radians between consecutive steps, from the mean cosine over the steps into
+    recurrences ``first..last``. A rotation by a fixed angle per recurrence in one plane gives that angle."""
+    steps = (states[first:last + 1] - states[first - 1:last]).double()
+    cosine = torch.nn.functional.cosine_similarity(steps[1:], steps[:-1], dim=-1).mean(0)
+    return torch.arccos(cosine.clamp(-1.0, 1.0)).numpy()
+
+
 def decay_rate(steps: np.ndarray, first: int, last: int) -> float | None:
     """Factor by which the step shrinks per recurrence over recurrences ``first..last`` (least squares on the log).
     ``steps[n - 1]`` is the step into recurrence n."""
@@ -80,18 +91,45 @@ def decay_summary(steps: np.ndarray, floor: float, span: int, settled_from: int)
     return out
 
 
+def prediction(predicted) -> dict:
+    """A position's prediction as ``{"modulus": [low, high], "angle": [low, high] or None}``; the config may give
+    the modulus range alone as a list."""
+    if isinstance(predicted, dict):
+        return {"modulus": list(predicted["modulus"]), "angle": list(predicted["angle"]) if predicted.get("angle") else None}
+    return {"modulus": list(predicted), "angle": None}
+
+
+def leading(result: dict) -> tuple[float, float]:
+    """Modulus of the leading eigenvalue and its angle in radians (0 to pi: a pair counts once)."""
+    if not result["n_returned"]:
+        return float("nan"), float("nan")
+    values = np.array(result["real"]) + 1j * np.array(result["imag"])
+    top = values[np.argmax(np.abs(values))]
+    return float(abs(top)), float(abs(np.angle(top)))
+
+
+def leading_modulus(result: dict) -> float:
+    return leading(result)[0]
+
+
 def analyse_case(model, input_ids: list[int], pieces: list[str], case: dict, cfg: dict) -> dict:
     """The trajectory of one prompt, the decay of its step at every position, and the leading eigenvalues of the
-    one-position map at the case's positions."""
+    one-position map at the case's positions and operating points."""
     c, j = cfg["trajectory"], cfg["jacobian"]
     ids = torch.tensor(input_ids)
     t0 = time.time()
     with torch.no_grad():
         states = huginn.bind(model, ids[None], seed=c["seed"]).run(c["num_steps"])[:, 0]
     steps = relative_steps(states)
+    points = {f"step{step}": states[step] for step in j["at_steps"]}
+    if case.get("mean_over"):
+        a, b = case["mean_over"]
+        points[f"mean{a}-{b}"] = states[a : b + 1].mean(0)
+    turning = turning_angle(states, c["num_steps"] - c["rate_span"], c["num_steps"])
     record: dict = {
         "id": case["prompt"],
         "n_tokens": len(input_ids),
+        "predicted_at": case.get("predicted_at", f"step{j['predicted_at']}" if j.get("predicted_at") else None),
         "seconds": {"trajectory": round(time.time() - t0, 1)},
         "relative_step": steps,
         "decay_by_position": [decay_summary(steps[:, p], c["floor"], c["rate_span"], c["settled_from"]) for p in range(len(input_ids))],
@@ -99,53 +137,67 @@ def analyse_case(model, input_ids: list[int], pieces: list[str], case: dict, cfg
     }
     loop = huginn.bind(model, ids[None], seed=c["seed"], forward_ad=True)
     for position, predicted in case["positions"].items():
-        entry: dict = {"token": pieces[position], "predicted_modulus": predicted, "jacobian": {}}
-        for step in j["at_steps"]:
+        entry: dict = {
+            "token": pieces[position],
+            "predicted": prediction(predicted),
+            "last_relative_step": float(steps[-1, position]),
+            "turning_angle_late": float(turning[position]),
+            "jacobian": {},
+        }
+        for label, point in points.items():
             t0 = time.time()
-            base = states[step][None]
+            base = point[None]
             op = jacobian_operator(loop.position_map(base, position), base[0, position].clone())
             result = arnoldi(op, j["k"], ncv=j["ncv"], tol=j["tol"], maxiter=j["maxiter"], seed=j.get("seed", 0))
             result["seconds"] = round(time.time() - t0, 1)
-            result["relative_step_into_it"] = float(steps[step - 1, position])
-            entry["jacobian"][f"step{step}"] = result
-            log(f"{case['prompt']} position {position} at recurrence {step}: leading modulus {leading_modulus(result):.4f} ({result['seconds']:.0f}s)")
+            entry["jacobian"][label] = result
+            modulus, angle = leading(result)
+            log(f"{case['prompt']} position {position} at {label}: leading modulus {modulus:.4f}, angle {angle:.3f} ({result['seconds']:.0f}s)")
         record["positions"][str(position)] = entry
     return record
-
-
-def leading_modulus(result: dict) -> float:
-    if not result["n_returned"]:
-        return float("nan")
-    return float(np.abs(np.array(result["real"]) + 1j * np.array(result["imag"])).max())
 
 
 def fmt(x, digits: int = 3) -> str:
     return "–" if x is None or x != x else f"{x:.{digits}f}"
 
 
-def tables(records: list[dict], predicted_at: int | None = None) -> str:
-    """One row per position analysed: the prediction, the eigenvalue found, the decay of the step there. The
-    prediction is for the operating point at recurrence ``predicted_at`` (every recurrence when not given)."""
-    header = ["prompt", "position", "token", "predicted leading modulus", "at recurrence", "leading moduli found", "Arnoldi converged",
-              "inside the predicted range", "step shrinks per recurrence by (recent)", "over recurrences", "(settled)", "over recurrences"]  # fmt: skip
+def verdict(predicted: dict, result: dict) -> str:
+    modulus, angle = leading(result)
+    inside = predicted["modulus"][0] <= modulus <= predicted["modulus"][1]
+    if predicted["angle"]:
+        inside = inside and predicted["angle"][0] <= angle <= predicted["angle"][1]
+    return "yes" if inside else "NO"
+
+
+def tables(records: list[dict]) -> str:
+    """One row per position and operating point: the prediction, the eigenvalue found, how the step behaves there.
+    A prediction is for one operating point of its case (``predicted_at``), or for all when the case names none."""
+    header = ["prompt", "position", "token", "predicted modulus", "predicted angle", "operating point", "leading moduli found",
+              "angle of the leading one", "Arnoldi converged", "inside the prediction", "step shrinks per recurrence by (recent)",
+              "over recurrences", "(settled)", "over recurrences", "step at the last recurrence", "angle between late steps"]  # fmt: skip
     lines = ["| " + " | ".join(header) + " |", "|" + "---|" * len(header)]
     for r in records:
         for position, entry in r["positions"].items():
             decay = r["decay_by_position"][int(position)]
-            recent, settled = decay["recent"], decay["settled"]
-            lo, hi = entry["predicted_modulus"]
-            for step, result in entry["jacobian"].items():
+            recent, settled, predicted = decay["recent"], decay["settled"], entry["predicted"]
+            still_moving = entry["last_relative_step"] > decay["floor"]
+            for label, result in entry["jacobian"].items():
                 moduli = sorted(np.abs(np.array(result["real"]) + 1j * np.array(result["imag"])), reverse=True)
-                top = leading_modulus(result)
                 row = [
-                    r["id"], position, f"`{entry['token']!r}`", f"{fmt(lo)} to {fmt(hi)}", step.removeprefix("step"),
-                    " ".join(fmt(float(m)) for m in moduli), "yes" if result["converged"] else "no",
-                    "not predicted" if predicted_at not in (None, int(step.removeprefix("step"))) else "yes" if lo <= top <= hi else "NO",
+                    r["id"], position, f"`{entry['token']!r}`", "{} to {}".format(*(fmt(x) for x in predicted["modulus"])),
+                    "{} to {}".format(*(fmt(x) for x in predicted["angle"])) if predicted["angle"] else "–",
+                    label.replace("step", "recurrence ").replace("mean", "mean of recurrences "),
+                    " ".join(fmt(float(m)) for m in moduli), fmt(leading(result)[1]), "yes" if result["converged"] else "no",
+                    verdict(predicted, result) if r["predicted_at"] in (None, label) else "not predicted",
                     fmt(recent["rate"]) if recent else "–", "{}–{}".format(*recent["recurrences"]) if recent else "–",
                     fmt(settled["rate"]) if settled else "–", "{}–{}".format(*settled["recurrences"]) if settled else "–",
+                    f"{entry['last_relative_step']:.1e}", fmt(entry["turning_angle_late"]) if still_moving else "–",
                 ]  # fmt: skip
                 lines.append("| " + " | ".join(str(x) for x in row) + " |")
-    text = "# Where the slow mode sits\n\nGenerated by `loopmem.runs.huginn_positions`. The predicted ranges are in the config and were committed before the run.\n\n"
+    text = (
+        "# Where the slow mode sits\n\nGenerated by `loopmem.runs.huginn_positions`. The predictions are in the config and were "
+        "committed before the run. Angles are in radians (pi is a sign flip every recurrence; 2.09 is a turn of a third).\n\n"
+    )
     text += "\n".join(lines) + "\n\n## Slowest late decay by position\n\n"
     text += "The step at each position, as the factor by which it shrinks per recurrence over the last stretch above the noise floor. "
     text += "A position whose rate is higher than that of every position before it holds a mode of its own.\n\n"
@@ -198,7 +250,7 @@ def main(config_path: str) -> None:
             record = analyse_case(model, ids, [tokenizer.decode([i]) for i in ids], case, cfg)
             target.write_text(json.dumps(to_jsonable(record)), encoding="utf-8", newline="\n")
         done = [json.loads((raw_dir / f"{c['prompt']}.json").read_text(encoding="utf-8")) for c in cfg["cases"] if (raw_dir / f"{c['prompt']}.json").exists()]
-        (out_dir / "tables.md").write_text(tables(done, cfg["jacobian"].get("predicted_at")), encoding="utf-8", newline="\n")
+        (out_dir / "tables.md").write_text(tables(done), encoding="utf-8", newline="\n")
     log("done")
 
 

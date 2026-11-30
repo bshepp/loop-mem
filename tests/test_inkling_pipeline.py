@@ -1,5 +1,6 @@
 """The Phase 3 entry points run in sequence on a tiny random model, through their config files, as they will be run
-on the real one: capture -> tables -> pass counter -> content probes. Only the model loader is replaced."""
+on the real one: capture -> tables -> pass counter -> subspace tests -> content probes. Only the model loader is
+replaced."""
 
 import json
 
@@ -12,7 +13,7 @@ pytest.importorskip("transformers.models.inkling2_loop", reason="needs the Inkli
 from transformers.models.inkling2_loop.configuration_inkling2_loop import Inkling2LoopTextConfig  # noqa: E402
 from transformers.models.inkling2_loop.modeling_inkling2_loop import Inkling2LoopForCausalLM  # noqa: E402
 
-from loopmem.runs import inkling_content, inkling_counter, inkling_phase3, inkling_summary  # noqa: E402
+from loopmem.runs import inkling_content, inkling_counter, inkling_phase3, inkling_subspaces, inkling_summary  # noqa: E402
 
 HIDDEN = 64
 COUNTRIES = {"Aland": ["Ab", "Ac"], "Beland": ["Bb", "Bc"], "Celand": ["Cb", "Cc"]}
@@ -76,6 +77,7 @@ def test_capture_tables_counter_and_content_probes_run_from_their_configs(tmp_pa
     loader = lambda cfg: (model, tokenizer, "tiny random model")  # noqa: E731
     monkeypatch.setattr(inkling_phase3, "load_model", loader)
     monkeypatch.setattr(inkling_counter, "load_model", loader)
+    monkeypatch.setattr(inkling_subspaces, "load_model", loader)
 
     run_cfg = {
         "run_id": "tiny_phase3", "output_dir": str(tmp_path / "run"), "threads": 2,
@@ -119,6 +121,31 @@ def test_capture_tables_counter_and_content_probes_run_from_their_configs(tmp_pa
     assert summary["subspaces"]["whole_state"]["state_likeness"]["candidate"] == pytest.approx(1.0, abs=1e-3)
     fit = json.loads((tmp_path / "counter" / "fit.json").read_text(encoding="utf-8"))
     assert len(fit["test_prompts"]) == round(0.3 * 24) and fit["positions"]["fit"] > 0
+
+    subspace_cfg = {
+        "run_id": "tiny_subspaces", "source_run": str(tmp_path / "run"), "output_dir": str(tmp_path / "subspaces"), "threads": 2,
+        "candidates": {"counter_run": str(tmp_path / "counter"), "coordinates": [5], "readers": True, "gates": 3, "principal": 2, "input_principal": 2},
+        "tests": {"ks": [1, 2], "swap": True, "prompts": 3, "seed": 0, "controls": 2},
+    }  # fmt: skip
+    subspace_path = tmp_path / "subspaces.yaml"
+    subspace_path.write_text(yaml.safe_dump(subspace_cfg), encoding="utf-8")
+    inkling_subspaces.main(str(subspace_path))
+    manifest = json.loads((tmp_path / "subspaces" / "manifest.json").read_text(encoding="utf-8"))
+    assert manifest["controls_per_subspace"] == 2 and manifest["frozen"] == {"random_controls_per_subspace": 20, "scratch_much_less_ratio": 0.05}
+    tested = json.loads((tmp_path / "subspaces" / "fit.json").read_text(encoding="utf-8"))
+    assert tested["test_prompts"] == fit["test_prompts"] and tested["fit_prompts"] == fit["fit_prompts"]  # held out from the counter fit too
+    found = json.loads((tmp_path / "subspaces" / "summary.json").read_text(encoding="utf-8"))
+    names = {"counter_class_means", "counter_probe", "counter_pass2_minus_pass1", "coordinate_5", "reader_weights", "gate_inputs",
+             "principal_directions", "input_principal_directions"}  # fmt: skip
+    assert found["prompts"] == 3 and set(found["subspaces"]) == names
+    assert all(set(s["verdict"]) == {"1_low_variance_in_input", "2_variance_appears_in_loop", "3_read_by_next_pass", "4_output_reads_much_less", "qualifies"}
+               for s in found["subspaces"].values())  # fmt: skip
+    records = [json.loads(p.read_text(encoding="utf-8")) for p in sorted((tmp_path / "subspaces" / "prompts").glob("*.json"))]
+    assert len(records) == 3 and all(r["donor"] in fit["test_prompts"] and r["donor"] != r["id"] for r in records)
+    text = (tmp_path / "subspaces" / "tables.md").read_text(encoding="utf-8")
+    assert "## The four conditions" in text and "| reader_weights |" in text and "nan" not in text.lower()
+    inkling_subspaces.main(str(subspace_path))  # a second call finds every prompt done
+    assert len(list((tmp_path / "subspaces" / "prompts").glob("*.json"))) == 3
 
     content_cfg = {
         "run_id": "tiny_content", "source_run": str(tmp_path / "run"), "output_dir": str(tmp_path / "content"), "hidden_size": HIDDEN,

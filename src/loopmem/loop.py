@@ -23,15 +23,22 @@ class PassLoop:
     def readout(self, state: torch.Tensor) -> torch.Tensor:
         raise NotImplementedError
 
-    def run(self, n_passes: int, edits: dict[int, Edit] | None = None) -> torch.Tensor:
+    def run(self, n_passes: int, edits: dict[int, Edit] | None = None, clean: torch.Tensor | None = None) -> torch.Tensor:
         """States after passes ``first_pass..n_passes``, shape ``[n_passes - first_pass + 1, batch, positions, dim]``.
 
         ``edits[k]`` changes the state of pass k *as the next pass reads it*; the state recorded for pass k is the
         unedited one. To edit what the output layers read, apply the edit to the last state and call ``readout``.
+
+        ``clean`` is an unedited run of this loop, if the caller has one: the passes up to the first edited one are
+        taken from it instead of being run again. The loop is deterministic, so the result is the same.
         """
         edits = edits or {}
-        state, states = self.start, [self.start]
-        for k in range(self.first_pass, n_passes):
+        state, states, first = self.start, [self.start], self.first_pass
+        if clean is not None:
+            first = min(min(edits, default=n_passes), n_passes)  # the first pass whose state is read edited
+            states = list(clean[: first - self.first_pass + 1])
+            state = states[-1]
+        for k in range(first, n_passes):
             state = self.step(edits[k](state) if k in edits else state)
             states.append(state)
         return torch.stack(states)

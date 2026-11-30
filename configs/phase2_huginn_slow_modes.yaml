@@ -13,6 +13,13 @@
 #   code-0036, position 35:    below 0.90 (its step shrinks by about 0.83 over 48-64, then is at the noise floor)
 #   shuffle-0088, position 10: 0.965 to 0.973 (step at 10 shrinks by 0.969 over 64-256, steadily)
 #   shuffle-0088, position 9:  below 0.955 (step shrinks by 0.90 over 64-96; less certain: 0.965 over 48-64)
+#
+# A third case, added on 2026-11-30 before any of this was run (D46). twohop-0155 does not settle: from position 10 on
+# the step stays at 1 to 8% of the state from recurrence 48 to 512, each step turned against the one before (cosine
+# -0.45 to -0.80 at the reported recurrences), and a twin started 1e-4 away ends on the same orbit. That is what a
+# small orbit around an unstable fixed point looks like. Predicted for the one-position map at position 10, at the
+# mean state over recurrences 193 to 256 (the nearest thing to that fixed point): the leading eigenvalues are a
+# complex pair of modulus 0.98 to 1.10 and angle 1.9 to 2.6 radians. At position 9, which settles: below 0.90.
 run_id: phase2_huginn_slow_modes_v1
 output_dir: results/phase2/slow_modes_v1
 threads: 12                      # run after the pilot: the workstation has no memory for both (D43)
@@ -46,3 +53,9 @@ cases:
     positions:
       10: [0.965, 0.973]
       9: [0.0, 0.955]
+  - prompt: twohop-0155
+    mean_over: [193, 256]          # an extra operating point: the mean state over these recurrences
+    predicted_at: mean193-256
+    positions:
+      10: {modulus: [0.98, 1.10], angle: [1.9, 2.6]}
+      9: [0.0, 0.90]

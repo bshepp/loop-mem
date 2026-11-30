@@ -5,6 +5,7 @@ import torch
 from loopmem.interventions.subspace import (
     captured_variance,
     matched_random_subspace,
+    matched_random_subspaces,
     orthonormalise,
     project,
     replace_component,
@@ -110,6 +111,56 @@ def test_matched_random_subspace_reports_when_the_variance_cannot_be_matched():
     # the only way to match is to return (nearly) the same direction; the caller can see that from the overlap
     assert torch.allclose(captured_variance(cov, basis), torch.tensor(100.0), rtol=1e-3)
     assert float((basis @ top.T).abs()) > 0.99
+
+
+def test_matched_random_subspaces_from_one_decomposition_match_direction_by_direction():
+    g = gen(5)
+    scales = torch.logspace(1, -2, 40)
+    rotation = torch.linalg.qr(torch.randn(40, 40, generator=g))[0]
+    data = (torch.randn(5000, 40, generator=g) * scales) @ rotation
+    cov = torch.cov(data.T)
+    eigvec = torch.linalg.eigh(cov)[1].flip(-1)
+    candidate = orthonormalise((eigvec[:, [4, 7, 11]] + 0.2 * eigvec[:, [5, 8, 12]]).T)
+    targets = torch.linalg.eigvalsh(candidate @ cov @ candidate.T).flip(0)
+
+    controls = matched_random_subspaces(cov, candidate, 4, gen(6))
+    overlap = lambda a, b: float((a @ b.T).pow(2).sum() / a.shape[0])  # noqa: E731  (1 = same subspace, 0 = orthogonal)
+    assert len(controls) == 4
+    for basis in controls:
+        assert basis.shape == candidate.shape and basis.dtype == cov.dtype
+        assert torch.allclose(basis @ basis.T, torch.eye(3), atol=1e-5)
+        assert torch.allclose(torch.einsum("kd,de,ke->k", basis, cov, basis), targets, rtol=1e-3)  # each direction, in order
+        assert overlap(basis, candidate) < 0.5
+    assert overlap(controls[0], controls[1]) < 0.5
+    again = matched_random_subspaces(cov, candidate, 4, gen(6))
+    assert all(torch.equal(a, b) for a, b in zip(controls, again))
+
+
+def test_matched_random_subspaces_for_a_low_variance_candidate_and_too_few_samples():
+    data = torch.randn(60, 200, generator=gen(1)) * torch.logspace(1, -1, 200)  # fewer samples than dimensions
+    cov = torch.cov(data.T)
+    eigvec = torch.linalg.eigh(cov)[1]
+    quiet = orthonormalise(eigvec[:, 150:154].T + 0.05 * torch.randn(4, 200, generator=gen(2)))  # nearly no variance in the data
+    for candidate in (quiet, orthonormalise(torch.randn(12, 200, generator=gen(3)))):
+        target = captured_variance(cov, candidate)
+        for basis in matched_random_subspaces(cov, candidate, 2, gen(4)):
+            assert basis.shape == candidate.shape
+            assert torch.allclose(basis @ basis.T, torch.eye(len(basis)), atol=1e-4)
+            assert torch.allclose(captured_variance(cov, basis), target, rtol=1e-2, atol=1e-6)
+
+
+def test_matched_random_subspaces_report_when_the_variance_cannot_be_matched():
+    cov = torch.diag(torch.tensor([100.0, 1.0, 1.0, 1.0]))
+    top = torch.tensor([[1.0, 0.0, 0.0, 0.0]])
+    (basis,) = matched_random_subspaces(cov, top, 1, gen(8))
+    assert torch.allclose(captured_variance(cov, basis), torch.tensor(100.0), rtol=1e-3)
+    assert float((basis @ top.T).abs()) > 0.99
+    # two directions when only one has that much variance: the second is forced to the next best and falls short
+    both = torch.eye(4)[:2]
+    wide = torch.diag(torch.tensor([100.0, 100.0, 1.0, 1.0]))
+    (forced,) = matched_random_subspaces(wide, both, 1, gen(9))
+    assert torch.allclose(forced @ forced.T, torch.eye(2), atol=1e-5)
+    assert float((forced @ both.T).pow(2).sum()) > 1.98  # nothing else has the variance: the control is the candidate
 
 
 # --- non-linear probe ---------------------------------------------------------------------------------------------
