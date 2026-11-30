@@ -1,0 +1,55 @@
+# Phase 2 check, made after the prediction run was scored (NOTES/decisions.md, D53): start the model between the
+# states of an orbit and follow it. Not a pre-registered test.
+#
+#     uv run --no-sync python -u -m loopmem.runs.huginn_midpoint configs/phase2_huginn_midpoint.yaml > results/phase2/midpoint_v1/run.log 2>&1
+#
+# The prediction run computed the leading eigenvalues of the one-position map at the mean state over recurrences
+# 193 to 256 of the two prompts that never settle:
+#   twohop-0155, position 10: a complex pair of modulus 1.027 and angle 2.34 (as predicted: outside the unit circle)
+#   prose-0048, position 26:  a negative real eigenvalue of modulus 0.873, Arnoldi not converged (predicted: 1.0 to 1.5)
+#
+# What each outcome of this run would mean, written before it:
+#   twohop-0155 from the mean. Expected from the eigenvalue: the state leaves the mean, its step growing by about
+#     1.03 per recurrence and turning by about 2.3 radians, and ends on the orbit. If it settles instead, the
+#     eigenvalue found at the mean does not describe the map there, and the hit was luck.
+#   prose-0048 from the mean. If it settles to a fixed point with steps that flip sign and shrink by about 0.87, the
+#     eigenvalue was right and my picture was wrong: the two-state cycle then sits around a fixed point that
+#     attracts, and which of the two the model ends on depends on where it starts. If it goes back to the cycle, the
+#     eigenvalue found at the mean does not describe the map there (the Arnoldi run had not converged, or the mean is
+#     too far from any fixed point for a linear description to hold), and that counts against reading stability off
+#     a Jacobian at a state that is not a fixed point.
+#   Share 1.0 starts on the orbit and has to stay on it: a check of the procedure.
+run_id: phase2_huginn_midpoint_v1
+output_dir: results/phase2/midpoint_v1
+threads: 12
+model:
+  repo: tomg-group-umd/huginn-0125
+  revision: bb6621b65e90b6a4b9b29ef88dc83866d450470c
+  dtype: float32
+  device: cpu
+prompts:
+  file: data/prompts_v1.jsonl
+trajectory:
+  num_steps: 256                 # as in the prediction run
+  seed: 0                        # the pilot's initial state
+  floor: 1.0e-5                  # a step below this is float32 noise
+follow:
+  recurrences: 192
+  rate_window: [8, 40]           # the early rate and angle are taken over these recurrences
+  rate_span: 32                  # the late rate over this many recurrences up to the last above the floor
+  orbit_tolerance: 0.02          # "on the orbit": within this relative distance of one of its 64 states
+jacobian:                        # at the end of a run from the mean that reached a fixed point
+  k: 4                           # one more is asked of ARPACK and dropped (D41)
+  ncv: 40
+  tol: 1.0e-4
+  maxiter: 30
+  seed: 0
+cases:
+  - prompt: twohop-0155
+    position: 10
+    mean_over: [193, 256]
+    shares: [0.0, 0.25, 0.5, 1.0]
+  - prompt: prose-0048
+    position: 26
+    mean_over: [193, 256]
+    shares: [0.0, 0.25, 0.5, 1.0]

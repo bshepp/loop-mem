@@ -133,3 +133,56 @@ def test_a_case_is_analysed_and_tabulated(tiny_model):
     assert positions.tables([dict(stored, predicted_at=None)]).count("not predicted") == 0
     only = positions.analyse_case(tiny_model, IDS, [f"t{i}" for i in IDS], {"prompt": "p", "positions": {2: [0.0, 5.0]}, "at_steps": [40]}, cfg)
     assert set(only["positions"]["2"]["jacobian"]) == {"step40"}  # a case can name its own operating points
+
+
+def test_following_a_state_recovers_the_rate_and_angle_of_a_known_map():
+    import math
+
+    from loopmem.runs import huginn_midpoint as midpoint
+
+    centre = torch.tensor([[10.0, 0.0]] * 3)
+    offset = torch.tensor([0.5, 0.0])
+
+    class Spiral:
+        """Every position turns about ``centre`` by ``theta`` and comes nearer by ``rate``, each recurrence."""
+
+        def __init__(self, rate, theta):
+            self.rate, self.c, self.s = rate, math.cos(theta), math.sin(theta)
+
+        def step(self, state):
+            d = state - centre
+            return centre + self.rate * torch.stack([self.c * d[..., 0] - self.s * d[..., 1], self.s * d[..., 0] + self.c * d[..., 1]], -1)
+
+    orbit = torch.stack([centre + offset, centre - offset])
+    arrays, end = midpoint.follow(Spiral(0.9, 2.0), centre + offset, 200, 1, {"mean": centre, "orbit": orbit})
+    assert arrays["relative_step"].shape == (200,) and np.isnan(arrays["cosine"][0]) and end.shape == centre.shape
+    s = midpoint.summarise(arrays, floor=1e-5, window=[8, 40], span=16, orbit_tolerance=0.02)
+    assert abs(s["early"]["rate"] - 0.9) < 0.01 and abs(s["early"]["angle"] - 2.0) < 5e-3
+    assert s["ends_at"] == "a fixed point" and s["end_to_mean"] < 1e-6
+    assert np.isclose(s["start_to_mean"], 0.05) and s["start_to_orbit"] < 1e-9
+    arrays, _ = midpoint.follow(Spiral(1.0, math.pi), centre + offset, 50, 1, {"mean": centre, "orbit": orbit})  # a flip that stays
+    s = midpoint.summarise(arrays, floor=1e-5, window=[8, 40], span=16, orbit_tolerance=0.02)
+    assert s["ends_at"] == "the orbit" and abs(s["early"]["rate"] - 1.0) < 0.01 and abs(s["early"]["angle"] - math.pi) < 5e-3
+    arrays, _ = midpoint.follow(Spiral(1.05, 2.0), centre + 0.01 * offset, 30, 1, {"mean": centre, "orbit": orbit})  # one that leaves
+    s = midpoint.summarise(arrays, floor=1e-5, window=[8, 30], span=16, orbit_tolerance=0.02)
+    assert abs(s["early"]["rate"] - 1.05) < 0.01 and s["ends_at"] == "neither yet"
+
+
+def test_a_midpoint_case_is_followed_and_tabulated(tiny_model):
+    from loopmem.runs import huginn_midpoint as midpoint
+
+    cfg = {
+        "trajectory": {"num_steps": 40, "seed": 0, "floor": 1e-5},
+        "follow": {"recurrences": 12, "rate_window": [2, 10], "rate_span": 8, "orbit_tolerance": 0.02},
+        "jacobian": {"k": 2, "ncv": 20, "tol": 1e-6, "maxiter": 50, "seed": 0},
+    }
+    case = {"prompt": "p", "position": 3, "mean_over": [30, 40], "shares": [0.0, 1.0]}
+    record, raw = midpoint.analyse_case(tiny_model, IDS, case, cfg)
+    assert set(record["runs"]) == {"0.0", "1.0"} and raw["share1.0/relative_step"].shape == (12,)
+    assert record["runs"]["1.0"]["start_to_orbit"] < 1e-6  # share 1 starts on a state of the orbit, to float32 rounding
+    with torch.no_grad():  # and its first step is the trajectory's next one
+        states = huginn.bind(tiny_model, torch.tensor(IDS)[None], seed=0).run(41)[:, 0]
+    expected = float(torch.linalg.vector_norm(states[41, 3] - states[40, 3]) / torch.linalg.vector_norm(states[41, 3]))
+    assert np.isclose(record["runs"]["1.0"]["first_step"], expected, rtol=1e-4, atol=1e-9)
+    stored = json.loads(json.dumps(positions.to_jsonable(record)))
+    assert midpoint.tables([stored]).count("\n| p |") == 2

@@ -459,3 +459,37 @@ run on the model: at position 26 of `prose-0048`, at the mean state over recurre
 leading eigenvalue of modulus 1.0 to 1.5, and below 0.97 at position 25; at position 8 of `arith-0020`, at
 recurrence 256, a positive real leading eigenvalue of 0.980 to 0.990, and below 0.90 at position 7. Together with
 D43 and D46 that is five prompts and ten positions, each with a range stated in advance.
+
+**D53. The ten predictions scored: eight held, two missed; one check added afterwards (mine).** The prediction run
+(`results/phase2/slow_modes_v1`, D43, D46, D52) finished on 2026-11-30. Leading eigenvalue of the one-position map,
+found against predicted:
+
+| prompt | position | predicted | found | |
+|---|---|---|---|---|
+| `code-0036` | 36 | modulus 0.975 to 0.985 | 0.979 (a complex pair, angle 0.26) | held |
+| `code-0036` | 35 | below 0.90 | 0.869 | held |
+| `shuffle-0088` | 10 | 0.965 to 0.973 | 0.968 (real, positive) | held |
+| `shuffle-0088` | 9 | below 0.955 | 0.762 | held |
+| `twohop-0155` | 10, at the mean state | 0.98 to 1.10, angle 1.9 to 2.6 | 1.027, angle 2.34 | held |
+| `twohop-0155` | 9 | below 0.90 | 0.801 | held |
+| `prose-0048` | 26, at the mean state | negative real, 1.0 to 1.5 | negative real, 0.873; Arnoldi not converged | **missed** |
+| `prose-0048` | 25 | below 0.97 | 0.809 | held |
+| `arith-0020` | 8 | positive real, 0.980 to 0.990 | a complex pair, modulus 0.986, angle 0.37 | **missed** |
+| `arith-0020` | 7 | below 0.90 | 0.804 | held |
+
+The two misses differ in kind. On `arith-0020` the modulus is inside the range and the angle is not: the state
+spirals in, it does not slide. That error was mine when predicting: a cosine of 0.9 between consecutive steps is
+itself a turn of about 0.4 radians, and the late steps do turn by 0.38. On `prose-0048` the picture behind the
+prediction is in question: a state that flips for ever between two values was taken to sit around a fixed point
+that repels, and the eigenvalue found at the midpoint says it attracts. That estimate is the only one of the run
+that did not converge.
+
+An eigenvalue is a statement about what the map does near a point, which can be tried without a Jacobian.
+`loopmem.runs.huginn_midpoint` starts the model at the mean state, and at points on the way from there to the
+orbit, and follows it, on `prose-0048` and, as the case where the eigenvalue came out as predicted, on
+`twohop-0155`. It was designed after the scores above were known, so it tests nothing in advance, and the note
+says so. What each outcome would mean is written in `configs/phase2_huginn_midpoint.yaml` and committed with this
+entry before the run: on `twohop-0155` the state should leave the mean, the step growing by about 1.03 per
+recurrence, and rejoin the orbit; on `prose-0048`, settling to a fixed point with steps that flip and shrink by
+about 0.87 would mean the eigenvalue was right and the cycle coexists with a fixed point that attracts, and a
+return to the cycle would mean the eigenvalue found at the mean does not describe the map there.
