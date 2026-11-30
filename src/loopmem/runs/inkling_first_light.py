@@ -240,8 +240,7 @@ def main(config_path: str) -> None:
     log("verification")
     manifest["verification"] = verify(model, tokenizer, cfg, prompts[0]["input_ids"])
     log(json.dumps(manifest["verification"], ensure_ascii=False))
-    (out_dir / "manifest.json").write_text(json.dumps(manifest, indent=1, ensure_ascii=False), encoding="utf-8", newline="
-")
+    (out_dir / "manifest.json").write_text(json.dumps(manifest, indent=1, ensure_ascii=False), encoding="utf-8", newline="\n")
 
     metrics: dict = {"prompts": {}}
     raw: dict[str, np.ndarray] = {}
@@ -254,13 +253,11 @@ def main(config_path: str) -> None:
         log(f"  {p['id']}: {entry['n_tokens']} tokens, {entry['seconds_forward_3_passes']}s | coord {c['index']} in b3: "
             f"pass1 {c['b3_pass1']['mean']:+.1f}, pass2 {c['b3_pass2']['mean']:+.1f}, pass3 {c['b3_pass3']['mean']:+.1f} | "
             f"top1 by passes {entry['decoded_by_pass_count']['last_position_top1']}")
-        (out_dir / "metrics.json").write_text(json.dumps(metrics, indent=1, ensure_ascii=False), encoding="utf-8", newline="
-")
+        (out_dir / "metrics.json").write_text(json.dumps(metrics, indent=1, ensure_ascii=False), encoding="utf-8", newline="\n")
         np.savez_compressed(out_dir / "raw" / "states.npz", **raw)
 
     manifest["finished"] = time.strftime("%Y-%m-%dT%H:%M:%S%z")
-    (out_dir / "manifest.json").write_text(json.dumps(manifest, indent=1, ensure_ascii=False), encoding="utf-8", newline="
-")
+    (out_dir / "manifest.json").write_text(json.dumps(manifest, indent=1, ensure_ascii=False), encoding="utf-8", newline="\n")
     log("done")
 
 

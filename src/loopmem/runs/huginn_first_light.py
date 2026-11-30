@@ -222,8 +222,7 @@ def main(config_path: str) -> None:
         verify["generate"] = {"ok": False, "error": f"{type(exc).__name__}: {exc}"[:500]}
         log(f"generate FAILED: {verify['generate']['error']}")
     manifest["verification"] = verify
-    (out_dir / "manifest.json").write_text(json.dumps(manifest, indent=1), encoding="utf-8", newline="
-")
+    (out_dir / "manifest.json").write_text(json.dumps(manifest, indent=1), encoding="utf-8", newline="\n")
 
     # --- 2. Trajectories ------------------------------------------------------------------------------------
     metrics: dict = {"prompts": {}}
@@ -273,13 +272,11 @@ def main(config_path: str) -> None:
             entry["between_seeds_relative_distance"] = summarise(gap.numpy())
             raw[f"{p['id']}/between_seeds_relative_distance"] = gap.numpy()
         metrics["prompts"][p["id"]] = entry
-        (out_dir / "metrics.json").write_text(json.dumps(metrics, indent=1), encoding="utf-8", newline="
-")
+        (out_dir / "metrics.json").write_text(json.dumps(metrics, indent=1), encoding="utf-8", newline="\n")
         np.savez_compressed(out_dir / "raw" / "states_metrics.npz", **raw)
 
     manifest["finished"] = time.strftime("%Y-%m-%dT%H:%M:%S%z")
-    (out_dir / "manifest.json").write_text(json.dumps(manifest, indent=1), encoding="utf-8", newline="
-")
+    (out_dir / "manifest.json").write_text(json.dumps(manifest, indent=1), encoding="utf-8", newline="\n")
     log("done")
 
 

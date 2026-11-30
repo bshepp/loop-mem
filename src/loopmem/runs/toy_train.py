@@ -110,8 +110,7 @@ def train_one(spec: TrainSpec, cfg: dict, out_dir: str) -> dict:
         lines = []
         model, history = train(spec, device=device, log_every=max(1, spec.steps // 20), log=lines.append)
         save_checkpoint(checkpoint, model, spec, history)
-        (model_dir / f"{spec.id}.log").write_text("\n".join(lines) + "\n", encoding="utf-8", newline="
-")
+        (model_dir / f"{spec.id}.log").write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
         seconds, resumed = time.time() - started, False
     entry = {
         "id": spec.id,
@@ -153,8 +152,7 @@ def main(config_path: str) -> None:
             manifest["models"][spec.id] = entry
             manifest["finished"] = time.strftime("%Y-%m-%d %H:%M:%S")
             ordered = {s.id: manifest["models"][s.id] for s in specs if s.id in manifest["models"]}
-            manifest_path.write_text(json.dumps({**manifest, "models": ordered}, indent=1), encoding="utf-8", newline="
-")
+            manifest_path.write_text(json.dumps({**manifest, "models": ordered}, indent=1), encoding="utf-8", newline="\n")
             took = "loaded" if entry["train_seconds"] is None else f"{entry['train_seconds']:.0f}s"
             at = ", ".join(f"n={n}:{a:.3f}" for n, a in list(entry["accuracy_at_trained_passes"].items())[-3:])
             log(f"[{done}/{len(specs)}] {spec.id} ({took}) solved={entry['solved']} {at}")

@@ -337,8 +337,7 @@ def main(config_path: str) -> None:
         "host": {"platform": platform.platform(), "torch_threads": torch.get_num_threads()},
         "precision": "weights float32, forward float32, statistics float32, decoded distributions float64",
     }
-    (out_dir / "manifest.json").write_text(json.dumps(manifest, indent=1), encoding="utf-8", newline="
-")
+    (out_dir / "manifest.json").write_text(json.dumps(manifest, indent=1), encoding="utf-8", newline="\n")
     log(f"{len(prompts)} prompts, {sum(len(p['input_ids']) for p in prompts)} tokens, {cfg['trajectory']['num_steps']} steps each")
 
     extras = cfg["extras"]
@@ -367,11 +366,9 @@ def main(config_path: str) -> None:
         elif len(last_of_length) < extras["swap_candidates_kept"]:
             last_of_length[length] = (prompt, loop, states)
         record["seconds"]["total"] = round(time.time() - t0, 1)
-        target.write_text(json.dumps(to_jsonable(record)), encoding="utf-8", newline="
-")
+        target.write_text(json.dumps(to_jsonable(record)), encoding="utf-8", newline="\n")
         done = [json.loads(p.read_text(encoding="utf-8")) for p in sorted(raw_dir.glob("*.json"))]
-        (out_dir / "metrics.json").write_text(json.dumps(to_jsonable(pool(done)), indent=1), encoding="utf-8", newline="
-")
+        (out_dir / "metrics.json").write_text(json.dumps(to_jsonable(pool(done)), indent=1), encoding="utf-8", newline="\n")
         log(f"[{len(done)}/{len(prompts)}] {prompt['id']} ({length} tokens): {record['seconds']['total']:.0f}s")
     log("done")
 
