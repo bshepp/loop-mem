@@ -38,7 +38,7 @@ from loopmem.hooks import inkling_loop
 from loopmem.hooks.inkling import rms_normalise
 from loopmem.hooks.inkling_capture import READERS, continue_from, run_recorded, step_recorded
 from loopmem.metrics.trajectory import kl_consecutive
-from loopmem.runs.common import file_sha256, git_commit, log
+from loopmem.runs.common import file_sha256, git_commit, log, memory_line, require_memory
 
 VARIANTS = ("mean_all",) + tuple(f"mean_{r}" for r in READERS) + ("other_prompt",)
 
@@ -520,6 +520,8 @@ def main(config_path: str) -> None:
     }
     (out_dir / "manifest.json").write_text(json.dumps(manifest, indent=1), encoding="utf-8", newline="\n")
     log(f"{len(prompts)} prompts, {sum(len(p['input_ids']) for p in prompts)} tokens, {c['passes']} passes")
+    log(memory_line())
+    floor = cfg.get("memory_floor_gb", 0)  # the run ends itself, between prompts, when the machine has less left
 
     n = cfg["necessity"]
     means_file = out_dir / "raw" / "message_means.npz"
@@ -529,7 +531,7 @@ def main(config_path: str) -> None:
     else:
         mean_messages = mean_messages_over(model, prompts[: n["mean_from_prompts"]], c["passes"])
         np.savez(means_file, **{str(k): v.numpy() for k, v in mean_messages.items()})
-    log(f"mean messages from {min(n['mean_from_prompts'], len(prompts))} prompts")
+    log(f"mean messages from {min(n['mean_from_prompts'], len(prompts))} prompts. {memory_line()}")
 
     tested: dict[str, int] = {}
     for path in (out_dir / "prompts").glob("*.json"):
@@ -541,6 +543,7 @@ def main(config_path: str) -> None:
         target = out_dir / "prompts" / f"{prompt['id']}.json"
         if target.exists():
             continue
+        require_memory(floor)
         answer_id = tokenizer.encode(prompt["answer"], add_special_tokens=False)[0] if prompt.get("answer") else None
         wants = tested.get(prompt["category"], 0) < n["prompts_per_category"]
         record, arrays, states = analyse_prompt(model, prompt, cfg, mean_messages if wants else None, donor if wants else None, answer_id)
@@ -549,7 +552,7 @@ def main(config_path: str) -> None:
         donor = states
         np.savez_compressed(out_dir / "raw" / f"{prompt['id']}.npz", **arrays)
         target.write_text(json.dumps(to_jsonable(record)), encoding="utf-8", newline="\n")
-        log(f"[{index + 1}/{len(prompts)}] {prompt['id']} ({record['n_tokens']} tokens): {sum(record['seconds'].values()):.0f}s")
+        log(f"[{index + 1}/{len(prompts)}] {prompt['id']} ({record['n_tokens']} tokens): {sum(record['seconds'].values()):.0f}s. {memory_line()}")
     log("done")
 
 

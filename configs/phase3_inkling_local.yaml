@@ -15,6 +15,7 @@
 run_id: phase3_inkling_local_v1
 output_dir: results/phase3/local_v1
 threads: 12
+memory_floor_gb: 5               # the run ends itself between prompts when less physical memory or commit is left (D56)
 model:
   repo: thinkingmachines/Inkling-2-Mini
   revision: c9d028302cd0f035fdf8e7e91f089a4ce94d2195

@@ -159,3 +159,30 @@ def test_the_cache_stays_within_its_budget_and_drops_what_was_used_longest_ago(t
     tiny = PackedExpertStore(tmp_path / "model.safetensors", cache_bytes=100)
     tiny.gate_up(1, 0)
     assert tiny.cache_statistics()["held"] == 0  # larger than the whole budget: returned, not kept
+
+
+def test_reading_and_mapping_the_file_give_the_same_experts(tmp_path):
+    from loopmem.hooks.inkling_packed import PackedExpertStore
+
+    _write_checkpoint(tmp_path / "model.safetensors")
+    read = PackedExpertStore(tmp_path / "model.safetensors")
+    mapped = PackedExpertStore(tmp_path / "model.safetensors", mapped=True)
+    assert read._data is None and mapped._data is not None  # the default holds no map of the file
+    for layer in (0, 1):
+        for expert in (0, 1):
+            np.testing.assert_array_equal(read.gate_up(layer, expert), mapped.gate_up(layer, expert))
+            np.testing.assert_array_equal(read.down(layer, expert), mapped.down(layer, expert))
+    assert read.gate_up(0, 1).flags.writeable  # an array of its own, not a view of the file
+
+
+def test_memory_is_read_and_a_floor_ends_the_run(capsys):
+    from loopmem.runs import common
+
+    status = common.memory_status()
+    assert status is not None and status["available_physical"] > 0 and 0 < status["process_private"] < status["process_working_set"] + 64
+    assert common.memory_line().startswith("memory: process ")
+    common.require_memory(0)  # no floor, no check
+    common.require_memory(1e-6)
+    with pytest.raises(SystemExit) as stopped:
+        common.require_memory(1e6)
+    assert stopped.value.code == 3 and "below the floor" in capsys.readouterr().out

@@ -65,10 +65,15 @@ def deinterleave_rows(w13: np.ndarray) -> np.ndarray:
 
 
 class PackedExpertStore:
-    """Memory-mapped access to the packed expert tensors of an original-format Inkling 2 safetensors file.
+    """Access to the packed expert tensors of an original-format Inkling 2 safetensors file, one expert at a time.
 
     Nothing is read until an expert is asked for; each request decodes that one expert's matrix to float32. A layer
     is treated as NVFP4 if it has ``*_amax`` tensors and as MXFP8 otherwise, the same rule transformers uses.
+
+    The bytes of an expert are read with an ordinary read from a file handle of its own. The pages then sit in the
+    system's file cache, which the system gives up when memory is short. With ``mapped`` the file is memory-mapped
+    instead: every page once touched stays in the process's working set, and over a run of many prompts that grows
+    towards the size of the file (19.5 GB for Inkling 2 Mini). The values are the same either way.
 
     With ``cache_bytes`` above zero, decoded matrices are kept up to that many bytes and the one used longest ago
     is dropped first. Decoding is the slow step (about 0.2 s per expert of the full-size model), and the passes of a
@@ -76,7 +81,7 @@ class PackedExpertStore:
     callers must not write to them. Safe to call from several threads.
     """
 
-    def __init__(self, path: Path, layer_prefix: str = "model.llm.layers", cache_bytes: int = 0):
+    def __init__(self, path: Path, layer_prefix: str = "model.llm.layers", cache_bytes: int = 0, mapped: bool = False):
         self.path = Path(path)
         self.layer_prefix = layer_prefix
         self.cache_budget = int(cache_bytes)
@@ -89,20 +94,35 @@ class PackedExpertStore:
             header = json.loads(fh.read(header_len))
         header.pop("__metadata__", None)
         self._entries = header
-        self._data = np.memmap(self.path, dtype=np.uint8, mode="r", offset=8 + header_len)
+        self._offset = 8 + header_len
+        self._data = np.memmap(self.path, dtype=np.uint8, mode="r", offset=self._offset) if mapped else None
+        self._small: dict[str, np.ndarray] = {}  # the per-layer float32 tensors, a few hundred bytes each
 
-    def _bytes(self, name: str) -> np.ndarray:
-        start, end = self._entries[name]["data_offsets"]
-        return self._data[start:end]
+    def _read(self, start: int, end: int) -> np.ndarray:
+        """Bytes ``start..end`` of the data section, as a uint8 array."""
+        if self._data is not None:
+            return np.asarray(self._data[start:end])
+        out = np.empty(end - start, dtype=np.uint8)
+        view, got = memoryview(out), 0
+        with open(self.path, "rb", buffering=0) as fh:  # a handle per read: several experts are decoded at once
+            fh.seek(self._offset + start)
+            while got < len(out):
+                n = fh.readinto(view[got:])
+                if not n:
+                    raise OSError(f"{self.path}: file ends {len(out) - got} bytes short of a tensor")
+                got += n
+        return out
 
     def _expert_rows(self, name: str, expert: int) -> np.ndarray:
         """One expert's slice of a one-byte-per-element tensor shaped ``[experts, rows, cols]``."""
         _, rows, cols = self._entries[name]["shape"]
-        start = expert * rows * cols
-        return np.asarray(self._bytes(name)[start : start + rows * cols]).reshape(rows, cols)
+        start = self._entries[name]["data_offsets"][0] + expert * rows * cols
+        return self._read(start, start + rows * cols).reshape(rows, cols)
 
     def _float32(self, name: str) -> np.ndarray:
-        return np.frombuffer(np.asarray(self._bytes(name)).tobytes(), dtype="<f4")
+        if name not in self._small:
+            self._small[name] = np.frombuffer(self._read(*self._entries[name]["data_offsets"]).tobytes(), dtype="<f4")
+        return self._small[name]
 
     def _decode(self, layer: int, kind: str, expert: int) -> np.ndarray:
         base = f"{self.layer_prefix}.{layer}.mlp.experts.{kind}_weight"

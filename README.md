@@ -36,7 +36,9 @@ the transplant of a decoded value between prompts, and the tables, all tested on
 architecture, with configs for local pilots
 (`configs/phase3_*.yaml`). Prompt set version 2 (`data/prompts_v2.jsonl`, about 347k token positions under
 Inkling's tokenizer) is built for the full capture. No analysis has been run on Inkling beyond loading, generation
-and hook checks. The local pilots come next, now that the Phase 2 note exists (`NOTES/decisions.md`, D24, D38–D52).
+and hook checks. The local pilots come next, now that the Phase 2 note exists. The first was started on 2026-11-30
+and stopped after 14 minutes, before any result, when the workstation ran short of memory; it has not been restarted
+(`NOTES/decisions.md`, D24, D38–D52, D56).
 
 Cloud spend so far: about $0.29 of the $50 cap, for two reference runs of the stock model (`NOTES/compute.md`).
 

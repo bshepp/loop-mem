@@ -535,3 +535,29 @@ The replication note is `results/phase2/SUMMARY.md`. It is written on the 19 pro
 the full run still has to settle: the rate of positions that do not settle, with the published detector next to
 ours; whether a bf16 forward pass explains the published step size at recurrence 32; spectra at every position
 for a sample of prompts. With the note written, the order of D24 allows the local Inkling pilots.
+
+**D56. The first local Inkling pilot was stopped for low memory after 14 minutes and is not restarted; the loader
+no longer maps the checkpoint (mine).** With the Phase 2 note written, the capture and message-necessity pilot
+(`configs/phase3_inkling_local.yaml`) was started at 11:14 on 2026-11-30 with a 6 GB expert cache, sized from the
+23.9 GB of commit then free. It computed the mean messages over 21 prompts (13 minutes; 38 s per three-pass
+forward) and was stopped by Claude Code shortly after 11:28, because the machine was critically short of memory.
+No prompt record had been written. `raw/message_means.npz` is on disk and is reused by a later run. The pilot is
+not started again without Brian asking.
+
+Probable cause, not measured because the process was gone: the loader memory-mapped the 19.5 GB checkpoint. A
+mapped page, once read, stays in the process's working set, so over 63 passes on 21 prompts the working set grows
+towards the size of the file, on top of 6.4 GB of dense weights and the cache. The 9 GB recorded on 2026-11-25 was
+taken after one short forward. Sizing the run from free commit missed this, because mapped file pages are not
+committed memory.
+
+Changed, without running the model:
+
+- The expert store reads an expert's bytes with an ordinary read. The pages then sit in the system's file cache,
+  which the system gives up when memory is short. The values are the same as through the map (tested).
+- The runner logs the memory of the process and of the machine after loading, after the means and after every
+  prompt, and ends itself between prompts when less than a floor is left (5 GB in the local config), so that what
+  is on disk is complete.
+
+Whether the map was the whole cause is known only when the pilot is run again. At 38 s a forward the pilot as
+configured needs 5 to 14 hours on this machine, about three quarters of it the position tests with their 20
+control sets per class.
