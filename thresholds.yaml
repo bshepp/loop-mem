@@ -1,14 +1,70 @@
 # Classification thresholds for trajectory classes and probe decisions.
 #
-# STATUS: NOT SET.
+# STATUS: NOT SET. The selection rule below was fixed on 2026-11-29, before any toy-model data existed.
 #
 # Protocol (LOOPMEM.md section 4): thresholds are set on the toy model in Phase 1, written here, committed, and not
 # changed after any Inkling trajectory data has been seen. If a change is ever needed, the reason is recorded in
 # NOTES/decisions.md and results are reported under both versions.
 #
-# This stub exists so that the commit which sets the thresholds is visible in history. Code must refuse to classify
-# target-model trajectories while `status` is not `frozen`.
+# Code must refuse to classify target-model trajectories while `status` is not `frozen`.
 status: unset
 frozen_at_commit: null
-selection_rule: null   # to be written down before Phase 1 data exists
+
+selection_rule:
+  written: 2026-11-29
+  summary: >
+    Each number is the value, from a grid declared here, that maximises agreement with ground truth on toy runs set
+    aside for fitting. Agreement on the remaining toy runs is reported next to it. Nothing from Huginn or Inkling enters.
+
+  trajectory_classes:
+    ground_truth: >
+      A toy trajectory gets a reference label from an independent long run, never from the classifier under test.
+      The reference run continues the same trajectory to 2048 passes in float64, with a twin started at a relative
+      distance of 1e-8. converged: largest relative step over the last 64 reference passes below 1e-10. cyclic:
+      not converged, and for some lag from 2 to 16 the largest relative return distance over the last 64 reference
+      passes is below 1e-10 (the smallest such lag is the period). chaotic: neither, the state stays bounded, and the
+      twin ends more than 1e-2 away in relative distance. drifting: assigned by construction only, to trajectories of a
+      system built to move steadily (the unbounded pass counter inside its trained range, and synthetic drift maps),
+      because nothing drifts forever in a normalised state. Anything else has no reference label and is left out of
+      fitting; the labels the classifier gives it are reported as fractions.
+    evaluation: >
+      The classifier sees only the first w passes of the float32 trajectory, for w in 8, 16, 32, 64, 128, as it will
+      on the real models. Score: balanced accuracy over the reference classes present (mean of per-class recall),
+      averaged over w = 16, 32 and 64. Every w is reported, including the short ones where most trajectories must
+      come out unclassified.
+    grid:
+      tail: [2, 3, 4, 6, 8]
+      converged_step: [1.0e-4, 3.0e-4, 1.0e-3, 3.0e-3, 1.0e-2, 3.0e-2]
+      drift_update_cosine: [0.5, 0.7, 0.8, 0.9, 0.95]
+      chaos_rate: [0.01, 0.03, 0.1, 0.3]
+    fixed_in_advance:
+      max_lag: 8   # the brief's recurrence range, j = 1..8
+    split: >
+      Toy runs are split by training run (model seed), not by trajectory: runs with an even seed are for fitting,
+      runs with an odd seed are held out. Synthetic systems are split by their generating seed in the same way.
+    ties: >
+      Among grid points within 0.005 of the best score, take the one that leaves the most trajectories unclassified,
+      then the smallest converged_step, the largest drift_update_cosine, the largest chaos_rate, the largest tail.
+
+  probes:
+    decodable: >
+      A value counts as linearly decodable from a state when probe selectivity (held-out accuracy minus held-out
+      accuracy of the same probe trained on shuffled labels) is at least 0.5. Taken from arXiv 2610.24135, fixed in
+      advance, not fitted. Probes are fitted and scored on disjoint prompts.
+
+  subspace_tests:
+    beats_control: >
+      An intervention on a candidate subspace counts as having an effect when its effect size exceeds that of every
+      one of 20 random subspaces of matched dimension and matched variance (a rank test at 1/21), fixed in advance.
+    much_less: >
+      "Changes the output much less" (condition 4 of the scratch-subspace test) is a ratio of effect sizes, after the
+      last pass over between passes. Its cut-off is chosen from the grid 0.05, 0.1, 0.2, 0.33, 0.5 to maximise balanced
+      accuracy on toy subspaces whose status is known by construction, with the same split and tie rule (prefer the
+      smaller cut-off).
+
+  jacobian:
+    counts: >
+      The brief fixes the reporting bands: eigenvalues with modulus above 0.9, complex pairs near the unit circle,
+      anything above 1. "Near" is reported as modulus within 0.05 of 1; no label depends on it.
+
 thresholds: {}

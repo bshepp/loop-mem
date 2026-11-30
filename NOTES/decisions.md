@@ -134,3 +134,45 @@ pass on Inkling. D11 stays in force until `thresholds.yaml` is frozen.
 
 **D25. `first-light` merged into `main` (mine).** The branch existed only because the plan was unapproved. With D20
 it is merged and work continues on `main`.
+
+**D26. Threshold-selection rule written before toy data (mine, as promised in D11 and D17).** The rule is in
+`thresholds.yaml` under `selection_rule`. In short: reference labels for toy trajectories come from an independent
+2048-pass float64 run plus a perturbed twin (converged, cyclic, chaotic) or from construction (drifting); the
+classifier sees only the first w passes in float32; each number is the grid value maximising balanced accuracy on
+fitting runs, with held-out agreement reported; ties go to the setting that labels least. Probe "decodable" (selectivity
+at least 0.5) and "beats the control" (larger than all of 20 matched random subspaces) are fixed in advance, not
+fitted.
+
+**D27. Phase 1 design (mine, within the approved revision).** Two toy architectures, both with one prelude layer, a
+two-layer tied core and one coda layer:
+
+- *T-iter* (Huginn-like): random initial state; each pass maps the previous state, concatenated with the prelude
+  output, through an adapter and the core, ending in a norm. State: the core output, as in Huginn.
+- *T-msg* (Inkling-like): every pass restarts from the prelude output; from pass 2 on, each core layer's input is
+  merged, through a learned low-rank gate, with a message read by a learned query from the previous pass's two
+  normalised block sums. State: the pair of block sums. A standard residual stream inside a pass replaces Inkling's
+  block attention residuals; the cross-pass mechanism is the same.
+- An untied transformer of equal effective depth as the baseline.
+
+Tasks, each with exact ground truth:
+
+- *ptr*: an in-context key-value table holding one random cycle on the nodes, a start node and a hop count; answer the
+  node reached. Intermediates: the node after each hop.
+- *par*: running parity of a bit string, with attention in every layer limited to the current and previous position,
+  so a prefix parity can only arrive by rippling one position per layer.
+- *add*: digit-wise addition, least significant digit first, same local attention, with carry chains made common by
+  sampling. Intermediates: the carry into each digit and the pass at which a ripple can first deliver it.
+- *cnt*: the pass counter. Target is (start + number of passes) mod 5 in one variant (a cycle by construction if it
+  generalises) and start + number of passes, uncapped inside the trained range, in the other (a drift by construction).
+
+Variants: fixed pass count; pass count sampled per batch with the same target at every count (Huginn-style, so the
+answer must be reached and then held); untied. The counter task exists only with sampled counts. Local attention in
+*par* and *add* is a deliberate constraint: without it a transformer can shortcut both tasks in one pass and there is
+no multi-pass computation to probe.
+
+Why these give ground truth: a table lookup needs an attention step, so the pointer after pass k cannot be recomputed
+by pass k+1 from the input alone and must be carried; swapping it between prompts has an exactly computable effect on
+the answer. Input-derived quantities (start node, hop count) are available again at every pass and are the negative
+control for "stored". The counter is necessary by construction in *cnt*. A protected register (only the loop can write
+and read it) would be the cleanest positive control for the four-condition scratch test, but it is Phase 5's first
+experiment and Phase 5 has its own ASK, so it is not built here.
