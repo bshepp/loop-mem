@@ -8,7 +8,7 @@ frozen thresholds; coda-lens and logit-lens decodes at chosen steps; for some pr
 independence). On a subset: the perturbation ratio under every choice the literature leaves open, the state-swap and
 injection-swap tests, and leading Jacobian eigenvalues.
 
-Resumable: one JSON per prompt under ``<output_dir>/raw/prompts/``; a prompt whose file exists is skipped. The pooled
+Resumable: one JSON per prompt under ``<output_dir>/prompts/``; a prompt whose file exists is skipped. The pooled
 ``metrics.json`` is rewritten after every prompt.
 """
 
@@ -309,7 +309,7 @@ def pool(records: list[dict]) -> dict:
 def main(config_path: str) -> None:
     cfg = yaml.safe_load(Path(config_path).read_text(encoding="utf-8"))
     out_dir = Path(cfg["output_dir"])
-    raw_dir = out_dir / "raw" / "prompts"
+    raw_dir = out_dir / "prompts"  # per-prompt records are small (no states) and are committed with the run
     raw_dir.mkdir(parents=True, exist_ok=True)
     torch.set_num_threads(cfg.get("threads", torch.get_num_threads()))
     thresholds = load_thresholds(Path("thresholds.yaml"))  # refuses to run before the freeze
