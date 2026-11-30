@@ -123,8 +123,15 @@
   },
   "jacobian": {
    "position": 1,
+   "reference_labels_this_prompt": {
+    "converged": 1,
+    "cyclic": 1
+   },
+   "reference_label_at_position": "cyclic",
+   "reference_period_at_position": 5,
    "operating_points": {
     "1": {
+     "relative_step_into_this_pass": null,
      "full_sequence": {
       "dim": 256,
       "spectral_radius": 0.675489,
@@ -221,6 +228,10 @@
      }
     },
     "2": {
+     "relative_step_into_this_pass": {
+      "largest": 0.977701,
+      "at_position": 0.977701
+     },
      "full_sequence": {
       "dim": 256,
       "spectral_radius": 0.550811,
@@ -318,6 +329,10 @@
      }
     },
     "4": {
+     "relative_step_into_this_pass": {
+      "largest": 0.834924,
+      "at_position": 0.834924
+     },
      "full_sequence": {
       "dim": 256,
       "spectral_radius": 0.655479,
@@ -414,6 +429,10 @@
      }
     },
     "8": {
+     "relative_step_into_this_pass": {
+      "largest": 1.01875,
+      "at_position": 1.01875
+     },
      "full_sequence": {
       "dim": 256,
       "spectral_radius": 0.564163,
@@ -510,6 +529,10 @@
      }
     },
     "16": {
+     "relative_step_into_this_pass": {
+      "largest": 0.883924,
+      "at_position": 0.883924
+     },
      "full_sequence": {
       "dim": 256,
       "spectral_radius": 0.543508,
@@ -606,6 +629,10 @@
      }
     },
     "64": {
+     "relative_step_into_this_pass": {
+      "largest": 0.842502,
+      "at_position": 0.842502
+     },
      "full_sequence": {
       "dim": 256,
       "spectral_radius": 0.669719,
@@ -1259,7 +1286,7 @@
  },
  "seconds": {
   "trajectory": 32.7,
-  "jacobian": 24.9,
+  "jacobian": 46.1,
   "content": 12.6,
   "pass_index": 3.2,
   "swap": 2.6,
@@ -1271,5 +1298,15 @@
  "config": "configs/phase1_toy_battery.yaml",
  "config_sha256": "0d91c7bae5c96ddb462b9f79cb6f5c53abe05278aa0f52e3ac8e0920d572c22b",
  "git_commit": "ee1de054829b400ca12e064c29373166c7039dbd",
- "solved": true
+ "solved": true,
+ "sections_redone": [
+  {
+   "sections": [
+    "jacobian",
+    "scratch"
+   ],
+   "git_commit": "7e265f3b0c2cf80161ee3c1b0b4964fcd643cf93",
+   "config_sha256": "0d91c7bae5c96ddb462b9f79cb6f5c53abe05278aa0f52e3ac8e0920d572c22b"
+  }
+ ]
 }

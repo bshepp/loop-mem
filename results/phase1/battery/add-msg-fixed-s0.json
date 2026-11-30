@@ -120,8 +120,14 @@
   },
   "jacobian": {
    "position": 8,
+   "reference_labels_this_prompt": {
+    "converged": 9
+   },
+   "reference_label_at_position": "converged",
+   "reference_period_at_position": 1,
    "operating_points": {
     "1": {
+     "relative_step_into_this_pass": null,
      "full_sequence": {
       "dim": 1152,
       "spectral_radius": 0.598282,
@@ -218,6 +224,10 @@
      }
     },
     "2": {
+     "relative_step_into_this_pass": {
+      "largest": 1.27124,
+      "at_position": 1.27124
+     },
      "full_sequence": {
       "dim": 1152,
       "spectral_radius": 0.461409,
@@ -315,6 +325,10 @@
      }
     },
     "4": {
+     "relative_step_into_this_pass": {
+      "largest": 0.14531,
+      "at_position": 0.111495
+     },
      "full_sequence": {
       "dim": 1152,
       "spectral_radius": 0.582661,
@@ -411,6 +425,10 @@
      }
     },
     "8": {
+     "relative_step_into_this_pass": {
+      "largest": 0.00462652,
+      "at_position": 0.00462652
+     },
      "full_sequence": {
       "dim": 1152,
       "spectral_radius": 0.575353,
@@ -507,6 +525,10 @@
      }
     },
     "16": {
+     "relative_step_into_this_pass": {
+      "largest": 4.76366e-05,
+      "at_position": 4.76366e-05
+     },
      "full_sequence": {
       "dim": 1152,
       "spectral_radius": 0.574991,
@@ -603,6 +625,10 @@
      }
     },
     "64": {
+     "relative_step_into_this_pass": {
+      "largest": 8.06134e-16,
+      "at_position": 2.75622e-16
+     },
      "full_sequence": {
       "dim": 1152,
       "spectral_radius": 0.574985,
@@ -1368,7 +1394,7 @@
  },
  "seconds": {
   "trajectory": 56.6,
-  "jacobian": 74.2,
+  "jacobian": 110.2,
   "content": 10.2,
   "pass_index": 4.0,
   "swap": 0.0,
@@ -1380,5 +1406,15 @@
  "config": "configs/phase1_toy_battery.yaml",
  "config_sha256": "0d91c7bae5c96ddb462b9f79cb6f5c53abe05278aa0f52e3ac8e0920d572c22b",
  "git_commit": "ee1de054829b400ca12e064c29373166c7039dbd",
- "solved": true
+ "solved": true,
+ "sections_redone": [
+  {
+   "sections": [
+    "jacobian",
+    "scratch"
+   ],
+   "git_commit": "7e265f3b0c2cf80161ee3c1b0b4964fcd643cf93",
+   "config_sha256": "0d91c7bae5c96ddb462b9f79cb6f5c53abe05278aa0f52e3ac8e0920d572c22b"
+  }
+ ]
 }

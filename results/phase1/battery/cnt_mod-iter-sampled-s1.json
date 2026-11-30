@@ -128,8 +128,18 @@
   },
   "jacobian": {
    "position": 1,
+   "reference_labels_this_prompt": {
+    "converged": 1,
+    "cyclic": 1
+   },
+   "reference_label_at_position": "cyclic",
+   "reference_period_at_position": 5,
    "operating_points": {
     "1": {
+     "relative_step_into_this_pass": {
+      "largest": 1.45231,
+      "at_position": 1.45231
+     },
      "full_sequence": {
       "dim": 128,
       "spectral_radius": 0.733222,
@@ -226,6 +236,10 @@
      }
     },
     "2": {
+     "relative_step_into_this_pass": {
+      "largest": 1.39728,
+      "at_position": 1.39728
+     },
      "full_sequence": {
       "dim": 128,
       "spectral_radius": 0.611904,
@@ -323,6 +337,10 @@
      }
     },
     "4": {
+     "relative_step_into_this_pass": {
+      "largest": 1.52948,
+      "at_position": 1.52948
+     },
      "full_sequence": {
       "dim": 128,
       "spectral_radius": 0.588708,
@@ -419,6 +437,10 @@
      }
     },
     "8": {
+     "relative_step_into_this_pass": {
+      "largest": 1.4691,
+      "at_position": 1.4691
+     },
      "full_sequence": {
       "dim": 128,
       "spectral_radius": 0.573311,
@@ -515,6 +537,10 @@
      }
     },
     "16": {
+     "relative_step_into_this_pass": {
+      "largest": 1.57724,
+      "at_position": 1.57724
+     },
      "full_sequence": {
       "dim": 128,
       "spectral_radius": 0.817293,
@@ -611,6 +637,10 @@
      }
     },
     "64": {
+     "relative_step_into_this_pass": {
+      "largest": 1.53008,
+      "at_position": 1.53008
+     },
      "full_sequence": {
       "dim": 128,
       "spectral_radius": 0.574902,
@@ -1107,7 +1137,7 @@
  },
  "seconds": {
   "trajectory": 19.6,
-  "jacobian": 12.1,
+  "jacobian": 23.6,
   "content": 8.3,
   "pass_index": 1.3,
   "swap": 1.5,
@@ -1119,5 +1149,15 @@
  "config": "configs/phase1_toy_battery.yaml",
  "config_sha256": "0d91c7bae5c96ddb462b9f79cb6f5c53abe05278aa0f52e3ac8e0920d572c22b",
  "git_commit": "ee1de054829b400ca12e064c29373166c7039dbd",
- "solved": true
+ "solved": true,
+ "sections_redone": [
+  {
+   "sections": [
+    "jacobian",
+    "scratch"
+   ],
+   "git_commit": "7e265f3b0c2cf80161ee3c1b0b4964fcd643cf93",
+   "config_sha256": "0d91c7bae5c96ddb462b9f79cb6f5c53abe05278aa0f52e3ac8e0920d572c22b"
+  }
+ ]
 }

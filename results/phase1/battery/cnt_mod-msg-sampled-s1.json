@@ -123,8 +123,15 @@
   },
   "jacobian": {
    "position": 1,
+   "reference_labels_this_prompt": {
+    "converged": 1,
+    "cyclic": 1
+   },
+   "reference_label_at_position": "cyclic",
+   "reference_period_at_position": 5,
    "operating_points": {
     "1": {
+     "relative_step_into_this_pass": null,
      "full_sequence": {
       "dim": 256,
       "spectral_radius": 0.741057,
@@ -221,6 +228,10 @@
      }
     },
     "2": {
+     "relative_step_into_this_pass": {
+      "largest": 1.18944,
+      "at_position": 1.18944
+     },
      "full_sequence": {
       "dim": 256,
       "spectral_radius": 0.834685,
@@ -318,6 +329,10 @@
      }
     },
     "4": {
+     "relative_step_into_this_pass": {
+      "largest": 1.06979,
+      "at_position": 1.06979
+     },
      "full_sequence": {
       "dim": 256,
       "spectral_radius": 0.754267,
@@ -414,6 +429,10 @@
      }
     },
     "8": {
+     "relative_step_into_this_pass": {
+      "largest": 1.03137,
+      "at_position": 1.03137
+     },
      "full_sequence": {
       "dim": 256,
       "spectral_radius": 0.633786,
@@ -510,6 +529,10 @@
      }
     },
     "16": {
+     "relative_step_into_this_pass": {
+      "largest": 1.28118,
+      "at_position": 1.28118
+     },
      "full_sequence": {
       "dim": 256,
       "spectral_radius": 0.596592,
@@ -606,6 +629,10 @@
      }
     },
     "64": {
+     "relative_step_into_this_pass": {
+      "largest": 1.07487,
+      "at_position": 1.07487
+     },
      "full_sequence": {
       "dim": 256,
       "spectral_radius": 0.753553,
@@ -1259,7 +1286,7 @@
  },
  "seconds": {
   "trajectory": 27.5,
-  "jacobian": 25.1,
+  "jacobian": 37.8,
   "content": 10.6,
   "pass_index": 3.9,
   "swap": 3.4,
@@ -1271,5 +1298,15 @@
  "config": "configs/phase1_toy_battery.yaml",
  "config_sha256": "0d91c7bae5c96ddb462b9f79cb6f5c53abe05278aa0f52e3ac8e0920d572c22b",
  "git_commit": "ee1de054829b400ca12e064c29373166c7039dbd",
- "solved": true
+ "solved": true,
+ "sections_redone": [
+  {
+   "sections": [
+    "jacobian",
+    "scratch"
+   ],
+   "git_commit": "7e265f3b0c2cf80161ee3c1b0b4964fcd643cf93",
+   "config_sha256": "0d91c7bae5c96ddb462b9f79cb6f5c53abe05278aa0f52e3ac8e0920d572c22b"
+  }
+ ]
 }

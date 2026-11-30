@@ -138,8 +138,18 @@
   },
   "jacobian": {
    "position": 13,
+   "reference_labels_this_prompt": {
+    "chaotic": 4,
+    "converged": 10
+   },
+   "reference_label_at_position": "chaotic",
+   "reference_period_at_position": 0,
    "operating_points": {
     "1": {
+     "relative_step_into_this_pass": {
+      "largest": 1.70947,
+      "at_position": 1.29267
+     },
      "full_sequence": {
       "dim": 896,
       "spectral_radius": 0.971133,
@@ -236,6 +246,10 @@
      }
     },
     "2": {
+     "relative_step_into_this_pass": {
+      "largest": 1.59478,
+      "at_position": 1.59478
+     },
      "full_sequence": {
       "dim": 896,
       "spectral_radius": 1.0803,
@@ -333,6 +347,10 @@
      }
     },
     "4": {
+     "relative_step_into_this_pass": {
+      "largest": 1.35004,
+      "at_position": 1.35004
+     },
      "full_sequence": {
       "dim": 896,
       "spectral_radius": 1.42531,
@@ -429,6 +447,10 @@
      }
     },
     "8": {
+     "relative_step_into_this_pass": {
+      "largest": 0.929544,
+      "at_position": 0.873999
+     },
      "full_sequence": {
       "dim": 896,
       "spectral_radius": 1.85117,
@@ -525,6 +547,10 @@
      }
     },
     "16": {
+     "relative_step_into_this_pass": {
+      "largest": 1.20128,
+      "at_position": 0.835848
+     },
      "full_sequence": {
       "dim": 896,
       "spectral_radius": 1.26142,
@@ -621,6 +647,10 @@
      }
     },
     "64": {
+     "relative_step_into_this_pass": {
+      "largest": 1.12708,
+      "at_position": 0.963246
+     },
      "full_sequence": {
       "dim": 896,
       "spectral_radius": 1.70618,
@@ -1802,7 +1832,189 @@
      "effect_last": {
       "max": 0.127511,
       "median": 0.0700912
-     }
+     },
+     "each": [
+      {
+       "input_variance": 9.02931,
+       "state_variance_first_passes": [
+        2.53629,
+        6.66925
+       ],
+       "effect_between_max": 0.0571109,
+       "effect_last": 0.111117
+      },
+      {
+       "input_variance": 9.14859,
+       "state_variance_first_passes": [
+        1.98869,
+        7.45999
+       ],
+       "effect_between_max": 0.0416013,
+       "effect_last": 0.0704879
+      },
+      {
+       "input_variance": 9.21879,
+       "state_variance_first_passes": [
+        3.27879,
+        6.59155
+       ],
+       "effect_between_max": 0.0684287,
+       "effect_last": 0.107437
+      },
+      {
+       "input_variance": 8.93691,
+       "state_variance_first_passes": [
+        2.46308,
+        6.59718
+       ],
+       "effect_between_max": 0.0313523,
+       "effect_last": 0.0607154
+      },
+      {
+       "input_variance": 8.92506,
+       "state_variance_first_passes": [
+        3.21412,
+        7.59748
+       ],
+       "effect_between_max": 0.026339,
+       "effect_last": 0.0862758
+      },
+      {
+       "input_variance": 8.68002,
+       "state_variance_first_passes": [
+        2.82602,
+        5.97916
+       ],
+       "effect_between_max": 0.0664385,
+       "effect_last": 0.0715653
+      },
+      {
+       "input_variance": 9.07365,
+       "state_variance_first_passes": [
+        2.957,
+        6.82654
+       ],
+       "effect_between_max": 0.0192571,
+       "effect_last": 0.0498076
+      },
+      {
+       "input_variance": 8.95038,
+       "state_variance_first_passes": [
+        2.71104,
+        6.44066
+       ],
+       "effect_between_max": 0.0425385,
+       "effect_last": 0.0622662
+      },
+      {
+       "input_variance": 9.01299,
+       "state_variance_first_passes": [
+        1.66631,
+        6.50825
+       ],
+       "effect_between_max": 0.0648799,
+       "effect_last": 0.0871092
+      },
+      {
+       "input_variance": 9.1006,
+       "state_variance_first_passes": [
+        2.8202,
+        5.2388
+       ],
+       "effect_between_max": 0.0322745,
+       "effect_last": 0.0477742
+      },
+      {
+       "input_variance": 9.05696,
+       "state_variance_first_passes": [
+        3.12851,
+        5.59543
+       ],
+       "effect_between_max": 0.0272059,
+       "effect_last": 0.05269
+      },
+      {
+       "input_variance": 9.1217,
+       "state_variance_first_passes": [
+        1.61293,
+        6.45978
+       ],
+       "effect_between_max": 0.0223144,
+       "effect_last": 0.0696946
+      },
+      {
+       "input_variance": 9.04951,
+       "state_variance_first_passes": [
+        2.33968,
+        6.32859
+       ],
+       "effect_between_max": 0.0572097,
+       "effect_last": 0.0963152
+      },
+      {
+       "input_variance": 9.03479,
+       "state_variance_first_passes": [
+        2.31584,
+        6.89187
+       ],
+       "effect_between_max": 0.0776537,
+       "effect_last": 0.0285167
+      },
+      {
+       "input_variance": 8.89068,
+       "state_variance_first_passes": [
+        3.3751,
+        5.28687
+       ],
+       "effect_between_max": 0.02661,
+       "effect_last": 0.0503605
+      },
+      {
+       "input_variance": 8.95203,
+       "state_variance_first_passes": [
+        2.76018,
+        6.80717
+       ],
+       "effect_between_max": 0.0215109,
+       "effect_last": 0.0512261
+      },
+      {
+       "input_variance": 8.94738,
+       "state_variance_first_passes": [
+        2.07202,
+        6.35012
+       ],
+       "effect_between_max": 0.0319345,
+       "effect_last": 0.127511
+      },
+      {
+       "input_variance": 8.83792,
+       "state_variance_first_passes": [
+        1.78797,
+        6.10944
+       ],
+       "effect_between_max": 0.0314787,
+       "effect_last": 0.104488
+      },
+      {
+       "input_variance": 8.99892,
+       "state_variance_first_passes": [
+        2.60836,
+        7.15059
+       ],
+       "effect_between_max": 0.0576066,
+       "effect_last": 0.038385
+      },
+      {
+       "input_variance": 9.23073,
+       "state_variance_first_passes": [
+        2.95532,
+        6.96264
+       ],
+       "effect_between_max": 0.0316612,
+       "effect_last": 0.124765
+      }
+     ]
     },
     "beats_every_control": {
      "effect_between": false,
@@ -1840,7 +2052,189 @@
      "effect_last": {
       "max": 0.0761311,
       "median": 0.0422437
-     }
+     },
+     "each": [
+      {
+       "input_variance": 2.99217,
+       "state_variance_first_passes": [
+        1.59034,
+        5.17411
+       ],
+       "effect_between_max": 0.0129793,
+       "effect_last": 0.0718784
+      },
+      {
+       "input_variance": 2.97912,
+       "state_variance_first_passes": [
+        1.52807,
+        5.04922
+       ],
+       "effect_between_max": 0.013416,
+       "effect_last": 0.0275022
+      },
+      {
+       "input_variance": 2.97225,
+       "state_variance_first_passes": [
+        2.17596,
+        4.17209
+       ],
+       "effect_between_max": 0.0118335,
+       "effect_last": 0.0219741
+      },
+      {
+       "input_variance": 3.1187,
+       "state_variance_first_passes": [
+        1.37299,
+        4.86186
+       ],
+       "effect_between_max": 0.0100091,
+       "effect_last": 0.041621
+      },
+      {
+       "input_variance": 3.00238,
+       "state_variance_first_passes": [
+        1.96285,
+        4.88649
+       ],
+       "effect_between_max": 0.0109797,
+       "effect_last": 0.0258534
+      },
+      {
+       "input_variance": 3.00216,
+       "state_variance_first_passes": [
+        2.01401,
+        4.32867
+       ],
+       "effect_between_max": 0.0423298,
+       "effect_last": 0.0761311
+      },
+      {
+       "input_variance": 3.11932,
+       "state_variance_first_passes": [
+        1.8261,
+        4.90278
+       ],
+       "effect_between_max": 0.00739684,
+       "effect_last": 0.0204094
+      },
+      {
+       "input_variance": 3.04965,
+       "state_variance_first_passes": [
+        1.54278,
+        5.53628
+       ],
+       "effect_between_max": 0.0224266,
+       "effect_last": 0.0577748
+      },
+      {
+       "input_variance": 2.96445,
+       "state_variance_first_passes": [
+        1.02096,
+        4.96217
+       ],
+       "effect_between_max": 0.00670239,
+       "effect_last": 0.0428665
+      },
+      {
+       "input_variance": 3.08575,
+       "state_variance_first_passes": [
+        1.30487,
+        4.60626
+       ],
+       "effect_between_max": 0.00925072,
+       "effect_last": 0.0527247
+      },
+      {
+       "input_variance": 3.0705,
+       "state_variance_first_passes": [
+        1.29145,
+        4.92441
+       ],
+       "effect_between_max": 0.00651463,
+       "effect_last": 0.0127868
+      },
+      {
+       "input_variance": 3.01875,
+       "state_variance_first_passes": [
+        1.58212,
+        4.82886
+       ],
+       "effect_between_max": 0.00847753,
+       "effect_last": 0.0571758
+      },
+      {
+       "input_variance": 3.01868,
+       "state_variance_first_passes": [
+        1.75548,
+        4.27641
+       ],
+       "effect_between_max": 0.0165091,
+       "effect_last": 0.0406543
+      },
+      {
+       "input_variance": 3.12808,
+       "state_variance_first_passes": [
+        3.03205,
+        4.71657
+       ],
+       "effect_between_max": 0.0320347,
+       "effect_last": 0.0604957
+      },
+      {
+       "input_variance": 3.0124,
+       "state_variance_first_passes": [
+        3.11151,
+        3.94182
+       ],
+       "effect_between_max": 0.0148146,
+       "effect_last": 0.0618384
+      },
+      {
+       "input_variance": 2.93854,
+       "state_variance_first_passes": [
+        1.92136,
+        4.94357
+       ],
+       "effect_between_max": 0.0093922,
+       "effect_last": 0.0585022
+      },
+      {
+       "input_variance": 3.04788,
+       "state_variance_first_passes": [
+        2.38841,
+        4.35739
+       ],
+       "effect_between_max": 0.0124278,
+       "effect_last": 0.0169718
+      },
+      {
+       "input_variance": 2.92372,
+       "state_variance_first_passes": [
+        1.24773,
+        3.98695
+       ],
+       "effect_between_max": 0.016196,
+       "effect_last": 0.0590677
+      },
+      {
+       "input_variance": 3.0621,
+       "state_variance_first_passes": [
+        1.94004,
+        4.44316
+       ],
+       "effect_between_max": 0.0277997,
+       "effect_last": 0.0257528
+      },
+      {
+       "input_variance": 3.03684,
+       "state_variance_first_passes": [
+        3.00359,
+        4.89457
+       ],
+       "effect_between_max": 0.00854137,
+       "effect_last": 0.0259667
+      }
+     ]
     },
     "beats_every_control": {
      "effect_between": true,
@@ -1878,7 +2272,189 @@
      "effect_last": {
       "max": 0.0525991,
       "median": 0.0338296
-     }
+     },
+     "each": [
+      {
+       "input_variance": 9.15598,
+       "state_variance_first_passes": [
+        1.39347,
+        4.55348
+       ],
+       "effect_between_max": 0.0228468,
+       "effect_last": 0.0404579
+      },
+      {
+       "input_variance": 9.017,
+       "state_variance_first_passes": [
+        1.00207,
+        4.82603
+       ],
+       "effect_between_max": 0.0156513,
+       "effect_last": 0.0325353
+      },
+      {
+       "input_variance": 9.1714,
+       "state_variance_first_passes": [
+        2.04047,
+        4.132
+       ],
+       "effect_between_max": 0.0230591,
+       "effect_last": 0.0453837
+      },
+      {
+       "input_variance": 8.86259,
+       "state_variance_first_passes": [
+        1.4797,
+        4.05461
+       ],
+       "effect_between_max": 0.0228403,
+       "effect_last": 0.0524978
+      },
+      {
+       "input_variance": 8.96139,
+       "state_variance_first_passes": [
+        2.12142,
+        4.93502
+       ],
+       "effect_between_max": 0.0105767,
+       "effect_last": 0.0322877
+      },
+      {
+       "input_variance": 8.90252,
+       "state_variance_first_passes": [
+        1.79978,
+        4.11618
+       ],
+       "effect_between_max": 0.0410486,
+       "effect_last": 0.0312401
+      },
+      {
+       "input_variance": 9.14617,
+       "state_variance_first_passes": [
+        0.832561,
+        4.63447
+       ],
+       "effect_between_max": 0.0132387,
+       "effect_last": 0.0167961
+      },
+      {
+       "input_variance": 9.10353,
+       "state_variance_first_passes": [
+        0.895966,
+        4.67723
+       ],
+       "effect_between_max": 0.0215273,
+       "effect_last": 0.0263344
+      },
+      {
+       "input_variance": 9.05062,
+       "state_variance_first_passes": [
+        0.787149,
+        4.20947
+       ],
+       "effect_between_max": 0.0205599,
+       "effect_last": 0.0351239
+      },
+      {
+       "input_variance": 9.04067,
+       "state_variance_first_passes": [
+        1.73549,
+        3.23989
+       ],
+       "effect_between_max": 0.0136949,
+       "effect_last": 0.019368
+      },
+      {
+       "input_variance": 9.05789,
+       "state_variance_first_passes": [
+        1.90378,
+        3.42126
+       ],
+       "effect_between_max": 0.00937462,
+       "effect_last": 0.02349
+      },
+      {
+       "input_variance": 9.35453,
+       "state_variance_first_passes": [
+        1.38419,
+        4.3261
+       ],
+       "effect_between_max": 0.00784273,
+       "effect_last": 0.0261975
+      },
+      {
+       "input_variance": 8.95894,
+       "state_variance_first_passes": [
+        1.36282,
+        4.12276
+       ],
+       "effect_between_max": 0.0292227,
+       "effect_last": 0.0525991
+      },
+      {
+       "input_variance": 9.16403,
+       "state_variance_first_passes": [
+        1.64866,
+        4.60334
+       ],
+       "effect_between_max": 0.0289597,
+       "effect_last": 0.0182644
+      },
+      {
+       "input_variance": 9.04982,
+       "state_variance_first_passes": [
+        2.14042,
+        4.11615
+       ],
+       "effect_between_max": 0.00767977,
+       "effect_last": 0.0355656
+      },
+      {
+       "input_variance": 9.03961,
+       "state_variance_first_passes": [
+        1.4109,
+        4.50878
+       ],
+       "effect_between_max": 0.00709564,
+       "effect_last": 0.0363697
+      },
+      {
+       "input_variance": 9.03744,
+       "state_variance_first_passes": [
+        1.51194,
+        4.12487
+       ],
+       "effect_between_max": 0.0103106,
+       "effect_last": 0.040071
+      },
+      {
+       "input_variance": 9.01135,
+       "state_variance_first_passes": [
+        0.974154,
+        4.02395
+       ],
+       "effect_between_max": 0.0224679,
+       "effect_last": 0.0376383
+      },
+      {
+       "input_variance": 8.94491,
+       "state_variance_first_passes": [
+        1.73643,
+        4.49452
+       ],
+       "effect_between_max": 0.027587,
+       "effect_last": 0.0202944
+      },
+      {
+       "input_variance": 9.04255,
+       "state_variance_first_passes": [
+        1.667,
+        4.40086
+       ],
+       "effect_between_max": 0.0137458,
+       "effect_last": 0.0401032
+      }
+     ]
     },
     "beats_every_control": {
      "effect_between": true,
@@ -1916,7 +2492,189 @@
      "effect_last": {
       "max": 0.0279513,
       "median": 0.0148964
-     }
+     },
+     "each": [
+      {
+       "input_variance": 9.06577,
+       "state_variance_first_passes": [
+        0.785748,
+        3.09772
+       ],
+       "effect_between_max": 0.014955,
+       "effect_last": 0.0192045
+      },
+      {
+       "input_variance": 9.15917,
+       "state_variance_first_passes": [
+        0.572108,
+        3.26555
+       ],
+       "effect_between_max": 0.0108013,
+       "effect_last": 0.0167013
+      },
+      {
+       "input_variance": 9.14045,
+       "state_variance_first_passes": [
+        1.31932,
+        2.58868
+       ],
+       "effect_between_max": 0.00903165,
+       "effect_last": 0.0173104
+      },
+      {
+       "input_variance": 9.09357,
+       "state_variance_first_passes": [
+        0.747339,
+        2.66405
+       ],
+       "effect_between_max": 0.00856063,
+       "effect_last": 0.0153224
+      },
+      {
+       "input_variance": 9.09584,
+       "state_variance_first_passes": [
+        1.06615,
+        3.17909
+       ],
+       "effect_between_max": 0.00714126,
+       "effect_last": 0.0137878
+      },
+      {
+       "input_variance": 8.99746,
+       "state_variance_first_passes": [
+        0.966082,
+        2.9092
+       ],
+       "effect_between_max": 0.0178366,
+       "effect_last": 0.0241361
+      },
+      {
+       "input_variance": 9.09604,
+       "state_variance_first_passes": [
+        0.540736,
+        3.02033
+       ],
+       "effect_between_max": 0.00363841,
+       "effect_last": 0.0101031
+      },
+      {
+       "input_variance": 9.27828,
+       "state_variance_first_passes": [
+        0.576694,
+        3.1771
+       ],
+       "effect_between_max": 0.00811249,
+       "effect_last": 0.0131794
+      },
+      {
+       "input_variance": 8.94622,
+       "state_variance_first_passes": [
+        0.521653,
+        2.61521
+       ],
+       "effect_between_max": 0.0112696,
+       "effect_last": 0.0151571
+      },
+      {
+       "input_variance": 9.12267,
+       "state_variance_first_passes": [
+        0.770059,
+        2.31507
+       ],
+       "effect_between_max": 0.00450727,
+       "effect_last": 0.0131072
+      },
+      {
+       "input_variance": 9.01502,
+       "state_variance_first_passes": [
+        0.871653,
+        2.66996
+       ],
+       "effect_between_max": 0.00425369,
+       "effect_last": 0.0116035
+      },
+      {
+       "input_variance": 9.20268,
+       "state_variance_first_passes": [
+        0.827338,
+        2.80452
+       ],
+       "effect_between_max": 0.00329587,
+       "effect_last": 0.0179146
+      },
+      {
+       "input_variance": 9.06142,
+       "state_variance_first_passes": [
+        0.879326,
+        2.69023
+       ],
+       "effect_between_max": 0.0173959,
+       "effect_last": 0.0195666
+      },
+      {
+       "input_variance": 9.23175,
+       "state_variance_first_passes": [
+        1.41382,
+        3.07699
+       ],
+       "effect_between_max": 0.0198742,
+       "effect_last": 0.0117565
+      },
+      {
+       "input_variance": 9.02832,
+       "state_variance_first_passes": [
+        0.329074,
+        2.84622
+       ],
+       "effect_between_max": 0.00645197,
+       "effect_last": 0.01362
+      },
+      {
+       "input_variance": 8.99382,
+       "state_variance_first_passes": [
+        0.985808,
+        2.98844
+       ],
+       "effect_between_max": 0.00717212,
+       "effect_last": 0.0279513
+      },
+      {
+       "input_variance": 9.09864,
+       "state_variance_first_passes": [
+        0.970156,
+        2.68203
+       ],
+       "effect_between_max": 0.00595802,
+       "effect_last": 0.0114105
+      },
+      {
+       "input_variance": 9.18252,
+       "state_variance_first_passes": [
+        0.919924,
+        2.76763
+       ],
+       "effect_between_max": 0.0146041,
+       "effect_last": 0.0146357
+      },
+      {
+       "input_variance": 9.08293,
+       "state_variance_first_passes": [
+        1.07664,
+        2.87708
+       ],
+       "effect_between_max": 0.0169786,
+       "effect_last": 0.0135563
+      },
+      {
+       "input_variance": 9.24957,
+       "state_variance_first_passes": [
+        1.22851,
+        2.92609
+       ],
+       "effect_between_max": 0.00620964,
+       "effect_last": 0.0185844
+      }
+     ]
     },
     "beats_every_control": {
      "effect_between": false,
@@ -1954,7 +2712,189 @@
      "effect_last": {
       "max": 0.256968,
       "median": 0.10726
-     }
+     },
+     "each": [
+      {
+       "input_variance": 2.92196,
+       "state_variance_first_passes": [
+        6.435,
+        10.2431
+       ],
+       "effect_between_max": 0.37388,
+       "effect_last": 0.256968
+      },
+      {
+       "input_variance": 2.95842,
+       "state_variance_first_passes": [
+        5.95045,
+        10.5899
+       ],
+       "effect_between_max": 0.315749,
+       "effect_last": 0.129405
+      },
+      {
+       "input_variance": 3.01857,
+       "state_variance_first_passes": [
+        6.33051,
+        9.69354
+       ],
+       "effect_between_max": 0.175767,
+       "effect_last": 0.237414
+      },
+      {
+       "input_variance": 3.0509,
+       "state_variance_first_passes": [
+        4.93938,
+        10.302
+       ],
+       "effect_between_max": 0.391182,
+       "effect_last": 0.103232
+      },
+      {
+       "input_variance": 3.08638,
+       "state_variance_first_passes": [
+        6.18317,
+        10.1044
+       ],
+       "effect_between_max": 0.281396,
+       "effect_last": 0.0443418
+      },
+      {
+       "input_variance": 3.00984,
+       "state_variance_first_passes": [
+        5.05583,
+        9.88696
+       ],
+       "effect_between_max": 0.525025,
+       "effect_last": 0.169173
+      },
+      {
+       "input_variance": 3.01452,
+       "state_variance_first_passes": [
+        5.94139,
+        10.4441
+       ],
+       "effect_between_max": 0.243777,
+       "effect_last": 0.0479106
+      },
+      {
+       "input_variance": 3.08002,
+       "state_variance_first_passes": [
+        5.18028,
+        10.9687
+       ],
+       "effect_between_max": 0.50985,
+       "effect_last": 0.148993
+      },
+      {
+       "input_variance": 2.96418,
+       "state_variance_first_passes": [
+        6.63175,
+        10.467
+       ],
+       "effect_between_max": 0.191538,
+       "effect_last": 0.189852
+      },
+      {
+       "input_variance": 2.95314,
+       "state_variance_first_passes": [
+        5.16523,
+        10.1769
+       ],
+       "effect_between_max": 0.513699,
+       "effect_last": 0.0918218
+      },
+      {
+       "input_variance": 3.01198,
+       "state_variance_first_passes": [
+        6.40173,
+        10.0741
+       ],
+       "effect_between_max": 0.269171,
+       "effect_last": 0.0519362
+      },
+      {
+       "input_variance": 2.91011,
+       "state_variance_first_passes": [
+        5.96378,
+        10.5326
+       ],
+       "effect_between_max": 0.213451,
+       "effect_last": 0.216732
+      },
+      {
+       "input_variance": 2.99697,
+       "state_variance_first_passes": [
+        5.63747,
+        9.58138
+       ],
+       "effect_between_max": 0.358754,
+       "effect_last": 0.0861095
+      },
+      {
+       "input_variance": 2.95015,
+       "state_variance_first_passes": [
+        6.40814,
+        10.1067
+       ],
+       "effect_between_max": 0.196513,
+       "effect_last": 0.111289
+      },
+      {
+       "input_variance": 3.05053,
+       "state_variance_first_passes": [
+        7.122,
+        9.17147
+       ],
+       "effect_between_max": 0.0908833,
+       "effect_last": 0.232072
+      },
+      {
+       "input_variance": 2.91623,
+       "state_variance_first_passes": [
+        6.78559,
+        10.1614
+       ],
+       "effect_between_max": 0.37661,
+       "effect_last": 0.0803323
+      },
+      {
+       "input_variance": 3.01135,
+       "state_variance_first_passes": [
+        7.08624,
+        9.37473
+       ],
+       "effect_between_max": 0.29303,
+       "effect_last": 0.102131
+      },
+      {
+       "input_variance": 2.87077,
+       "state_variance_first_passes": [
+        5.74391,
+        9.55357
+       ],
+       "effect_between_max": 0.393763,
+       "effect_last": 0.181471
+      },
+      {
+       "input_variance": 2.98564,
+       "state_variance_first_passes": [
+        6.07049,
+        9.20959
+       ],
+       "effect_between_max": 0.425317,
+       "effect_last": 0.0846084
+      },
+      {
+       "input_variance": 3.05476,
+       "state_variance_first_passes": [
+        6.89092,
+        10.3973
+       ],
+       "effect_between_max": 0.198985,
+       "effect_last": 0.0608856
+      }
+     ]
     },
     "beats_every_control": {
      "effect_between": false,
@@ -1992,7 +2932,189 @@
      "effect_last": {
       "max": 0.0248493,
       "median": 0.0147314
-     }
+     },
+     "each": [
+      {
+       "input_variance": 2.97749,
+       "state_variance_first_passes": [
+        0.606967,
+        2.50929
+       ],
+       "effect_between_max": 0.00660478,
+       "effect_last": 0.0185885
+      },
+      {
+       "input_variance": 2.9833,
+       "state_variance_first_passes": [
+        0.385127,
+        2.41433
+       ],
+       "effect_between_max": 0.00932623,
+       "effect_last": 0.0136181
+      },
+      {
+       "input_variance": 2.99709,
+       "state_variance_first_passes": [
+        0.857094,
+        1.72557
+       ],
+       "effect_between_max": 0.00827976,
+       "effect_last": 0.0134187
+      },
+      {
+       "input_variance": 3.1081,
+       "state_variance_first_passes": [
+        0.493939,
+        2.22409
+       ],
+       "effect_between_max": 0.00556205,
+       "effect_last": 0.0178558
+      },
+      {
+       "input_variance": 3.04453,
+       "state_variance_first_passes": [
+        0.747057,
+        2.25719
+       ],
+       "effect_between_max": 0.00671976,
+       "effect_last": 0.0124268
+      },
+      {
+       "input_variance": 3.00282,
+       "state_variance_first_passes": [
+        0.87411,
+        1.98139
+       ],
+       "effect_between_max": 0.0159302,
+       "effect_last": 0.0207352
+      },
+      {
+       "input_variance": 2.9939,
+       "state_variance_first_passes": [
+        0.595191,
+        2.12522
+       ],
+       "effect_between_max": 0.00596257,
+       "effect_last": 0.0093508
+      },
+      {
+       "input_variance": 3.1264,
+       "state_variance_first_passes": [
+        0.383905,
+        2.41712
+       ],
+       "effect_between_max": 0.00631622,
+       "effect_last": 0.0128834
+      },
+      {
+       "input_variance": 2.97095,
+       "state_variance_first_passes": [
+        0.315277,
+        2.15556
+       ],
+       "effect_between_max": 0.00473261,
+       "effect_last": 0.0151027
+      },
+      {
+       "input_variance": 3.08315,
+       "state_variance_first_passes": [
+        0.496815,
+        1.88278
+       ],
+       "effect_between_max": 0.00388942,
+       "effect_last": 0.0181346
+      },
+      {
+       "input_variance": 3.07357,
+       "state_variance_first_passes": [
+        0.544276,
+        1.80798
+       ],
+       "effect_between_max": 0.00552838,
+       "effect_last": 0.00518849
+      },
+      {
+       "input_variance": 3.04871,
+       "state_variance_first_passes": [
+        0.361005,
+        2.26601
+       ],
+       "effect_between_max": 0.00445812,
+       "effect_last": 0.015554
+      },
+      {
+       "input_variance": 3.04372,
+       "state_variance_first_passes": [
+        0.621115,
+        1.93262
+       ],
+       "effect_between_max": 0.0118456,
+       "effect_last": 0.0225416
+      },
+      {
+       "input_variance": 3.1307,
+       "state_variance_first_passes": [
+        1.43143,
+        2.17477
+       ],
+       "effect_between_max": 0.01936,
+       "effect_last": 0.0207515
+      },
+      {
+       "input_variance": 3.02221,
+       "state_variance_first_passes": [
+        1.31544,
+        1.41929
+       ],
+       "effect_between_max": 0.00446951,
+       "effect_last": 0.013884
+      },
+      {
+       "input_variance": 2.95148,
+       "state_variance_first_passes": [
+        0.794572,
+        2.28689
+       ],
+       "effect_between_max": 0.00346726,
+       "effect_last": 0.0248493
+      },
+      {
+       "input_variance": 3.00603,
+       "state_variance_first_passes": [
+        0.91119,
+        2.00621
+       ],
+       "effect_between_max": 0.00560606,
+       "effect_last": 0.00761803
+      },
+      {
+       "input_variance": 2.97165,
+       "state_variance_first_passes": [
+        0.314974,
+        1.61049
+       ],
+       "effect_between_max": 0.0119245,
+       "effect_last": 0.0192954
+      },
+      {
+       "input_variance": 3.0708,
+       "state_variance_first_passes": [
+        0.734782,
+        2.10627
+       ],
+       "effect_between_max": 0.0178242,
+       "effect_last": 0.0143601
+      },
+      {
+       "input_variance": 3.06055,
+       "state_variance_first_passes": [
+        1.2722,
+        2.04662
+       ],
+       "effect_between_max": 0.00307267,
+       "effect_last": 0.0110429
+      }
+     ]
     },
     "beats_every_control": {
      "effect_between": false,
@@ -2033,17 +3155,27 @@
  },
  "seconds": {
   "trajectory": 21.7,
-  "jacobian": 57.4,
+  "jacobian": 87.6,
   "content": 674.9,
   "pass_index": 1.1,
   "swap": 156.4,
   "clear": 0.0,
-  "scratch": 79.8,
+  "scratch": 141.0,
   "message": 0.0,
   "lenses": 0.3
  },
  "config": "configs/phase1_toy_battery.yaml",
  "config_sha256": "0d91c7bae5c96ddb462b9f79cb6f5c53abe05278aa0f52e3ac8e0920d572c22b",
  "git_commit": "ee1de054829b400ca12e064c29373166c7039dbd",
- "solved": true
+ "solved": true,
+ "sections_redone": [
+  {
+   "sections": [
+    "jacobian",
+    "scratch"
+   ],
+   "git_commit": "7e265f3b0c2cf80161ee3c1b0b4964fcd643cf93",
+   "config_sha256": "0d91c7bae5c96ddb462b9f79cb6f5c53abe05278aa0f52e3ac8e0920d572c22b"
+  }
+ ]
 }

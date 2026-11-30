@@ -247,3 +247,22 @@ scratch by construction have a ratio of exactly zero, so every cut-off on the gr
 (smallest cut-off) is likely to decide. If it does, the summary says the cut-off was set by the rule and not by data.
 One toy model did not reach the 98% bar (`par-untied-untied-s1`, 96%); it is an untied baseline, used for content
 probes only, and is reported as unsolved.
+
+**D35. How the scratch test's four conditions become a verdict (mine; written after the toy battery, before the
+freeze and before any real-model data).** The brief lists four conditions and says each effect must beat the matched
+random control; it does not say how. The rule now in `thresholds.yaml` (`selection_rule.subspace_tests.verdict`) and
+in code (`scratch_verdict`): condition 1, input variance below that of every one of the 20 controls; condition 2,
+variance after pass 1 or 2 above the candidate's own input variance (the controls are matched to the candidate in
+loop variance, so they cannot be the comparison); condition 3, effect between passes above that of every control;
+condition 4, effect after the last pass below the cut-off times the effect between passes and below that of every
+control. This was written with the toy results in view, so it is a description of a procedure fixed before Huginn or
+Inkling, not a blind pre-registration. On the toy it accepts one subspace (the one that is scratch by construction,
+in one of four models) and no other.
+
+**D36. Two re-runs for provenance, no change of method (mine).** The first threshold fit and the re-run of two battery
+sections were recorded against a working tree with uncommitted output files. I committed everything and ran both
+again from a clean commit, so the frozen numbers point at code that is in the repository. The first-pass outputs were
+kept aside and compared; differences, if any, are stated in the Phase 1 summary. The Jacobian section gained the
+long-run class and the step size of its prompt at each operating point (without them a spectrum cannot be read
+against what the trajectory does), and the scratch section now keeps every control's measurements (the verdict needs
+them).
