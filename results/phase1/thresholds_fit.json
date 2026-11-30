@@ -3,8 +3,8 @@
  "config": "configs/phase1_thresholds.yaml",
  "config_sha256": "82b0b595070be1ef268b2d7b7332b874d425a497eed77af42fcc03a485b093d1",
  "thresholds_yaml_sha256": "f5afe57fee5818a69c83cec3eb2bdde0973e7d90091e036fb41aca04e5249425",
- "train_manifest_sha256": "88533e9a2f9b202a9b3d5086c643df495915f32f70fe06b85180034cbf810e13",
- "git_commit": "7e265f3b0c2cf80161ee3c1b0b4964fcd643cf93",
+ "train_manifest_sha256": "24240e468fd84f3c71ce7540ef009e6830b2108417ced74cc27f8474389b7442",
+ "git_commit": "7236e19bd6423fc1a04c08e576700612e36ae2eb",
  "thresholds": {
   "tail": 3,
   "max_lag": 8,
