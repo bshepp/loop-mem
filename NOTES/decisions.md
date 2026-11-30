@@ -126,8 +126,9 @@ capture. Spend is logged in `compute.md` as it happens. Anything that would take
 AWS, is a new ASK.
 
 **D23. Variable-loop research model downloaded (Brian).** `thinkingmachines/TML-d24-varloop-research` at revision
-`91a57fe2…`, 19.5 GB, `mtp.safetensors` excluded, to the Hugging Face cache on C:. Nothing is run on it before the
-threshold freeze beyond what D11 allows.
+`91a57fe2…`, 19.5 GB, `mtp.safetensors` excluded, to the Hugging Face cache on C:. The weights file's SHA-256
+(`79e60b65c4f2a2a5acdb8e3c7b6994bf00da5477f45d18027afbfad752a64595`) matches the Hub's record. Nothing is run on it
+before the threshold freeze beyond what D11 allows.
 
 **D24. Run order (Brian).** The brief's order stands: toy models, then Huginn, then Inkling. No early look at a fourth
 pass on Inkling. D11 stays in force until `thresholds.yaml` is frozen.
