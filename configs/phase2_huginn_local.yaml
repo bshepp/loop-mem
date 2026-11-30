@@ -1,0 +1,46 @@
+# Phase 2: Huginn replication, local pilot on CPU (LOOPMEM.md Phase 2).
+#
+# A subset of the prompt set, because 512 recurrences on CPU cost minutes per prompt. Enough to check the harness at
+# full depth and to reproduce the convergence picture; too few positions to estimate how rare the non-converging
+# tokens are (published: 0.05-0.14% of tokens), which needs the full prompt set on a GPU.
+run_id: phase2_huginn_local_v1
+output_dir: results/phase2/local_v1
+threads: 12
+model:
+  repo: tomg-group-umd/huginn-0125
+  revision: bb6621b65e90b6a4b9b29ef88dc83866d450470c
+  dtype: float32
+  device: cpu
+prompts:
+  file: data/prompts_v1.jsonl
+  per_category: 8
+  seed: 0
+  max_tokens: 64
+trajectory:
+  num_steps: 512
+  seed: 0
+  twin_rel_eps: 1.0e-4          # thresholds.yaml: fixed_in_advance.twin_rel_eps
+  second_seed: 1
+  second_seed_every: 4          # every fourth prompt also runs from a second initial state
+  report_steps: [1, 2, 3, 4, 6, 8, 12, 16, 24, 32, 48, 64, 96, 128, 192, 256, 384, 512]
+  windows: [4, 8, 16, 32, 64, 128, 256, 512]
+  decode_steps: [1, 2, 3, 4, 6, 8, 12, 16, 24, 32, 48, 64, 128, 256, 512]
+extras:
+  prompts_per_category: 2       # perturbation table on the first prompts of each category
+  jacobian_prompts_per_category: 1
+  swap_candidates_kept: 6       # prompts held in memory while waiting for another of the same token length
+perturbation:
+  inject_at_steps: [4, 16, 32]
+  rel_eps: [0.1, 0.01]          # 0.1 is the "10% of state norm" of arXiv 2609.19934
+  positions: [all, last]
+  horizons: [1, 4, 8, 16, 32]
+swap:
+  at_step: 32
+  follow_steps: 8
+jacobian:
+  at_steps: [4, 16, 64]
+  k: 8
+  ncv: 60
+  tol: 1.0e-4
+  maxiter: 30
+  full_sequence_max_tokens: 16
