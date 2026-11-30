@@ -20,13 +20,14 @@ Phase 1 is complete: 38 toy models with known answers, every probe run against t
 thresholds frozen in `thresholds.yaml`. The result, including ten cases where a probe failed or misleads, is in
 [`results/phase1/SUMMARY.md`](results/phase1/SUMMARY.md); the tables behind it are in `results/phase1/tables.md`.
 
-Phase 2 (Huginn replication) is running as a pilot on the workstation's CPU: 42 prompts to 512 recurrences with the
-frozen thresholds (`configs/phase2_huginn_local.yaml`; tables so far in `results/phase2/local_v1/tables.md`). Two
-things have come out of it already: one prompt of the first ten has five positions that never settle, and two more
-settle far more slowly than the Jacobian at their last position allows. A prediction about where that slow mode
-sits is recorded and waits for the pilot to finish, because the workstation cannot hold two model processes
-(`NOTES/decisions.md`, D43, D45). The full prompt set and the Jacobian spectra at more depths need a GPU. The
-replication note is written when the pilot finishes.
+Phase 2 (Huginn replication) has its replication note:
+[`results/phase2/SUMMARY.md`](results/phase2/SUMMARY.md). It rests on a pilot on the workstation's CPU (19 prompts
+to 512 recurrences with the frozen thresholds), a run that tested ten predictions written down in advance (eight
+held, two missed), and swap tests on 58 pairs of prompts. The published picture is reproduced: a fixed point at
+most positions, an orbit at a few, recomputation rather than storage. Positions that never settle are more common
+than published on this small sample; that cannot be settled until the full prompt set is run on a GPU, which has
+not been done. The pilot was planned for 42 prompts and ended at 19 when the workstation ran short of memory
+(`NOTES/decisions.md`, D43–D54).
 
 Phase 3 (Inkling as shipped) is prepared and has not been run: the capture and message-necessity runner, the
 pass-counter probe and partial replay, routing interventions, the positions test, Jacobian spectra of the pass maps,
@@ -35,7 +36,7 @@ the transplant of a decoded value between prompts, and the tables, all tested on
 architecture, with configs for local pilots
 (`configs/phase3_*.yaml`). Prompt set version 2 (`data/prompts_v2.jsonl`, about 347k token positions under
 Inkling's tokenizer) is built for the full capture. No analysis has been run on Inkling beyond loading, generation
-and hook checks, and none will be until the Phase 2 note exists (`NOTES/decisions.md`, D24, D38–D52).
+and hook checks. The local pilots come next, now that the Phase 2 note exists (`NOTES/decisions.md`, D24, D38–D52).
 
 Cloud spend so far: about $0.29 of the $50 cap, for two reference runs of the stock model (`NOTES/compute.md`).
 
@@ -51,6 +52,7 @@ Start here:
 | [`NOTES/compute.md`](NOTES/compute.md), [`NOTES/machine.md`](NOTES/machine.md) | Hardware, cloud options, cost estimate per phase |
 | [`NOTES/decisions.md`](NOTES/decisions.md) | Dated log of every judgement call |
 | [`results/phase1/SUMMARY.md`](results/phase1/SUMMARY.md) | Phase 1: each probe against known answers, the failure cases, the frozen thresholds |
+| [`results/phase2/SUMMARY.md`](results/phase2/SUMMARY.md) | Phase 2: what matched the published Huginn results, what did not, and what that implies for trusting the harness |
 | `NOTES/research_notes/` | Full-text digests of the reading list, one file per group of papers |
 
 ## Layout

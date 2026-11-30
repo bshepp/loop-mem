@@ -518,3 +518,20 @@ a product whose component along the direction is beyond -1 means the Arnoldi est
 eigenvalue; a component between -1 and 0, with a response beyond -1 at displacements of a few percent, means the
 Jacobian is right and silent about the cycle. On `twohop-0155` the response at 0.1% should equal the product; that
 is the mode-wise check of D49, made for Inkling, on a real model for the first time.
+
+**D55. The measurement of D54, and the Phase 2 note (mine).** At the mean state of `prose-0048`, position 26, the
+Jacobian's product with the flip direction has a component of -0.961 along it (length 0.963): the second reading
+of D54, the Jacobian is inside the unit circle there and silent about the cycle. A displacement of 0.1% of the
+state comes back as the product says (to 0.7%); at 1% the response differs by 6 to 7% and on one side reaches
+-1.00; at 5%, the distance of the cycle's states, it is -0.82 on one side and -1.18 on the other. Something D54
+did not foresee also shows: the product along the flip direction is larger in modulus than the leading eigenvalue
+the unconverged Arnoldi run reported (0.873), and the direction is close to an eigenvector, so that estimate was
+probably low as well. On `twohop-0155` the response at 0.1% equals the product to 0.4%: the comparison built for
+Inkling (D49) works on a real model. Consequences, written into the note: an eigenvalue from an Arnoldi run that
+did not converge is left out of any claim; and the size of displacement up to which a spectrum describes the map
+is measured on Inkling, not assumed (on Huginn: good to 1% at 0.1% of the state, off by 3 to 7% at 1%).
+
+The replication note is `results/phase2/SUMMARY.md`. It is written on the 19 prompts of the pilot and says what
+the full run still has to settle: the rate of positions that do not settle, with the published detector next to
+ours; whether a bf16 forward pass explains the published step size at recurrence 32; spectra at every position
+for a sample of prompts. With the note written, the order of D24 allows the local Inkling pilots.
