@@ -388,6 +388,7 @@ def main(config_path: str) -> None:
         "git_commit": commit,
         "started": time.strftime("%Y-%m-%d %H:%M:%S"),
         "model": cfg["model"],
+        "capture": cfg["capture"],
         "loaded_as": loaded_as,
         "prompt_file_sha256": file_sha256(Path(cfg["prompts"]["file"])),
         "prompts": [{"id": p["id"], "category": p["category"], "n_tokens": len(p["input_ids"])} for p in prompts],
