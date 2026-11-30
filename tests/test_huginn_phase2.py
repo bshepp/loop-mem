@@ -176,3 +176,28 @@ def test_a_resumed_run_counts_the_optional_sections_already_on_disk():
     counts = phase2.sections_on_disk(records)
     assert counts["perturbation"] == {"arithmetic": 2, "prose": 1}
     assert counts["jacobian"] == {"arithmetic": 1, "prose": 1}  # an attempt that failed is not tried again on another prompt
+
+
+def test_the_decay_of_the_step_is_set_against_the_leading_eigenvalue():
+    from loopmem.runs import huginn_summary
+
+    steps = [1, 2, 4, 8, 16, 24, 32, 48, 64, 96]
+    # after the first position: one position whose step shrinks by 0.9 per recurrence, and the last one by 0.8,
+    # both down to a floor of 1e-7
+    record = {
+        "id": "p", "n_tokens": 3, "report_steps": steps,
+        "relative_step": [[1.0, max(0.9**s, 1e-7), max(0.8**s, 1e-7)] for s in steps],
+        "jacobian": {
+            "step16": {"full_sequence": {"real": [0.5], "imag": [0.0]}},
+            "step64": {"full_sequence": {"real": [0.9, 0.5], "imag": [0.0, 0.0]}, "one_position": {"real": [0.6, 0.6], "imag": [0.53, -0.53]}},
+        },
+    }  # fmt: skip
+    rows = {r["what"]: r for r in huginn_summary.decay_rows([record, {"id": "q", "n_tokens": 3, "report_steps": steps, "relative_step": []}], floor=1e-5)}
+    largest, last = rows["largest step over positions"], rows["step of the last position"]
+    assert largest["interval"] == (64, 96) and largest["rate"] == pytest.approx(0.9)  # 0.9**96 is still above the floor
+    assert largest["leading_modulus"] == pytest.approx(0.9) and largest["map"] == "full sequence" and largest["jacobian_at"] == 64
+    assert last["interval"] == (32, 48) and last["rate"] == pytest.approx(0.8)  # 0.8**64 is below it
+    assert last["leading_modulus"] == pytest.approx(np.hypot(0.6, 0.53)) and last["map"] == "one position"
+    text = huginn_summary.decay_table([record])
+    assert "0.900" in text and "64–96" in text
+    assert huginn_summary.decay_table([]) == "_no Jacobian run yet_\n"

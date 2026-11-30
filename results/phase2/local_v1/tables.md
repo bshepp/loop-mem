@@ -228,6 +228,17 @@ By category, size 0.1, all positions (median over prompts):
 | prose-0265 | 46 | 16 | one position | 5280 | yes | 8 | 0.770 0.770 0.721 0.721 0.674 0.674 0.670 0.670 | 0 | 0 | 0.0889 | 10.5 |
 | prose-0265 | 46 | 64 | one position | 5280 | yes | 8 | 0.760 0.760 0.722 0.722 0.668 0.668 0.667 0.667 | 0 | 0 | 1.4e-04 | 10.5 |
 
+## How fast the step shrinks, against the leading eigenvalue
+
+| prompt | tokens | series | recurrences | shrinks per recurrence by | map | Jacobian at recurrence | leading eigenvalue modulus | difference |
+|---|---|---|---|---|---|---|---|---|
+| arith-0197 | 13 | largest step over positions | 48–64 | 0.878 | full sequence | 64 | 0.882 | -0.004 |
+| arith-0197 | 13 | step of the last position | 48–64 | 0.878 | one position | 64 | 0.882 | -0.004 |
+| twohop-0207 | 16 | largest step over positions | 48–64 | 0.890 | full sequence | 64 | 0.891 | -0.001 |
+| twohop-0207 | 16 | step of the last position | 48–64 | 0.895 | one position | 64 | 0.774 | 0.121 |
+| pointer-0258 | 40 | step of the last position | 48–64 | 0.824 | one position | 64 | 0.764 | 0.061 |
+| prose-0265 | 46 | step of the last position | 48–64 | 0.886 | one position | 64 | 0.760 | 0.125 |
+
 ## State swap and injection swap
 
 _no swap test yet_

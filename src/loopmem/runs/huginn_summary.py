@@ -181,6 +181,56 @@ def jacobian_table(records: list[dict]) -> str:
     return table(header, rows)
 
 
+def decay_rows(records: list[dict], floor: float = 1e-5) -> list[dict]:
+    """For every prompt with a Jacobian: how fast the step shrinks late in the trajectory, next to the leading
+    eigenvalue modulus at the latest operating point measured.
+
+    Near a fixed point the step shrinks by the modulus of the leading eigenvalue per recurrence, so the two numbers
+    come from independent measurements of the same thing. The largest step over positions is set against the
+    whole-sequence map. The step of the last position is set against the one-position map there: in a causal model
+    the last position, once the earlier ones have settled, moves under exactly that map (a rate above that
+    eigenvalue means the earlier positions were still moving). The rate is taken over the latest pair of reported
+    recurrences at which the step is still above ``floor``, clear of the float32 noise level of about 1e-6.
+    """
+    rows = []
+    for r in records:
+        if not r.get("jacobian"):
+            continue
+        at = max(int(step.removeprefix("step")) for step in r["jacobian"])
+        entry = r["jacobian"][f"step{at}"]
+        steps = np.array(r["relative_step"], dtype=float)  # [reported recurrences, positions]
+        series = {"largest step over positions": ("full_sequence", np.nanmax(steps[:, 1:], axis=1)), "step of the last position": ("one_position", steps[:, -1])}
+        for what, (label, values) in series.items():
+            if label not in entry:
+                continue
+            usable = [i for i in range(1, len(values)) if values[i] > floor and values[i - 1] > floor]
+            if not usable:
+                continue
+            i = usable[-1]
+            a, b = r["report_steps"][i - 1], r["report_steps"][i]
+            moduli = np.abs(np.array(entry[label]["real"]) + 1j * np.array(entry[label]["imag"]))
+            rows.append(
+                {
+                    "prompt": r["id"], "tokens": r["n_tokens"], "what": what, "interval": (a, b), "rate": float((values[i] / values[i - 1]) ** (1 / (b - a))),
+                    "map": label.replace("_", " "), "jacobian_at": at, "leading_modulus": float(moduli.max()),
+                }
+            )  # fmt: skip
+    return rows
+
+
+def decay_table(records: list[dict]) -> str:
+    rows = decay_rows(records)
+    if not rows:
+        return "_no Jacobian run yet_\n"
+    header = ["prompt", "tokens", "series", "recurrences", "shrinks per recurrence by", "map", "Jacobian at recurrence", "leading eigenvalue modulus", "difference"]
+    body = [
+        [r["prompt"], r["tokens"], r["what"], f"{r['interval'][0]}–{r['interval'][1]}", fmt(r["rate"], 3), r["map"], r["jacobian_at"],
+         fmt(r["leading_modulus"], 3), fmt(r["rate"] - r["leading_modulus"], 3)]
+        for r in rows
+    ]  # fmt: skip
+    return table(header, body)
+
+
 def swap_tables(records: list[dict]) -> str:
     pairs = [r["swap"] for r in records if "swap" in r]
     if not pairs:
@@ -225,6 +275,7 @@ def main(out_dir: str, prompts_dir: str = "prompts") -> None:
         ("Two initial states, same prompt", second_seed_table(metrics)),
         ("Perturbation ratio under the choices the literature leaves open", perturbation_tables(records)),
         ("Leading Jacobian eigenvalues", jacobian_table(records)),
+        ("How fast the step shrinks, against the leading eigenvalue", decay_table(records)),
         ("State swap and injection swap", swap_tables(records)),
     ]
     text = (
