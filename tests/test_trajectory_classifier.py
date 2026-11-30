@@ -11,7 +11,7 @@ import torch
 
 from loopmem.metrics.classify import Thresholds, classify_trajectory, load_thresholds
 
-T = Thresholds(tail=8, max_lag=8, converged_step=1e-3, drift_update_cosine=0.9, chaos_rate=0.1)
+T = Thresholds(tail=8, max_lag=8, converged_step=1e-3, drift_update_cosine=0.9, drift_step_ratio=0.5, chaos_rate=0.1)
 
 
 def iterate(step, x0: torch.Tensor, n: int) -> torch.Tensor:
@@ -93,10 +93,12 @@ def test_frozen_thresholds_file_is_loaded(tmp_path):
     path = tmp_path / "thresholds.yaml"
     path.write_text(
         "status: frozen\nfrozen_at_commit: abc1234\nthresholds:\n  tail: 8\n  max_lag: 6\n  converged_step: 0.01\n"
-        "  drift_update_cosine: 0.8\n  chaos_rate: 0.05\n",
+        "  drift_update_cosine: 0.8\n  drift_step_ratio: 0.6\n  chaos_rate: 0.05\n",
         encoding="utf-8",
     )
-    assert load_thresholds(path) == Thresholds(tail=8, max_lag=6, converged_step=0.01, drift_update_cosine=0.8, chaos_rate=0.05)
+    assert load_thresholds(path) == Thresholds(
+        tail=8, max_lag=6, converged_step=0.01, drift_update_cosine=0.8, drift_step_ratio=0.6, chaos_rate=0.05
+    )
 
 
 # --- vectorised statistics and batch classification --------------------------------------------------------------
@@ -149,3 +151,10 @@ def test_statistics_are_what_the_rules_compare_against_thresholds():
     assert torch.isnan(stats["separation_rate"]).all()  # no twin given
     short = trajectory_statistics(states[:5], tail=8, max_lag=8)
     assert not short["enough"]
+
+
+def test_a_contraction_that_has_not_arrived_yet_is_not_called_drifting():
+    # Its updates all point the same way, like a drift's, but they shrink geometrically instead of staying steady.
+    target = torch.tensor([1.0, -2.0, 0.5], dtype=torch.float64)
+    states = iterate(lambda x: target + 0.9 * (x - target), torch.zeros(3, dtype=torch.float64), 40)
+    assert classify_trajectory(states, T) == "unclassified"

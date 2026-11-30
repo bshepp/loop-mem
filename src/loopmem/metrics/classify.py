@@ -26,7 +26,8 @@ class Thresholds:
     tail: int  # number of final steps over which a criterion must hold
     max_lag: int  # longest period looked for when testing for a cycle
     converged_step: float  # relative distance below which two states count as the same
-    drift_update_cosine: float  # cosine between consecutive updates above which movement counts as steady
+    drift_update_cosine: float  # cosine between consecutive updates above which movement keeps its direction
+    drift_step_ratio: float  # smallest over largest update size in the tail above which movement keeps its speed
     chaos_rate: float  # growth rate per step of the log distance to a perturbed twin above which separation is exponential
 
 
@@ -77,6 +78,8 @@ def trajectory_statistics(
     - ``separation_rate``: growth rate of the log distance to the twin (NaN without a twin);
     - ``update_cosine``: smallest cosine between consecutive updates over the last ``tail`` (minus infinity if there
       are too few updates);
+    - ``step_ratio``: smallest over largest update size among the last ``tail`` updates (0 if nothing moves). A drift
+      keeps its speed; a contraction that has not arrived yet also keeps its direction but slows down geometrically;
 
     and ``enough``: whether the trajectory has at least ``tail`` steps at all.
     """
@@ -85,7 +88,14 @@ def trajectory_statistics(
     enough = n_steps >= tail
     nan = torch.full(batch_shape, float("nan"), dtype=torch.float64, device=states.device)
     if not enough:
-        return {"enough": False, "step": nan, "return_distance": nan, "separation_rate": nan, "update_cosine": nan}
+        return {
+            "enough": False,
+            "step": nan,
+            "return_distance": nan,
+            "separation_rate": nan,
+            "update_cosine": nan,
+            "step_ratio": nan,
+        }
 
     step = relative_step(states)[-tail:].max(dim=0).values
     return_distance = torch.full(batch_shape, float("inf"), dtype=step.dtype, device=states.device)
@@ -98,8 +108,18 @@ def trajectory_statistics(
         turning = turning[-tail:].min(dim=0).values
     else:
         turning = torch.full(batch_shape, float("-inf"), dtype=step.dtype, device=states.device)
+    sizes = torch.linalg.vector_norm(states[1:] - states[:-1], dim=-1)[-tail:]
+    largest = sizes.max(dim=0).values
+    step_ratio = torch.where(largest > 0, sizes.min(dim=0).values / largest.clamp_min(1e-300), torch.zeros_like(largest))
     rate = nan if twin is None else _separation_rate(states, twin, saturation)
-    return {"enough": True, "step": step, "return_distance": return_distance, "separation_rate": rate, "update_cosine": turning}
+    return {
+        "enough": True,
+        "step": step,
+        "return_distance": return_distance,
+        "separation_rate": rate,
+        "update_cosine": turning,
+        "step_ratio": step_ratio,
+    }
 
 
 def classify_from_statistics(stats: dict, thresholds: Thresholds) -> np.ndarray:
@@ -109,7 +129,7 @@ def classify_from_statistics(stats: dict, thresholds: Thresholds) -> np.ndarray:
     if not stats["enough"]:
         return labels
     rules = [
-        ("drifting", stats["update_cosine"] > t.drift_update_cosine),
+        ("drifting", (stats["update_cosine"] > t.drift_update_cosine) & (stats["step_ratio"] > t.drift_step_ratio)),
         ("chaotic", stats["separation_rate"] > t.chaos_rate),  # NaN compares false: no twin, no chaos label
         ("cyclic", stats["return_distance"] < t.converged_step),
         ("converged", stats["step"] < t.converged_step),
