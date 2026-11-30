@@ -96,4 +96,11 @@ workstation (D23); Huginn and Inkling 2 Mini are already there.
 
 | Date | Job | Flavor | Minutes | Cost | Running total |
 |---|---|---|---|---|---|
-| 2026-11-29 | `6b0cf68854072e8b7171bdb8`: stock transformers, float32, six first-light prompts, for comparison with the low-memory loader (`cloud/inkling_stock_logits.py`) | cpu-performance (32 vCPU, 256 GB), $1.90/h, 45 min cap | running | at most $1.43 | pending |
+| 2026-11-29 | `6b0cf68854072e8b7171bdb8`: stock transformers, float32, six first-light prompts, for comparison with the low-memory loader (`cloud/inkling_stock_logits.py`) | cpu-performance (32 vCPU, 256 GB), $1.90/h | about 3 (script ran 135 s) | about $0.10 (from job timestamps, not from a bill) | about $0.10 of $50 |
+
+### What the first job measured (2026-11-29)
+
+Stock transformers, float32, on `cpu-performance`: snapshot download 17 s, load (de-quantising every expert) 70 s,
+peak memory 124 GB, 2-7 s per three-pass forward on 5-28 tokens with 16 threads. So the exact float32 model can be run
+for $1.90/h without a GPU; a forward-only capture of 200k token positions would take on the order of 14 hours
+(about $26) there, which a GPU should beat. The comparison itself is in `verification.md`.

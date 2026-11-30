@@ -16,8 +16,9 @@ local workstation; first-light runs on both real models
 The plan revision for Inkling's actual architecture was approved on 2026-11-29, together with the reading of the
 precision rule, a $50 cloud budget on Hugging Face Jobs, and the brief's run order (`NOTES/decisions.md`, D20–D24).
 
-Phase 1 (toy models with known answers, then the threshold freeze) is in progress. Nothing has been spent on cloud
-hardware yet.
+Phase 1 (toy models with known answers, then the threshold freeze) is in progress. Cloud spend so far: about $0.10,
+for the full-size check of the low-memory loader against stock transformers (they agree to float32 round-off;
+`NOTES/verification.md`).
 
 Start here:
 

@@ -177,3 +177,39 @@ the answer. Input-derived quantities (start node, hop count) are available again
 control for "stored". The counter is necessary by construction in *cnt*. A protected register (only the loop can write
 and read it) would be the cleanest positive control for the four-condition scratch test, but it is Phase 5's first
 experiment and Phase 5 has its own ASK, so it is not built here.
+
+**D28. Changes to the Phase 1 design after calibration runs (mine).** Calibration runs are throwaway training runs
+used only to choose task sizes and step counts; no probe was run on them and none is kept. What they changed in D27:
+
+- *Only the loop moves information.* Prelude and coda layers have no attention. With attention there, one pass of the
+  pointer task already resolved four hops and there was no multi-pass computation to study.
+- *One lookup per pass in the pointer task.* Only the second core layer attends. The table has 10 nodes and queries
+  ask for at most 4 hops, so walking forward is always the shorter way round the cycle. A larger version (22 nodes,
+  10 hops) did not leave chance in the budget available.
+- *Parity and addition* keep both attention layers, so information travels exactly two positions per pass. The
+  calibration models reach exactly that bound: after n passes every position within 2n is right and the rest are at
+  chance. That makes "can this value exist yet" an exact ground truth for the probes.
+- *The unbounded counter* is trained to 16 passes, not 32: it did not learn 32 in a comparable budget. Drift examples
+  at longer windows therefore come from synthetic drift maps only.
+- *Width 64, CPU training.* The workstation GPU was shared with another job and was slower than CPU cores for
+  models this small.
+- *"One hop per pass" is not a hard limit.* A model can load the whole 10-row table into its state with one
+  attention step and resolve a further hop in the MLP, lossily: a calibration model answered 2-hop queries after one
+  pass 73% of the time. Predictions for swap tests are therefore stated for every possible number of hops remaining,
+  not for an assumed schedule.
+
+**D29. Toy checkpoints are committed (mine; exception to D12).** The 38 toy checkpoints are 0.7 MB each and are the
+exact systems the thresholds are fitted to; CPU training is not guaranteed to be bit-reproducible across machines.
+They go in git with their hashes in `results/phase1/train_manifest.json`.
+
+**D30. First cloud job (mine, inside D22's cap).** The full-size check of the low-memory loader runs stock transformers
+in float32 on a CPU machine with 256 GB of RAM (`cpu-performance`, $1.90/h, 45-minute cap) instead of the A100 named in
+D22: float32 against float32 isolates the loader, where an A100 could only hold the model in bf16 and would mix in
+half-precision arithmetic; it is also cheaper. A bf16 run on a GPU is still needed before Phase 3 to know how far the
+usual way of running the model sits from float32.
+
+**D31. A metric bug found by a test (mine).** PyTorch's cosine clamps each norm at 1e-8, which shrinks the cosine of
+small vectors towards zero. `update_cosine`, `consecutive_cosine` and `recurrence` used it. Fixed with a floor that only
+guards exact zeros. The first-light summaries quote update cosines only for positions whose updates were far above
+that floor (Huginn: relative steps of 1e-3 on states of norm 76), so no reported number changes; the raw arrays were
+not recomputed.

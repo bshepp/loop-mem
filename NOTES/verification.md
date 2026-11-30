@@ -116,3 +116,27 @@ forward"), and agreement between this project's loader and stock transformers at
 Digest-only numbers that later write-ups will quote: 0.892 and its definition (R4); Huginn non-fixed-point token
 fractions and the classifier thresholds (R2); 49.4% switch rate and the frozen-routing deltas (R7); the store-versus-recompute
 counts in R1. Reader agents could not view figures, so anything given only in a plot is unverified.
+
+## Low-memory loader against stock transformers at full size (2026-11-29)
+
+The one check that could not be made locally (D15). Stock transformers 5.24.1 loaded the pinned Inkling 2 Mini
+checkpoint in float32 on a 256 GB cloud CPU machine (weights hash verified there) and ran the six first-light prompts
+at the shipped three passes; the low-memory loader had produced the same quantities on the workstation
+(`results/first_light/first_light_inkling_v1/reference_last_logits.json`).
+
+| Prompt | Top-1 token | 50 largest logits in the same order | Largest difference among them |
+|---|---|---|---|
+| arithmetic_carry | same | yes | 8e-6 |
+| two_hop | same | yes | 4e-6 |
+| pointer_chase | same | yes | 7e-6 |
+| prose | same | yes | 6e-6 |
+| code | same | yes | 5e-6 |
+| repeat_control | same | yes | 8e-6 |
+
+Logits are about 28 at the top, so the largest difference is three parts in ten million: float32 round-off. Mean and
+standard deviation of the full logit vector agree to 2e-6. `[measured]` The loader computes what the stock model
+computes. Stock result: `results/cloud/inkling_stock_logits_6b0cf688.json`; script: `cloud/inkling_stock_logits.py`.
+
+Not covered by this check: more than three passes, the research model, and the bf16 arithmetic a GPU run of the
+stock model would use.
+
