@@ -11,6 +11,7 @@ import sys
 from pathlib import Path
 
 import numpy as np
+import yaml
 
 from loopmem.runs.toy_summary import fmt, table
 
@@ -231,6 +232,64 @@ def decay_table(records: list[dict]) -> str:
     return table(header, body)
 
 
+def late_decay_rows(records: list[dict], floor: float = 1e-5) -> list[dict]:
+    """For every prompt: how fast its largest step shrinks over the latest pair of reported recurrences at which it
+    is still above ``floor``, and the positions still moving at the start of that stretch.
+
+    The model is causal, so the Jacobian of the whole-sequence map is block triangular and its eigenvalues are those
+    of the one-position maps. Near the fixed point the largest step shrinks by the largest of their moduli, and the
+    first position still moving is the one whose own map holds that eigenvalue. The rate is an estimate of the
+    leading eigenvalue that costs nothing beyond the trajectory; where a Jacobian was computed the two can be
+    compared (the table before this one, and the slow-modes follow-up).
+
+    ``settled`` is false for a prompt whose largest step is still above ``floor`` at the last recurrence. Such a
+    prompt has not reached a fixed point, and its rate is not an estimate of anything's eigenvalue.
+    """
+    rows = []
+    for r in records:
+        steps = np.array(r["relative_step"], dtype=float)  # [reported recurrences, positions]
+        if steps.ndim != 2 or steps.shape[1] < 2:
+            continue
+        largest = np.nanmax(steps[:, 1:], axis=1)
+        usable = [i for i in range(1, len(largest)) if largest[i] > floor and largest[i - 1] > floor]
+        if not usable:
+            continue
+        i = usable[-1]
+        a, b = r["report_steps"][i - 1], r["report_steps"][i]
+        moving = [p for p in range(1, steps.shape[1]) if steps[i - 1, p] > floor]
+        rows.append(
+            {
+                "prompt": r["id"], "category": r["category"], "tokens": r["n_tokens"], "interval": (a, b),
+                "rate": float((largest[i] / largest[i - 1]) ** (1 / (b - a))), "first_moving": moving[0], "n_moving": len(moving),
+                "settled": bool(largest[-1] <= floor), "last_step": float(largest[-1]), "last_recurrence": r["report_steps"][-1],
+            }
+        )  # fmt: skip
+    return sorted(rows, key=lambda row: (row["settled"], -row["rate"]))
+
+
+def late_decay_table(records: list[dict], near: float) -> str:
+    rows = late_decay_rows(records)
+    if not rows:
+        return "_no prompt yet_\n"
+    settled = [row for row in rows if row["settled"]]
+    close = sum(row["rate"] >= 1 - near for row in settled)
+    text = (
+        f"{len(rows) - len(settled)} of {len(rows)} prompts are still moving at the last recurrence: they have not reached a fixed point "
+        f"and their rate estimates nothing. Of the {len(settled)} that settled, {close} have a rate within {near} of 1 (the frozen "
+        "`jacobian_near_unit_circle`). For a settled prompt the rate estimates the modulus of the leading eigenvalue of the "
+        "whole-sequence map; it is measured on the trajectory, not on a Jacobian. A rate taken before recurrence 48 comes from a "
+        "stretch where the step is still large and says less.\n\n"
+    )
+    header = ["prompt", "category", "tokens", "largest step at the last recurrence", "recurrences", "largest step shrinks per recurrence by",
+              f"within {near} of 1", "first position still moving at the start", "positions still moving"]  # fmt: skip
+    body = [
+        [r["prompt"], r["category"], r["tokens"], fmt(r["last_step"], 4) if not r["settled"] else "below 1e-5", f"{r['interval'][0]}–{r['interval'][1]}",
+         fmt(r["rate"], 3), ("yes" if r["rate"] >= 1 - near else "no") if r["settled"] else "not settled", r["first_moving"], r["n_moving"]]
+        for r in rows
+    ]  # fmt: skip
+    return text + table(header, body)
+
+
 def swap_tables(records: list[dict]) -> str:
     pairs = [r["swap"] for r in records if "swap" in r]
     if not pairs:
@@ -261,6 +320,7 @@ def main(out_dir: str, prompts_dir: str = "prompts") -> None:
     out = Path(out_dir)
     manifest, metrics, records = load(out, prompts_dir)
     last_window = max(metrics["classes_by_window"], key=int)
+    near = yaml.safe_load(Path("thresholds.yaml").read_text(encoding="utf-8"))["other_frozen_values"]["jacobian_near_unit_circle"]
     sections = [
         ("Run", run_table(manifest, records)),
         ("Relative step by recurrence, pooled over positions", series_table(metrics, "relative_step", "report_steps")),
@@ -276,6 +336,7 @@ def main(out_dir: str, prompts_dir: str = "prompts") -> None:
         ("Perturbation ratio under the choices the literature leaves open", perturbation_tables(records)),
         ("Leading Jacobian eigenvalues", jacobian_table(records)),
         ("How fast the step shrinks, against the leading eigenvalue", decay_table(records)),
+        ("Late decay of the step, every prompt", late_decay_table(records, near)),
         ("State swap and injection swap", swap_tables(records)),
     ]
     text = (

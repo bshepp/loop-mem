@@ -201,3 +201,28 @@ def test_the_decay_of_the_step_is_set_against_the_leading_eigenvalue():
     text = huginn_summary.decay_table([record])
     assert "0.900" in text and "64–96" in text
     assert huginn_summary.decay_table([]) == "_no Jacobian run yet_\n"
+
+
+def test_the_late_decay_of_every_prompt_and_where_it_is_still_moving():
+    from loopmem.runs import huginn_summary
+
+    steps = [1, 2, 4, 8, 16, 24, 32, 48, 64, 96]
+    floor = lambda rate: [max(rate**s, 1e-7) for s in steps]  # noqa: E731
+    slow = {"id": "slow", "category": "c", "n_tokens": 4, "report_steps": steps, "relative_step": np.array([floor(1.0), floor(0.5), floor(0.97), floor(0.97)]).T.tolist()}
+    fast = {"id": "fast", "category": "c", "n_tokens": 3, "report_steps": steps, "relative_step": np.array([floor(1.0), floor(0.8), floor(0.6)]).T.tolist()}
+    rows = huginn_summary.late_decay_rows([fast, slow, {"id": "empty", "category": "c", "n_tokens": 3, "report_steps": steps, "relative_step": []}])
+    assert [r["prompt"] for r in rows] == ["slow", "fast"]  # slowest first; a prompt with no steps is left out
+    assert rows[0]["interval"] == (64, 96) and rows[0]["rate"] == pytest.approx(0.97)
+    assert rows[0]["first_moving"] == 2 and rows[0]["n_moving"] == 2  # position 1 settled long before; the first position is left out
+    assert rows[1]["interval"] == (32, 48) and rows[1]["rate"] == pytest.approx(0.8) and rows[1]["first_moving"] == 1 and rows[1]["n_moving"] == 1
+    assert not rows[0]["settled"] and rows[1]["settled"]  # 0.97**96 is 0.054: still moving at the last recurrence
+    settles = dict(slow, id="settles", report_steps=steps + [512], relative_step=slow["relative_step"] + [[1.0, 1e-7, 1e-7, 1e-7]])
+    orbit = dict(fast, id="orbit", relative_step=np.array([floor(1.0), [0.03] * len(steps), floor(0.6)]).T.tolist())
+    rows = huginn_summary.late_decay_rows([fast, settles, orbit])
+    assert [(r["prompt"], r["settled"]) for r in rows] == [("orbit", False), ("settles", True), ("fast", True)]  # unsettled first
+    assert rows[0]["rate"] == pytest.approx(1.0) and rows[0]["last_step"] == pytest.approx(0.03)
+    text = huginn_summary.late_decay_table([fast, settles, orbit], near=0.05)
+    assert text.startswith("1 of 3 prompts are still moving at the last recurrence")
+    assert "Of the 2 that settled, 1 have a rate within 0.05 of 1" in text
+    assert "| settles | c | 4 | below 1e-5 | 64–96 | 0.970 | yes | 2 | 2 |" in text and "| fast | c | 3 | below 1e-5 | 32–48 | 0.800 | no | 1 | 1 |" in text
+    assert "| orbit | c | 3 | 0.0300 | 64–96 | 1.000 | not settled | 1 | 1 |" in text
