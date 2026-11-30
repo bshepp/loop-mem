@@ -226,3 +226,20 @@ def test_the_late_decay_of_every_prompt_and_where_it_is_still_moving():
     assert "Of the 2 that settled, 1 have a rate within 0.05 of 1" in text
     assert "| settles | c | 4 | below 1e-5 | 64–96 | 0.970 | yes | 2 | 2 |" in text and "| fast | c | 3 | below 1e-5 | 32–48 | 0.800 | no | 1 | 1 |" in text
     assert "| orbit | c | 3 | 0.0300 | 64–96 | 1.000 | not settled | 1 | 1 |" in text
+
+
+def test_the_figure_takes_a_typical_a_slow_and_an_unsettled_prompt():
+    from loopmem.runs import plot_huginn_phase2
+
+    steps = [1, 2, 4, 8, 16, 24, 32, 48, 64, 96, 512]
+    series = lambda rate: [max(rate**s, 1e-7) for s in steps]  # noqa: E731
+
+    def record(name: str, rates: list[float], orbit: bool = False) -> dict:
+        columns = [series(1.0)] + [series(r) for r in rates] + ([[0.03] * len(steps)] if orbit else [])
+        return {"id": name, "category": "c", "n_tokens": len(columns), "report_steps": steps, "relative_step": np.array(columns).T.tolist()}
+
+    records = [record("fast", [0.5, 0.6]), record("usual", [0.5, 0.8]), record("slower", [0.5, 0.85]), record("slow", [0.5, 0.6, 0.95]), record("orbit", [0.5], orbit=True)]
+    chosen = plot_huginn_phase2.choose(records)
+    assert [(c[1]["id"], c[2]) for c in chosen] == [("usual", None), ("slow", 3), ("orbit", 2)]  # the median of the settled ones, no position picked out
+    assert chosen[0][0].startswith("Settles at the usual rate|") and "0.80" in chosen[0][0] and chosen[2][0] == "Does not settle|still moving at recurrence 512"
+    assert [c[1]["id"] for c in plot_huginn_phase2.choose(records[:1])] == ["fast"]  # one prompt: one panel
