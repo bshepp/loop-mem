@@ -115,3 +115,38 @@ def test_pool_leaves_out_the_first_position_and_counts_classes(tiny_model):
     assert pooled["first_answer_token"]["test"]["n"] == 2
     assert pooled["second_seed"]["n_prompts"] == 1
     assert len(pooled["relative_step"]["median"]) == 4
+
+
+def test_summary_tables_are_built_from_the_run_files(tiny_model, tmp_path):
+    from loopmem.runs import huginn_summary
+
+    prompts = [prompt([5, 9, 2, 7, 1, 3], "a"), prompt([8, 4, 6, 1, 2, 9], "b")]
+    kept = []
+    (tmp_path / "prompts").mkdir()
+    for p in prompts:
+        record, loop, states = phase2.analyse_prompt(tiny_model, p, CFG, T, answer_id=11, second_seed=p["id"] == "a")
+        record["perturbation"] = phase2.perturbation_table(loop, states, CFG, seed=3)
+        record["seconds"]["total"] = 1.0
+        if p["id"] == "a":
+            record["jacobian"] = phase2.jacobian_eigenvalues(tiny_model, torch.tensor(p["input_ids"]), states, CFG, seed=0)
+        else:
+            record["swap"] = {"donor": "a", **phase2.swap_tests(tiny_model, loop, kept[0][0], states, kept[0][1], CFG)}
+        kept.append((loop, states))
+        (tmp_path / "prompts" / f"{p['id']}.json").write_text(json.dumps(phase2.to_jsonable(record)), encoding="utf-8")
+    records = [json.loads(f.read_text(encoding="utf-8")) for f in sorted((tmp_path / "prompts").glob("*.json"))]
+    (tmp_path / "metrics.json").write_text(json.dumps(phase2.to_jsonable(phase2.pool(records))), encoding="utf-8")
+    manifest = {"prompts": [{"id": p["id"], "category": p["category"], "n_tokens": len(p["input_ids"])} for p in prompts]}
+    (tmp_path / "manifest.json").write_text(json.dumps(manifest), encoding="utf-8")
+
+    huginn_summary.main(str(tmp_path))
+    text = (tmp_path / "tables.md").read_text(encoding="utf-8")
+    assert "2 of 2 prompts done" in text
+    assert "| test | 2/2 | 10 |" in text  # two prompts of six tokens: ten positions once the first is left out
+    assert "1 pairs of equal token length" in text
+    for title in ("## Trajectory classes", "## Perturbation ratio", "## Leading Jacobian eigenvalues", "## State swap and injection swap"):
+        assert title in text
+    # the class counts in the table are the pooled counts
+    counts = phase2.pool(records)["classes_by_window"]["16"]["all"]
+    row = next(line for line in text.splitlines() if line.startswith("| 16 | 10 |"))
+    for name, n in counts.items():
+        assert f"{n} (" in row
