@@ -322,3 +322,19 @@ takes about 0.2 s and was repeated on every use; it dominates a local forward. T
 matrices up to a byte budget, dropping the one used longest ago. Values are identical with and without it (tested
 bit for bit); only memory and time change. The local Phase 3 configs set 20 GB, which with the 9 GB the loader
 holds fits the workstation once the Huginn pilot has finished.
+
+**D43. A prediction from the pilot, recorded before it is tested (mine).** Two of the first eight pilot prompts
+converge far more slowly than the rest: the step of `code-0036` shrinks by about 0.98 per recurrence and that of
+`shuffle-0088` by about 0.97, against 0.83 to 0.89 elsewhere, and against leading eigenvalues of 0.825 and 0.768 for
+the one-position map at their last position. Huginn is causal, so the Jacobian of the whole-sequence map is block
+lower triangular and its eigenvalues are those of the one-position maps, position by position (checked densely on a
+tiny model of the same code, `tests/test_huginn_positions.py`). The slow mode therefore has to sit at one earlier
+position, the first that is still moving late in the run. The pilot's per-position steps put it at position 36 of
+`code-0036` and position 10 of `shuffle-0088`. Predicted leading eigenvalue modulus of the one-position map at
+recurrence 256: 0.975 to 0.985 at position 36 and below 0.90 at position 35 of `code-0036`; 0.965 to 0.973 at
+position 10 and below 0.955 at position 9 of `shuffle-0088` (the last is the least certain). The ranges are in
+`configs/phase2_huginn_slow_modes.yaml`, committed with this entry before the run; the result is reported whichever
+way it falls. If it holds, two things follow: the late decay of the step is a cheap estimate of a prompt's leading
+eigenvalue, usable on every prompt of the full run; and Huginn has modes within 0.05 of the unit circle (the frozen
+`jacobian_near_unit_circle`) that a Jacobian at the last position only does not see. The follow-up runs at low
+priority next to the pilot, on 6 threads.
