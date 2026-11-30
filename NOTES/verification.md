@@ -111,11 +111,26 @@ And on the real Huginn-0125 weights (`results/first_light/first_light_huginn_v1/
 Still unconfirmed by running: per-pass KV caches (checked only as "cached generation agrees with an uncached
 forward"), and agreement between this project's loader and stock transformers at full size.
 
-## Still to spot-check against the PDFs
+## Spot-checks of digest-only numbers (2026-11-29)
 
-Digest-only numbers that later write-ups will quote: 0.892 and its definition (R4); Huginn non-fixed-point token
-fractions and the classifier thresholds (R2); 49.4% switch rate and the frozen-routing deltas (R7); the store-versus-recompute
-counts in R1. Reader agents could not view figures, so anything given only in a plot is unverified.
+The numbers later write-ups will quote were extracted a second time by a separate reader that was given the
+questions but not the earlier answers (`research_notes/spot_checks_2026-11-29.md`). Both readings went through a tool
+that relays page text, so this is two independent readings that agree, not a check by eye against the PDFs, and
+nothing given only in a figure has been seen by either.
+
+| Item | First digest | Second reading | Status |
+|---|---|---|---|
+| R4: Huginn "per-iteration noise ratio" | 0.892 at 32 steps, Table 6 | the same; dense and other looped models in that table are 1.01–1.07 | agrees |
+| R4: how that ratio is measured | noise at 10% of state norm; injection step, positions, horizon, norm and aggregation not stated | the same gaps; 40–60 documents for Huginn | agrees: under-specified |
+| R4: Huginn update size | below 0.03 beyond iteration 16 | the same sentence; not clear that it is the *relative* update size the paper defines | agrees, with that doubt |
+| R2: non-fixed-point tokens in Huginn | 0.05–0.14% of tokens, 0.83–2.81% of examples | those are the two long-prompt conditions; the other two conditions give 0.01–0.02% of tokens and 0.45–0.76% of examples (GSM8k, 128 recurrences) | agrees; the range depends on the prompt format and is wider than first noted |
+| R2: detector settings | threshold 0.05, fixed-point fraction 0.9 | the same, "set manually by visual inspection" | agrees |
+| R2: spectral radius 0.24 for Huginn | of the state-mixing matrix A | reported as a Jacobian spectral radius, with the paper's own caveat that the linear analysis does not strictly apply to Huginn | which matrix it is remains to be checked against the paper; this project's Jacobian results are not comparable with it until then |
+| R7: expert switch rate | 49.4% top-1, no chance baseline | the same; 25 experts, top-2 routing | agrees |
+| R7: frozen routing | up to −11.2 points (MMLU) | −11.2, −9.6, −8.7, −8.3, −1.5, −1.0 on six tasks; seeds not stated | agrees |
+| R1: Huginn ablation counts | 17/28, 28/28, 1/28, 27/28, control 26/28 | the same | agrees |
+| R1: injection swap | answer flips in all 30 configurations | the same; three prompt pairs | agrees |
+| R1: conclusion | recomputation with a memory of about two recurrences | "continuous recomputation from the injected encoding with a ~2-recurrence memory, not a memory buffer" | agrees |
 
 ## Low-memory loader against stock transformers at full size (2026-11-29)
 
