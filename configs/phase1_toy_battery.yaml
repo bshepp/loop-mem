@@ -1,0 +1,56 @@
+# Phase 1: run every probe on every trained toy model (LOOPMEM.md Phase 1 step 4).
+# Reads results/phase1/train_manifest.json written by loopmem.runs.toy_train.
+run_id: phase1_toy_battery_v1
+output_dir: results/phase1
+threads: 6
+sections: [trajectory, jacobian, content, pass_index, swap, clear, scratch, message, lenses]
+
+trajectory:
+  n_prompts: 16
+  seed: 500000
+  window_passes: 128
+  report_passes: [1, 2, 3, 4, 5, 6, 8, 12, 16, 24, 32, 48, 64, 96, 128]
+
+jacobian:
+  seed: 510000
+  at_passes: [1, 2, 4, 8, 16, 64]
+  arnoldi_at_passes: [2, 64]
+  arnoldi_k: 6
+  arnoldi_ncv: 60
+  rel_eps: [1.0e-4, 1.0e-2, 1.0e-1]   # 0.1 mirrors the "10% of state norm" of arXiv 2609.19934
+  n_samples: 64
+  cycle_period: 5
+
+probes:
+  seed: 520000
+  n_prompts: 2500        # prompts, split by prompt: the first n_fit to fit, the rest to score
+  n_fit: 2000
+  n_prompts_pass_probe: 500
+
+swap:
+  seed: 530000
+  n_prompts: 512
+  hops: [2, 3, 4]
+  n_controls: 20
+  counter_shifts: [[6, 2], [6, 4], [4, 8], [8, 3], [10, 5]]   # [k, j]: pass k+1 reads the state of pass j
+  counter_swap_passes: [2, 6]
+
+clear:
+  seed: 540000
+  n_prompts: 512
+  follow_passes: 6
+  n_controls: 20
+
+scratch:
+  seed: 550000
+  n_prompts: 256
+  pca_dim: 3
+  n_controls: 20
+
+message:
+  seed: 560000
+  n_prompts: 512
+
+lenses:
+  seed: 570000
+  n_prompts: 512

@@ -145,3 +145,10 @@ def test_sampling_is_reproducible_from_the_generator():
     for task in (PointerTask(10, 6, 4), ParityTask(12), AddTask(8), CounterTask(5, True, 12)):
         one, two = task.sample(8, gen(9)), task.sample(8, gen(9))
         assert torch.equal(one.fields, two.fields) and torch.equal(one.targets, two.targets)
+
+
+def test_pointer_hop_count_can_be_fixed_for_a_whole_batch():
+    task = PointerTask(n_nodes=10, max_hops=4, n_queries=4)
+    batch = task.sample(16, gen(10), hops=3)
+    assert (batch.truth["hops"] == 3).all() and (batch.fields[:, 10:, 3] == 3).all()
+    assert torch.equal(batch.targets[:, 10:], batch.truth["chain"][..., 3])

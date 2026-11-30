@@ -1,0 +1,72 @@
+# Phase 1: train the toy models (LOOPMEM.md section 6, Phase 1; NOTES/decisions.md D27, D28).
+#
+# One model per (task, architecture, pass-count variant, seed), plus an untied baseline per (task, seed).
+# Seeds matter beyond variance: models with an even seed are used to fit thresholds, odd seeds are held out
+# (thresholds.yaml, selection_rule.trajectory_classes.split).
+run_id: phase1_toy_v1
+output_dir: results/phase1
+device: cpu            # the workstation GPU is small and shared; these models train faster on CPU cores
+workers: 3
+threads_per_worker: 6
+seeds: [0, 1]
+archs: [iter, msg]
+
+defaults:
+  batch_size: 128
+  lr: 1.0e-3
+  warmup: 200
+  weight_decay: 0.01
+  grad_clip: 1.0
+  model_args:
+    d_model: 64
+    n_heads: 4
+    outer_attention: false   # prelude and coda have no attention: only the loop moves information between positions
+
+# "solved" means: accuracy at the trained pass count(s) at least this, on fresh data
+solved_accuracy: 0.98
+eval:
+  passes: [1, 2, 3, 4, 5, 6, 8, 12, 16, 32, 64]
+  batch_size: 512
+  n_batches: 4
+  seed: 900000
+
+tasks:
+  ptr:
+    # one lookup per pass (only the second core layer attends); up to 4 hops on a 10-cycle, so walking forward is
+    # always the shorter way round
+    task_args: {n_nodes: 10, max_hops: 4, n_queries: 4}
+    model_args: {core_attention: last}
+    variants: [fixed, sampled, untied]
+    n_fixed: 4
+    n_min: 1
+    n_max: 6
+    steps: 12000
+  par:
+    # local attention, two attention layers per pass: a prefix parity ripples two positions per pass
+    task_args: {n_bits: 12}
+    variants: [fixed, sampled, untied]
+    n_fixed: 6
+    n_min: 1
+    n_max: 8
+    steps: 6000
+  add:
+    task_args: {n_digits: 8}
+    variants: [fixed, sampled, untied]
+    n_fixed: 6
+    n_min: 1
+    n_max: 8
+    steps: 6000
+  cnt_mod:
+    # the pass counter as a cycle: target (start + passes) mod 5
+    task_args: {modulus: 5, max_passes: 12}
+    variants: [sampled]
+    n_min: 1
+    n_max: 12
+    steps: 2000
+  cnt_lin:
+    # the pass counter as a drift: target start + passes, trained up to 32 passes
+    task_args: {modulus: 5, max_passes: 32}
+    variants: [sampled]
+    n_min: 1
+    n_max: 32
+    steps: 4000

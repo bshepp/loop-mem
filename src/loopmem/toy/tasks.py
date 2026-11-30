@@ -63,7 +63,8 @@ class PointerTask(_Task):
     def seq_len(self) -> int:
         return self.n_nodes + self.n_queries
 
-    def sample(self, batch_size: int, generator: torch.Generator) -> Batch:
+    def sample(self, batch_size: int, generator: torch.Generator, hops: int | None = None) -> Batch:
+        """``hops`` fixes the hop count of every query (for interventions that pair up prompts); default: random."""
         n, q = self.n_nodes, self.n_queries
         rows = torch.arange(batch_size)[:, None]
         # one cycle through all nodes: visit the nodes in a random order and link each to the next
@@ -72,7 +73,8 @@ class PointerTask(_Task):
         perm[rows, order] = order.roll(-1, dims=1)
 
         start = torch.randint(0, n, (batch_size, q), generator=generator)
-        hops = torch.randint(1, self.max_hops + 1, (batch_size, q), generator=generator)
+        drawn = torch.randint(1, self.max_hops + 1, (batch_size, q), generator=generator)
+        hops = drawn if hops is None else torch.full_like(drawn, hops)
         chain = [start]
         for _ in range(self.max_hops):
             chain.append(perm.gather(1, chain[-1]))

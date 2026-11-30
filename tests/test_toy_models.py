@@ -172,3 +172,33 @@ def test_models_run_in_float32_and_float64():
         model = build_model(config(arch))
         assert model(fields, n_passes=2).logits.dtype == torch.float32
         assert model.double()(fields, n_passes=2).logits.dtype == torch.float64
+
+
+@pytest.mark.parametrize("arch", ["iter", "msg", "untied"])
+def test_without_outer_attention_only_the_core_moves_information_between_positions(arch):
+    task = ParityTask(n_bits=12)
+    model = model_for(arch, task, untied_passes=2, outer_attention=False)
+    kwargs = run_kwargs(arch, 2)
+    bits = torch.zeros(1, 12, dtype=torch.long)
+    flipped = bits.clone()
+    flipped[0, 0] = 1
+    base = model(task.from_bits(bits).fields, **kwargs).logits
+    out = model(task.from_bits(flipped).fields, **kwargs).logits
+    reach = 2 * 2  # two passes of a two-layer core; prelude and coda have no attention
+    assert not torch.allclose(out[0, : reach + 1], base[0, : reach + 1])
+    assert torch.equal(out[0, reach + 1 :], base[0, reach + 1 :])
+
+
+@pytest.mark.parametrize("arch", ["iter", "msg", "untied"])
+def test_core_attention_can_be_limited_to_the_last_layer_of_each_pass(arch):
+    task = ParityTask(n_bits=12)
+    model = model_for(arch, task, untied_passes=3, outer_attention=False, core_attention="last")
+    kwargs = run_kwargs(arch, 3)
+    bits = torch.zeros(1, 12, dtype=torch.long)
+    flipped = bits.clone()
+    flipped[0, 0] = 1
+    base = model(task.from_bits(bits).fields, **kwargs).logits
+    out = model(task.from_bits(flipped).fields, **kwargs).logits
+    reach = 3  # three passes, one attention layer each
+    assert not torch.allclose(out[0, : reach + 1], base[0, : reach + 1])
+    assert torch.equal(out[0, reach + 1 :], base[0, reach + 1 :])

@@ -36,6 +36,8 @@ class ToyConfig:
     n_classes: int
     seq_len: int
     local_attention: bool = False  # each position attends to itself and its predecessor only
+    outer_attention: bool = True  # False: prelude and coda layers have no attention, so only the core moves information
+    core_attention: str = "all"  # "last": only the last layer of the core attends, so a pass can do one lookup
     d_model: int = 96
     n_heads: int = 4
     mlp_ratio: int = 4
@@ -91,17 +93,27 @@ class Attention(nn.Module):
 
 
 class Layer(nn.Module):
-    def __init__(self, cfg: ToyConfig):
+    def __init__(self, cfg: ToyConfig, attention: bool = True):
         super().__init__()
         self.norm_attn, self.norm_mlp = RMSNorm(cfg.d_model), RMSNorm(cfg.d_model)
-        self.attn = Attention(cfg.d_model, cfg.n_heads)
+        self.attn = Attention(cfg.d_model, cfg.n_heads) if attention else None
         self.mlp = nn.Sequential(
             nn.Linear(cfg.d_model, cfg.mlp_ratio * cfg.d_model), nn.GELU(), nn.Linear(cfg.mlp_ratio * cfg.d_model, cfg.d_model)
         )
 
     def forward(self, x: torch.Tensor, mask: torch.Tensor) -> torch.Tensor:
-        x = x + self.attn(self.norm_attn(x), mask)
+        if self.attn is not None:
+            x = x + self.attn(self.norm_attn(x), mask)
         return x + self.mlp(self.norm_mlp(x))
+
+
+def core_layer_attends(cfg: ToyConfig, index: int) -> bool:
+    """Whether core layer ``index`` (0-based within a pass) has attention."""
+    if cfg.core_attention == "all":
+        return True
+    if cfg.core_attention == "last":
+        return index == cfg.n_core - 1
+    raise ValueError(f"unknown core_attention {cfg.core_attention!r}")
 
 
 class _Base(nn.Module):
@@ -139,9 +151,9 @@ class _Base(nn.Module):
 class IterModel(_Base):
     def __init__(self, cfg: ToyConfig):
         super().__init__(cfg)
-        self.prelude = nn.ModuleList(Layer(cfg) for _ in range(cfg.n_prelude))
-        self.core = nn.ModuleList(Layer(cfg) for _ in range(cfg.n_core))
-        self.coda = nn.ModuleList(Layer(cfg) for _ in range(cfg.n_coda))
+        self.prelude = nn.ModuleList(Layer(cfg, cfg.outer_attention) for _ in range(cfg.n_prelude))
+        self.core = nn.ModuleList(Layer(cfg, core_layer_attends(cfg, i)) for i in range(cfg.n_core))
+        self.coda = nn.ModuleList(Layer(cfg, cfg.outer_attention) for _ in range(cfg.n_coda))
         self.adapter = nn.Linear(2 * cfg.d_model, cfg.d_model, bias=False)
 
     def encode(self, fields: torch.Tensor) -> torch.Tensor:
@@ -192,9 +204,9 @@ class MsgModel(_Base):
         super().__init__(cfg)
         if cfg.n_core < 2:
             raise ValueError("msg needs at least two core layers: one per block")
-        self.prelude = nn.ModuleList(Layer(cfg) for _ in range(cfg.n_prelude))
-        self.core = nn.ModuleList(Layer(cfg) for _ in range(cfg.n_core))
-        self.coda = nn.ModuleList(Layer(cfg) for _ in range(cfg.n_coda))
+        self.prelude = nn.ModuleList(Layer(cfg, cfg.outer_attention) for _ in range(cfg.n_prelude))
+        self.core = nn.ModuleList(Layer(cfg, core_layer_attends(cfg, i)) for i in range(cfg.n_core))
+        self.coda = nn.ModuleList(Layer(cfg, cfg.outer_attention) for _ in range(cfg.n_coda))
         self.readers = nn.Parameter(torch.randn(cfg.n_core, cfg.d_model))  # one learned query per core layer
         self.gates = nn.ModuleList(MessageGate(cfg.d_model, cfg.gate_rank) for _ in range(cfg.n_core))
 
@@ -260,7 +272,15 @@ class MsgModel(_Base):
 class UntiedModel(_Base):
     def __init__(self, cfg: ToyConfig):
         super().__init__(cfg)
-        self.layers = nn.ModuleList(Layer(cfg) for _ in range(cfg.n_prelude + cfg.untied_passes * cfg.n_core + cfg.n_coda))
+        n_layers = cfg.n_prelude + cfg.untied_passes * cfg.n_core + cfg.n_coda
+
+
+        def attends(i: int) -> bool:
+            if cfg.n_prelude <= i < n_layers - cfg.n_coda:
+                return core_layer_attends(cfg, (i - cfg.n_prelude) % cfg.n_core)
+            return cfg.outer_attention
+
+        self.layers = nn.ModuleList(Layer(cfg, attends(i)) for i in range(n_layers))
 
     def forward(self, fields: torch.Tensor) -> Output:
         cfg, mask = self.cfg, self.mask[: fields.shape[1], : fields.shape[1]]
