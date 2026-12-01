@@ -732,3 +732,73 @@ Predictions.
   ordinary prompts.
 - **S7, orbits do not depend on the start (weak; 70%).** Fewer than 3 prompts have a position where some starts
   settle while others keep moving by more than 0.1% a recurrence.
+
+**D64. The full Huginn run is complete; the predictions of D59 scored, and what was decided along the way (mine,
+under D58).** All 1,827 prompts, 68,821 positions, float32, on an L40S: 60 prompts by the first job, 1,652 by the
+restart up to its 5-hour limit, and the last 115 by a resumed job (19 minutes, about $0.58). I resumed without
+asking: it is the same run under the same approval, and it puts the rates on the whole prompt set instead of a
+part of it that was short of two-hop prompts (59 of the 115 missing ones). Numbers:
+`results/phase2/gpu_v1/d59_scores.md`; the note: `results/phase2/SUMMARY.md`.
+
+| | Predicted | Found | |
+|---|---|---|---|
+| G1 | the GPU repeats the pilot on 14 prompts | same class at 436 positions and eight windows, steps within 0.1% | held |
+| G2 | 0.5 to 4% of positions unsettled at 512, in 3 to 31% of prompts | 1.28% (0.94 to 1.67%), 7.1% of prompts | held |
+| G3 | the published detector flags at most 0.3% and calls at least 80% of our unsettled positions fixed points | 0.08%; 97.5% | held |
+| G4 | mean step at 32 between 0.002 and 0.008 | 0.0049 | held |
+| G5 | bf16 has a floor above 1e-3 where float32 is below 1e-5 | 0.0129 against 1.3e-6 | held |
+| G5 | the bf16 mean at 32 stays under 0.010 | 0.0153 | missed |
+
+- The miss matters more than the hits: bf16 does account for most of the published 0.019 at recurrence 32. I
+  had guessed that the rounding floor would be a few times 1e-3.
+- The 19 pilot prompts in the full run, 15 of them with the twin in the batch, give the pilot's classes, steps
+  and decoded tokens. That is the check on the real model promised in D61.
+- The scoring tool's interval for a share of positions treated positions as independent. It now resamples
+  whole prompts, which makes the interval for G2 four times wider (on the first 1,712 prompts, 0.95 to 1.68%
+  instead of 1.21 to 1.38%). No verdict changes. The tool also counts the positions still moving at the last
+  recurrence by step size, and where two starts of one prompt end apart.
+- The published detector was also applied to the bf16 run: it flags the same three prompts as in float32 on
+  the 210 prompts both runs have.
+- A figure was added for the precision result (`results/phase2/gpu_bf16_v1/step_by_precision.png`,
+  `loopmem.runs.plot_huginn_precision`).
+- The run from several initial states (D63) was moved from an L40S to an A10G after 16 minutes in the queue.
+  Its runner holds two states per run, so memory is not the constraint. Time limit 150 minutes, $2.50 at most.
+
+**D65. The run from several initial states is complete; the predictions of D63 scored (mine, under D58).** 351
+prompts on an A10G in float32, 256 recurrences: `prose-0253` from 32 starts and the first 350 prompts of the full
+run's order from 4 each (job `6b0edabc54072e8b7174b576`, 76 minutes, about $1.27). Tables:
+`results/phase2/seeds_v1/tables.md` and `d63_scores.md`; the note: `results/phase2/SUMMARY.md`.
+
+| | Predicted | Found | |
+|---|---|---|---|
+| S1 | the two starts of `prose-0253` again end alike before position 26 and 0.9 to 1.1 apart at it | alike before; 1.016 apart | held |
+| S2 | exactly two settled end states over 32 starts, the rarer reached by at least 4 | two; 23 and 9 starts | held |
+| S3 | both attract: leading eigenvalue 0.85 to 0.91 at the first run's end state, below 0.95 at the other | 0.835 and 0.849 | both attract: held; the range: missed by 0.015 |
+| S4 | one boundary on the line between them, between shares 0.3 and 0.7 | one, between 0.50 and 0.55 | held |
+| S5 (60%) | the outcome follows the initial state before position 26 | it follows neither part alone | missed |
+| S6 | 1 to 10 of the other prompts have two settled end states | 3 of 350 | held |
+| S7 (70%) | fewer than 3 prompts where some starts settle and others keep moving | 3 | missed |
+
+- The counts. 302 of 351 prompts end at one state from every start. 4 have two settled end states
+  (`prose-0253`, `prose-0119`, `arith-0170`, `code-0073`). In 3, all shuffled text, one start settles and others
+  still move at recurrence 256. In 30 no start settles at some position. 12 are slow.
+- All eight leading eigenvalues at the pairs of end states are inside the unit circle (0.809 to 0.930), from
+  converged Arnoldi runs: these are pairs of stable fixed points. In three of the four prompts the top-1 token
+  differs between the two; in `arith-0170` it is the answer's first token, right from two starts and wrong from
+  two.
+- S5. What I predicted for `prose-0253` is what the three prompts found later do, and not what `prose-0253`
+  does. It is scored on the prompt it was written for: missed.
+- S7. The count at recurrence 256 is 3, so it missed. The full run followed the first start of each to 512: in
+  `shuffle-0091` that start has settled by recurrence 384, and in `shuffle-0055` its step is still shrinking at
+  512. So the three do not show an orbit that depends on the start; the count was the prediction, and a run of
+  256 recurrences cannot tell the two apart.
+- Not predicted, looked at afterwards: the differences between the two end states point in unrelated directions
+  in the four prompts (cosines -0.02 to 0.03). The two end states are 0.713 of the state's length apart in two of
+  the four prompts; not explained.
+- A scoring tool was added, `loopmem.runs.huginn_seeds_scores`, so that every number in the note's section comes
+  from a generated table (`d63_scores.md`). It reads the full run's records for the same prompts.
+- The per-prompt records of the full run (1,827 JSON files, 170 MB, about 50 MB compressed) are committed, as
+  those of the smaller runs were, so that the tables can be regenerated from the repository. The kept series
+  (`series/*.npz`, 282 MB) stay in the runs repository on Hugging Face only.
+- Phase 2 against the plan: done except Jacobian spectra at every position for a sample of prompts. Spend so
+  far about $25.98 of the $50.

@@ -1,0 +1,1781 @@
+{
+ "run_id": "phase2_huginn_seeds_v1",
+ "config": "configs/phase2_huginn_seeds.yaml",
+ "config_sha256": "9f7d07366aecb08afad6157fbac892cf87911c26a053f6efaee329fe778524da",
+ "git_commit": "4a339785c89356d1e992c9adc49ab29889c286e6",
+ "started": "2026-12-01 14:36:22",
+ "model_revision": "bb6621b65e90b6a4b9b29ef88dc83866d450470c",
+ "reviewed_code_sha256": {
+  "raven_modeling_minimal.py": "a1d447da93c605a6dc11fbc17cbc7185663f4a41ae12335b34b5847edf0f84aa",
+  "raven_config_minimal.py": "36a39939e76dc9e8f7563187c6498e012ca7f64a3d86b32ff1daa7f4c41a4278"
+ },
+ "prompt_file_sha256": "3d6ccd9aa982fe6b529967c331bc8614a5be3748cf7523e562020fac6358b7db",
+ "prompts": [
+  {
+   "id": "prose-0253",
+   "category": "prose",
+   "n_tokens": 47
+  },
+  {
+   "id": "arith-0197",
+   "category": "arithmetic",
+   "n_tokens": 13
+  },
+  {
+   "id": "twohop-0154",
+   "category": "two_hop",
+   "n_tokens": 13
+  },
+  {
+   "id": "pointer-0032",
+   "category": "pointer",
+   "n_tokens": 44
+  },
+  {
+   "id": "prose-0198",
+   "category": "prose",
+   "n_tokens": 44
+  },
+  {
+   "id": "code-0199",
+   "category": "code",
+   "n_tokens": 64
+  },
+  {
+   "id": "repeat-0088",
+   "category": "control_repeat",
+   "n_tokens": 21
+  },
+  {
+   "id": "shuffle-0084",
+   "category": "control_shuffle",
+   "n_tokens": 53
+  },
+  {
+   "id": "arith-0215",
+   "category": "arithmetic",
+   "n_tokens": 13
+  },
+  {
+   "id": "twohop-0143",
+   "category": "two_hop",
+   "n_tokens": 15
+  },
+  {
+   "id": "pointer-0050",
+   "category": "pointer",
+   "n_tokens": 36
+  },
+  {
+   "id": "prose-0017",
+   "category": "prose",
+   "n_tokens": 52
+  },
+  {
+   "id": "code-0087",
+   "category": "code",
+   "n_tokens": 145
+  },
+  {
+   "id": "repeat-0021",
+   "category": "control_repeat",
+   "n_tokens": 26
+  },
+  {
+   "id": "shuffle-0043",
+   "category": "control_shuffle",
+   "n_tokens": 44
+  },
+  {
+   "id": "arith-0020",
+   "category": "arithmetic",
+   "n_tokens": 13
+  },
+  {
+   "id": "twohop-0093",
+   "category": "two_hop",
+   "n_tokens": 14
+  },
+  {
+   "id": "pointer-0212",
+   "category": "pointer",
+   "n_tokens": 36
+  },
+  {
+   "id": "prose-0119",
+   "category": "prose",
+   "n_tokens": 61
+  },
+  {
+   "id": "code-0001",
+   "category": "code",
+   "n_tokens": 98
+  },
+  {
+   "id": "repeat-0020",
+   "category": "control_repeat",
+   "n_tokens": 35
+  },
+  {
+   "id": "shuffle-0060",
+   "category": "control_shuffle",
+   "n_tokens": 60
+  },
+  {
+   "id": "arith-0132",
+   "category": "arithmetic",
+   "n_tokens": 13
+  },
+  {
+   "id": "twohop-0051",
+   "category": "two_hop",
+   "n_tokens": 16
+  },
+  {
+   "id": "pointer-0079",
+   "category": "pointer",
+   "n_tokens": 36
+  },
+  {
+   "id": "prose-0043",
+   "category": "prose",
+   "n_tokens": 44
+  },
+  {
+   "id": "code-0256",
+   "category": "code",
+   "n_tokens": 64
+  },
+  {
+   "id": "repeat-0143",
+   "category": "control_repeat",
+   "n_tokens": 22
+  },
+  {
+   "id": "shuffle-0090",
+   "category": "control_shuffle",
+   "n_tokens": 47
+  },
+  {
+   "id": "arith-0261",
+   "category": "arithmetic",
+   "n_tokens": 13
+  },
+  {
+   "id": "twohop-0243",
+   "category": "two_hop",
+   "n_tokens": 15
+  },
+  {
+   "id": "pointer-0015",
+   "category": "pointer",
+   "n_tokens": 40
+  },
+  {
+   "id": "prose-0095",
+   "category": "prose",
+   "n_tokens": 47
+  },
+  {
+   "id": "code-0070",
+   "category": "code",
+   "n_tokens": 69
+  },
+  {
+   "id": "repeat-0044",
+   "category": "control_repeat",
+   "n_tokens": 20
+  },
+  {
+   "id": "shuffle-0057",
+   "category": "control_shuffle",
+   "n_tokens": 58
+  },
+  {
+   "id": "arith-0248",
+   "category": "arithmetic",
+   "n_tokens": 12
+  },
+  {
+   "id": "twohop-0203",
+   "category": "two_hop",
+   "n_tokens": 14
+  },
+  {
+   "id": "pointer-0228",
+   "category": "pointer",
+   "n_tokens": 40
+  },
+  {
+   "id": "prose-0186",
+   "category": "prose",
+   "n_tokens": 48
+  },
+  {
+   "id": "code-0263",
+   "category": "code",
+   "n_tokens": 71
+  },
+  {
+   "id": "repeat-0067",
+   "category": "control_repeat",
+   "n_tokens": 29
+  },
+  {
+   "id": "shuffle-0041",
+   "category": "control_shuffle",
+   "n_tokens": 46
+  },
+  {
+   "id": "arith-0207",
+   "category": "arithmetic",
+   "n_tokens": 12
+  },
+  {
+   "id": "twohop-0321",
+   "category": "two_hop",
+   "n_tokens": 16
+  },
+  {
+   "id": "pointer-0220",
+   "category": "pointer",
+   "n_tokens": 36
+  },
+  {
+   "id": "prose-0029",
+   "category": "prose",
+   "n_tokens": 55
+  },
+  {
+   "id": "code-0075",
+   "category": "code",
+   "n_tokens": 43
+  },
+  {
+   "id": "repeat-0051",
+   "category": "control_repeat",
+   "n_tokens": 19
+  },
+  {
+   "id": "shuffle-0107",
+   "category": "control_shuffle",
+   "n_tokens": 66
+  },
+  {
+   "id": "arith-0155",
+   "category": "arithmetic",
+   "n_tokens": 13
+  },
+  {
+   "id": "twohop-0041",
+   "category": "two_hop",
+   "n_tokens": 16
+  },
+  {
+   "id": "pointer-0213",
+   "category": "pointer",
+   "n_tokens": 36
+  },
+  {
+   "id": "prose-0088",
+   "category": "prose",
+   "n_tokens": 45
+  },
+  {
+   "id": "code-0040",
+   "category": "code",
+   "n_tokens": 77
+  },
+  {
+   "id": "repeat-0066",
+   "category": "control_repeat",
+   "n_tokens": 39
+  },
+  {
+   "id": "shuffle-0118",
+   "category": "control_shuffle",
+   "n_tokens": 56
+  },
+  {
+   "id": "arith-0244",
+   "category": "arithmetic",
+   "n_tokens": 13
+  },
+  {
+   "id": "twohop-0011",
+   "category": "two_hop",
+   "n_tokens": 15
+  },
+  {
+   "id": "pointer-0295",
+   "category": "pointer",
+   "n_tokens": 44
+  },
+  {
+   "id": "prose-0297",
+   "category": "prose",
+   "n_tokens": 53
+  },
+  {
+   "id": "code-0168",
+   "category": "code",
+   "n_tokens": 80
+  },
+  {
+   "id": "repeat-0083",
+   "category": "control_repeat",
+   "n_tokens": 9
+  },
+  {
+   "id": "shuffle-0093",
+   "category": "control_shuffle",
+   "n_tokens": 46
+  },
+  {
+   "id": "arith-0183",
+   "category": "arithmetic",
+   "n_tokens": 13
+  },
+  {
+   "id": "twohop-0140",
+   "category": "two_hop",
+   "n_tokens": 12
+  },
+  {
+   "id": "pointer-0254",
+   "category": "pointer",
+   "n_tokens": 40
+  },
+  {
+   "id": "prose-0152",
+   "category": "prose",
+   "n_tokens": 54
+  },
+  {
+   "id": "code-0121",
+   "category": "code",
+   "n_tokens": 120
+  },
+  {
+   "id": "repeat-0064",
+   "category": "control_repeat",
+   "n_tokens": 31
+  },
+  {
+   "id": "shuffle-0035",
+   "category": "control_shuffle",
+   "n_tokens": 42
+  },
+  {
+   "id": "arith-0111",
+   "category": "arithmetic",
+   "n_tokens": 13
+  },
+  {
+   "id": "twohop-0231",
+   "category": "two_hop",
+   "n_tokens": 15
+  },
+  {
+   "id": "pointer-0166",
+   "category": "pointer",
+   "n_tokens": 44
+  },
+  {
+   "id": "prose-0044",
+   "category": "prose",
+   "n_tokens": 63
+  },
+  {
+   "id": "code-0090",
+   "category": "code",
+   "n_tokens": 75
+  },
+  {
+   "id": "repeat-0142",
+   "category": "control_repeat",
+   "n_tokens": 30
+  },
+  {
+   "id": "shuffle-0098",
+   "category": "control_shuffle",
+   "n_tokens": 60
+  },
+  {
+   "id": "arith-0258",
+   "category": "arithmetic",
+   "n_tokens": 12
+  },
+  {
+   "id": "twohop-0059",
+   "category": "two_hop",
+   "n_tokens": 15
+  },
+  {
+   "id": "pointer-0129",
+   "category": "pointer",
+   "n_tokens": 44
+  },
+  {
+   "id": "prose-0262",
+   "category": "prose",
+   "n_tokens": 59
+  },
+  {
+   "id": "code-0126",
+   "category": "code",
+   "n_tokens": 48
+  },
+  {
+   "id": "repeat-0132",
+   "category": "control_repeat",
+   "n_tokens": 47
+  },
+  {
+   "id": "shuffle-0003",
+   "category": "control_shuffle",
+   "n_tokens": 49
+  },
+  {
+   "id": "arith-0071",
+   "category": "arithmetic",
+   "n_tokens": 13
+  },
+  {
+   "id": "twohop-0131",
+   "category": "two_hop",
+   "n_tokens": 16
+  },
+  {
+   "id": "pointer-0040",
+   "category": "pointer",
+   "n_tokens": 36
+  },
+  {
+   "id": "prose-0145",
+   "category": "prose",
+   "n_tokens": 65
+  },
+  {
+   "id": "code-0011",
+   "category": "code",
+   "n_tokens": 40
+  },
+  {
+   "id": "repeat-0116",
+   "category": "control_repeat",
+   "n_tokens": 29
+  },
+  {
+   "id": "shuffle-0144",
+   "category": "control_shuffle",
+   "n_tokens": 60
+  },
+  {
+   "id": "arith-0144",
+   "category": "arithmetic",
+   "n_tokens": 13
+  },
+  {
+   "id": "twohop-0068",
+   "category": "two_hop",
+   "n_tokens": 13
+  },
+  {
+   "id": "pointer-0180",
+   "category": "pointer",
+   "n_tokens": 40
+  },
+  {
+   "id": "prose-0180",
+   "category": "prose",
+   "n_tokens": 54
+  },
+  {
+   "id": "code-0086",
+   "category": "code",
+   "n_tokens": 77
+  },
+  {
+   "id": "repeat-0039",
+   "category": "control_repeat",
+   "n_tokens": 29
+  },
+  {
+   "id": "shuffle-0001",
+   "category": "control_shuffle",
+   "n_tokens": 53
+  },
+  {
+   "id": "arith-0287",
+   "category": "arithmetic",
+   "n_tokens": 13
+  },
+  {
+   "id": "twohop-0266",
+   "category": "two_hop",
+   "n_tokens": 12
+  },
+  {
+   "id": "pointer-0036",
+   "category": "pointer",
+   "n_tokens": 44
+  },
+  {
+   "id": "prose-0210",
+   "category": "prose",
+   "n_tokens": 48
+  },
+  {
+   "id": "code-0271",
+   "category": "code",
+   "n_tokens": 43
+  },
+  {
+   "id": "repeat-0114",
+   "category": "control_repeat",
+   "n_tokens": 14
+  },
+  {
+   "id": "shuffle-0099",
+   "category": "control_shuffle",
+   "n_tokens": 45
+  },
+  {
+   "id": "arith-0048",
+   "category": "arithmetic",
+   "n_tokens": 12
+  },
+  {
+   "id": "twohop-0177",
+   "category": "two_hop",
+   "n_tokens": 14
+  },
+  {
+   "id": "pointer-0062",
+   "category": "pointer",
+   "n_tokens": 44
+  },
+  {
+   "id": "prose-0234",
+   "category": "prose",
+   "n_tokens": 54
+  },
+  {
+   "id": "code-0277",
+   "category": "code",
+   "n_tokens": 47
+  },
+  {
+   "id": "repeat-0136",
+   "category": "control_repeat",
+   "n_tokens": 35
+  },
+  {
+   "id": "shuffle-0044",
+   "category": "control_shuffle",
+   "n_tokens": 65
+  },
+  {
+   "id": "arith-0128",
+   "category": "arithmetic",
+   "n_tokens": 13
+  },
+  {
+   "id": "twohop-0058",
+   "category": "two_hop",
+   "n_tokens": 13
+  },
+  {
+   "id": "pointer-0183",
+   "category": "pointer",
+   "n_tokens": 36
+  },
+  {
+   "id": "prose-0027",
+   "category": "prose",
+   "n_tokens": 44
+  },
+  {
+   "id": "code-0218",
+   "category": "code",
+   "n_tokens": 49
+  },
+  {
+   "id": "repeat-0009",
+   "category": "control_repeat",
+   "n_tokens": 16
+  },
+  {
+   "id": "shuffle-0038",
+   "category": "control_shuffle",
+   "n_tokens": 54
+  },
+  {
+   "id": "arith-0272",
+   "category": "arithmetic",
+   "n_tokens": 13
+  },
+  {
+   "id": "twohop-0079",
+   "category": "two_hop",
+   "n_tokens": 13
+  },
+  {
+   "id": "pointer-0291",
+   "category": "pointer",
+   "n_tokens": 40
+  },
+  {
+   "id": "prose-0264",
+   "category": "prose",
+   "n_tokens": 57
+  },
+  {
+   "id": "code-0053",
+   "category": "code",
+   "n_tokens": 109
+  },
+  {
+   "id": "repeat-0045",
+   "category": "control_repeat",
+   "n_tokens": 21
+  },
+  {
+   "id": "shuffle-0004",
+   "category": "control_shuffle",
+   "n_tokens": 38
+  },
+  {
+   "id": "arith-0075",
+   "category": "arithmetic",
+   "n_tokens": 13
+  },
+  {
+   "id": "twohop-0142",
+   "category": "two_hop",
+   "n_tokens": 13
+  },
+  {
+   "id": "pointer-0176",
+   "category": "pointer",
+   "n_tokens": 36
+  },
+  {
+   "id": "prose-0280",
+   "category": "prose",
+   "n_tokens": 59
+  },
+  {
+   "id": "code-0234",
+   "category": "code",
+   "n_tokens": 69
+  },
+  {
+   "id": "repeat-0131",
+   "category": "control_repeat",
+   "n_tokens": 24
+  },
+  {
+   "id": "shuffle-0006",
+   "category": "control_shuffle",
+   "n_tokens": 47
+  },
+  {
+   "id": "arith-0158",
+   "category": "arithmetic",
+   "n_tokens": 13
+  },
+  {
+   "id": "twohop-0009",
+   "category": "two_hop",
+   "n_tokens": 14
+  },
+  {
+   "id": "pointer-0178",
+   "category": "pointer",
+   "n_tokens": 44
+  },
+  {
+   "id": "prose-0220",
+   "category": "prose",
+   "n_tokens": 50
+  },
+  {
+   "id": "code-0076",
+   "category": "code",
+   "n_tokens": 64
+  },
+  {
+   "id": "repeat-0008",
+   "category": "control_repeat",
+   "n_tokens": 19
+  },
+  {
+   "id": "shuffle-0082",
+   "category": "control_shuffle",
+   "n_tokens": 46
+  },
+  {
+   "id": "arith-0050",
+   "category": "arithmetic",
+   "n_tokens": 13
+  },
+  {
+   "id": "twohop-0021",
+   "category": "two_hop",
+   "n_tokens": 14
+  },
+  {
+   "id": "pointer-0091",
+   "category": "pointer",
+   "n_tokens": 36
+  },
+  {
+   "id": "prose-0232",
+   "category": "prose",
+   "n_tokens": 51
+  },
+  {
+   "id": "code-0020",
+   "category": "code",
+   "n_tokens": 111
+  },
+  {
+   "id": "repeat-0080",
+   "category": "control_repeat",
+   "n_tokens": 32
+  },
+  {
+   "id": "shuffle-0000",
+   "category": "control_shuffle",
+   "n_tokens": 49
+  },
+  {
+   "id": "arith-0037",
+   "category": "arithmetic",
+   "n_tokens": 13
+  },
+  {
+   "id": "twohop-0020",
+   "category": "two_hop",
+   "n_tokens": 12
+  },
+  {
+   "id": "pointer-0005",
+   "category": "pointer",
+   "n_tokens": 44
+  },
+  {
+   "id": "prose-0250",
+   "category": "prose",
+   "n_tokens": 49
+  },
+  {
+   "id": "code-0129",
+   "category": "code",
+   "n_tokens": 118
+  },
+  {
+   "id": "repeat-0018",
+   "category": "control_repeat",
+   "n_tokens": 9
+  },
+  {
+   "id": "shuffle-0009",
+   "category": "control_shuffle",
+   "n_tokens": 47
+  },
+  {
+   "id": "arith-0169",
+   "category": "arithmetic",
+   "n_tokens": 13
+  },
+  {
+   "id": "twohop-0105",
+   "category": "two_hop",
+   "n_tokens": 15
+  },
+  {
+   "id": "pointer-0118",
+   "category": "pointer",
+   "n_tokens": 44
+  },
+  {
+   "id": "prose-0130",
+   "category": "prose",
+   "n_tokens": 60
+  },
+  {
+   "id": "code-0174",
+   "category": "code",
+   "n_tokens": 60
+  },
+  {
+   "id": "repeat-0049",
+   "category": "control_repeat",
+   "n_tokens": 32
+  },
+  {
+   "id": "shuffle-0012",
+   "category": "control_shuffle",
+   "n_tokens": 54
+  },
+  {
+   "id": "arith-0241",
+   "category": "arithmetic",
+   "n_tokens": 13
+  },
+  {
+   "id": "twohop-0132",
+   "category": "two_hop",
+   "n_tokens": 12
+  },
+  {
+   "id": "pointer-0187",
+   "category": "pointer",
+   "n_tokens": 44
+  },
+  {
+   "id": "prose-0243",
+   "category": "prose",
+   "n_tokens": 55
+  },
+  {
+   "id": "code-0192",
+   "category": "code",
+   "n_tokens": 79
+  },
+  {
+   "id": "repeat-0082",
+   "category": "control_repeat",
+   "n_tokens": 46
+  },
+  {
+   "id": "shuffle-0135",
+   "category": "control_shuffle",
+   "n_tokens": 54
+  },
+  {
+   "id": "arith-0051",
+   "category": "arithmetic",
+   "n_tokens": 12
+  },
+  {
+   "id": "twohop-0285",
+   "category": "two_hop",
+   "n_tokens": 15
+  },
+  {
+   "id": "pointer-0285",
+   "category": "pointer",
+   "n_tokens": 36
+  },
+  {
+   "id": "prose-0110",
+   "category": "prose",
+   "n_tokens": 58
+  },
+  {
+   "id": "code-0013",
+   "category": "code",
+   "n_tokens": 83
+  },
+  {
+   "id": "repeat-0101",
+   "category": "control_repeat",
+   "n_tokens": 27
+  },
+  {
+   "id": "shuffle-0142",
+   "category": "control_shuffle",
+   "n_tokens": 57
+  },
+  {
+   "id": "arith-0181",
+   "category": "arithmetic",
+   "n_tokens": 13
+  },
+  {
+   "id": "twohop-0161",
+   "category": "two_hop",
+   "n_tokens": 15
+  },
+  {
+   "id": "pointer-0073",
+   "category": "pointer",
+   "n_tokens": 44
+  },
+  {
+   "id": "prose-0172",
+   "category": "prose",
+   "n_tokens": 48
+  },
+  {
+   "id": "code-0018",
+   "category": "code",
+   "n_tokens": 129
+  },
+  {
+   "id": "repeat-0058",
+   "category": "control_repeat",
+   "n_tokens": 46
+  },
+  {
+   "id": "shuffle-0014",
+   "category": "control_shuffle",
+   "n_tokens": 52
+  },
+  {
+   "id": "arith-0222",
+   "category": "arithmetic",
+   "n_tokens": 12
+  },
+  {
+   "id": "twohop-0187",
+   "category": "two_hop",
+   "n_tokens": 16
+  },
+  {
+   "id": "pointer-0106",
+   "category": "pointer",
+   "n_tokens": 36
+  },
+  {
+   "id": "prose-0136",
+   "category": "prose",
+   "n_tokens": 53
+  },
+  {
+   "id": "code-0254",
+   "category": "code",
+   "n_tokens": 99
+  },
+  {
+   "id": "repeat-0078",
+   "category": "control_repeat",
+   "n_tokens": 44
+  },
+  {
+   "id": "shuffle-0073",
+   "category": "control_shuffle",
+   "n_tokens": 45
+  },
+  {
+   "id": "arith-0161",
+   "category": "arithmetic",
+   "n_tokens": 13
+  },
+  {
+   "id": "twohop-0290",
+   "category": "two_hop",
+   "n_tokens": 12
+  },
+  {
+   "id": "pointer-0001",
+   "category": "pointer",
+   "n_tokens": 44
+  },
+  {
+   "id": "prose-0021",
+   "category": "prose",
+   "n_tokens": 49
+  },
+  {
+   "id": "code-0045",
+   "category": "code",
+   "n_tokens": 78
+  },
+  {
+   "id": "repeat-0030",
+   "category": "control_repeat",
+   "n_tokens": 17
+  },
+  {
+   "id": "shuffle-0078",
+   "category": "control_shuffle",
+   "n_tokens": 48
+  },
+  {
+   "id": "arith-0104",
+   "category": "arithmetic",
+   "n_tokens": 13
+  },
+  {
+   "id": "twohop-0335",
+   "category": "two_hop",
+   "n_tokens": 16
+  },
+  {
+   "id": "pointer-0104",
+   "category": "pointer",
+   "n_tokens": 36
+  },
+  {
+   "id": "prose-0022",
+   "category": "prose",
+   "n_tokens": 52
+  },
+  {
+   "id": "code-0183",
+   "category": "code",
+   "n_tokens": 70
+  },
+  {
+   "id": "repeat-0103",
+   "category": "control_repeat",
+   "n_tokens": 36
+  },
+  {
+   "id": "shuffle-0018",
+   "category": "control_shuffle",
+   "n_tokens": 48
+  },
+  {
+   "id": "arith-0291",
+   "category": "arithmetic",
+   "n_tokens": 13
+  },
+  {
+   "id": "twohop-0311",
+   "category": "two_hop",
+   "n_tokens": 15
+  },
+  {
+   "id": "pointer-0063",
+   "category": "pointer",
+   "n_tokens": 44
+  },
+  {
+   "id": "prose-0026",
+   "category": "prose",
+   "n_tokens": 39
+  },
+  {
+   "id": "code-0149",
+   "category": "code",
+   "n_tokens": 70
+  },
+  {
+   "id": "repeat-0124",
+   "category": "control_repeat",
+   "n_tokens": 19
+  },
+  {
+   "id": "shuffle-0126",
+   "category": "control_shuffle",
+   "n_tokens": 48
+  },
+  {
+   "id": "arith-0226",
+   "category": "arithmetic",
+   "n_tokens": 13
+  },
+  {
+   "id": "twohop-0253",
+   "category": "two_hop",
+   "n_tokens": 15
+  },
+  {
+   "id": "pointer-0003",
+   "category": "pointer",
+   "n_tokens": 40
+  },
+  {
+   "id": "prose-0083",
+   "category": "prose",
+   "n_tokens": 52
+  },
+  {
+   "id": "code-0171",
+   "category": "code",
+   "n_tokens": 70
+  },
+  {
+   "id": "repeat-0139",
+   "category": "control_repeat",
+   "n_tokens": 49
+  },
+  {
+   "id": "shuffle-0019",
+   "category": "control_shuffle",
+   "n_tokens": 50
+  },
+  {
+   "id": "arith-0266",
+   "category": "arithmetic",
+   "n_tokens": 13
+  },
+  {
+   "id": "twohop-0234",
+   "category": "two_hop",
+   "n_tokens": 13
+  },
+  {
+   "id": "pointer-0150",
+   "category": "pointer",
+   "n_tokens": 44
+  },
+  {
+   "id": "prose-0179",
+   "category": "prose",
+   "n_tokens": 53
+  },
+  {
+   "id": "code-0038",
+   "category": "code",
+   "n_tokens": 95
+  },
+  {
+   "id": "repeat-0147",
+   "category": "control_repeat",
+   "n_tokens": 49
+  },
+  {
+   "id": "shuffle-0086",
+   "category": "control_shuffle",
+   "n_tokens": 43
+  },
+  {
+   "id": "arith-0133",
+   "category": "arithmetic",
+   "n_tokens": 13
+  },
+  {
+   "id": "twohop-0222",
+   "category": "two_hop",
+   "n_tokens": 13
+  },
+  {
+   "id": "pointer-0188",
+   "category": "pointer",
+   "n_tokens": 40
+  },
+  {
+   "id": "prose-0001",
+   "category": "prose",
+   "n_tokens": 52
+  },
+  {
+   "id": "code-0117",
+   "category": "code",
+   "n_tokens": 92
+  },
+  {
+   "id": "repeat-0090",
+   "category": "control_repeat",
+   "n_tokens": 24
+  },
+  {
+   "id": "shuffle-0100",
+   "category": "control_shuffle",
+   "n_tokens": 44
+  },
+  {
+   "id": "arith-0031",
+   "category": "arithmetic",
+   "n_tokens": 13
+  },
+  {
+   "id": "twohop-0190",
+   "category": "two_hop",
+   "n_tokens": 12
+  },
+  {
+   "id": "pointer-0012",
+   "category": "pointer",
+   "n_tokens": 36
+  },
+  {
+   "id": "prose-0148",
+   "category": "prose",
+   "n_tokens": 52
+  },
+  {
+   "id": "code-0060",
+   "category": "code",
+   "n_tokens": 86
+  },
+  {
+   "id": "repeat-0042",
+   "category": "control_repeat",
+   "n_tokens": 49
+  },
+  {
+   "id": "shuffle-0048",
+   "category": "control_shuffle",
+   "n_tokens": 44
+  },
+  {
+   "id": "arith-0007",
+   "category": "arithmetic",
+   "n_tokens": 13
+  },
+  {
+   "id": "twohop-0275",
+   "category": "two_hop",
+   "n_tokens": 15
+  },
+  {
+   "id": "pointer-0119",
+   "category": "pointer",
+   "n_tokens": 44
+  },
+  {
+   "id": "prose-0003",
+   "category": "prose",
+   "n_tokens": 49
+  },
+  {
+   "id": "code-0279",
+   "category": "code",
+   "n_tokens": 72
+  },
+  {
+   "id": "repeat-0141",
+   "category": "control_repeat",
+   "n_tokens": 40
+  },
+  {
+   "id": "shuffle-0117",
+   "category": "control_shuffle",
+   "n_tokens": 50
+  },
+  {
+   "id": "arith-0047",
+   "category": "arithmetic",
+   "n_tokens": 13
+  },
+  {
+   "id": "twohop-0091",
+   "category": "two_hop",
+   "n_tokens": 14
+  },
+  {
+   "id": "pointer-0072",
+   "category": "pointer",
+   "n_tokens": 40
+  },
+  {
+   "id": "prose-0071",
+   "category": "prose",
+   "n_tokens": 52
+  },
+  {
+   "id": "code-0091",
+   "category": "code",
+   "n_tokens": 71
+  },
+  {
+   "id": "repeat-0017",
+   "category": "control_repeat",
+   "n_tokens": 24
+  },
+  {
+   "id": "shuffle-0138",
+   "category": "control_shuffle",
+   "n_tokens": 52
+  },
+  {
+   "id": "arith-0204",
+   "category": "arithmetic",
+   "n_tokens": 12
+  },
+  {
+   "id": "twohop-0106",
+   "category": "two_hop",
+   "n_tokens": 13
+  },
+  {
+   "id": "pointer-0095",
+   "category": "pointer",
+   "n_tokens": 36
+  },
+  {
+   "id": "prose-0032",
+   "category": "prose",
+   "n_tokens": 47
+  },
+  {
+   "id": "code-0041",
+   "category": "code",
+   "n_tokens": 57
+  },
+  {
+   "id": "repeat-0060",
+   "category": "control_repeat",
+   "n_tokens": 47
+  },
+  {
+   "id": "shuffle-0053",
+   "category": "control_shuffle",
+   "n_tokens": 51
+  },
+  {
+   "id": "arith-0000",
+   "category": "arithmetic",
+   "n_tokens": 13
+  },
+  {
+   "id": "twohop-0192",
+   "category": "two_hop",
+   "n_tokens": 12
+  },
+  {
+   "id": "pointer-0232",
+   "category": "pointer",
+   "n_tokens": 40
+  },
+  {
+   "id": "prose-0219",
+   "category": "prose",
+   "n_tokens": 52
+  },
+  {
+   "id": "code-0188",
+   "category": "code",
+   "n_tokens": 113
+  },
+  {
+   "id": "repeat-0098",
+   "category": "control_repeat",
+   "n_tokens": 15
+  },
+  {
+   "id": "shuffle-0055",
+   "category": "control_shuffle",
+   "n_tokens": 53
+  },
+  {
+   "id": "arith-0252",
+   "category": "arithmetic",
+   "n_tokens": 13
+  },
+  {
+   "id": "twohop-0300",
+   "category": "two_hop",
+   "n_tokens": 14
+  },
+  {
+   "id": "pointer-0057",
+   "category": "pointer",
+   "n_tokens": 36
+  },
+  {
+   "id": "prose-0113",
+   "category": "prose",
+   "n_tokens": 54
+  },
+  {
+   "id": "code-0261",
+   "category": "code",
+   "n_tokens": 66
+  },
+  {
+   "id": "repeat-0071",
+   "category": "control_repeat",
+   "n_tokens": 20
+  },
+  {
+   "id": "shuffle-0072",
+   "category": "control_shuffle",
+   "n_tokens": 54
+  },
+  {
+   "id": "arith-0170",
+   "category": "arithmetic",
+   "n_tokens": 12
+  },
+  {
+   "id": "twohop-0149",
+   "category": "two_hop",
+   "n_tokens": 15
+  },
+  {
+   "id": "pointer-0244",
+   "category": "pointer",
+   "n_tokens": 36
+  },
+  {
+   "id": "prose-0203",
+   "category": "prose",
+   "n_tokens": 51
+  },
+  {
+   "id": "code-0103",
+   "category": "code",
+   "n_tokens": 85
+  },
+  {
+   "id": "repeat-0007",
+   "category": "control_repeat",
+   "n_tokens": 12
+  },
+  {
+   "id": "shuffle-0087",
+   "category": "control_shuffle",
+   "n_tokens": 48
+  },
+  {
+   "id": "arith-0124",
+   "category": "arithmetic",
+   "n_tokens": 13
+  },
+  {
+   "id": "twohop-0004",
+   "category": "two_hop",
+   "n_tokens": 13
+  },
+  {
+   "id": "pointer-0281",
+   "category": "pointer",
+   "n_tokens": 36
+  },
+  {
+   "id": "prose-0261",
+   "category": "prose",
+   "n_tokens": 52
+  },
+  {
+   "id": "code-0270",
+   "category": "code",
+   "n_tokens": 128
+  },
+  {
+   "id": "repeat-0069",
+   "category": "control_repeat",
+   "n_tokens": 39
+  },
+  {
+   "id": "shuffle-0042",
+   "category": "control_shuffle",
+   "n_tokens": 41
+  },
+  {
+   "id": "arith-0166",
+   "category": "arithmetic",
+   "n_tokens": 13
+  },
+  {
+   "id": "twohop-0070",
+   "category": "two_hop",
+   "n_tokens": 14
+  },
+  {
+   "id": "pointer-0132",
+   "category": "pointer",
+   "n_tokens": 40
+  },
+  {
+   "id": "prose-0279",
+   "category": "prose",
+   "n_tokens": 52
+  },
+  {
+   "id": "code-0069",
+   "category": "code",
+   "n_tokens": 133
+  },
+  {
+   "id": "repeat-0010",
+   "category": "control_repeat",
+   "n_tokens": 32
+  },
+  {
+   "id": "shuffle-0091",
+   "category": "control_shuffle",
+   "n_tokens": 54
+  },
+  {
+   "id": "arith-0032",
+   "category": "arithmetic",
+   "n_tokens": 13
+  },
+  {
+   "id": "twohop-0077",
+   "category": "two_hop",
+   "n_tokens": 13
+  },
+  {
+   "id": "pointer-0066",
+   "category": "pointer",
+   "n_tokens": 36
+  },
+  {
+   "id": "prose-0098",
+   "category": "prose",
+   "n_tokens": 58
+  },
+  {
+   "id": "code-0205",
+   "category": "code",
+   "n_tokens": 68
+  },
+  {
+   "id": "repeat-0105",
+   "category": "control_repeat",
+   "n_tokens": 22
+  },
+  {
+   "id": "shuffle-0031",
+   "category": "control_shuffle",
+   "n_tokens": 52
+  },
+  {
+   "id": "arith-0097",
+   "category": "arithmetic",
+   "n_tokens": 13
+  },
+  {
+   "id": "twohop-0138",
+   "category": "two_hop",
+   "n_tokens": 13
+  },
+  {
+   "id": "pointer-0014",
+   "category": "pointer",
+   "n_tokens": 36
+  },
+  {
+   "id": "prose-0173",
+   "category": "prose",
+   "n_tokens": 51
+  },
+  {
+   "id": "code-0273",
+   "category": "code",
+   "n_tokens": 101
+  },
+  {
+   "id": "repeat-0119",
+   "category": "control_repeat",
+   "n_tokens": 14
+  },
+  {
+   "id": "shuffle-0017",
+   "category": "control_shuffle",
+   "n_tokens": 53
+  },
+  {
+   "id": "arith-0113",
+   "category": "arithmetic",
+   "n_tokens": 13
+  },
+  {
+   "id": "twohop-0170",
+   "category": "two_hop",
+   "n_tokens": 13
+  },
+  {
+   "id": "pointer-0273",
+   "category": "pointer",
+   "n_tokens": 44
+  },
+  {
+   "id": "prose-0052",
+   "category": "prose",
+   "n_tokens": 45
+  },
+  {
+   "id": "code-0100",
+   "category": "code",
+   "n_tokens": 37
+  },
+  {
+   "id": "repeat-0043",
+   "category": "control_repeat",
+   "n_tokens": 22
+  },
+  {
+   "id": "shuffle-0046",
+   "category": "control_shuffle",
+   "n_tokens": 53
+  },
+  {
+   "id": "arith-0061",
+   "category": "arithmetic",
+   "n_tokens": 13
+  },
+  {
+   "id": "twohop-0172",
+   "category": "two_hop",
+   "n_tokens": 13
+  },
+  {
+   "id": "pointer-0092",
+   "category": "pointer",
+   "n_tokens": 36
+  },
+  {
+   "id": "prose-0155",
+   "category": "prose",
+   "n_tokens": 48
+  },
+  {
+   "id": "code-0003",
+   "category": "code",
+   "n_tokens": 90
+  },
+  {
+   "id": "repeat-0000",
+   "category": "control_repeat",
+   "n_tokens": 48
+  },
+  {
+   "id": "shuffle-0065",
+   "category": "control_shuffle",
+   "n_tokens": 54
+  },
+  {
+   "id": "arith-0205",
+   "category": "arithmetic",
+   "n_tokens": 12
+  },
+  {
+   "id": "twohop-0188",
+   "category": "two_hop",
+   "n_tokens": 12
+  },
+  {
+   "id": "pointer-0085",
+   "category": "pointer",
+   "n_tokens": 44
+  },
+  {
+   "id": "prose-0226",
+   "category": "prose",
+   "n_tokens": 53
+  },
+  {
+   "id": "code-0079",
+   "category": "code",
+   "n_tokens": 80
+  },
+  {
+   "id": "repeat-0099",
+   "category": "control_repeat",
+   "n_tokens": 46
+  },
+  {
+   "id": "shuffle-0027",
+   "category": "control_shuffle",
+   "n_tokens": 44
+  },
+  {
+   "id": "arith-0247",
+   "category": "arithmetic",
+   "n_tokens": 12
+  },
+  {
+   "id": "twohop-0047",
+   "category": "two_hop",
+   "n_tokens": 14
+  },
+  {
+   "id": "pointer-0121",
+   "category": "pointer",
+   "n_tokens": 44
+  },
+  {
+   "id": "prose-0272",
+   "category": "prose",
+   "n_tokens": 44
+  },
+  {
+   "id": "code-0135",
+   "category": "code",
+   "n_tokens": 209
+  },
+  {
+   "id": "repeat-0108",
+   "category": "control_repeat",
+   "n_tokens": 48
+  },
+  {
+   "id": "shuffle-0068",
+   "category": "control_shuffle",
+   "n_tokens": 55
+  },
+  {
+   "id": "arith-0036",
+   "category": "arithmetic",
+   "n_tokens": 13
+  },
+  {
+   "id": "twohop-0173",
+   "category": "two_hop",
+   "n_tokens": 15
+  },
+  {
+   "id": "pointer-0245",
+   "category": "pointer",
+   "n_tokens": 36
+  },
+  {
+   "id": "prose-0260",
+   "category": "prose",
+   "n_tokens": 44
+  },
+  {
+   "id": "code-0230",
+   "category": "code",
+   "n_tokens": 102
+  },
+  {
+   "id": "repeat-0013",
+   "category": "control_repeat",
+   "n_tokens": 33
+  },
+  {
+   "id": "shuffle-0051",
+   "category": "control_shuffle",
+   "n_tokens": 51
+  },
+  {
+   "id": "arith-0253",
+   "category": "arithmetic",
+   "n_tokens": 13
+  },
+  {
+   "id": "twohop-0018",
+   "category": "two_hop",
+   "n_tokens": 11
+  },
+  {
+   "id": "pointer-0074",
+   "category": "pointer",
+   "n_tokens": 40
+  },
+  {
+   "id": "prose-0081",
+   "category": "prose",
+   "n_tokens": 55
+  },
+  {
+   "id": "code-0073",
+   "category": "code",
+   "n_tokens": 51
+  },
+  {
+   "id": "repeat-0054",
+   "category": "control_repeat",
+   "n_tokens": 25
+  },
+  {
+   "id": "shuffle-0128",
+   "category": "control_shuffle",
+   "n_tokens": 47
+  }
+ ],
+ "versions": {
+  "python": "3.12.12",
+  "torch": "2.11.0+cu128",
+  "transformers": "4.53.3"
+ },
+ "host": {
+  "platform": "Linux-6.12.115-140.210.amzn2023.x86_64-x86_64-with-glibc2.36",
+  "device": "cuda:0",
+  "gpu": "NVIDIA A10G"
+ },
+ "precision": "weights float32, forward float32, Jacobian products float32, Arnoldi float64"
+}

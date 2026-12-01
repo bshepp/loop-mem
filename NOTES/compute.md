@@ -231,3 +231,31 @@ cpu-performance, 37 minutes, about $1.17. Running total about $11.15.
 Finished at 11:43 UTC: `6b0e954754072e8b71746815`, the Inkling Jacobian pilot (all 3 prompts: 37, 49 and 37
 minutes), cpu-performance, 126 minutes, about $3.98. Running total about $15.13. Only the Huginn full run is still
 going ($9.00 at most).
+
+### 2026-12-01, 14:45 UTC
+
+| Job | What happened | Flavor | Minutes | Cost | Running total |
+|---|---|---|---|---|---|
+| `6b0e8d046c5d61fff192f0ab` | Huginn full set, restarted: ended at its 5-hour limit with 1,712 of 1,827 prompts, all uploaded | l40sx1 | 300 | $9.00 | about $24.13 |
+| `6b0ed5166c5d61fff1933350` | The same run resumed from its uploaded records: the last 115 prompts, then done | l40sx1 | 19 | about $0.58 | about $24.71 |
+| `6b0ed6f86c5d61fff1933695` | Huginn from several initial states (`configs/phase2_huginn_seeds.yaml`): waited 16 minutes for an L40S and was cancelled before it started | l40sx1 | 0 | $0.00 | about $24.71 |
+
+Running: `6b0edabc54072e8b7174b576`, the same run from several initial states on an a10g-small ($1.00/h), limit
+150 minutes ($2.50 at most). The runner keeps only the last two states of a run, so the 23 GB of an A10G are
+enough. It took 150 s for the prompt with 32 starts and takes 6 to 11 s for a prompt with 4, which puts the 351
+prompts near one hour.
+
+Measured on the full run (L40S, float32, twin in the same batch): the two jobs above ran 1,767 prompts in 5.3
+hours, about 11 s a prompt including job start-up, the decodes and the extra sections; peak GPU memory 27.7 GB;
+no prompt left out for memory. (The other 60 prompts are from the first job, cancelled at 09:01 UTC.)
+
+### 2026-12-01, 16:00 UTC
+
+| Job | What happened | Flavor | Minutes | Cost | Running total |
+|---|---|---|---|---|---|
+| `6b0edabc54072e8b7174b576` | Huginn from several initial states: all 351 prompts (1,432 starts), done | a10g-small | 76 | about $1.27 | about $25.98 |
+
+Nothing is running. Measured: 11 s for a median prompt of 4 starts and 256 recurrences on an A10G in float32; a
+prompt with two end states adds one to two minutes for its eigenvalues, line and mixed starts. An L40S waited 12
+to 16 minutes in the queue twice today; the A10G for this job had the model loaded three minutes after the job
+was created.

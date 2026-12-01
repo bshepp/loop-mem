@@ -20,23 +20,31 @@ Phase 1 is complete: 38 toy models with known answers, every probe run against t
 thresholds frozen in `thresholds.yaml`. The result, including ten cases where a probe failed or misleads, is in
 [`results/phase1/SUMMARY.md`](results/phase1/SUMMARY.md); the tables behind it are in `results/phase1/tables.md`.
 
-Phase 2 (Huginn replication) has its replication note:
-[`results/phase2/SUMMARY.md`](results/phase2/SUMMARY.md). It rests on a pilot on the workstation's CPU (19 prompts
-to 512 recurrences with the frozen thresholds), a run that tested ten predictions written down in advance (eight
-held, two missed), and swap tests on 58 pairs of prompts. The published picture is reproduced: a fixed point at
-most positions, an orbit at a few, recomputation rather than storage. Positions that never settle are more common
-than published on this small sample; that cannot be settled until the full prompt set is run on a GPU. The pilot
-was planned for 42 prompts and ended at 19 when the workstation ran short of memory (`NOTES/decisions.md`,
-D43–D54).
+Phase 2 (Huginn replication) has been run on the full prompt set:
+[`results/phase2/SUMMARY.md`](results/phase2/SUMMARY.md). It rests on all 1,827 prompts on a cloud GPU in float32
+(68,821 token positions, 512 recurrences each), the same run in bf16 on 210 of them, and a run from several
+initial states on 351; before those, a pilot on the workstation's CPU, a run that tested ten predictions about
+eigenvalues, and swap tests. What it finds:
 
-The GPU run is under way on Hugging Face Jobs (`NOTES/decisions.md`, D58–D59; `NOTES/compute.md`). A short run of
-the pilot's first 14 prompts on a cloud GPU gave the workstation's result: the same class at every window and
-position, steps equal to 0.1%, leading eigenvalues equal to 1e-6
-(`results/phase2/gpu_smoke_v1/compare_local_v1.md`). The full prompt set (1,827 prompts) and a bf16 comparison
-were started on 2026-12-01 with predictions written down beforehand; the note is updated when they end.
+- The published picture is reproduced: a fixed point at 98.7% of positions, orbits at a few, recomputation
+  rather than storage.
+- The published rate of tokens that do not reach a fixed point (0.05 to 0.14%) is reproduced with the published
+  detector (0.08%). That detector does not see small cycles: our classifier leaves 1.3% of positions unsettled,
+  and 6.2% still move above rounding noise at recurrence 512.
+- The published step size at recurrence 32 (0.019) is what bf16 arithmetic gives (0.015 here). In float32 the
+  step keeps shrinking to rounding noise.
+- The end state is not always the only one. In 4 of 351 prompts, different initial states settle to one of two
+  stable end states, and in three of the four the predicted next token differs.
+- 22 predictions were written down before the runs that test them: 16 held, 4 missed, and 2 held in one part
+  and missed in the other.
 
-Phase 3 (Inkling as shipped) is prepared and has not been run: the capture and message-necessity runner, the
-pass-counter probe and partial replay, routing interventions, the positions test, Jacobian spectra of the pass maps,
+Not done from the plan for this phase: Jacobian spectra at every position for a sample of prompts. The GPU runs
+were made on Hugging Face Jobs (`NOTES/decisions.md`, D58–D59 and D63–D65; `NOTES/compute.md`). The workstation
+pilot was planned for 42 prompts and ended at 19 when the workstation ran short of memory (D43–D54); those 19 are
+in the full run and give the same classes, steps and decoded tokens there.
+
+Phase 3 (Inkling as shipped) is at pilot stage. Its runners are written: the capture and message-necessity runner,
+the pass-counter probe and partial replay, routing interventions, the positions test, Jacobian spectra of the pass maps,
 the subspace tests (four conditions, clear, swap and latch, next to matched random subspaces), content probes and
 the transplant of a decoded value between prompts, and the tables, all tested on a small random model of Inkling's
 architecture, with configs for local pilots
@@ -45,15 +53,14 @@ Inkling's tokenizer) is built for the full capture. The first pilot was started 
 and stopped after 14 minutes, before any result, when the machine ran short of memory; it was not restarted there
 (`NOTES/decisions.md`, D24, D38–D52, D56).
 
-Phase 3 has its pilots: on 2026-12-01 six runs on a cloud CPU machine that holds the model in float32 covered
+The pilots: on 2026-12-01 six runs on a cloud CPU machine that holds the model in float32 covered
 every step of the plan at small size (`NOTES/decisions.md`, D60, D62). What they show for each of the brief's five
 predictions is in [`results/phase3/SUMMARY.md`](results/phase3/SUMMARY.md): a pass count carried in one or two
 directions of the state is confirmed; a latched scratch register has no support so far; storage at punctuation
 is refuted; carried intermediate results are open. All of it is at pilot scale. The capture at 200k positions
 has not been run: the runners have to be made to run on a GPU first.
 
-Cloud spend: about $15.13 of the $50 cap, plus the Huginn run still going, which its time limit holds to $9.00
-(`NOTES/compute.md`).
+Cloud spend: about $25.98 of the $50 cap; nothing is running (`NOTES/compute.md`).
 
 Start here:
 
