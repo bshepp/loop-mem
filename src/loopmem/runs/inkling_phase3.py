@@ -41,7 +41,6 @@ import yaml
 from loopmem.hooks import inkling_loop
 from loopmem.hooks.inkling import rms_normalise
 from loopmem.hooks.inkling_capture import READERS, continue_from, run_recorded, step_recorded
-from loopmem.metrics.trajectory import kl_consecutive
 from loopmem.runs.common import file_sha256, git_commit, log, memory_line, require_memory
 
 VARIANTS = ("mean_all",) + tuple(f"mean_{r}" for r in READERS) + ("other_prompt",)
@@ -77,18 +76,23 @@ def pass_metrics(states: torch.Tensor, hidden: int) -> dict:
 
 
 def decode_metrics(log_probs: list[torch.Tensor], input_ids: torch.Tensor, answer_id: int | None) -> dict:
-    """What the model outputs at each pass count. ``log_probs[k-1]`` is ``[positions, vocabulary]`` for k passes."""
-    stacked = torch.stack(log_probs)  # [passes, positions, vocabulary]
+    """What the model outputs at each pass count. ``log_probs[k-1]`` is ``[positions, vocabulary]`` for k passes.
+
+    Computed one pass count at a time: with a vocabulary of 200k, one stack of every pass count's distribution for
+    a prompt of 800 tokens is 4 GB in float64, and the device that holds the model has little to spare."""
+    last = log_probs[-1]
+    last_p = last.exp()
     out = {
-        "kl_from_previous_pass_count": kl_consecutive(stacked),  # [passes - 1, positions]
-        "kl_to_last_pass_count": (stacked[-1].exp() * (stacked[-1] - stacked[:-1])).sum(-1),  # KL(last || k)
-        "top1": stacked.argmax(-1),
-        "entropy": -(stacked.exp() * stacked).sum(-1),
-        "next_token_nll": -stacked[:, :-1].gather(-1, input_ids[1:][None, :, None].expand(stacked.shape[0], -1, 1))[..., 0],
+        # KL(previous || this), as ``loopmem.metrics.trajectory.kl_consecutive``: [passes - 1, positions]
+        "kl_from_previous_pass_count": torch.stack([(a.exp() * (a - b)).sum(-1) for a, b in zip(log_probs[:-1], log_probs[1:])]),
+        "kl_to_last_pass_count": torch.stack([(last_p * (last - x)).sum(-1) for x in log_probs[:-1]]),  # KL(last || k)
+        "top1": torch.stack([x.argmax(-1) for x in log_probs]),
+        "entropy": torch.stack([-(x.exp() * x).sum(-1) for x in log_probs]),
+        "next_token_nll": torch.stack([-x[:-1].gather(-1, input_ids[1:, None])[:, 0] for x in log_probs]),
     }
     if answer_id is not None:
-        out["answer_probability"] = stacked[:, -1, answer_id].exp()
-        out["answer_is_top1"] = stacked[:, -1].argmax(-1) == answer_id
+        out["answer_probability"] = torch.stack([x[-1, answer_id].exp() for x in log_probs])
+        out["answer_is_top1"] = torch.stack([x[-1].argmax(-1) == answer_id for x in log_probs])
     return {k: v.cpu().numpy() for k, v in out.items()}
 
 

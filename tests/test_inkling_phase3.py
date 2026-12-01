@@ -346,3 +346,22 @@ def test_a_prompt_analysed_on_a_gpu_gives_what_the_cpu_gives(model):
     import json
 
     json.dumps(phase3.to_jsonable(record_g))
+
+
+def test_decode_metrics_one_pass_count_at_a_time_are_the_stacked_formulas():
+    from loopmem.metrics.trajectory import kl_consecutive
+
+    torch.manual_seed(0)
+    log_probs = [torch.log_softmax(torch.randn(5, 11, dtype=torch.float64), dim=-1) for _ in range(3)]
+    ids = torch.tensor([3, 1, 4, 1, 5])
+    m = phase3.decode_metrics(log_probs, ids, answer_id=7)
+    stacked = torch.stack(log_probs)
+    np.testing.assert_array_equal(m["kl_from_previous_pass_count"], kl_consecutive(stacked).numpy())
+    np.testing.assert_array_equal(m["kl_to_last_pass_count"], (stacked[-1].exp() * (stacked[-1] - stacked[:-1])).sum(-1).numpy())
+    np.testing.assert_array_equal(m["top1"], stacked.argmax(-1).numpy())
+    np.testing.assert_array_equal(m["entropy"], -(stacked.exp() * stacked).sum(-1).numpy())
+    np.testing.assert_array_equal(m["next_token_nll"], -stacked[:, :-1].gather(-1, ids[1:][None, :, None].expand(3, -1, 1))[..., 0].numpy())
+    np.testing.assert_array_equal(m["answer_probability"], stacked[:, -1, 7].exp().numpy())
+    np.testing.assert_array_equal(m["answer_is_top1"], (stacked[:, -1].argmax(-1) == 7).numpy())
+    assert m["top1"].shape == (3, 5) and m["next_token_nll"].shape == (3, 4) and m["answer_is_top1"].dtype == bool
+    assert "answer_probability" not in phase3.decode_metrics(log_probs, ids, None)

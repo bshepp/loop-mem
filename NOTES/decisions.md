@@ -870,3 +870,32 @@ expect to hold on 2,467 prompts that include long ones.
 
 No prediction is made for how any of these depends on prompt length, which the pilot could not see. The tables
 give each by category, and the long categories are the new ones.
+
+**D67. The GPU check run repeats the CPU pilot; the full capture is started (mine, under D58 and D66).** Job
+`6b0ef21f6c5d61fff1936fcb`, one H200, float32: the 42 prompts of `cpu_v1` in 147 s (49 minutes on the CPU
+machine); the job ran 6 minutes in all, about $0.48. Comparison: `results/phase3/gpu_smoke_v1/compare_cpu_v1.md`.
+
+| | Predicted | Found | |
+|---|---|---|---|
+| H1 | driver within 1e-3 of the library's forward on every prompt | exactly 0 on all 42 | held |
+| H2 | top-1 token the CPU's in at least 99.5% of 3,921 entries | all 3,921 | held |
+| H3 | the same experts in at least 99.9% of 47,052 entries, a few different | all 47,052 the same | held; none differed in the unedited run |
+| H4 | relative step: median relative difference under 1e-4, 99% within 1% | median 1e-7, largest 1.2e-6 | held |
+| H5 | necessity KL beyond 1% at under 2% of entries above 1e-3 nats | none of 8,468; largest 3.5e-4 | held |
+
+- One edited run does differ between the devices. In `code-0049`, with pass 1 reading the mean prelude output
+  (the depth-wise reference), the KL from position 21 on differs by up to 18% (0.011 nats at most) at 10
+  positions; the top-1 agreement is the same. That is the pattern of one expert choice decided differently by
+  rounding and carried to the later positions. It is the flip H3 expected, in an edited run and not in the
+  clean one: 1 of the 63 depth-wise runs, none of the 252 necessity runs. A number from one edited run at one
+  position can move by this much between devices; means over prompts do not (the necessity means agree to
+  3.5e-4).
+- Speed on the H200: 0.7 s for a prompt of up to 48 tokens with the capture alone, 3 to 4 s with the necessity,
+  routing and depth tests, 8 to 15 s with the position tests as well.
+- Before the full capture the decode step was changed to work one pass count at a time: the same numbers to the
+  bit (tested), and about 10 GB less memory at its peak for an 800-token prompt with a vocabulary of 201,024.
+  The H200 has about 25 GB beyond the weights.
+- Prompt set version 2 under Inkling's tokenizer: 347,329 tokens, 344,862 positions with the first of each
+  prompt left out, longest prompt 817 tokens.
+- The full capture (`configs/phase3_inkling_gpu.yaml`) is started with a limit of 100 minutes ($8.33 at most).
+  My estimate is 70 to 75 minutes. If the limit cuts it, the same command continues from the uploaded records.
