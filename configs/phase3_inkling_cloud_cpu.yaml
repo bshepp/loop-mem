@@ -1,0 +1,43 @@
+# Phase 3, forward-only steps on Inkling 2 Mini as shipped: the pilot, on a cloud CPU machine in float32
+# (LOOPMEM.md Phase 3; plan revision section 4, steps 1 to 3 and the data for steps 4 and 5; NOTES/decisions.md D58).
+#
+# The same prompts and settings as the workstation pilot that was stopped for low memory before its first result
+# (configs/phase3_inkling_local.yaml, D56). What differs is where and how the model is held: stock transformers,
+# every expert de-quantised to float32 at load (about 106 GB), on a machine with 256 GB of memory. The two loaders
+# give the same logits to round-off (NOTES/verification.md). No GPU: the runner needs no change for this, and the
+# arithmetic is float32 throughout, which a GPU that holds the model only in bf16 does not give.
+#
+#     hf jobs uv run --flavor cpu-performance --timeout 3h --secrets HF_TOKEN -d cloud/job.py '<json>'
+#
+# Precision: the official checkpoint, weights and arithmetic float32; no re-quantised build.
+# Pass counts: the checkpoint was trained at 3 passes. The decoded output at pass counts 1 and 2 (which is also the
+# "no message" variant of the necessity test) is EXTRAPOLATION and is labelled so in the manifest.
+run_id: phase3_inkling_cpu_v1
+output_dir: results/phase3/cpu_v1
+threads: 32
+model:
+  repo: thinkingmachines/Inkling-2-Mini
+  revision: c9d028302cd0f035fdf8e7e91f089a4ce94d2195
+  loader: stock
+  dtype: float32
+  device: cpu
+  shipped_passes: 3
+prompts:
+  file: data/prompts_v1.jsonl
+  per_category: 6
+  seed: 0
+  max_tokens: 48
+capture:
+  passes: 3
+  coordinates: [2027]            # Goodfire's outlier coordinate
+  state_sample_rate: 1.0         # the pilot is small: keep the state of every position
+  seed: 0
+necessity:
+  mean_from_prompts: 21          # mean message per reader over the first three rounds of prompts
+  prompts_per_category: 3
+depth_reference: true            # on the same prompts: each pass in turn starts from the mean prelude output
+positions:                       # on the prompts that get the necessity test: messages at low-information positions
+  controls: 20                   # random sets of as many other positions, per class and reading pass
+  seed: 0
+  prompts_per_category: 1        # as in the workstation pilot (D57); the full capture runs it on every tested prompt
+verify: true                     # compare the driver's logits with the library's forward on every prompt

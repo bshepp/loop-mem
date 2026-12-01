@@ -627,3 +627,20 @@ Predictions, with what each outcome would mean:
 - **G5, bf16.** In bf16 the step stops shrinking at a floor that float32 does not have: at recurrence 128 and
   later the median step is above 1e-3 where float32 is below 1e-5. But the mean at 32 stays under 0.010, so bf16
   alone does not account for 0.019. If the bf16 mean at 32 is between 0.013 and 0.029, it does account for it.
+
+Found after the predictions were committed, while reading the authors' notebook: it sets the closeness to 0.01,
+where the paper states 0.05. G3 is scored at 0.05 as written; the tables give both.
+
+The re-implemented detector is tested on series whose label can be worked out by hand. Running the authors' own
+function on random series for comparison was attempted and blocked by the session's permission check (it executes
+downloaded code), so that comparison has not been made.
+
+**D60. The first Inkling pilot runs on a cloud CPU machine in float32, before any GPU port (mine, under D58).**
+The Phase 3 runners were written and tested on the CPU; they are not yet device-independent (the Huginn runner
+needed changes in a dozen places). The stock model in float32 needs about 106 GB, which one A100 does not hold;
+a `cpu-performance` machine (32 vCPU, 256 GB, $1.90/h) does, and ran a three-pass forward on 5 to 28 tokens in 2
+to 7 s on 2026-11-29. So the capture and message-necessity pilot (`configs/phase3_inkling_cloud_cpu.yaml`: the
+workstation pilot's prompts and settings, stock loader) runs there unchanged: exact float32, no new code, first
+numbers on the real model. Expected: one to two hours, $2 to $4. The full capture (thousands of forwards on
+`data/prompts_v2.jsonl`) is not practical at that speed and waits for the runners to be made to run on a GPU.
+The pilot runs while the Huginn GPU run does; the Phase 2 note exists, which is what D24 and D55 required.

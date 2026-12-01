@@ -1,0 +1,54 @@
+# Phase 2: Huginn replication, the full prompt set on a cloud GPU (LOOPMEM.md Phase 2; NOTES/decisions.md, D59).
+#
+# Every prompt of version 1 of the prompt set: 1,827 prompts, 70,648 tokens under Huginn's tokenizer, at most 209
+# a prompt. float32 throughout, 512 recurrences, the frozen thresholds. Prompts are taken in rounds, one per
+# category, so a run that stops early is balanced; it resumes from the records already written (cloud/job.py copies
+# them back from the runs repo).
+#
+# What it settles, with the predictions written down beforehand in D59: how many positions do not settle (G2),
+# what the published detector makes of the same runs (G3, from the kept series), the step at recurrence 32 (G4).
+# The pilot's other sections are run on more prompts than the workstation could afford, and the Jacobian
+# eigenvalues at the recurrences of the approved plan (4, 8, 16, 32, 64) with enough Arnoldi restarts to converge.
+run_id: phase2_huginn_gpu_v1
+output_dir: results/phase2/gpu_v1
+pool_every: 50                  # pooled metrics every 50 prompts and at the end
+model:
+  repo: tomg-group-umd/huginn-0125
+  revision: bb6621b65e90b6a4b9b29ef88dc83866d450470c
+  dtype: float32
+  device: cuda
+prompts:
+  file: data/prompts_v1.jsonl
+  per_category: 400             # more than any category has: every prompt
+  seed: 0
+  max_tokens: 256               # the longest prompt is 209 tokens
+trajectory:
+  num_steps: 512
+  seed: 0
+  twin_rel_eps: 1.0e-4          # thresholds.yaml: fixed_in_advance.twin_rel_eps
+  second_seed: 1
+  second_seed_every: 4          # every fourth prompt also runs from a second initial state
+  report_steps: [1, 2, 3, 4, 6, 8, 12, 16, 24, 32, 48, 64, 96, 128, 192, 256, 384, 512]
+  windows: [4, 8, 16, 32, 64, 128, 256, 512]
+  decode_steps: [1, 2, 3, 4, 6, 8, 12, 16, 24, 32, 48, 64, 128, 256, 512]
+  series: [128, 512]            # step, and cosine to the state after 128 and after 512, for every recurrence
+extras:
+  prompts_per_category: 20      # perturbation table
+  jacobian_prompts_per_category: 3
+  swap_candidates_kept: 3
+  swap_max_tokens: 64           # longer prompts are not held on the GPU to wait for a partner of equal length
+perturbation:
+  inject_at_steps: [4, 16, 32]
+  rel_eps: [0.1, 0.01]          # 0.1 is the "10% of state norm" of arXiv 2609.19934
+  positions: [all, last]
+  horizons: [1, 4, 8, 16, 32]
+swap:
+  at_step: 32
+  follow_steps: 8
+jacobian:
+  at_steps: [4, 8, 16, 32, 64]
+  k: 8
+  ncv: 60
+  tol: 1.0e-4
+  maxiter: 30                   # at most 1,800 Jacobian products per run; an unconverged run is recorded as such
+  full_sequence_max_tokens: 16

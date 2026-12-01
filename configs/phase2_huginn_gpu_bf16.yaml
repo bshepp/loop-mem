@@ -1,0 +1,55 @@
+# Phase 2: Huginn with the forward pass in bf16, trajectories only (NOTES/decisions.md, D59, prediction G5).
+#
+# One question: does running the model in bf16, as GPU runs of it usually do (the published detector's code loads
+# it that way), account for the published relative step of 0.019 at recurrence 32, where float32 gives a mean of
+# 0.004 on the pilot? 30 prompts per category, all of them also in the float32 run (configs/phase2_huginn_gpu.yaml),
+# so every prompt has both.
+#
+# The weights are the official float32 checkpoint rounded to bf16 at load. States are produced in bf16; every
+# statistic is taken on a float32 copy of them (LOOPMEM.md section 4). No Jacobian products, no perturbation
+# table, no swaps: those continue from a state, and are float32 measurements.
+#
+# Not to be read from this run: the classes. The twin run starts 1e-4 of the state's length away, which is below
+# what bf16 can represent (about 4e-3 per element), so the twin distance and the chaos rule mean nothing here.
+run_id: phase2_huginn_gpu_bf16_v1
+output_dir: results/phase2/gpu_bf16_v1
+pool_every: 50
+model:
+  repo: tomg-group-umd/huginn-0125
+  revision: bb6621b65e90b6a4b9b29ef88dc83866d450470c
+  dtype: bfloat16
+  device: cuda
+prompts:
+  file: data/prompts_v1.jsonl
+  per_category: 30
+  seed: 0
+  max_tokens: 256
+trajectory:
+  num_steps: 512
+  seed: 0
+  twin_rel_eps: 1.0e-4
+  second_seed: 1
+  second_seed_every: 1000000    # the first prompt only
+  report_steps: [1, 2, 3, 4, 6, 8, 12, 16, 24, 32, 48, 64, 96, 128, 192, 256, 384, 512]
+  windows: [4, 8, 16, 32, 64, 128, 256, 512]
+  decode_steps: [1, 2, 3, 4, 6, 8, 12, 16, 24, 32, 48, 64, 128, 256, 512]
+  series: [128, 512]
+extras:
+  prompts_per_category: 0
+  jacobian_prompts_per_category: 0
+  swap_candidates_kept: 0
+perturbation:
+  inject_at_steps: [4, 16, 32]
+  rel_eps: [0.1, 0.01]
+  positions: [all, last]
+  horizons: [1, 4, 8, 16, 32]
+swap:
+  at_step: 32
+  follow_steps: 8
+jacobian:
+  at_steps: [16, 64]
+  k: 8
+  ncv: 60
+  tol: 1.0e-4
+  maxiter: 10
+  full_sequence_max_tokens: 16
