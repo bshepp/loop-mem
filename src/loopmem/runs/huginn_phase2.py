@@ -65,6 +65,25 @@ def device_of(model) -> torch.device:
 
 
 @torch.no_grad()
+def run_with_twin(loop, twin_start: torch.Tensor, num_steps: int) -> tuple[torch.Tensor, torch.Tensor]:
+    """The trajectory of ``loop`` and that of the same prompt from ``twin_start``, run as one batch of two.
+
+    The two rows do not see each other, so each is the trajectory it would be alone, to the round-off of a
+    batched product; on a GPU the pair costs little more than one. Returns two tensors
+    ``[num_steps + 1, positions, width]`` that do not share memory."""
+    both = huginn.HuginnLoop(loop.model, loop.injected.expand(2, -1, -1), torch.cat([loop.start, twin_start]))
+    state = both.start
+    own, twin = [state[0].clone()], [state[1].clone()]
+    for _ in range(num_steps):
+        state = both.step(state)
+        own.append(state[0].clone())
+        twin.append(state[1].clone())
+    states = torch.stack(own)
+    del own
+    return states, torch.stack(twin)
+
+
+@torch.no_grad()
 def step_and_cosine_series(states: torch.Tensor, finals: list[int]) -> dict:
     """For every recurrence and position: the relative step, and one minus the cosine between the state and the
     state after ``n`` recurrences, for each ``n`` in ``finals`` that the run reaches. float32 arrays,
@@ -215,8 +234,11 @@ def analyse_prompt(model, prompt: dict, cfg: dict, thresholds, answer_id: int | 
     t0 = time.time()
     loop = huginn.bind(model, ids[None], seed=c["seed"])
     nudge = random_perturbation(loop.start, c["twin_rel_eps"], generator(c["seed"] + 1))
-    twin = huginn.bind(model, ids[None], start=loop.start + nudge)
-    states, twin_states = loop.run(c["num_steps"])[:, 0], twin.run(c["num_steps"])[:, 0]
+    if c.get("twin_in_batch"):
+        states, twin_states = run_with_twin(loop, loop.start + nudge, c["num_steps"])
+    else:
+        twin = huginn.bind(model, ids[None], start=loop.start + nudge)
+        states, twin_states = loop.run(c["num_steps"])[:, 0], twin.run(c["num_steps"])[:, 0]
     # statistics on a float32 copy: the same tensors when the model runs in float32
     run = analyse_run(
         states.float(), twin_states.float(), first_pass=0, report_passes=c["report_steps"], windows=c["windows"], thresholds=thresholds

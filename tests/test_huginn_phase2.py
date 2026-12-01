@@ -380,3 +380,21 @@ def test_the_commit_of_a_cloud_run_comes_from_the_environment(monkeypatch):
     assert common.git_commit() == "abc123"
     monkeypatch.delenv("LOOPMEM_GIT_COMMIT")
     assert common.git_commit() != "abc123"
+
+
+def test_the_twin_run_in_the_same_batch_gives_the_two_trajectories_run_apart(tiny_model):
+    apart = phase2.analyse_prompt(tiny_model, prompt([5, 9, 2, 7, 1, 3]), CFG, T, answer_id=11, second_seed=False)
+    cfg = {**CFG, "trajectory": {**CFG["trajectory"], "twin_in_batch": True}}
+    together = phase2.analyse_prompt(tiny_model, prompt([5, 9, 2, 7, 1, 3]), cfg, T, answer_id=11, second_seed=False)
+    assert together[2].shape == apart[2].shape == (25, 6, 64)
+    assert torch.allclose(together[2], apart[2], rtol=1e-4, atol=1e-6)
+    assert np.allclose(together[0]["twin_distance"], apart[0]["twin_distance"], rtol=1e-2, atol=1e-9)  # a difference of nearly equal states
+    assert together[0]["labels"] == apart[0]["labels"]
+    # the pair itself: row for row what each start gives alone
+    loop = huginn.bind(tiny_model, torch.tensor([[5, 9, 2, 7, 1, 3]]), seed=0)
+    other = loop.start + 0.01 * torch.ones_like(loop.start)
+    with torch.no_grad():
+        own, twin = phase2.run_with_twin(loop, other, 6)
+        alone = huginn.bind(tiny_model, torch.tensor([[5, 9, 2, 7, 1, 3]]), start=other).run(6)[:, 0]
+    assert torch.allclose(own, loop.run(6)[:, 0], rtol=1e-4, atol=1e-6) and torch.allclose(twin, alone, rtol=1e-4, atol=1e-6)
+    assert own.untyped_storage().data_ptr() != twin.untyped_storage().data_ptr()
