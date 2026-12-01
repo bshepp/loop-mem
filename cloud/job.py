@@ -1,7 +1,7 @@
 # /// script
 # requires-python = ">=3.12"
 # dependencies = [
-#     "huggingface_hub>=1.0",
+#     "huggingface_hub==1.12.0",  # 2.5.0 cannot fetch a private repo's large files from inside a job (2026-12-01)
 #     "pyyaml>=6.0",
 # ]
 # ///
