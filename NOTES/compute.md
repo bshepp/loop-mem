@@ -164,7 +164,11 @@ equal to 0.1% where they are above 1e-3, leading eigenvalues equal to 1e-6
 | Job | What | Flavor | Time limit | Most it can cost |
 |---|---|---|---|---|
 | `6b0e806754072e8b7174560f` | Huginn, full prompt set, float32 (`configs/phase2_huginn_gpu.yaml`) | l40sx1, $1.80/h | 4 h | $7.20 |
-| `6b0e811754072e8b71745672` | Huginn, 210 prompts in bf16, trajectories only (`configs/phase2_huginn_gpu_bf16.yaml`) | l40sx1, $1.80/h | 75 min | $2.25 |
+| `6b0e821054072e8b71745734` | Huginn, 210 prompts in bf16, trajectories only (`configs/phase2_huginn_gpu_bf16.yaml`) | a10g-small, $1.00/h | 90 min | $1.50 |
 | `6b0e80eb54072e8b71745647` | Inkling pilot, float32, stock loader (`configs/phase3_inkling_cloud_cpu.yaml`) | cpu-performance, $1.90/h | 3 h | $5.70 |
 
-If all three ran to their limits the total would be about $15.90 of the $50.
+If all three ran to their limits the total would be about $15.10 of the $50.
+
+The L40S was not available at once: the full run waited 12 minutes for it (waiting is not billed). The bf16 run
+was first queued for an L40S as well (`6b0e811754072e8b71745672`), cancelled after 4 minutes in the queue and
+started on an A10G, which holds the model in bf16 with room for the longest prompts.
