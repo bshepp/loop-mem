@@ -899,3 +899,30 @@ machine); the job ran 6 minutes in all, about $0.48. Comparison: `results/phase3
   prompt left out, longest prompt 817 tokens.
 - The full capture (`configs/phase3_inkling_gpu.yaml`) is started with a limit of 100 minutes ($8.33 at most).
   My estimate is 70 to 75 minutes. If the limit cuts it, the same command continues from the uploaded records.
+
+**D68. Jacobian spectra of Inkling's pass maps on the GPU, with a budget that lets Arnoldi converge; what I
+expect, written before the run (mine, under D58 and D66).** In the CPU pilot 11 of 12 Arnoldi runs had not
+converged after about 100 products, so the Phase 3 note rests on one spectrum. A product took 3 to 4 s on the
+CPU. `configs/phase3_jacobian_gpu.yaml` runs the same three prompts (`arith-0197`, `twohop-0215`,
+`repeat-0007`) on one H200 with 50 Arnoldi vectors and 12 restarts (up to about 570 products a run) at a
+tolerance of 1e-3 (the pilot: 20 vectors, 5 restarts, 1e-4). `loopmem.runs.inkling_jacobian` was made to run on
+the model's device, with a test that compares the CPU and a GPU on the small model. Limit 60 minutes, $5.00 at
+most. It runs while the capture does: the two limits together stay under the cap ($26.46 spent, $8.33 and
+$5.00 at most).
+
+Predictions. An unconverged Arnoldi run is not a result (D55), so each prediction is about converged runs.
+
+- **J1, convergence.** At least 8 of the 12 runs converge, and at least 5 of the 6 one-position runs.
+- **J2, one position.** Every converged leading modulus of a one-position map is below 1, between 0.35 and
+  0.95 (the pilot's unconverged estimates: 0.40 to 0.91). At `twohop-0215`, state of pass 1, the leading pair
+  is 0.912 to within 0.01: the one spectrum that converged on the CPU.
+- **J3, whole sequence.** At the state of pass 2 the leading modulus is above 1 on at least two of the three
+  prompts (unconverged estimates: 1.63, 1.64, 1.33). At the state of pass 1 I make no prediction (estimates
+  1.00, 1.38, 0.87). Neither state is a fixed point, so a modulus above 1 says what that map does to a small
+  change at that state and nothing about repetition.
+- **J4, singular values.** The leading singular value of each one-position map is within 5% of the pilot's
+  (7.0, 10.6, 20.7, 13.2, 9.9, 16.0): those were converged on the CPU, so this is the device check.
+- **J5, how far the linear description reaches.** A change of 0.1% of the state along a leading direction is
+  answered as the Jacobian says (relative error under 0.1) in at least two thirds of the directions, and at 10%
+  an expert choice has changed in every direction (pilot: 14 of 18, and 18 of 18). The directions differ from
+  the pilot's where the pilot's run had not converged.

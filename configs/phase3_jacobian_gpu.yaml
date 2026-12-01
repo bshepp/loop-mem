@@ -1,0 +1,47 @@
+# Phase 3, Jacobian spectra of Inkling's pass maps (plan revision section 4, step 6), on one H200 in float32
+# (NOTES/decisions.md D68). The three prompts of the CPU pilot (configs/phase3_jacobian_cloud_cpu.yaml), with an
+# Arnoldi budget the CPU could not afford: in the pilot 11 of 12 runs had not converged after about 100 products.
+# Here a run may use up to about 570 products (50 Arnoldi vectors, 12 restarts), and the tolerance is 1e-3
+# instead of 1e-4. Stock transformers, float32; Jacobian products are float32 (LOOPMEM.md section 4).
+#
+#     hf jobs uv run --flavor h200 --timeout 60m --secrets HF_TOKEN -d cloud/job.py '<json>'
+#
+# The job's time limit is its cost limit; a prompt that is finished is kept, and the run can be continued.
+#
+# Stated limits, as in the runner: routing is held at the selection of the operating point; none of the operating
+# points is a fixed point, so an eigenvalue above one does not by itself mean growth under repetition.
+run_id: phase3_jacobian_gpu_v1
+output_dir: results/phase3/jacobian_gpu_v1
+threads: 8
+seed: 0
+passes: 3
+model:
+  repo: thinkingmachines/Inkling-2-Mini
+  revision: c9d028302cd0f035fdf8e7e91f089a4ce94d2195
+  loader: stock
+  dtype: float32
+  device: cuda
+  shipped_passes: 3
+prompts:
+  file: data/prompts_v1.jsonl
+  per_category: 1
+  seed: 0
+  max_tokens: 16
+jacobian:
+  k: 6
+  ncv: 50
+  tol: 0.001
+  maxiter: 12
+  singular_k: 3
+  singular_ncv: 12
+  singular_maxiter: 5
+  positions:
+  - last
+  full_sequence_max_tokens: 16
+modes:
+  eigenvalues: 2
+  sizes:
+  - 0.001
+  - 0.01
+  - 0.03
+  - 0.1
