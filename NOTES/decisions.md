@@ -1076,3 +1076,30 @@ when pass 3 reads, and coordinate 2027 of block 3 is +33.0, +30.1 and -5.8 after
 - **F4, the output gets worse.** The next-token loss at 4 passes is higher than at 3 by 0.1 nats or more, and
   the KL from the 3-pass output to the 4-pass output is 0.3 nats or more in the mean.
 - **F5, no settling.** The median relative step from pass 3 to 4 is 0.8 or more (from pass 2 to 3: 1.00).
+
+**D73. The four-pass run; the predictions of D72 scored (mine).** EXTRAPOLATION for this checkpoint. Job
+`6b0f08c754072e8b71751eb0`, one H200, float32, 7 minutes, about $0.56: 220 prompts, 36,189 positions, capture
+only. Tables: `results/phase3/gpu_pass4_v1/tables.md` and `d72_scores.md`.
+
+| | Predicted | Found | |
+|---|---|---|---|
+| F1 | readers of pass 4 put less weight on block 3 than those of pass 3, by 0.10 or more for at least two groups | lower by 0.30, 0.11, 0.21, 0.25 (query, key, value, MoE) | held |
+| F2 | driver within 1e-3 of the library's forward at 4 passes | exactly 0 on all 220 prompts | held |
+| F3 (60%) | coordinate 2027 of block 3 above +10 after pass 4 | +25.1, positive at every position | held |
+| F4 | loss at 4 passes higher than at 3 by 0.1 nats or more | 2.60 against 2.37 | held |
+| F4 | KL from the 3-pass to the 4-pass output 0.3 nats or more | 0.264 | missed |
+| F5 | median step from pass 3 to 4 of 0.8 or more | 0.875 | held |
+
+- The plan's question was whether pass 4 repeats the last pass or reverts. It reverts: it writes the marker
+  back, reads block 3 less, shares more experts with pass 1 than pass 3 did (0.56 against 0.52), and the output
+  is as spread out as at one or two passes.
+- F1 is prediction 1 of section 4a of the plan. It held. It was the outcome expected if the marker steers the
+  readers, and it does not isolate the marker: the state of pass 3 differs from that of pass 2 in more than
+  that coordinate. Section 4a's prediction 2 (set the one coordinate in what the coda reads) is the test that
+  would isolate it. Not run.
+- The miss: I expected the four-pass output further from the three-pass one. The KL is 0.264; from two passes to
+  three it is 0.747.
+- Predictions before the GPU runs, in all: 25; 24 held, one half missed.
+- Spend: about $36.94 of the $50. Nothing is running. I stop spending here: what is left of the plan (the
+  subspace tests with the new candidate directions, the repaired answer measure and transplant, the research
+  model and Phase 4) needs either new code that has not been written or Brian's decision on the budget.

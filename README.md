@@ -55,10 +55,11 @@ and stopped after 14 minutes, before any result, when the machine ran short of m
 (`NOTES/decisions.md`, D24, D38–D52, D56).
 
 The runs: on 2026-12-01 six pilot runs on a cloud CPU machine that holds the model in float32 covered every
-step of the plan at small size (`NOTES/decisions.md`, D60, D62). Four runs on one H200 GPU, also in float32,
-followed the same day (D66–D71): a check that the GPU repeats the CPU pilot exactly, the full capture (2,467
+step of the plan at small size (`NOTES/decisions.md`, D60, D62). Five runs on one H200 GPU, also in float32,
+followed the same day (D66–D73): a check that the GPU repeats the CPU pilot exactly, the full capture (2,467
 prompts, 344,862 token positions, with the message-necessity, routing and depth tests on 220 prompts and the
-position tests on 55), and Jacobian spectra with enough Arnoldi budget to converge. What they show is in
+position tests on 55), Jacobian spectra with enough Arnoldi budget to converge, and one run at four passes,
+which is extrapolation for this checkpoint. What they show is in
 [`results/phase3/SUMMARY.md`](results/phase3/SUMMARY.md):
 
 - Three passes are not an approach to a fixed point: the state moves by 48% of its length from pass 1 to 2 and
@@ -71,12 +72,15 @@ position tests on 55), and Jacobian spectra with enough Arnoldi budget to conver
   so far, with one lead not yet tested (a real eigenvalue near +1 in the whole-sequence pass map).
 - At the state the last pass reads, the whole-sequence pass map has a leading eigenvalue above 1 on all three
   prompts examined (1.33 to 1.64); on the one prompt examined position by position it sits at the second token.
-- All 20 predictions written before the GPU runs held; most of them said that the pilot would repeat at scale.
+- A fourth pass (extrapolation) does not repeat the last pass: it writes the marker coordinate back, reads
+  differently, and the next-token loss rises by 0.23 nats.
+- Of the 25 predictions written before the GPU runs, 24 held and one held in one half and missed in the other;
+  most of them said that the pilot would repeat at scale.
 
-Not done: a fourth pass and the research model; the pass counter, the subspace tests and the transplant beyond
-pilot size.
+Not done: the research model and other pass counts; the pass counter's replay, the subspace tests and the
+transplant beyond pilot size.
 
-Cloud spend: about $36.38 of the $50 cap; nothing is running (`NOTES/compute.md`).
+Cloud spend: about $36.94 of the $50 cap; nothing is running (`NOTES/compute.md`).
 
 Start here:
 

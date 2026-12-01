@@ -311,3 +311,11 @@ singular-value step took 1.0 to 1.6 minutes.
 
 The full capture's per-position arrays (2.9 GB) are on the workstation under `results/phase3/gpu_v1/raw/` (not
 in git) and in the runs repository. The workstation's F: drive had 37 GB free before they were pulled.
+
+### 2026-12-01, 17:58 UTC
+
+| Job | What happened | Flavor | Minutes | Cost | Running total |
+|---|---|---|---|---|---|
+| `6b0f08c754072e8b71751eb0` | Inkling at four passes (extrapolation), 220 prompts, capture only (`configs/phase3_inkling_gpu_pass4.yaml`), done | h200 | 7 | about $0.56 | about $36.94 |
+
+Nothing is running. About $13.06 of the $50 cap is left.
