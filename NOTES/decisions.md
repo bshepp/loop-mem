@@ -654,4 +654,5 @@ other, and on sequences this short a GPU does a batch of two in little more time
 on the CPU the batched pair equals the two separate runs to 1e-4 and gives the same classes (tested). On the real
 model the check is the full run itself: the 19 prompts of the workstation pilot are in it, most of them after the
 restart, and are compared with the pilot when it ends. Every record now carries `twin_in_batch` and the device.
-The first job was cancelled after its 36th prompt; the restart keeps those records and has a limit of 5 hours.
+The first job (`6b0e806754072e8b7174560f`) was cancelled at 09:01 UTC, just after an upload, with 59 prompts
+in the repo; the restart (`6b0e8d046c5d61fff192f0ab`) keeps those records and has a limit of 5 hours.

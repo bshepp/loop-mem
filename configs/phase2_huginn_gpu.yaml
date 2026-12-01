@@ -15,7 +15,7 @@
 # (measured on the short run, 2026-12-01). The job is given a time limit as its cost limit; if it ends before the
 # last prompt, what is done is a balanced part of the set, and the note says how many prompts it rests on.
 #
-# Restarted on 2026-12-01 after about 35 minutes and 36 prompts (NOTES/decisions.md, D61). The first job ran each
+# Restarted on 2026-12-01 after 40 minutes and 59 prompts (NOTES/decisions.md, D61). The first job ran each
 # prompt's twin as a run of its own and took 16 to 18 s for a prompt of 13 to 58 tokens, which put the whole set
 # at about 7 hours. The restart runs the twin in the same batch as the run it shadows; on sequences this short a
 # batch of two costs little more than one. Each record says which way its twin was run.
