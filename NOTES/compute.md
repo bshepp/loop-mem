@@ -200,3 +200,19 @@ Running:
 | `6b0e8e8e54072e8b71746220` | Inkling capture for the content probes, 942 prompts (`configs/phase3_inkling_content_cloud_cpu.yaml`) | cpu-performance, $1.90/h | 3 h | $5.70 |
 
 If all three ran to their limits the total would be about $22.80 of the $50.
+
+### 2026-12-01, 09:40 UTC
+
+Finished: `6b0e8e8d6c5d61fff192f1c5`, the Inkling pass-counter pilot (7 prompts replayed), cpu-performance, 23
+minutes, about $0.74. Running total about $5.01.
+
+Started, each on cpu-performance at $1.90/h:
+
+| Job | What | Time limit | Most it can cost |
+|---|---|---|---|
+| `6b0e947b6c5d61fff192f6b6` | Inkling subspace tests, 5 candidates on 3 held-out prompts (`configs/phase3_subspaces_cloud_cpu.yaml`) | 3 h | $5.70 |
+| `6b0e954754072e8b71746815` | Inkling Jacobian spectra, 3 prompts of at most 16 tokens (`configs/phase3_jacobian_cloud_cpu.yaml`) | 150 min | $4.75 |
+
+With the Huginn full run ($9.00 at most) and the content capture ($5.70 at most) still going, the total if every
+running job reached its limit would be about $30.16 of the $50. The content capture is going at about 7 s a prompt,
+which puts it near $3.50.
