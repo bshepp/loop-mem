@@ -14,6 +14,11 @@
 # top of that for its 513 states, the twin's and the statistics, so the longest prompts do not fit an A10G's 23 GB
 # (measured on the short run, 2026-12-01). The job is given a time limit as its cost limit; if it ends before the
 # last prompt, what is done is a balanced part of the set, and the note says how many prompts it rests on.
+#
+# Restarted on 2026-12-01 after about 35 minutes and 36 prompts (NOTES/decisions.md, D61). The first job ran each
+# prompt's twin as a run of its own and took 16 to 18 s for a prompt of 13 to 58 tokens, which put the whole set
+# at about 7 hours. The restart runs the twin in the same batch as the run it shadows; on sequences this short a
+# batch of two costs little more than one. Each record says which way its twin was run.
 run_id: phase2_huginn_gpu_v1
 output_dir: results/phase2/gpu_v1
 pool_every: 50                  # pooled metrics every 50 prompts and at the end
@@ -33,6 +38,7 @@ trajectory:
   twin_rel_eps: 1.0e-4          # thresholds.yaml: fixed_in_advance.twin_rel_eps
   second_seed: 1
   second_seed_every: 8          # every eighth prompt also runs from a second initial state (the pilot: every fourth)
+  twin_in_batch: true           # the twin runs in the same batch as the run it shadows (from the 2026-12-01 restart on)
   report_steps: [1, 2, 3, 4, 6, 8, 12, 16, 24, 32, 48, 64, 96, 128, 192, 256, 384, 512]
   windows: [4, 8, 16, 32, 64, 128, 256, 512]
   decode_steps: [1, 2, 3, 4, 6, 8, 12, 16, 24, 32, 48, 64, 128, 256, 512]

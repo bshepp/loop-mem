@@ -644,3 +644,14 @@ workstation pilot's prompts and settings, stock loader) runs there unchanged: ex
 numbers on the real model. Expected: one to two hours, $2 to $4. The full capture (thousands of forwards on
 `data/prompts_v2.jsonl`) is not practical at that speed and waits for the runners to be made to run on a GPU.
 The pilot runs while the Huginn GPU run does; the Phase 2 note exists, which is what D24 and D55 required.
+
+**D61. The full Huginn run is restarted with the twin in the same batch (mine).** On the L40S the first job took
+16 to 18 s for a prompt of 13 to 58 tokens once the Jacobian prompts were done, against 23 to 32 s on the A10G
+of the short run: faster, but the whole set would have taken about 7 hours ($12.60), and the job's limit of 4
+hours would have ended it near the halfway mark. Two thirds of a prompt's time is its two trajectories of 512
+recurrences. They are now run as one batch of two (`trajectory.twin_in_batch`): the two rows do not see each
+other, and on sequences this short a GPU does a batch of two in little more time than one. On the small model
+on the CPU the batched pair equals the two separate runs to 1e-4 and gives the same classes (tested). On the real
+model the check is the full run itself: the 19 prompts of the workstation pilot are in it, most of them after the
+restart, and are compared with the pilot when it ends. Every record now carries `twin_in_batch` and the device.
+The first job was cancelled after its 36th prompt; the restart keeps those records and has a limit of 5 hours.

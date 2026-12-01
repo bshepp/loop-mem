@@ -254,6 +254,8 @@ def analyse_prompt(model, prompt: dict, cfg: dict, thresholds, answer_id: int | 
         "report_steps": c["report_steps"],
         "decode_steps": c["decode_steps"],
         "seconds": {"trajectories": round(seconds_run, 1), "decode": round(time.time() - t0, 1)},
+        "device": str(states.device),
+        "twin_in_batch": bool(c.get("twin_in_batch")),
         "relative_step": run["relative_step"],
         "update_cosine": run["update_cosine"],
         "state_norm": run["state_norm"],
