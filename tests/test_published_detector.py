@@ -1,0 +1,120 @@
+"""The re-implemented published detector (Blayney et al.) on series whose label can be worked out by hand."""
+
+import json
+
+import numpy as np
+import pytest
+
+from loopmem.metrics.published_detector import classify_cosine_series, window_before
+
+N = 32
+T = np.arange(N)
+
+
+def classify(columns: list, closeness: float = 0.05) -> dict:
+    return classify_cosine_series(np.stack(columns, axis=1), closeness)
+
+
+def test_each_rule_on_a_series_made_for_it():
+    wave = 0.90 + 0.04 * np.cos(2 * np.pi * T / 4)  # never within 0.05 of 1; eight cycles of amplitude 0.04
+    out = classify(
+        [
+            np.full(N, 0.9999),  # there all along
+            np.where(T < 3, 0.5, 0.99),  # 29 of 32 close: exactly round(0.9 * 32)
+            wave,
+            0.90 + 0.01 * np.cos(2 * np.pi * T / 4),  # the same wave under the amplitude threshold of 0.025
+            np.linspace(0.80, 0.94, N),  # rises by 0.14 over the window, more than 0.05
+            np.linspace(0.94, 0.80, N),  # falls: not a slider
+            np.linspace(0.90, 0.93, N),  # rises by 0.03, less than 0.05
+            0.90 + 0.04 * np.cos(2 * np.pi * T / N),  # one cycle in the window: two are required
+        ]
+    )
+    assert out["label"].tolist() == ["fixed_point", "fixed_point", "orbit", "unknown", "slider", "unknown", "unknown", "unknown"]
+    assert out["n_close"].tolist()[:3] == [32, 29, 0]
+    # a Hann-windowed wave of amplitude a that fits the window is estimated at a * (n - 1) / n
+    assert out["amplitude"][2] == pytest.approx(0.04 * (N - 1) / N, rel=0.02) and out["frequency"][2] == pytest.approx(0.25)
+    assert out["gradient"][4] == pytest.approx(0.14 / (N - 1), rel=1e-3)
+
+
+def test_one_close_recurrence_fewer_is_no_longer_a_fixed_point():
+    out = classify([np.where(T < 3, 0.5, 0.99), np.where(T < 4, 0.5, 0.99)])
+    assert out["n_close"].tolist() == [29, 28] and out["label"][0] == "fixed_point" and out["label"][1] != "fixed_point"
+
+
+def test_a_two_state_cycle_ten_percent_apart_is_a_fixed_point_by_this_rule():
+    # two unit vectors a tenth of their length apart: the cosine between them is 1 - 0.1**2 / 2
+    cycle = np.where(T % 2 == 0, 1.0 - 0.005, 1.0)
+    assert classify([cycle], 0.05)["label"].tolist() == ["fixed_point"]
+    assert classify([cycle], 0.01)["label"].tolist() == ["fixed_point"]
+    tight = classify([cycle], 0.002)  # a threshold fine enough to see it: half the recurrences are close
+    assert tight["label"].tolist() == ["orbit"] and tight["n_close"][0] == 16 and tight["frequency"][0] == pytest.approx(0.5)
+
+
+def test_every_token_is_judged_on_its_own():
+    rng = np.random.default_rng(0)
+    series = np.clip(0.93 + 0.03 * rng.standard_normal((N, 40)) + 0.03 * np.cos(2 * np.pi * T / 5)[:, None] * rng.random(40), -1, 1)
+    together = classify_cosine_series(series, 0.05)
+    for column in range(series.shape[1]):
+        alone = classify_cosine_series(series[:, [column]], 0.05)
+        assert alone["label"][0] == together["label"][column]
+        assert alone["amplitude"][0] == pytest.approx(together["amplitude"][column], rel=1e-5)
+    assert len(set(together["label"])) >= 2  # the mix is not all one label
+
+
+def test_the_window_is_the_last_recurrences_before_the_final_one():
+    kept = np.linspace(1.0, 0.0, 128)[:, None] * np.ones((1, 3))  # one minus cosine after 0..127 recurrences
+    window = window_before(kept, 32)
+    assert window.shape == (32, 3) and window.dtype == np.float32
+    assert window[0, 0] == pytest.approx(1.0 - kept[96, 0]) and window[-1, 0] == pytest.approx(1.0)
+    with pytest.raises(ValueError):
+        window_before(kept, 129)
+
+
+def test_the_run_tables_set_the_published_verdict_against_ours(tmp_path):
+    from loopmem.runs import huginn_published_detector as run
+
+    (tmp_path / "prompts").mkdir()
+    (tmp_path / "series").mkdir()
+    settled = np.full(128, 1e-6)
+    far_wave = 1.0 - (0.90 + 0.04 * np.cos(2 * np.pi * np.arange(128) / 4))
+    # prompt a: begin-of-text, a settled position, an orbit the published rule sees; ours calls the last one cyclic
+    np.savez(tmp_path / "series" / "a.npz", one_minus_cosine_to_128=np.stack([settled, settled, far_wave], axis=1).astype(np.float32))
+    (tmp_path / "prompts" / "a.json").write_text(json.dumps({"category": "x", "labels": {"128": ["converged", "converged", "cyclic"]}}), encoding="utf-8")
+    # prompt b: ours leaves position 1 unsettled, the published rule calls it a fixed point
+    np.savez(tmp_path / "series" / "b.npz", one_minus_cosine_to_128=np.stack([settled, np.full(128, 0.004)], axis=1).astype(np.float32))
+    (tmp_path / "prompts" / "b.json").write_text(json.dumps({"category": "y", "labels": {"128": ["converged", "cyclic"]}}), encoding="utf-8")
+    (tmp_path / "prompts" / "c.json").write_text(json.dumps({"category": "y", "labels": {}}), encoding="utf-8")  # no series kept
+
+    result = run.analyse(tmp_path)
+    assert result["n_prompts"] == 2 and result["prompts_without_series"] == ["c"]
+    entry = result["settings"]["final128_closeness0.05"]
+    assert entry["positions"] == 3 and entry["labels"] == {"fixed_point": 2, "orbit": 1, "slider": 0, "unknown": 0}
+    assert entry["prompts_with_other_than_fixed_point"] == 1
+    assert entry["against_ours"]["ours_not_converged"] == {"fixed_point": 1, "orbit": 1, "slider": 0, "unknown": 0}
+    assert entry["against_ours"]["ours_converged"]["fixed_point"] == 1
+    assert entry["other_than_fixed_point"][0]["prompt"] == "a" and entry["other_than_fixed_point"][0]["position"] == 2
+    assert entry["by_category"]["x"] == {"positions": 2, "other_than_fixed_point": 1, "prompts": 1, "prompts_with": 1}
+    run.main(str(tmp_path))
+    text = (tmp_path / "published_detector.md").read_text(encoding="utf-8")
+    assert "| 128 | 0.05 | 3 | 2 | 1 | 0 | 0 | 1 (33.33%) | 1 of 2 (50.00%) |" in text
+    assert "| 128 | 0.05 | 1 | 0 (0.00%) | 2 | 1 (50.00%) |" in text
+
+
+def test_two_runs_on_the_same_prompts_are_set_against_each_other(tmp_path):
+    from loopmem.runs import huginn_compare
+
+    def record(labels, steps, top1, eigen):
+        jacobian = {"step4": {"one_position": {"n_returned": 1, "real": [eigen[0]], "imag": [eigen[1]], "converged": True}}}
+        return {"n_tokens": 3, "labels": {"4": labels}, "relative_step": steps, "coda_top1": top1, "jacobian": jacobian}
+
+    first = {"p": record(["converged", "converged", "cyclic"], [[1, 0.5, 0.01], [1, 0.0005, 0.02]], [[1, 2, 3], [1, 2, 3]], (0.6, 0.8)), "only_here": {}}
+    second = {"p": record(["converged", "converged", "converged"], [[1, 0.504, 0.0102], [1, 0.0007, 0.02]], [[1, 2, 3], [1, 2, 4]], (0.3, 0.4))}
+    result = huginn_compare.compare(first, second)
+    assert result["prompts"] == ["p"] and result["positions"] == 2  # the first position is left out
+    assert result["classes"]["4"] == {"compared": 2, "different": 1, "pairs": {"cyclic -> converged": 1}}
+    assert result["step"]["compared"] == 3 and result["step"]["beyond_tolerance"] == 1  # 0.0005 is under the floor; 0.01 -> 0.0102 is 2%
+    assert result["step"]["largest"] == pytest.approx(0.02) and result["below_floor"]["largest_absolute"] == pytest.approx(0.0002)
+    assert result["top1"] == {"compared": 4, "different": 1}
+    assert result["eigenvalues"][0]["first"] == pytest.approx(1.0) and result["eigenvalues"][0]["second"] == pytest.approx(0.5)
+    text = huginn_compare.tables(result, "a", "b")
+    assert "| 4 | 2 | 1 | cyclic -> converged: 1 |" in text and "1 beyond 1%" in text and "1 of 4 differ" in text
