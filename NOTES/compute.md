@@ -171,4 +171,5 @@ If all three ran to their limits the total would be about $15.10 of the $50.
 
 The L40S was not available at once: the full run waited 12 minutes for it (waiting is not billed). The bf16 run
 was first queued for an L40S as well (`6b0e811754072e8b71745672`), cancelled after 4 minutes in the queue and
-started on an A10G, which holds the model in bf16 with room for the longest prompts.
+started on an A10G, where the model takes 7.6 GB in bf16. Whether its longest prompts fit there is seen when the
+run ends: a prompt that does not is set aside and named in the log.
