@@ -173,3 +173,30 @@ The L40S was not available at once: the full run waited 12 minutes for it (waiti
 was first queued for an L40S as well (`6b0e811754072e8b71745672`), cancelled after 4 minutes in the queue and
 started on an A10G, where the model takes 7.6 GB in bf16. Whether its longest prompts fit there is seen when the
 run ends: a prompt that does not is set aside and named in the log.
+
+### Later on 2026-12-01
+
+Finished or stopped (costs from the jobs' own run times, not from a bill):
+
+| Job | What happened | Flavor | Minutes | Cost | Running total |
+|---|---|---|---|---|---|
+| `6b0e821054072e8b71745734` | Huginn in bf16: all 210 prompts, none too long for the GPU | a10g-small, $1.00/h | 36 | about $0.60 | about $1.31 |
+| `6b0e80eb54072e8b71745647` | Inkling pilot in float32: all 42 prompts | cpu-performance, $1.90/h | 54 | about $1.70 | about $3.01 |
+| `6b0e806754072e8b7174560f` | Huginn full set, first job: cancelled by me at 09:01 UTC with 59 prompts uploaded, to restart with the twin in the same batch (`decisions.md`, D61) | l40sx1, $1.80/h | 42 | about $1.26 | about $4.27 |
+
+Measured on the cloud CPU machine (Inkling, stock loader, float32, 32 threads): load 74 s; the mean messages over
+21 prompts 111 s (13 minutes on the workstation); a prompt with the necessity and position tests 150 to 350 s; a
+prompt that is only captured 8 to 15 s.
+
+Measured on the L40S (Huginn, float32): 16 to 18 s for a prompt of 13 to 58 tokens with the twin as its own run,
+10 to 16 s with the twin in the same batch, 22 to 26 s at 80 to 120 tokens.
+
+Running:
+
+| Job | What | Flavor | Time limit | Most it can cost |
+|---|---|---|---|---|
+| `6b0e8d046c5d61fff192f0ab` | Huginn full set, restarted (`configs/phase2_huginn_gpu.yaml`) | l40sx1, $1.80/h | 5 h | $9.00 |
+| `6b0e8e8d6c5d61fff192f1c5` | Inkling pass-counter pilot (`configs/phase3_counter_cloud_cpu.yaml`) | cpu-performance, $1.90/h | 2 h | $3.80 |
+| `6b0e8e8e54072e8b71746220` | Inkling capture for the content probes, 942 prompts (`configs/phase3_inkling_content_cloud_cpu.yaml`) | cpu-performance, $1.90/h | 3 h | $5.70 |
+
+If all three ran to their limits the total would be about $22.80 of the $50.
