@@ -6,7 +6,7 @@ and its variable-loop research sibling. Validation model: Huginn-0125.
 The project brief is [`LOOPMEM.md`](LOOPMEM.md). Read it first; it defines the questions, the ground rules and the
 phases. It has not been edited since it was written.
 
-## Status (2026-11-30)
+## Status (2026-12-01)
 
 Phase 0 is complete: machine inventory; the brief's facts verified against primary sources; both models' code read in
 full; prior-art review; compute estimate; tested analysis code; a low-memory loader that runs Inkling 2 Mini on the
@@ -25,9 +25,15 @@ Phase 2 (Huginn replication) has its replication note:
 to 512 recurrences with the frozen thresholds), a run that tested ten predictions written down in advance (eight
 held, two missed), and swap tests on 58 pairs of prompts. The published picture is reproduced: a fixed point at
 most positions, an orbit at a few, recomputation rather than storage. Positions that never settle are more common
-than published on this small sample; that cannot be settled until the full prompt set is run on a GPU, which has
-not been done. The pilot was planned for 42 prompts and ended at 19 when the workstation ran short of memory
-(`NOTES/decisions.md`, D43–D54).
+than published on this small sample; that cannot be settled until the full prompt set is run on a GPU. The pilot
+was planned for 42 prompts and ended at 19 when the workstation ran short of memory (`NOTES/decisions.md`,
+D43–D54).
+
+The GPU run is under way on Hugging Face Jobs (`NOTES/decisions.md`, D58–D59; `NOTES/compute.md`). A short run of
+the pilot's first 14 prompts on a cloud GPU gave the workstation's result: the same class at every window and
+position, steps equal to 0.1%, leading eigenvalues equal to 1e-6
+(`results/phase2/gpu_smoke_v1/compare_local_v1.md`). The full prompt set (1,827 prompts) and a bf16 comparison
+were started on 2026-12-01 with predictions written down beforehand; the note is updated when they end.
 
 Phase 3 (Inkling as shipped) is prepared and has not been run: the capture and message-necessity runner, the
 pass-counter probe and partial replay, routing interventions, the positions test, Jacobian spectra of the pass maps,
@@ -35,12 +41,14 @@ the subspace tests (four conditions, clear, swap and latch, next to matched rand
 the transplant of a decoded value between prompts, and the tables, all tested on a small random model of Inkling's
 architecture, with configs for local pilots
 (`configs/phase3_*.yaml`). Prompt set version 2 (`data/prompts_v2.jsonl`, about 347k token positions under
-Inkling's tokenizer) is built for the full capture. No analysis has been run on Inkling beyond loading, generation
-and hook checks. The local pilots come next, now that the Phase 2 note exists. The first was started on 2026-11-30
-and stopped after 14 minutes, before any result, when the workstation ran short of memory; it has not been restarted
-(`NOTES/decisions.md`, D24, D38–D52, D56).
+Inkling's tokenizer) is built for the full capture. No analysis result on Inkling exists yet beyond loading,
+generation and hook checks. The first pilot was started on the workstation on 2026-11-30 and stopped after 14
+minutes, before any result, when the machine ran short of memory; it was not restarted there. The same pilot was
+started on 2026-12-01 on a cloud CPU machine that holds the model in float32
+(`NOTES/decisions.md`, D24, D38–D52, D56, D60).
 
-Cloud spend so far: about $0.29 of the $50 cap, for two reference runs of the stock model (`NOTES/compute.md`).
+Cloud spend: about $0.71 of the $50 cap up to the jobs now running, which are limited to about $15 more between
+them by their time limits (`NOTES/compute.md`).
 
 Start here:
 
@@ -73,6 +81,7 @@ src/loopmem/
   toy/                toy models and tasks
   runs/               run scripts, one per run type, each driven by a yaml in configs/
   data/               prompt set builders
+cloud/                run a commit on a Hugging Face Job and fetch its outputs
 tests/
 results/phaseN/       manifests, summaries, figures (large raw arrays are not committed)
 report/               the write-up
