@@ -1,6 +1,7 @@
 """Small helpers shared by run scripts: logging, provenance."""
 
 import hashlib
+import os
 import subprocess
 import sys
 import time
@@ -96,6 +97,10 @@ def file_sha256(path: Path) -> str:
 
 
 def git_commit() -> str:
+    """The commit of the working tree. A cloud job runs from an archive of a commit, with no repository around it,
+    and is told which one through ``LOOPMEM_GIT_COMMIT`` (cloud/job.py)."""
+    if os.environ.get("LOOPMEM_GIT_COMMIT"):
+        return os.environ["LOOPMEM_GIT_COMMIT"]
     try:
         out = subprocess.run(["git", "rev-parse", "HEAD"], capture_output=True, text=True, check=True).stdout.strip()
         dirty = subprocess.run(["git", "status", "--porcelain"], capture_output=True, text=True).stdout.strip()

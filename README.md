@@ -85,3 +85,9 @@ only; mean or resample ablation, never zero ablation as a headline; every subspa
 subspace; thresholds fixed on the toy model before the target run; fixed seeds and pinned versions; every claim tagged
 `[measured]`, `[replicated]` or `[inferred]`; null results reported as prominently as positive ones; write-ups stay
 mechanistic; anything at a pass count the model was not trained on is labelled extrapolation.
+
+## Licence
+
+Apache License 2.0 ([`LICENSE`](LICENSE)). [`NOTICE`](NOTICE) lists the third-party material in the prompt sets
+(public-domain books and excerpts of the Python standard library) and the terms it stays under. No model weights or
+model code are distributed here.

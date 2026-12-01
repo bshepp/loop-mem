@@ -75,7 +75,7 @@ def _rotary(model, positions: int) -> torch.Tensor:
 def embed(model, input_ids: torch.Tensor) -> torch.Tensor:
     """Prelude output for the prompt: the vector that is re-injected at every recurrence."""
     with torch.no_grad():
-        hidden = model.transformer.wte(input_ids)
+        hidden = model.transformer.wte(input_ids.to(model.transformer.wte.weight.device))
         if model.emb_scale != 1:
             hidden = hidden * model.emb_scale
         rotary = _rotary(model, input_ids.shape[1])
@@ -87,13 +87,16 @@ def embed(model, input_ids: torch.Tensor) -> torch.Tensor:
 
 
 def initial_state(model, injected: torch.Tensor, seed: int) -> torch.Tensor:
-    """A seeded draw from the distribution the model's own ``initialize_state`` uses (truncated normal at 3 sigma)."""
+    """A seeded draw from the distribution the model's own ``initialize_state`` uses (truncated normal at 3 sigma).
+
+    Drawn on the CPU in float32 whatever the model runs on and in, then moved: a seed names the same initial state
+    on every device, and in half precision that state rounded."""
     std = model.config.init_values["std"]
-    state = torch.empty(injected.shape, dtype=injected.dtype)
+    state = torch.empty(injected.shape, dtype=torch.float32)
     torch.nn.init.trunc_normal_(
         state, mean=0.0, std=std, a=-3 * std, b=3 * std, generator=torch.Generator().manual_seed(seed)
     )
-    return (state * model.emb_scale).to(injected.device)
+    return (state * model.emb_scale).to(injected.device, injected.dtype)
 
 
 def core_step(

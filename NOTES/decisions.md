@@ -568,3 +568,62 @@ prompt costs. The local config now gives it to the first prompt of each category
 (`positions.prompts_per_category: 1`); each still gets the 20 control sets. Message necessity, the depth-wise
 reference and the routing tests stay on three prompts per category. That roughly halves the pilot. The full
 capture on a GPU keeps the test on every prompt that gets the necessity test.
+
+## 2026-11-30 — Brian's answers on the cloud route and the licence
+
+**D58. The rest of Phase 2 and Phase 3 run on Hugging Face Jobs; the repository is licensed Apache 2.0 (Brian).**
+Asked whether the Hugging Face GPU route was the recommendation, and told yes, Brian answered: "ok go ahead with
+the hf plan, i'll make the repo public but would and apache 2.0 license be appropriate? I wanted to move to those
+from MIT". Acted on as follows.
+
+- The private dataset repo `bshepp/loop-mem-runs` was created. It holds an archive of each commit a job runs
+  (`code/<commit>.tar.gz`) and the outputs (`runs/<run_id>/`). A job carries the Hugging Face token as a job
+  secret, to read and write that repo.
+- The cap stays $50 on Hugging Face Jobs (D22). Anything past it, and any use of AWS, is a new ASK.
+- The local Inkling pilot is not restarted and the remaining 23 Huginn pilot prompts are not run locally (D56).
+- Licence: Apache 2.0 fits, and the repository had no licence file. Both models and transformers are Apache 2.0,
+  and the expert decoder follows transformers' code. `LICENSE` and `NOTICE` were added. `NOTICE` names what the
+  licence does not cover: the prompt sets contain public-domain book text and excerpts of the CPython standard
+  library, which stay under the PSF licence (`data/LICENSE-CPython.txt`).
+- Before the GitHub repository is made public, one sentence of `LOOPMEM.md` is Brian's to decide about. The brief
+  is not edited without asking. A scan of the tracked files and of the history found no tokens or keys.
+
+**D59. The Huginn run on a GPU: what is run, and what I expect, written before any of it has run (mine).**
+
+What is run, in this order, each from its own config:
+
+1. `configs/phase2_huginn_gpu_smoke.yaml`: the first 14 prompts of the workstation pilot with the pilot's
+   settings, on an A10G in float32. Tests the job pipeline and the device.
+2. The full run: every prompt of `data/prompts_v1.jsonl` (1,827 prompts, 70,648 tokens under Huginn's tokenizer,
+   at most 209 a prompt), 512 recurrences, float32, the frozen thresholds. The pilot's sections, with the
+   perturbation table and the Jacobian eigenvalues on more prompts and at recurrences 4, 8, 16, 32 and 64.
+3. A subset in bf16, trajectories only: the question is the size of the step at recurrence 32.
+
+New in the runner: the model runs on a GPU and, for item 3, in bf16, with the statistics on a float32 copy of the
+states and Jacobian products refused in half precision; the relative step and one minus the cosine to the states
+after 128 and 512 recurrences are kept for every recurrence and position (`series/<prompt>.npz`). The published
+detector (Blayney et al., arXiv 2604.11791; code at github.com/HughBlayney/looped-mechanistic-analysis, MIT,
+read at commit 3429a8d) works on that cosine: over the last 32 of 128 recurrences, a token is a fixed point when
+at least 90% of them have a cosine to the final state of 0.95 or more. It is applied afterwards to the kept
+series, next to our classifier. Their runs load the model in bf16 and use GSM8k questions in the chat template;
+ours are float32 on our own prompts, so three things still differ after this run: prompts, precision, and (for
+their per-example figure) the length of an example.
+
+Predictions, with what each outcome would mean:
+
+- **G1, device.** On the 14 prompts the GPU gives the pilot's class at every window and position, and the same
+  relative step to within 1% wherever the pilot's step is above 1e-3. If classes differ at more than 1% of
+  positions, the result depends on the device and that is explained before the full run is read.
+- **G2, how many positions do not settle, our classifier, window 512.** Between 0.5% and 4% of positions (pilot:
+  9 of 575, 1.6%), in between 3% and 31% of prompts (the pilot's 95% interval). Below 0.2% of positions: the
+  pilot's two prompts were unrepresentative, and the published rate holds under our classifier as well. Above 4%:
+  the longer prompts of the full set settle less often; to be checked against length.
+- **G3, the published detector on the same runs.** It calls at most 0.3% of positions something other than a
+  fixed point (published on their prompts: 0.05 to 0.14%), and it calls a fixed point at least 80% of the
+  positions our classifier leaves unsettled at 128. If instead it finds 1% or more, the gap to the published rate
+  is not the detector, and what remains is the prompts and the precision.
+- **G4, the step at recurrence 32.** The mean relative step over all positions is between 0.002 and 0.008
+  (pilot: mean 0.0042, median 0.0024), still well under the published 0.019.
+- **G5, bf16.** In bf16 the step stops shrinking at a floor that float32 does not have: at recurrence 128 and
+  later the median step is above 1e-3 where float32 is below 1e-5. But the mean at 32 stays under 0.010, so bf16
+  alone does not account for 0.019. If the bf16 mean at 32 is between 0.013 and 0.029, it does account for it.

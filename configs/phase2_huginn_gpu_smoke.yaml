@@ -1,0 +1,50 @@
+# Phase 2: Huginn on a cloud GPU, a short run on prompts the workstation pilot already ran (NOTES/decisions.md, D59).
+#
+# Every setting is the pilot's (configs/phase2_huginn_local.yaml) except the device, the limit, and the series
+# kept for the published detector. `limit: 14` takes the first 14 prompts of the pilot's order: two rounds of the
+# seven categories. So whatever differs from results/phase2/local_v1 is the device.
+#
+# What it is for: (1) the job pipeline end to end (cloud/job.py); (2) the time per prompt, to size the full run;
+# (3) prediction G1 of D59: the same labels at every window and position as on the CPU.
+run_id: phase2_huginn_gpu_smoke_v1
+output_dir: results/phase2/gpu_smoke_v1
+model:
+  repo: tomg-group-umd/huginn-0125
+  revision: bb6621b65e90b6a4b9b29ef88dc83866d450470c
+  dtype: float32
+  device: cuda
+prompts:
+  file: data/prompts_v1.jsonl
+  per_category: 6
+  seed: 0
+  max_tokens: 48
+  limit: 14
+trajectory:
+  num_steps: 512
+  seed: 0
+  twin_rel_eps: 1.0e-4          # thresholds.yaml: fixed_in_advance.twin_rel_eps
+  second_seed: 1
+  second_seed_every: 4
+  report_steps: [1, 2, 3, 4, 6, 8, 12, 16, 24, 32, 48, 64, 96, 128, 192, 256, 384, 512]
+  windows: [4, 8, 16, 32, 64, 128, 256, 512]
+  decode_steps: [1, 2, 3, 4, 6, 8, 12, 16, 24, 32, 48, 64, 128, 256, 512]
+  series: [128, 512]            # step, and cosine to the state after 128 and after 512, for every recurrence
+extras:
+  prompts_per_category: 2
+  jacobian_prompts_per_category: 1
+  swap_candidates_kept: 3
+perturbation:
+  inject_at_steps: [4, 16, 32]
+  rel_eps: [0.1, 0.01]
+  positions: [all, last]
+  horizons: [1, 4, 8, 16, 32]
+swap:
+  at_step: 32
+  follow_steps: 8
+jacobian:
+  at_steps: [16, 64]
+  k: 8
+  ncv: 60
+  tol: 1.0e-4
+  maxiter: 10
+  full_sequence_max_tokens: 16

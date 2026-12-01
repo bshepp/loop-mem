@@ -10,6 +10,11 @@ injection-swap tests, and leading Jacobian eigenvalues.
 
 Resumable: one JSON per prompt under ``<output_dir>/prompts/``; a prompt whose file exists is skipped. The pooled
 ``metrics.json`` is rewritten after every prompt.
+
+The model runs on the device and in the precision the config names. Statistics are always taken on a float32 copy
+of the states; Jacobian products are refused in half precision (LOOPMEM.md section 4). With ``trajectory.series``
+the step and the cosine to a later state are also kept for every recurrence and position, one npz per prompt under
+``<output_dir>/series/``, so that a detector that reads the whole course of a run can be applied afterwards.
 """
 
 import json
@@ -30,8 +35,8 @@ from loopmem.jacobian.operator import jacobian_operator
 from loopmem.metrics.classify import load_thresholds
 from loopmem.metrics.perturbation import random_perturbation
 from loopmem.metrics.run_analysis import analyse_run
-from loopmem.metrics.trajectory import kl_consecutive
-from loopmem.runs.common import file_sha256, git_commit, log
+from loopmem.metrics.trajectory import kl_consecutive, relative_step
+from loopmem.runs.common import file_sha256, git_commit, log, memory_line
 
 
 def generator(seed: int) -> torch.Generator:
@@ -52,7 +57,29 @@ def select_prompts(cfg: dict, tokenizer) -> list[dict]:
     ordered = []
     for i in range(c["per_category"]):
         ordered += [v[i] for v in chosen.values() if i < len(v)]
-    return ordered
+    return ordered[: c.get("limit")]  # ``limit``: the first prompts of that order, for a short run on the same ones
+
+
+def device_of(model) -> torch.device:
+    return next(model.parameters()).device
+
+
+@torch.no_grad()
+def step_and_cosine_series(states: torch.Tensor, finals: list[int]) -> dict:
+    """For every recurrence and position: the relative step, and one minus the cosine between the state and the
+    state after ``n`` recurrences, for each ``n`` in ``finals`` that the run reaches. float32 arrays,
+    ``relative_step`` ``[steps, positions]`` and ``one_minus_cosine_to_<n>`` ``[n, positions]`` (states 0 to n - 1).
+
+    One minus the cosine is taken as half the squared distance between the two unit vectors: near a cosine of 1
+    that keeps the digits a float32 cosine would lose."""
+    states = states.float()
+    out = {"relative_step": relative_step(states).cpu().numpy().astype(np.float32)}
+    unit = states / torch.linalg.vector_norm(states, dim=-1, keepdim=True)
+    for n in finals:
+        if n < states.shape[0]:
+            distance = torch.linalg.vector_norm(unit[:n] - unit[n], dim=-1).double()
+            out[f"one_minus_cosine_to_{n}"] = (0.5 * distance.square()).cpu().numpy().astype(np.float32)
+    return out
 
 
 @torch.no_grad()
@@ -76,12 +103,12 @@ def decode_at(model, states: torch.Tensor, steps: list[int], input_ids: torch.Te
     for step in steps:
         prev_coda, prev_lens = log_probs(step - 1)
         coda, lens = log_probs(step)
-        out["coda_kl"].append(kl_consecutive(torch.stack([prev_coda, coda]))[0].numpy())
-        out["lens_kl"].append(kl_consecutive(torch.stack([prev_lens, lens]))[0].numpy())
-        out["coda_top1"].append(coda.argmax(-1).numpy())
-        out["lens_top1"].append(lens.argmax(-1).numpy())
-        out["coda_entropy"].append(-(coda.exp() * coda).sum(-1).numpy())
-        out["coda_nll"].append(-coda[:-1].gather(-1, targets[:, None])[:, 0].numpy())
+        out["coda_kl"].append(kl_consecutive(torch.stack([prev_coda, coda]))[0].cpu().numpy())
+        out["lens_kl"].append(kl_consecutive(torch.stack([prev_lens, lens]))[0].cpu().numpy())
+        out["coda_top1"].append(coda.argmax(-1).cpu().numpy())
+        out["lens_top1"].append(lens.argmax(-1).cpu().numpy())
+        out["coda_entropy"].append(-(coda.exp() * coda).sum(-1).cpu().numpy())
+        out["coda_nll"].append(-coda[:-1].gather(-1, targets[:, None])[:, 0].cpu().numpy())
         if answer_id is not None:
             out["answer_probability"].append(float(coda[-1, answer_id].exp()))
             out["answer_is_top1"].append(bool(coda[-1].argmax() == answer_id))
@@ -147,6 +174,8 @@ def jacobian_eigenvalues(model, input_ids: torch.Tensor, states: torch.Tensor, c
     """Leading eigenvalues by Arnoldi: of the one-step map at the last position with the others frozen, and of the
     full-sequence map. Unconverged runs are recorded as such with whatever eigenvalues ARPACK returns."""
     c = cfg["jacobian"]
+    if states.dtype not in (torch.float32, torch.float64):
+        raise TypeError(f"Jacobian products are computed in float32 or float64 (LOOPMEM.md section 4), not {states.dtype}")
     loop = huginn.bind(model, input_ids[None], seed=seed, forward_ad=True)
     out = {}
     for step in c["at_steps"]:
@@ -182,13 +211,16 @@ def analyse_prompt(model, prompt: dict, cfg: dict, thresholds, answer_id: int | 
     """Everything recorded for one prompt. Returns ``(record, loop, states)``; the caller keeps the loop and the
     states only as long as a later section needs them."""
     c = cfg["trajectory"]
-    ids = torch.tensor(prompt["input_ids"])
+    ids = torch.tensor(prompt["input_ids"], device=device_of(model))
     t0 = time.time()
     loop = huginn.bind(model, ids[None], seed=c["seed"])
     nudge = random_perturbation(loop.start, c["twin_rel_eps"], generator(c["seed"] + 1))
     twin = huginn.bind(model, ids[None], start=loop.start + nudge)
     states, twin_states = loop.run(c["num_steps"])[:, 0], twin.run(c["num_steps"])[:, 0]
-    run = analyse_run(states, twin_states, first_pass=0, report_passes=c["report_steps"], windows=c["windows"], thresholds=thresholds)
+    # statistics on a float32 copy: the same tensors when the model runs in float32
+    run = analyse_run(
+        states.float(), twin_states.float(), first_pass=0, report_passes=c["report_steps"], windows=c["windows"], thresholds=thresholds
+    )
     del twin_states
     seconds_run = time.time() - t0
     t0 = time.time()
@@ -212,10 +244,11 @@ def analyse_prompt(model, prompt: dict, cfg: dict, thresholds, answer_id: int | 
     if second_seed:
         other = huginn.bind(model, ids[None], seed=c["second_seed"]).run(c["num_steps"])[:, 0]
         rows = [p for p in c["report_steps"] if p < states.shape[0]]
-        distance = torch.linalg.vector_norm(states[rows] - other[rows], dim=-1) / torch.linalg.vector_norm(states[rows], dim=-1)
+        own, far = states[rows].float(), other[rows].float()
+        distance = torch.linalg.vector_norm(own - far, dim=-1) / torch.linalg.vector_norm(own, dim=-1)
         record["second_seed"] = {
             "report_steps": rows,
-            "relative_distance": distance.double().numpy(),
+            "relative_distance": distance.double().cpu().numpy(),
             "same_final_top1": bool(
                 (huginn.coda_logits(model, states[-1][None]).argmax(-1) == huginn.coda_logits(model, other[-1][None]).argmax(-1)).all()
             ),
@@ -329,6 +362,11 @@ def pool(records: list[dict]) -> dict:
     return out
 
 
+def write_pooled(raw_dir: Path, out_dir: Path) -> None:
+    done = [json.loads(p.read_text(encoding="utf-8")) for p in sorted(raw_dir.glob("*.json"))]
+    (out_dir / "metrics.json").write_text(json.dumps(to_jsonable(pool(done)), indent=1), encoding="utf-8", newline="\n")
+
+
 def main(config_path: str) -> None:
     cfg = yaml.safe_load(Path(config_path).read_text(encoding="utf-8"))
     out_dir = Path(cfg["output_dir"])
@@ -357,8 +395,13 @@ def main(config_path: str) -> None:
         "prompt_file_sha256": file_sha256(Path(cfg["prompts"]["file"])),
         "prompts": [{"id": p["id"], "category": p["category"], "n_tokens": len(p["input_ids"])} for p in prompts],
         "versions": {"python": sys.version.split()[0], "torch": torch.__version__, "transformers": __import__("transformers").__version__},
-        "host": {"platform": platform.platform(), "torch_threads": torch.get_num_threads()},
-        "precision": "weights float32, forward float32, statistics float32, decoded distributions float64",
+        "host": {
+            "platform": platform.platform(),
+            "torch_threads": torch.get_num_threads(),
+            "device": str(device_of(model)),
+            "gpu": torch.cuda.get_device_name(0) if device_of(model).type == "cuda" else None,
+        },
+        "precision": f"weights {cfg['model']['dtype']}, forward {cfg['model']['dtype']}, statistics float32, decoded distributions float64",
     }
     (out_dir / "manifest.json").write_text(json.dumps(manifest, indent=1), encoding="utf-8", newline="\n")
     log(f"{len(prompts)} prompts, {sum(len(p['input_ids']) for p in prompts)} tokens, {cfg['trajectory']['num_steps']} steps each")
@@ -367,6 +410,9 @@ def main(config_path: str) -> None:
     on_disk = sections_on_disk([json.loads(p.read_text(encoding="utf-8")) for p in raw_dir.glob("*.json")])
     perturbed, with_jacobian = on_disk["perturbation"], on_disk["jacobian"]
     last_of_length: dict[int, tuple] = {}  # an earlier prompt of each token length, kept for the swap tests
+    finals = cfg["trajectory"].get("series")  # recurrences whose state the cosine series are taken to; None: no series
+    series_dir, failed_dir = out_dir / "series", out_dir / "failed"
+    on_gpu = device_of(model).type == "cuda"
     for index, prompt in enumerate(prompts):
         target = raw_dir / f"{prompt['id']}.json"
         if target.exists():
@@ -376,7 +422,20 @@ def main(config_path: str) -> None:
         if prompt.get("answer"):
             answer_id = tokenizer.encode(prompt["answer"], add_special_tokens=False)[0]
         second = index % cfg["trajectory"]["second_seed_every"] == 0
-        record, loop, states = analyse_prompt(model, prompt, cfg, thresholds, answer_id, second)
+        try:
+            record, loop, states = analyse_prompt(model, prompt, cfg, thresholds, answer_id, second)
+            if finals:
+                series_dir.mkdir(exist_ok=True)
+                np.savez_compressed(series_dir / f"{prompt['id']}.npz", **step_and_cosine_series(states, finals))
+        except torch.OutOfMemoryError as exc:
+            # a prompt too long for this GPU is written down and left for a larger one; the run goes on
+            record = loop = states = None
+            torch.cuda.empty_cache()
+            failed_dir.mkdir(exist_ok=True)
+            note = {"id": prompt["id"], "n_tokens": len(prompt["input_ids"]), "error": f"{type(exc).__name__}: {str(exc)[:300]}"}
+            (failed_dir / f"{prompt['id']}.json").write_text(json.dumps(note), encoding="utf-8", newline="\n")
+            log(f"{prompt['id']} ({len(prompt['input_ids'])} tokens): out of GPU memory, left out")
+            continue
         category = prompt["category"]
         if perturbed.get(category, 0) < extras["prompts_per_category"]:
             perturbed[category] = perturbed.get(category, 0) + 1
@@ -390,13 +449,19 @@ def main(config_path: str) -> None:
             attempt(
                 record, "swap", lambda: {"donor": donor_prompt["id"], **swap_tests(model, loop, donor_loop, states, donor_states, cfg)}
             )
-        elif len(last_of_length) < extras["swap_candidates_kept"]:
+        elif len(last_of_length) < extras["swap_candidates_kept"] and length <= extras.get("swap_max_tokens", length):
             last_of_length[length] = (prompt, loop, states)
         record["seconds"]["total"] = round(time.time() - t0, 1)
         target.write_text(json.dumps(to_jsonable(record)), encoding="utf-8", newline="\n")
-        done = [json.loads(p.read_text(encoding="utf-8")) for p in sorted(raw_dir.glob("*.json"))]
-        (out_dir / "metrics.json").write_text(json.dumps(to_jsonable(pool(done)), indent=1), encoding="utf-8", newline="\n")
-        log(f"[{len(done)}/{len(prompts)}] {prompt['id']} ({length} tokens): {record['seconds']['total']:.0f}s")
+        n_done = sum(1 for _ in raw_dir.glob("*.json"))
+        if n_done % cfg.get("pool_every", 1) == 0:  # pooling reads every record again: not after each of thousands
+            write_pooled(raw_dir, out_dir)
+        gpu = f"; GPU peak {torch.cuda.max_memory_allocated() / 2**30:.1f} GB" if on_gpu else ""
+        log(f"[{n_done}/{len(prompts)}] {prompt['id']} ({length} tokens): {record['seconds']['total']:.0f}s{gpu}")
+        if n_done % 50 == 0:
+            log(memory_line())
+        del record, loop, states
+    write_pooled(raw_dir, out_dir)
     log("done")
 
 

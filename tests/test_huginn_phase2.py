@@ -282,3 +282,101 @@ def test_swap_follow_up_pairs_prompts_of_equal_length_both_ways(tiny_model):
         expected = huginn.core_step(tiny_model, runs["a"][1][4][None], runs["c"][0].injected)[0]  # its own state, the donor's input
     distance = float(torch.linalg.vector_norm(expected - runs["a"][1][5]) / torch.linalg.vector_norm(runs["a"][1][5]))
     assert np.isclose(out["injection_swap"][0]["relative_distance_to_own_state"], distance)
+
+
+def test_the_step_and_the_cosine_to_a_later_state_are_kept_for_every_recurrence(tiny_model):
+    record, _, states = phase2.analyse_prompt(tiny_model, prompt([5, 9, 2, 7, 1, 3]), CFG, None, None, False)
+    series = phase2.step_and_cosine_series(states, finals=[8, 24, 99])
+    assert set(series) == {"relative_step", "one_minus_cosine_to_8", "one_minus_cosine_to_24"}  # 99 is past the end
+    assert series["relative_step"].shape == (24, 6) and series["relative_step"].dtype == np.float32
+    assert series["one_minus_cosine_to_8"].shape == (8, 6) and series["one_minus_cosine_to_24"].shape == (24, 6)
+    # the steps the record reports (1, 2, 8, 24) are rows of the full series
+    assert np.allclose(series["relative_step"][[0, 1, 7, 23]], record["relative_step"], rtol=1e-6)
+    exact = 1.0 - torch.nn.functional.cosine_similarity(states[:24].double(), states[24].double()[None], dim=-1)
+    assert np.allclose(series["one_minus_cosine_to_24"], exact.numpy(), rtol=1e-3, atol=1e-9)
+
+
+def test_a_seed_names_the_same_start_and_perturbation_in_half_precision(tiny_model):
+    from loopmem.metrics.perturbation import random_perturbation
+
+    shape = (1, 6, 64)
+    full = huginn.initial_state(tiny_model, torch.zeros(shape), seed=3)
+    half = huginn.initial_state(tiny_model, torch.zeros(shape, dtype=torch.bfloat16), seed=3)
+    assert half.dtype == torch.bfloat16 and torch.equal(half, full.to(torch.bfloat16))
+    assert torch.equal(full, huginn.initial_state(tiny_model, torch.zeros(shape), seed=3)) and not torch.equal(full, huginn.initial_state(tiny_model, torch.zeros(shape), seed=4))
+    a = random_perturbation(full, 0.1, torch.Generator().manual_seed(5))
+    b = random_perturbation(half, 0.1, torch.Generator().manual_seed(5))
+    assert b.dtype == torch.bfloat16 and torch.allclose(b.float(), a, rtol=0.02, atol=1e-3 * float(a.abs().max()))
+    # in full precision nothing changed: the direction is drawn in the state's own type, as before
+    again = torch.randn(full.shape, generator=torch.Generator().manual_seed(5), dtype=torch.float32)
+    again = again / torch.linalg.vector_norm(again, dim=-1, keepdim=True) * 0.1 * torch.linalg.vector_norm(full, dim=-1, keepdim=True)
+    assert torch.equal(a, again)
+
+
+def test_a_half_precision_run_keeps_float32_statistics_and_refuses_jacobian_products(tiny_model):
+    import copy
+
+    half = copy.deepcopy(tiny_model).to(torch.bfloat16)
+    record, _, states = phase2.analyse_prompt(half, prompt([5, 9, 2, 7, 1, 3]), CFG, T, answer_id=11, second_seed=True)
+    assert states.dtype == torch.bfloat16
+    assert np.isfinite(record["relative_step"]).all() and record["second_seed"]["relative_distance"].shape == (4, 6)
+    assert phase2.step_and_cosine_series(states, [24])["one_minus_cosine_to_24"].dtype == np.float32
+    with pytest.raises(TypeError, match="float32 or float64"):
+        phase2.jacobian_eigenvalues(half, torch.tensor([5, 9, 2, 7, 1, 3]), states, CFG, seed=0)
+
+
+def test_a_limit_takes_the_first_prompts_of_the_same_order(tmp_path):
+    class Words:
+        def encode(self, text, add_special_tokens=True):
+            return list(range(len(text.split())))
+
+    rows = [{"id": f"{c}-{i}", "category": c, "text": "a b c" if i else "a b c d e f g h i j"} for c in ("x", "y") for i in range(6)]
+    file = tmp_path / "prompts.jsonl"
+    file.write_text("\n".join(json.dumps(r) for r in rows), encoding="utf-8")
+    cfg = {"prompts": {"file": str(file), "per_category": 3, "seed": 0, "max_tokens": 8}}
+    whole = phase2.select_prompts(cfg, Words())
+    assert len(whole) == 6 and [p["category"] for p in whole] == ["x", "y"] * 3 and all(not p["id"].endswith("-0") for p in whole)
+    cfg["prompts"]["limit"] = 4
+    assert [p["id"] for p in phase2.select_prompts(cfg, Words())] == [p["id"] for p in whole[:4]]
+
+
+def test_a_run_writes_records_series_and_pooled_metrics_and_resumes(tiny_model, tmp_path, monkeypatch):
+    import yaml
+
+    prompts = [prompt([5, 9, 2, 7, 1, 3], "a"), prompt([8, 4, 6, 1, 2, 9], "b"), prompt([3, 1, 2], "c")]
+    monkeypatch.setattr(phase2.huginn, "load_model", lambda *args, **kwargs: tiny_model)
+    monkeypatch.setattr(phase2, "select_prompts", lambda cfg, tokenizer: prompts)
+    data = tmp_path / "prompts.jsonl"
+    data.write_text("{}", encoding="utf-8")
+    cfg = {
+        **CFG, "run_id": "t", "output_dir": str(tmp_path / "out"), "pool_every": 2,
+        "trajectory": {**CFG["trajectory"], "series": [8, 24]},
+        "model": {"dtype": "float32", "device": "cpu"}, "prompts": {"file": str(data)},
+        "extras": {"prompts_per_category": 1, "jacobian_prompts_per_category": 1, "swap_candidates_kept": 2, "swap_max_tokens": 6},
+    }  # fmt: skip
+    config = tmp_path / "config.yaml"
+    config.write_text(yaml.safe_dump(cfg), encoding="utf-8")
+    phase2.main(str(config))
+    out = tmp_path / "out"
+    assert sorted(p.stem for p in (out / "prompts").glob("*.json")) == ["a", "b", "c"]
+    assert np.load(out / "series" / "a.npz")["one_minus_cosine_to_24"].shape == (24, 6) and (out / "series" / "c.npz").exists()
+    assert json.loads((out / "metrics.json").read_text(encoding="utf-8"))["n_prompts"] == 3  # pooled at the end as well as every second prompt
+    first = json.loads((out / "prompts" / "a.json").read_text(encoding="utf-8"))
+    assert "perturbation" in first and "jacobian" in first
+    assert json.loads((out / "prompts" / "b.json").read_text(encoding="utf-8"))["swap"]["donor"] == "a"
+    manifest = json.loads((out / "manifest.json").read_text(encoding="utf-8"))
+    assert manifest["host"]["device"] == "cpu" and manifest["host"]["gpu"] is None and manifest["precision"].startswith("weights float32")
+    # a second start leaves what is there alone and only fills the gap
+    (out / "prompts" / "c.json").unlink()
+    stamp = (out / "prompts" / "a.json").stat().st_mtime_ns
+    phase2.main(str(config))
+    assert (out / "prompts" / "c.json").exists() and (out / "prompts" / "a.json").stat().st_mtime_ns == stamp
+
+
+def test_the_commit_of_a_cloud_run_comes_from_the_environment(monkeypatch):
+    from loopmem.runs import common
+
+    monkeypatch.setenv("LOOPMEM_GIT_COMMIT", "abc123")
+    assert common.git_commit() == "abc123"
+    monkeypatch.delenv("LOOPMEM_GIT_COMMIT")
+    assert common.git_commit() != "abc123"

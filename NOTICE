@@ -1,0 +1,37 @@
+loop-mem
+Copyright 2026 Brian Sheppard
+
+Licensed under the Apache License, Version 2.0 (the "License"); see the file LICENSE.
+The licence covers the code, notes, results and figures written for this project.
+It does not change the terms of the third-party material listed below.
+
+
+Third-party material in this repository
+---------------------------------------
+
+1. The prompt sets, data/prompts_v1.jsonl and data/prompts_v2.jsonl, contain:
+
+   a. Openings and passages from six books that are in the public domain in the
+      United States, taken from Project Gutenberg plain-text editions (ebooks 84,
+      1228, 1342, 1661, 2701 and 3300; hashes in data/prompts_v2.manifest.json).
+      Project Gutenberg's front matter and licence text are not included.
+
+   b. Excerpts of the source of the CPython 3.12 standard library (the modules
+      named in src/loopmem/data/prompts.py), unmodified except for where they are
+      cut. Copyright (c) 2001-2023 Python Software Foundation; All Rights Reserved.
+      Used under the Python Software Foundation License Version 2, reproduced in
+      full, with the notices of the individual modules that carry their own, in
+      data/LICENSE-CPython.txt.
+
+2. src/loopmem/hooks/inkling_packed.py re-implements in NumPy the expert
+   de-quantisation of Hugging Face transformers (Inkling2LoopDequantizeExperts in
+   models/inkling2_loop), which is licensed under the Apache License, Version 2.0.
+
+
+Not included, and under their own terms
+---------------------------------------
+
+No model weights and no model code are distributed here. The models studied are
+thinkingmachines/Inkling-2-Mini and tomg-group-umd/huginn-0125, both released under
+the Apache License, Version 2.0; Inkling 2 Mini also has a Model Acceptable Use
+Policy linked from its model card.
