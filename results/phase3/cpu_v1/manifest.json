@@ -1,0 +1,247 @@
+{
+ "run_id": "phase3_inkling_cpu_v1",
+ "config": "configs/phase3_inkling_cloud_cpu.yaml",
+ "config_sha256": "20ce1f8c0752a20ee61d04304aa1c201c61aef123efea20e2a4f348df9e2d546",
+ "git_commit": "85d61718138af60beaa5b9bcf8d8ada6bb6a80e6",
+ "started": "2026-12-01 08:12:42",
+ "model": {
+  "repo": "thinkingmachines/Inkling-2-Mini",
+  "revision": "c9d028302cd0f035fdf8e7e91f089a4ce94d2195",
+  "loader": "stock",
+  "dtype": "float32",
+  "device": "cpu",
+  "shipped_passes": 3
+ },
+ "capture": {
+  "passes": 3,
+  "coordinates": [
+   2027
+  ],
+  "state_sample_rate": 1.0,
+  "seed": 0
+ },
+ "loaded_as": "stock transformers, weights cast to float32",
+ "prompt_file_sha256": "3d6ccd9aa982fe6b529967c331bc8614a5be3748cf7523e562020fac6358b7db",
+ "prompts": [
+  {
+   "id": "arith-0197",
+   "category": "arithmetic",
+   "n_tokens": 7
+  },
+  {
+   "id": "twohop-0207",
+   "category": "two_hop",
+   "n_tokens": 14
+  },
+  {
+   "id": "pointer-0258",
+   "category": "pointer",
+   "n_tokens": 40
+  },
+  {
+   "id": "prose-0278",
+   "category": "prose",
+   "n_tokens": 45
+  },
+  {
+   "id": "code-0242",
+   "category": "code",
+   "n_tokens": 41
+  },
+  {
+   "id": "repeat-0055",
+   "category": "control_repeat",
+   "n_tokens": 29
+  },
+  {
+   "id": "shuffle-0105",
+   "category": "control_shuffle",
+   "n_tokens": 45
+  },
+  {
+   "id": "arith-0215",
+   "category": "arithmetic",
+   "n_tokens": 7
+  },
+  {
+   "id": "twohop-0155",
+   "category": "two_hop",
+   "n_tokens": 13
+  },
+  {
+   "id": "pointer-0071",
+   "category": "pointer",
+   "n_tokens": 44
+  },
+  {
+   "id": "prose-0056",
+   "category": "prose",
+   "n_tokens": 46
+  },
+  {
+   "id": "code-0271",
+   "category": "code",
+   "n_tokens": 46
+  },
+  {
+   "id": "repeat-0131",
+   "category": "control_repeat",
+   "n_tokens": 23
+  },
+  {
+   "id": "shuffle-0002",
+   "category": "control_shuffle",
+   "n_tokens": 41
+  },
+  {
+   "id": "arith-0020",
+   "category": "arithmetic",
+   "n_tokens": 7
+  },
+  {
+   "id": "twohop-0244",
+   "category": "two_hop",
+   "n_tokens": 11
+  },
+  {
+   "id": "pointer-0144",
+   "category": "pointer",
+   "n_tokens": 35
+  },
+  {
+   "id": "prose-0143",
+   "category": "prose",
+   "n_tokens": 48
+  },
+  {
+   "id": "code-0049",
+   "category": "code",
+   "n_tokens": 42
+  },
+  {
+   "id": "repeat-0121",
+   "category": "control_repeat",
+   "n_tokens": 17
+  },
+  {
+   "id": "shuffle-0027",
+   "category": "control_shuffle",
+   "n_tokens": 47
+  },
+  {
+   "id": "arith-0132",
+   "category": "arithmetic",
+   "n_tokens": 7
+  },
+  {
+   "id": "twohop-0183",
+   "category": "two_hop",
+   "n_tokens": 13
+  },
+  {
+   "id": "pointer-0048",
+   "category": "pointer",
+   "n_tokens": 43
+  },
+  {
+   "id": "prose-0042",
+   "category": "prose",
+   "n_tokens": 44
+  },
+  {
+   "id": "code-0207",
+   "category": "code",
+   "n_tokens": 44
+  },
+  {
+   "id": "repeat-0143",
+   "category": "control_repeat",
+   "n_tokens": 21
+  },
+  {
+   "id": "shuffle-0085",
+   "category": "control_shuffle",
+   "n_tokens": 45
+  },
+  {
+   "id": "arith-0261",
+   "category": "arithmetic",
+   "n_tokens": 7
+  },
+  {
+   "id": "twohop-0298",
+   "category": "two_hop",
+   "n_tokens": 11
+  },
+  {
+   "id": "pointer-0128",
+   "category": "pointer",
+   "n_tokens": 39
+  },
+  {
+   "id": "prose-0037",
+   "category": "prose",
+   "n_tokens": 44
+  },
+  {
+   "id": "code-0238",
+   "category": "code",
+   "n_tokens": 43
+  },
+  {
+   "id": "repeat-0070",
+   "category": "control_repeat",
+   "n_tokens": 38
+  },
+  {
+   "id": "shuffle-0114",
+   "category": "control_shuffle",
+   "n_tokens": 48
+  },
+  {
+   "id": "arith-0248",
+   "category": "arithmetic",
+   "n_tokens": 7
+  },
+  {
+   "id": "twohop-0111",
+   "category": "two_hop",
+   "n_tokens": 14
+  },
+  {
+   "id": "pointer-0272",
+   "category": "pointer",
+   "n_tokens": 35
+  },
+  {
+   "id": "prose-0155",
+   "category": "prose",
+   "n_tokens": 47
+  },
+  {
+   "id": "code-0185",
+   "category": "code",
+   "n_tokens": 47
+  },
+  {
+   "id": "repeat-0015",
+   "category": "control_repeat",
+   "n_tokens": 14
+  },
+  {
+   "id": "shuffle-0095",
+   "category": "control_shuffle",
+   "n_tokens": 48
+  }
+ ],
+ "extrapolation": "the checkpoint was trained at 3 passes; every quantity at another pass count is out of distribution",
+ "versions": {
+  "python": "3.12.12",
+  "torch": "2.11.0+cu128",
+  "transformers": "5.24.1"
+ },
+ "host": {
+  "platform": "Linux-6.12.115-140.210.amzn2023.x86_64-x86_64-with-glibc2.36",
+  "torch_threads": 32
+ }
+}

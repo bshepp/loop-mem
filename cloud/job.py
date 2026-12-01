@@ -19,6 +19,8 @@ The one argument is a JSON object:
     module        the run script, e.g. ``loopmem.runs.huginn_phase2``
     config        its config file, relative to the repository root
     models        list of ``[repo, revision, [file patterns]]`` to fetch into the Hugging Face cache first
+    inputs        list of ``[run id, directory]``: outputs of earlier runs this one reads, copied from the repo into
+                  the directory their own config names (optional)
     upload_every  seconds between uploads of the output directory (default 600)
 
 What it does, in order: fetch and unpack the archive; install the locked environment with ``uv sync --frozen`` (the
@@ -150,6 +152,12 @@ def main() -> int:
     earlier = Path(snapshot_download(repo, repo_type="dataset", allow_patterns=[f"{in_repo}/**"], local_dir=WORK / "earlier")) / in_repo
     if earlier.exists():
         shutil.copytree(earlier, out_dir, dirs_exist_ok=True)
+    for other_id, directory in args.get("inputs", []):
+        found = Path(snapshot_download(repo, repo_type="dataset", allow_patterns=[f"runs/{other_id}/**"], local_dir=WORK / "inputs")) / "runs" / other_id
+        if not found.exists():
+            raise SystemExit(f"input run {other_id} is not in {repo}")
+        shutil.copytree(found, tree / directory, dirs_exist_ok=True)
+        log(f"input run {other_id} copied into {directory} ({sum(1 for f in found.rglob('*') if f.is_file())} files)")
     uploader = Uploader(api, repo, out_dir, in_repo)
     uploader.mark_as_sent()
     log(f"{len(uploader.sent)} files of an earlier job restored into {cfg['output_dir']}")

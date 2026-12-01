@@ -1,0 +1,38 @@
+# Phase 3, capture for the content probes, on a cloud CPU machine in float32 (plan revision section 4, steps 8 and
+# 9; NOTES/decisions.md D60). The prompts and settings of configs/phase3_inkling_content_local.yaml, which was never
+# run: every arithmetic, two-hop and pointer prompt of version 1 of the prompt set, the state at every position, no
+# interventions. Stock transformers, float32.
+#
+#     hf jobs uv run --flavor cpu-performance --timeout 3h --secrets HF_TOKEN -d cloud/job.py '<json>'
+#
+# Precision: the official checkpoint, weights and arithmetic float32; no re-quantised build.
+# Pass counts: the checkpoint was trained at 3 passes; anything at 1 or 2 is EXTRAPOLATION.
+run_id: phase3_inkling_content_cpu_v1
+output_dir: results/phase3/content_cpu_v1
+threads: 32
+model:
+  repo: thinkingmachines/Inkling-2-Mini
+  revision: c9d028302cd0f035fdf8e7e91f089a4ce94d2195
+  loader: stock
+  dtype: float32
+  device: cpu
+  shipped_passes: 3
+prompts:
+  file: data/prompts_v1.jsonl
+  categories:
+  - arithmetic
+  - two_hop
+  - pointer
+  per_category: 400
+  seed: 0
+  max_tokens: 64
+capture:
+  passes: 3
+  coordinates:
+  - 2027
+  state_sample_rate: 1.0
+  seed: 0
+necessity:
+  mean_from_prompts: 0
+  prompts_per_category: 0
+verify: false
