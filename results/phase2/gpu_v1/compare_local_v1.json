@@ -1,0 +1,206 @@
+{
+ "prompts": [
+  "arith-0020",
+  "arith-0197",
+  "arith-0215",
+  "code-0036",
+  "code-0185",
+  "code-0240",
+  "pointer-0071",
+  "pointer-0144",
+  "pointer-0258",
+  "prose-0048",
+  "prose-0218",
+  "prose-0265",
+  "repeat-0083",
+  "repeat-0116",
+  "shuffle-0043",
+  "shuffle-0088",
+  "twohop-0155",
+  "twohop-0207",
+  "twohop-0244"
+ ],
+ "floor": 0.001,
+ "tolerance": 0.01,
+ "positions": 575,
+ "classes": {
+  "4": {
+   "compared": 575,
+   "different": 0,
+   "pairs": {}
+  },
+  "8": {
+   "compared": 575,
+   "different": 0,
+   "pairs": {}
+  },
+  "16": {
+   "compared": 575,
+   "different": 0,
+   "pairs": {}
+  },
+  "32": {
+   "compared": 575,
+   "different": 0,
+   "pairs": {}
+  },
+  "64": {
+   "compared": 575,
+   "different": 0,
+   "pairs": {}
+  },
+  "128": {
+   "compared": 575,
+   "different": 0,
+   "pairs": {}
+  },
+  "256": {
+   "compared": 575,
+   "different": 0,
+   "pairs": {}
+  },
+  "512": {
+   "compared": 575,
+   "different": 0,
+   "pairs": {}
+  }
+ },
+ "step": {
+  "compared": 5904,
+  "beyond_tolerance": 0,
+  "largest": 0.0012787215058224918,
+  "median": 0.0
+ },
+ "below_floor": {
+  "compared": 4446,
+  "largest_absolute": 3.5558000000000008e-06
+ },
+ "top1": {
+  "compared": 8625,
+  "different": 0
+ },
+ "eigenvalues": [
+  {
+   "prompt": "arith-0197",
+   "at": "step16",
+   "map": "full_sequence",
+   "first": 0.8600250277148915,
+   "second": 0.8600259722060724,
+   "converged": [
+    true,
+    true
+   ]
+  },
+  {
+   "prompt": "arith-0197",
+   "at": "step16",
+   "map": "one_position",
+   "first": 0.8600259722060724,
+   "second": 0.8600259722060724,
+   "converged": [
+    true,
+    true
+   ]
+  },
+  {
+   "prompt": "arith-0197",
+   "at": "step64",
+   "map": "full_sequence",
+   "first": 0.8821468287813543,
+   "second": 0.8821468287813543,
+   "converged": [
+    true,
+    true
+   ]
+  },
+  {
+   "prompt": "arith-0197",
+   "at": "step64",
+   "map": "one_position",
+   "first": 0.8821468287813543,
+   "second": 0.8821468287813543,
+   "converged": [
+    true,
+    true
+   ]
+  }
+ ],
+ "per_prompt": {
+  "arith-0020": {
+   "class_differences": 0,
+   "largest_step_difference": 0.0005317518971825852
+  },
+  "arith-0197": {
+   "class_differences": 0,
+   "largest_step_difference": 0.00031032342597072374
+  },
+  "arith-0215": {
+   "class_differences": 0,
+   "largest_step_difference": 0.00011128989626848491
+  },
+  "code-0036": {
+   "class_differences": 0,
+   "largest_step_difference": 0.00044546604657779576
+  },
+  "code-0185": {
+   "class_differences": 0,
+   "largest_step_difference": 0.00038665966447170414
+  },
+  "code-0240": {
+   "class_differences": 0,
+   "largest_step_difference": 0.00028626548011691466
+  },
+  "pointer-0071": {
+   "class_differences": 0,
+   "largest_step_difference": 0.00012693292714802219
+  },
+  "pointer-0144": {
+   "class_differences": 0,
+   "largest_step_difference": 9.128636532810098e-05
+  },
+  "pointer-0258": {
+   "class_differences": 0,
+   "largest_step_difference": 6.721022939706158e-05
+  },
+  "prose-0048": {
+   "class_differences": 0,
+   "largest_step_difference": 0.0005822710122198366
+  },
+  "prose-0218": {
+   "class_differences": 0,
+   "largest_step_difference": 0.0008498270601931792
+  },
+  "prose-0265": {
+   "class_differences": 0,
+   "largest_step_difference": 0.0006097472452490518
+  },
+  "repeat-0083": {
+   "class_differences": 0,
+   "largest_step_difference": 0.00036331063685850613
+  },
+  "repeat-0116": {
+   "class_differences": 0,
+   "largest_step_difference": 0.0012787215058224918
+  },
+  "shuffle-0043": {
+   "class_differences": 0,
+   "largest_step_difference": 0.00040998254946067393
+  },
+  "shuffle-0088": {
+   "class_differences": 0,
+   "largest_step_difference": 0.0003232845712437952
+  },
+  "twohop-0155": {
+   "class_differences": 0,
+   "largest_step_difference": 0.0004881448195835422
+  },
+  "twohop-0207": {
+   "class_differences": 0,
+   "largest_step_difference": 0.0004005907218405195
+  },
+  "twohop-0244": {
+   "class_differences": 0,
+   "largest_step_difference": 0.00013802416542008626
+  }
+ }
+}

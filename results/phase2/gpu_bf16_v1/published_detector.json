@@ -1,0 +1,860 @@
+{
+ "lookback": 32,
+ "fixed_point_fraction": 0.9,
+ "settings": {
+  "final128_closeness0.05": {
+   "final": 128,
+   "closeness": 0.05,
+   "positions": 8176,
+   "prompts": 210,
+   "prompts_with_other_than_fixed_point": 3,
+   "labels": {
+    "fixed_point": 8158,
+    "orbit": 2,
+    "slider": 10,
+    "unknown": 6
+   },
+   "by_category": {
+    "arithmetic": {
+     "positions": 353,
+     "other_than_fixed_point": 0,
+     "prompts": 30,
+     "prompts_with": 0
+    },
+    "code": {
+     "positions": 2489,
+     "other_than_fixed_point": 2,
+     "prompts": 30,
+     "prompts_with": 2
+    },
+    "pointer": {
+     "positions": 1150,
+     "other_than_fixed_point": 0,
+     "prompts": 30,
+     "prompts_with": 0
+    },
+    "prose": {
+     "positions": 1488,
+     "other_than_fixed_point": 0,
+     "prompts": 30,
+     "prompts_with": 0
+    },
+    "control_repeat": {
+     "positions": 848,
+     "other_than_fixed_point": 16,
+     "prompts": 30,
+     "prompts_with": 1
+    },
+    "control_shuffle": {
+     "positions": 1477,
+     "other_than_fixed_point": 0,
+     "prompts": 30,
+     "prompts_with": 0
+    },
+    "two_hop": {
+     "positions": 371,
+     "other_than_fixed_point": 0,
+     "prompts": 30,
+     "prompts_with": 0
+    }
+   },
+   "against_ours": {
+    "ours_converged": {
+     "fixed_point": 224,
+     "orbit": 0,
+     "slider": 0,
+     "unknown": 0
+    },
+    "ours_not_converged": {
+     "fixed_point": 7934,
+     "orbit": 2,
+     "slider": 10,
+     "unknown": 6
+    }
+   },
+   "other_than_fixed_point": [
+    {
+     "prompt": "code-0013",
+     "position": 37,
+     "label": "orbit",
+     "ours": "unclassified",
+     "n_close": 13,
+     "amplitude": 0.07391194254159927,
+     "frequency": 0.125,
+     "gradient": 0.00048733240691944957
+    },
+    {
+     "prompt": "code-0257",
+     "position": 78,
+     "label": "orbit",
+     "ours": "unclassified",
+     "n_close": 16,
+     "amplitude": 0.060630444437265396,
+     "frequency": 0.0625,
+     "gradient": -0.0005503056454472244
+    },
+    {
+     "prompt": "repeat-0120",
+     "position": 33,
+     "label": "slider",
+     "ours": "unclassified",
+     "n_close": 28,
+     "amplitude": 0.015944885089993477,
+     "frequency": 0.03125,
+     "gradient": 0.0018095693085342646
+    },
+    {
+     "prompt": "repeat-0120",
+     "position": 34,
+     "label": "slider",
+     "ours": "unclassified",
+     "n_close": 26,
+     "amplitude": 0.01955830492079258,
+     "frequency": 0.03125,
+     "gradient": 0.0023639369755983353
+    },
+    {
+     "prompt": "repeat-0120",
+     "position": 35,
+     "label": "slider",
+     "ours": "unclassified",
+     "n_close": 23,
+     "amplitude": 0.025516167283058167,
+     "frequency": 0.03125,
+     "gradient": 0.0033709602430462837
+    },
+    {
+     "prompt": "repeat-0120",
+     "position": 36,
+     "label": "slider",
+     "ours": "unclassified",
+     "n_close": 21,
+     "amplitude": 0.026176128536462784,
+     "frequency": 0.03125,
+     "gradient": 0.004166338127106428
+    },
+    {
+     "prompt": "repeat-0120",
+     "position": 37,
+     "label": "slider",
+     "ours": "unclassified",
+     "n_close": 20,
+     "amplitude": 0.028845900669693947,
+     "frequency": 0.03125,
+     "gradient": 0.0052385348826646805
+    },
+    {
+     "prompt": "repeat-0120",
+     "position": 38,
+     "label": "slider",
+     "ours": "unclassified",
+     "n_close": 18,
+     "amplitude": 0.025429392233490944,
+     "frequency": 0.03125,
+     "gradient": 0.005543622653931379
+    },
+    {
+     "prompt": "repeat-0120",
+     "position": 39,
+     "label": "slider",
+     "ours": "unclassified",
+     "n_close": 16,
+     "amplitude": 0.020259151235222816,
+     "frequency": 0.03125,
+     "gradient": 0.0054883891716599464
+    },
+    {
+     "prompt": "repeat-0120",
+     "position": 40,
+     "label": "slider",
+     "ours": "unclassified",
+     "n_close": 13,
+     "amplitude": 0.024552181363105774,
+     "frequency": 0.03125,
+     "gradient": 0.0046322764828801155
+    },
+    {
+     "prompt": "repeat-0120",
+     "position": 41,
+     "label": "slider",
+     "ours": "unclassified",
+     "n_close": 14,
+     "amplitude": 0.044273220002651215,
+     "frequency": 0.03125,
+     "gradient": 0.003934937063604593
+    },
+    {
+     "prompt": "repeat-0120",
+     "position": 42,
+     "label": "slider",
+     "ours": "unclassified",
+     "n_close": 13,
+     "amplitude": 0.05360756814479828,
+     "frequency": 0.03125,
+     "gradient": 0.0028686868026852608
+    },
+    {
+     "prompt": "repeat-0120",
+     "position": 43,
+     "label": "unknown",
+     "ours": "unclassified",
+     "n_close": 13,
+     "amplitude": 0.06691745668649673,
+     "frequency": 0.03125,
+     "gradient": 0.0012569254031404853
+    },
+    {
+     "prompt": "repeat-0120",
+     "position": 44,
+     "label": "unknown",
+     "ours": "unclassified",
+     "n_close": 12,
+     "amplitude": 0.06491455435752869,
+     "frequency": 0.03125,
+     "gradient": -0.00041247933404520154
+    },
+    {
+     "prompt": "repeat-0120",
+     "position": 45,
+     "label": "unknown",
+     "ours": "unclassified",
+     "n_close": 13,
+     "amplitude": 0.06477294862270355,
+     "frequency": 0.03125,
+     "gradient": -0.0012058380525559187
+    },
+    {
+     "prompt": "repeat-0120",
+     "position": 46,
+     "label": "unknown",
+     "ours": "unclassified",
+     "n_close": 15,
+     "amplitude": 0.06030663847923279,
+     "frequency": 0.03125,
+     "gradient": -0.0012765784049406648
+    },
+    {
+     "prompt": "repeat-0120",
+     "position": 47,
+     "label": "unknown",
+     "ours": "unclassified",
+     "n_close": 14,
+     "amplitude": 0.05913902074098587,
+     "frequency": 0.03125,
+     "gradient": -0.0008989835041575134
+    },
+    {
+     "prompt": "repeat-0120",
+     "position": 48,
+     "label": "unknown",
+     "ours": "unclassified",
+     "n_close": 11,
+     "amplitude": 0.06010030210018158,
+     "frequency": 0.03125,
+     "gradient": -0.0004651648923754692
+    }
+   ]
+  },
+  "final128_closeness0.01": {
+   "final": 128,
+   "closeness": 0.01,
+   "positions": 8176,
+   "prompts": 210,
+   "prompts_with_other_than_fixed_point": 3,
+   "labels": {
+    "fixed_point": 8149,
+    "orbit": 9,
+    "slider": 13,
+    "unknown": 5
+   },
+   "by_category": {
+    "arithmetic": {
+     "positions": 353,
+     "other_than_fixed_point": 0,
+     "prompts": 30,
+     "prompts_with": 0
+    },
+    "code": {
+     "positions": 2489,
+     "other_than_fixed_point": 9,
+     "prompts": 30,
+     "prompts_with": 2
+    },
+    "pointer": {
+     "positions": 1150,
+     "other_than_fixed_point": 0,
+     "prompts": 30,
+     "prompts_with": 0
+    },
+    "prose": {
+     "positions": 1488,
+     "other_than_fixed_point": 0,
+     "prompts": 30,
+     "prompts_with": 0
+    },
+    "control_repeat": {
+     "positions": 848,
+     "other_than_fixed_point": 18,
+     "prompts": 30,
+     "prompts_with": 1
+    },
+    "control_shuffle": {
+     "positions": 1477,
+     "other_than_fixed_point": 0,
+     "prompts": 30,
+     "prompts_with": 0
+    },
+    "two_hop": {
+     "positions": 371,
+     "other_than_fixed_point": 0,
+     "prompts": 30,
+     "prompts_with": 0
+    }
+   },
+   "against_ours": {
+    "ours_converged": {
+     "fixed_point": 224,
+     "orbit": 0,
+     "slider": 0,
+     "unknown": 0
+    },
+    "ours_not_converged": {
+     "fixed_point": 7925,
+     "orbit": 9,
+     "slider": 13,
+     "unknown": 5
+    }
+   },
+   "other_than_fixed_point": [
+    {
+     "prompt": "code-0013",
+     "position": 37,
+     "label": "orbit",
+     "ours": "unclassified",
+     "n_close": 5,
+     "amplitude": 0.07391194254159927,
+     "frequency": 0.125,
+     "gradient": 0.00048733240691944957
+    },
+    {
+     "prompt": "code-0013",
+     "position": 38,
+     "label": "orbit",
+     "ours": "unclassified",
+     "n_close": 17,
+     "amplitude": 0.007073868997395039,
+     "frequency": 0.125,
+     "gradient": 3.801218554144725e-05
+    },
+    {
+     "prompt": "code-0013",
+     "position": 50,
+     "label": "orbit",
+     "ours": "unclassified",
+     "n_close": 16,
+     "amplitude": 0.007067000027745962,
+     "frequency": 0.125,
+     "gradient": 4.797772999154404e-05
+    },
+    {
+     "prompt": "code-0013",
+     "position": 52,
+     "label": "orbit",
+     "ours": "unclassified",
+     "n_close": 23,
+     "amplitude": 0.005824115592986345,
+     "frequency": 0.125,
+     "gradient": 4.4951779273105785e-05
+    },
+    {
+     "prompt": "code-0013",
+     "position": 54,
+     "label": "orbit",
+     "ours": "unclassified",
+     "n_close": 14,
+     "amplitude": 0.009431320242583752,
+     "frequency": 0.125,
+     "gradient": 5.6163065892178565e-05
+    },
+    {
+     "prompt": "code-0013",
+     "position": 58,
+     "label": "orbit",
+     "ours": "unclassified",
+     "n_close": 15,
+     "amplitude": 0.008206650614738464,
+     "frequency": 0.125,
+     "gradient": 5.0895472668344155e-05
+    },
+    {
+     "prompt": "code-0013",
+     "position": 59,
+     "label": "orbit",
+     "ours": "unclassified",
+     "n_close": 10,
+     "amplitude": 0.01402951031923294,
+     "frequency": 0.125,
+     "gradient": 6.56096453894861e-05
+    },
+    {
+     "prompt": "code-0013",
+     "position": 68,
+     "label": "orbit",
+     "ours": "unclassified",
+     "n_close": 14,
+     "amplitude": 0.009159532375633717,
+     "frequency": 0.125,
+     "gradient": 0.00010905400267802179
+    },
+    {
+     "prompt": "code-0257",
+     "position": 78,
+     "label": "orbit",
+     "ours": "unclassified",
+     "n_close": 8,
+     "amplitude": 0.060630444437265396,
+     "frequency": 0.0625,
+     "gradient": -0.0005503056454472244
+    },
+    {
+     "prompt": "repeat-0120",
+     "position": 31,
+     "label": "slider",
+     "ours": "unclassified",
+     "n_close": 28,
+     "amplitude": 0.006652272306382656,
+     "frequency": 0.03125,
+     "gradient": 0.0007252313080243766
+    },
+    {
+     "prompt": "repeat-0120",
+     "position": 32,
+     "label": "slider",
+     "ours": "unclassified",
+     "n_close": 26,
+     "amplitude": 0.0129678500816226,
+     "frequency": 0.03125,
+     "gradient": 0.001401842455379665
+    },
+    {
+     "prompt": "repeat-0120",
+     "position": 33,
+     "label": "slider",
+     "ours": "unclassified",
+     "n_close": 23,
+     "amplitude": 0.015944885089993477,
+     "frequency": 0.03125,
+     "gradient": 0.0018095693085342646
+    },
+    {
+     "prompt": "repeat-0120",
+     "position": 34,
+     "label": "slider",
+     "ours": "unclassified",
+     "n_close": 22,
+     "amplitude": 0.01955830492079258,
+     "frequency": 0.03125,
+     "gradient": 0.0023639369755983353
+    },
+    {
+     "prompt": "repeat-0120",
+     "position": 35,
+     "label": "slider",
+     "ours": "unclassified",
+     "n_close": 20,
+     "amplitude": 0.025516167283058167,
+     "frequency": 0.03125,
+     "gradient": 0.0033709602430462837
+    },
+    {
+     "prompt": "repeat-0120",
+     "position": 36,
+     "label": "slider",
+     "ours": "unclassified",
+     "n_close": 18,
+     "amplitude": 0.026176128536462784,
+     "frequency": 0.03125,
+     "gradient": 0.004166338127106428
+    },
+    {
+     "prompt": "repeat-0120",
+     "position": 37,
+     "label": "slider",
+     "ours": "unclassified",
+     "n_close": 16,
+     "amplitude": 0.028845900669693947,
+     "frequency": 0.03125,
+     "gradient": 0.0052385348826646805
+    },
+    {
+     "prompt": "repeat-0120",
+     "position": 38,
+     "label": "slider",
+     "ours": "unclassified",
+     "n_close": 14,
+     "amplitude": 0.025429392233490944,
+     "frequency": 0.03125,
+     "gradient": 0.005543622653931379
+    },
+    {
+     "prompt": "repeat-0120",
+     "position": 39,
+     "label": "slider",
+     "ours": "unclassified",
+     "n_close": 12,
+     "amplitude": 0.020259151235222816,
+     "frequency": 0.03125,
+     "gradient": 0.0054883891716599464
+    },
+    {
+     "prompt": "repeat-0120",
+     "position": 40,
+     "label": "slider",
+     "ours": "unclassified",
+     "n_close": 10,
+     "amplitude": 0.024552181363105774,
+     "frequency": 0.03125,
+     "gradient": 0.0046322764828801155
+    },
+    {
+     "prompt": "repeat-0120",
+     "position": 41,
+     "label": "slider",
+     "ours": "unclassified",
+     "n_close": 8,
+     "amplitude": 0.044273220002651215,
+     "frequency": 0.03125,
+     "gradient": 0.003934937063604593
+    },
+    {
+     "prompt": "repeat-0120",
+     "position": 42,
+     "label": "slider",
+     "ours": "unclassified",
+     "n_close": 6,
+     "amplitude": 0.05360756814479828,
+     "frequency": 0.03125,
+     "gradient": 0.0028686868026852608
+    },
+    {
+     "prompt": "repeat-0120",
+     "position": 43,
+     "label": "slider",
+     "ours": "unclassified",
+     "n_close": 6,
+     "amplitude": 0.06691745668649673,
+     "frequency": 0.03125,
+     "gradient": 0.0012569254031404853
+    },
+    {
+     "prompt": "repeat-0120",
+     "position": 44,
+     "label": "unknown",
+     "ours": "unclassified",
+     "n_close": 4,
+     "amplitude": 0.06491455435752869,
+     "frequency": 0.03125,
+     "gradient": -0.00041247933404520154
+    },
+    {
+     "prompt": "repeat-0120",
+     "position": 45,
+     "label": "unknown",
+     "ours": "unclassified",
+     "n_close": 5,
+     "amplitude": 0.06477294862270355,
+     "frequency": 0.03125,
+     "gradient": -0.0012058380525559187
+    },
+    {
+     "prompt": "repeat-0120",
+     "position": 46,
+     "label": "unknown",
+     "ours": "unclassified",
+     "n_close": 3,
+     "amplitude": 0.06030663847923279,
+     "frequency": 0.03125,
+     "gradient": -0.0012765784049406648
+    },
+    {
+     "prompt": "repeat-0120",
+     "position": 47,
+     "label": "unknown",
+     "ours": "unclassified",
+     "n_close": 3,
+     "amplitude": 0.05913902074098587,
+     "frequency": 0.03125,
+     "gradient": -0.0008989835041575134
+    },
+    {
+     "prompt": "repeat-0120",
+     "position": 48,
+     "label": "unknown",
+     "ours": "unclassified",
+     "n_close": 4,
+     "amplitude": 0.06010030210018158,
+     "frequency": 0.03125,
+     "gradient": -0.0004651648923754692
+    }
+   ]
+  },
+  "final512_closeness0.05": {
+   "final": 512,
+   "closeness": 0.05,
+   "positions": 8176,
+   "prompts": 210,
+   "prompts_with_other_than_fixed_point": 2,
+   "labels": {
+    "fixed_point": 8174,
+    "orbit": 2,
+    "slider": 0,
+    "unknown": 0
+   },
+   "by_category": {
+    "arithmetic": {
+     "positions": 353,
+     "other_than_fixed_point": 0,
+     "prompts": 30,
+     "prompts_with": 0
+    },
+    "code": {
+     "positions": 2489,
+     "other_than_fixed_point": 2,
+     "prompts": 30,
+     "prompts_with": 2
+    },
+    "pointer": {
+     "positions": 1150,
+     "other_than_fixed_point": 0,
+     "prompts": 30,
+     "prompts_with": 0
+    },
+    "prose": {
+     "positions": 1488,
+     "other_than_fixed_point": 0,
+     "prompts": 30,
+     "prompts_with": 0
+    },
+    "control_repeat": {
+     "positions": 848,
+     "other_than_fixed_point": 0,
+     "prompts": 30,
+     "prompts_with": 0
+    },
+    "control_shuffle": {
+     "positions": 1477,
+     "other_than_fixed_point": 0,
+     "prompts": 30,
+     "prompts_with": 0
+    },
+    "two_hop": {
+     "positions": 371,
+     "other_than_fixed_point": 0,
+     "prompts": 30,
+     "prompts_with": 0
+    }
+   },
+   "against_ours": {
+    "ours_converged": {
+     "fixed_point": 250,
+     "orbit": 0,
+     "slider": 0,
+     "unknown": 0
+    },
+    "ours_not_converged": {
+     "fixed_point": 7924,
+     "orbit": 2,
+     "slider": 0,
+     "unknown": 0
+    }
+   },
+   "other_than_fixed_point": [
+    {
+     "prompt": "code-0013",
+     "position": 37,
+     "label": "orbit",
+     "ours": "unclassified",
+     "n_close": 14,
+     "amplitude": 0.04271664097905159,
+     "frequency": 0.125,
+     "gradient": 0.00029162742430344224
+    },
+    {
+     "prompt": "code-0257",
+     "position": 78,
+     "label": "orbit",
+     "ours": "unclassified",
+     "n_close": 16,
+     "amplitude": 0.06536826491355896,
+     "frequency": 0.0625,
+     "gradient": -0.0007996872300282121
+    }
+   ]
+  },
+  "final512_closeness0.01": {
+   "final": 512,
+   "closeness": 0.01,
+   "positions": 8176,
+   "prompts": 210,
+   "prompts_with_other_than_fixed_point": 2,
+   "labels": {
+    "fixed_point": 8167,
+    "orbit": 8,
+    "slider": 0,
+    "unknown": 1
+   },
+   "by_category": {
+    "arithmetic": {
+     "positions": 353,
+     "other_than_fixed_point": 0,
+     "prompts": 30,
+     "prompts_with": 0
+    },
+    "code": {
+     "positions": 2489,
+     "other_than_fixed_point": 9,
+     "prompts": 30,
+     "prompts_with": 2
+    },
+    "pointer": {
+     "positions": 1150,
+     "other_than_fixed_point": 0,
+     "prompts": 30,
+     "prompts_with": 0
+    },
+    "prose": {
+     "positions": 1488,
+     "other_than_fixed_point": 0,
+     "prompts": 30,
+     "prompts_with": 0
+    },
+    "control_repeat": {
+     "positions": 848,
+     "other_than_fixed_point": 0,
+     "prompts": 30,
+     "prompts_with": 0
+    },
+    "control_shuffle": {
+     "positions": 1477,
+     "other_than_fixed_point": 0,
+     "prompts": 30,
+     "prompts_with": 0
+    },
+    "two_hop": {
+     "positions": 371,
+     "other_than_fixed_point": 0,
+     "prompts": 30,
+     "prompts_with": 0
+    }
+   },
+   "against_ours": {
+    "ours_converged": {
+     "fixed_point": 250,
+     "orbit": 0,
+     "slider": 0,
+     "unknown": 0
+    },
+    "ours_not_converged": {
+     "fixed_point": 7917,
+     "orbit": 8,
+     "slider": 0,
+     "unknown": 1
+    }
+   },
+   "other_than_fixed_point": [
+    {
+     "prompt": "code-0013",
+     "position": 37,
+     "label": "orbit",
+     "ours": "unclassified",
+     "n_close": 6,
+     "amplitude": 0.04271664097905159,
+     "frequency": 0.125,
+     "gradient": 0.00029162742430344224
+    },
+    {
+     "prompt": "code-0013",
+     "position": 38,
+     "label": "orbit",
+     "ours": "unclassified",
+     "n_close": 21,
+     "amplitude": 0.005498336628079414,
+     "frequency": 0.125,
+     "gradient": 5.193870674702339e-05
+    },
+    {
+     "prompt": "code-0013",
+     "position": 43,
+     "label": "unknown",
+     "ours": "unclassified",
+     "n_close": 27,
+     "amplitude": 0.004668585956096649,
+     "frequency": 0.125,
+     "gradient": 4.513327803579159e-05
+    },
+    {
+     "prompt": "code-0013",
+     "position": 50,
+     "label": "orbit",
+     "ours": "unclassified",
+     "n_close": 18,
+     "amplitude": 0.0070003787986934185,
+     "frequency": 0.125,
+     "gradient": 6.7413981014397e-05
+    },
+    {
+     "prompt": "code-0013",
+     "position": 54,
+     "label": "orbit",
+     "ours": "unclassified",
+     "n_close": 16,
+     "amplitude": 0.007627914194017649,
+     "frequency": 0.125,
+     "gradient": 6.648728594882414e-05
+    },
+    {
+     "prompt": "code-0013",
+     "position": 58,
+     "label": "orbit",
+     "ours": "unclassified",
+     "n_close": 17,
+     "amplitude": 0.008020809851586819,
+     "frequency": 0.125,
+     "gradient": 7.427046512020752e-05
+    },
+    {
+     "prompt": "code-0013",
+     "position": 59,
+     "label": "orbit",
+     "ours": "unclassified",
+     "n_close": 13,
+     "amplitude": 0.014453118667006493,
+     "frequency": 0.125,
+     "gradient": 0.00015693721070419997
+    },
+    {
+     "prompt": "code-0013",
+     "position": 68,
+     "label": "orbit",
+     "ours": "unclassified",
+     "n_close": 15,
+     "amplitude": 0.008869519457221031,
+     "frequency": 0.125,
+     "gradient": 7.50509207136929e-05
+    },
+    {
+     "prompt": "code-0257",
+     "position": 78,
+     "label": "orbit",
+     "ours": "unclassified",
+     "n_close": 8,
+     "amplitude": 0.06536826491355896,
+     "frequency": 0.0625,
+     "gradient": -0.0007996872300282121
+    }
+   ]
+  }
+ },
+ "n_prompts": 210,
+ "prompts_without_series": []
+}

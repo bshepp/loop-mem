@@ -1,0 +1,25 @@
+{
+ "arguments": {
+  "repo": "bshepp/loop-mem-runs",
+  "commit": "749888dcdf1299bfb93842def764657a827a5ead",
+  "code_sha256": "d808e914f0755cf76b08cb4190d220908ba42a7fd70829a35e02562f04fea224",
+  "group": "huginn",
+  "module": "loopmem.runs.huginn_phase2",
+  "config": "configs/phase2_huginn_gpu.yaml",
+  "models": [
+   [
+    "tomg-group-umd/huginn-0125",
+    "bb6621b65e90b6a4b9b29ef88dc83866d450470c",
+    [
+     "*.json",
+     "*.py",
+     "*.safetensors"
+    ]
+   ]
+  ],
+  "upload_every": 600
+ },
+ "exit_code": 0,
+ "seconds": 1129,
+ "ended": "2026-12-01 14:28:35 UTC"
+}

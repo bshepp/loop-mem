@@ -1,0 +1,923 @@
+{
+ "run": "gpu_v1",
+ "n_prompts": 1827,
+ "g2": {
+  "128": {
+   "window": 128,
+   "all": {
+    "prompts": 1827,
+    "prompts_with": 147,
+    "positions": 68821,
+    "not_converged": 923,
+    "labels": {
+     "unclassified": 189,
+     "cyclic": 733,
+     "drifting": 1
+    },
+    "positions_interval": [
+     0.010011333553894546,
+     0.01734660923782702
+    ],
+    "prompts_interval": [
+     0.0688493807332703,
+     0.09383077685108873
+    ]
+   },
+   "by_category": {
+    "arithmetic": {
+     "prompts": 300,
+     "prompts_with": 1,
+     "positions": 3535,
+     "not_converged": 1,
+     "labels": {
+      "unclassified": 1
+     },
+     "positions_interval": [
+      0.0,
+      0.000850099178237461
+     ],
+     "prompts_interval": [
+      0.0005886425761407379,
+      0.018637164554943353
+     ]
+    },
+    "code": {
+     "prompts": 285,
+     "prompts_with": 50,
+     "positions": 22501,
+     "not_converged": 302,
+     "labels": {
+      "cyclic": 229,
+      "unclassified": 73
+     },
+     "positions_interval": [
+      0.0073834853246818035,
+      0.020880301142241552
+     ],
+     "prompts_interval": [
+      0.13568017967043441,
+      0.2238303617474223
+     ]
+    },
+    "pointer": {
+     "prompts": 300,
+     "prompts_with": 11,
+     "positions": 11636,
+     "not_converged": 15,
+     "labels": {
+      "cyclic": 15
+     },
+     "positions_interval": [
+      0.0005954305029652579,
+      0.0021434390872990625
+     ],
+     "prompts_interval": [
+      0.02059509146818067,
+      0.06445448699638771
+     ]
+    },
+    "prose": {
+     "prompts": 300,
+     "prompts_with": 69,
+     "positions": 15007,
+     "not_converged": 466,
+     "labels": {
+      "cyclic": 419,
+      "unclassified": 47
+     },
+     "positions_interval": [
+      0.02246197900709272,
+      0.041372061290513025
+     ],
+     "prompts_interval": [
+      0.18597107673744184,
+      0.28085637546133546
+     ]
+    },
+    "control_repeat": {
+     "prompts": 150,
+     "prompts_with": 3,
+     "positions": 4205,
+     "not_converged": 12,
+     "labels": {
+      "unclassified": 12
+     },
+     "positions_interval": [
+      0.0,
+      0.006790426712666958
+     ],
+     "prompts_interval": [
+      0.006824627715648315,
+      0.05714766586424165
+     ]
+    },
+    "control_shuffle": {
+     "prompts": 150,
+     "prompts_with": 5,
+     "positions": 7561,
+     "not_converged": 93,
+     "labels": {
+      "drifting": 1,
+      "unclassified": 53,
+      "cyclic": 39
+     },
+     "positions_interval": [
+      0.0002664162358661902,
+      0.030274329091352716
+     ],
+     "prompts_interval": [
+      0.014320220695575196,
+      0.07565284250709559
+     ]
+    },
+    "two_hop": {
+     "prompts": 342,
+     "prompts_with": 8,
+     "positions": 4376,
+     "not_converged": 34,
+     "labels": {
+      "cyclic": 31,
+      "unclassified": 3
+     },
+     "positions_interval": [
+      0.0022887486990219637,
+      0.01489262306092435
+     ],
+     "prompts_interval": [
+      0.011899491152413982,
+      0.045472438655914445
+     ]
+    }
+   },
+   "by_length": {
+    "0 to 16 tokens": {
+     "prompts": 664,
+     "prompts_with": 7,
+     "positions": 8130,
+     "not_converged": 23,
+     "labels": {
+      "unclassified": 2,
+      "cyclic": 21
+     },
+     "positions_interval": [
+      0.0006163651120906204,
+      0.005791069539867972
+     ],
+     "prompts_interval": [
+      0.00511575272136797,
+      0.02159956420408261
+     ]
+    },
+    "49 to 96 tokens": {
+     "prompts": 470,
+     "prompts_with": 78,
+     "positions": 28025,
+     "not_converged": 586,
+     "labels": {
+      "unclassified": 144,
+      "cyclic": 442
+     },
+     "positions_interval": [
+      0.013928337605485128,
+      0.028737973876843265
+     ],
+     "prompts_interval": [
+      0.13505734541710543,
+      0.20227394841610805
+     ]
+    },
+    "97 tokens and more": {
+     "prompts": 80,
+     "prompts_with": 20,
+     "positions": 9200,
+     "not_converged": 71,
+     "labels": {
+      "cyclic": 53,
+      "unclassified": 18
+     },
+     "positions_interval": [
+      0.0033544711448018362,
+      0.013718179614989974
+     ],
+     "prompts_interval": [
+      0.1680610581209431,
+      0.3548488100113445
+     ]
+    },
+    "17 to 48 tokens": {
+     "prompts": 613,
+     "prompts_with": 42,
+     "positions": 23466,
+     "not_converged": 243,
+     "labels": {
+      "cyclic": 217,
+      "unclassified": 25,
+      "drifting": 1
+     },
+     "positions_interval": [
+      0.005922341524858657,
+      0.015616760571715054
+     ],
+     "prompts_interval": [
+      0.0510858153703235,
+      0.09131962550785336
+     ]
+    }
+   }
+  },
+  "256": {
+   "window": 256,
+   "all": {
+    "prompts": 1827,
+    "prompts_with": 130,
+    "positions": 68821,
+    "not_converged": 891,
+    "labels": {
+     "unclassified": 180,
+     "cyclic": 711
+    },
+    "positions_interval": [
+     0.009569744936289905,
+     0.016828654656176185
+    ],
+    "prompts_interval": [
+     0.06024421479011052,
+     0.0838652483114489
+    ]
+   },
+   "by_category": {
+    "arithmetic": {
+     "prompts": 300,
+     "prompts_with": 0,
+     "positions": 3535,
+     "not_converged": 0,
+     "labels": {},
+     "positions_interval": [
+      0.0,
+      0.0
+     ],
+     "prompts_interval": [
+      0.0,
+      0.012643429997735661
+     ]
+    },
+    "code": {
+     "prompts": 285,
+     "prompts_with": 44,
+     "positions": 22501,
+     "not_converged": 297,
+     "labels": {
+      "unclassified": 80,
+      "cyclic": 217
+     },
+     "positions_interval": [
+      0.00710773981050814,
+      0.020632243048980783
+     ],
+     "prompts_interval": [
+      0.11706056976320312,
+      0.20090470947635247
+     ]
+    },
+    "pointer": {
+     "prompts": 300,
+     "prompts_with": 11,
+     "positions": 11636,
+     "not_converged": 16,
+     "labels": {
+      "cyclic": 16
+     },
+     "positions_interval": [
+      0.0006019848369229547,
+      0.0022977365554799167
+     ],
+     "prompts_interval": [
+      0.02059509146818067,
+      0.06445448699638771
+     ]
+    },
+    "prose": {
+     "prompts": 300,
+     "prompts_with": 65,
+     "positions": 15007,
+     "not_converged": 457,
+     "labels": {
+      "cyclic": 412,
+      "unclassified": 45
+     },
+     "positions_interval": [
+      0.021605306346754345,
+      0.04058070629342522
+     ],
+     "prompts_interval": [
+      0.173787117091094,
+      0.2667108265742896
+     ]
+    },
+    "control_repeat": {
+     "prompts": 150,
+     "prompts_with": 0,
+     "positions": 4205,
+     "not_converged": 0,
+     "labels": {},
+     "positions_interval": [
+      0.0,
+      0.0
+     ],
+     "prompts_interval": [
+      0.0,
+      0.02497113914571871
+     ]
+    },
+    "control_shuffle": {
+     "prompts": 150,
+     "prompts_with": 3,
+     "positions": 7561,
+     "not_converged": 88,
+     "labels": {
+      "cyclic": 38,
+      "unclassified": 50
+     },
+     "positions_interval": [
+      0.0,
+      0.029178906002114192
+     ],
+     "prompts_interval": [
+      0.006824627715648315,
+      0.05714766586424165
+     ]
+    },
+    "two_hop": {
+     "prompts": 342,
+     "prompts_with": 7,
+     "positions": 4376,
+     "not_converged": 33,
+     "labels": {
+      "cyclic": 28,
+      "unclassified": 5
+     },
+     "positions_interval": [
+      0.0020636405900647356,
+      0.01461195556626114
+     ],
+     "prompts_interval": [
+      0.00994909822100377,
+      0.04163983729167023
+     ]
+    }
+   },
+   "by_length": {
+    "0 to 16 tokens": {
+     "prompts": 664,
+     "prompts_with": 5,
+     "positions": 8130,
+     "not_converged": 21,
+     "labels": {
+      "cyclic": 19,
+      "unclassified": 2
+     },
+     "positions_interval": [
+      0.0004901885738986348,
+      0.005538598004188738
+     ],
+     "prompts_interval": [
+      0.0032205344938860576,
+      0.017505338228028838
+     ]
+    },
+    "49 to 96 tokens": {
+     "prompts": 470,
+     "prompts_with": 68,
+     "positions": 28025,
+     "not_converged": 559,
+     "labels": {
+      "unclassified": 129,
+      "cyclic": 430
+     },
+     "positions_interval": [
+      0.013138218251392744,
+      0.02775978528176695
+     ],
+     "prompts_interval": [
+      0.1157563708413756,
+      0.17936672514681964
+     ]
+    },
+    "97 tokens and more": {
+     "prompts": 80,
+     "prompts_with": 17,
+     "positions": 9200,
+     "not_converged": 74,
+     "labels": {
+      "cyclic": 48,
+      "unclassified": 26
+     },
+     "positions_interval": [
+      0.0030860597312269552,
+      0.014596588823690831
+     ],
+     "prompts_interval": [
+      0.13712274217035494,
+      0.3142236061817758
+     ]
+    },
+    "17 to 48 tokens": {
+     "prompts": 613,
+     "prompts_with": 40,
+     "positions": 23466,
+     "not_converged": 237,
+     "labels": {
+      "cyclic": 214,
+      "unclassified": 23
+     },
+     "positions_interval": [
+      0.005698485369526641,
+      0.01522286345864494
+     ],
+     "prompts_interval": [
+      0.048283042054968806,
+      0.08763775187332656
+     ]
+    }
+   }
+  },
+  "512": {
+   "window": 512,
+   "all": {
+    "prompts": 1827,
+    "prompts_with": 130,
+    "positions": 68821,
+    "not_converged": 881,
+    "labels": {
+     "unclassified": 172,
+     "cyclic": 708,
+     "drifting": 1
+    },
+    "positions_interval": [
+     0.009449823869001353,
+     0.016652489276217663
+    ],
+    "prompts_interval": [
+     0.06024421479011052,
+     0.0838652483114489
+    ]
+   },
+   "by_category": {
+    "arithmetic": {
+     "prompts": 300,
+     "prompts_with": 0,
+     "positions": 3535,
+     "not_converged": 0,
+     "labels": {},
+     "positions_interval": [
+      0.0,
+      0.0
+     ],
+     "prompts_interval": [
+      0.0,
+      0.012643429997735661
+     ]
+    },
+    "code": {
+     "prompts": 285,
+     "prompts_with": 45,
+     "positions": 22501,
+     "not_converged": 298,
+     "labels": {
+      "unclassified": 82,
+      "cyclic": 216
+     },
+     "positions_interval": [
+      0.007208306396165899,
+      0.0206780102969798
+     ],
+     "prompts_interval": [
+      0.12014667488654603,
+      0.2047428147160597
+     ]
+    },
+    "pointer": {
+     "prompts": 300,
+     "prompts_with": 11,
+     "positions": 11636,
+     "not_converged": 16,
+     "labels": {
+      "cyclic": 16
+     },
+     "positions_interval": [
+      0.0006019848369229547,
+      0.0022977365554799167
+     ],
+     "prompts_interval": [
+      0.02059509146818067,
+      0.06445448699638771
+     ]
+    },
+    "prose": {
+     "prompts": 300,
+     "prompts_with": 64,
+     "positions": 15007,
+     "not_converged": 447,
+     "labels": {
+      "cyclic": 408,
+      "unclassified": 38,
+      "drifting": 1
+     },
+     "positions_interval": [
+      0.02104626902987708,
+      0.039739115119325964
+     ],
+     "prompts_interval": [
+      0.1707518836854917,
+      0.26316368284654346
+     ]
+    },
+    "control_repeat": {
+     "prompts": 150,
+     "prompts_with": 0,
+     "positions": 4205,
+     "not_converged": 0,
+     "labels": {},
+     "positions_interval": [
+      0.0,
+      0.0
+     ],
+     "prompts_interval": [
+      0.0,
+      0.02497113914571871
+     ]
+    },
+    "control_shuffle": {
+     "prompts": 150,
+     "prompts_with": 3,
+     "positions": 7561,
+     "not_converged": 87,
+     "labels": {
+      "cyclic": 37,
+      "unclassified": 50
+     },
+     "positions_interval": [
+      0.0,
+      0.028910216446566134
+     ],
+     "prompts_interval": [
+      0.006824627715648315,
+      0.05714766586424165
+     ]
+    },
+    "two_hop": {
+     "prompts": 342,
+     "prompts_with": 7,
+     "positions": 4376,
+     "not_converged": 33,
+     "labels": {
+      "cyclic": 31,
+      "unclassified": 2
+     },
+     "positions_interval": [
+      0.0020636405900647356,
+      0.01461195556626114
+     ],
+     "prompts_interval": [
+      0.00994909822100377,
+      0.04163983729167023
+     ]
+    }
+   },
+   "by_length": {
+    "0 to 16 tokens": {
+     "prompts": 664,
+     "prompts_with": 5,
+     "positions": 8130,
+     "not_converged": 21,
+     "labels": {
+      "cyclic": 20,
+      "unclassified": 1
+     },
+     "positions_interval": [
+      0.0004901885738986348,
+      0.005538598004188738
+     ],
+     "prompts_interval": [
+      0.0032205344938860576,
+      0.017505338228028838
+     ]
+    },
+    "49 to 96 tokens": {
+     "prompts": 470,
+     "prompts_with": 69,
+     "positions": 28025,
+     "not_converged": 550,
+     "labels": {
+      "unclassified": 122,
+      "cyclic": 427,
+      "drifting": 1
+     },
+     "positions_interval": [
+      0.012890801623120196,
+      0.027174227418893034
+     ],
+     "prompts_interval": [
+      0.11767677399232365,
+      0.18166714178037344
+     ]
+    },
+    "97 tokens and more": {
+     "prompts": 80,
+     "prompts_with": 17,
+     "positions": 9200,
+     "not_converged": 76,
+     "labels": {
+      "cyclic": 48,
+      "unclassified": 28
+     },
+     "positions_interval": [
+      0.003122854368521766,
+      0.015014916209073598
+     ],
+     "prompts_interval": [
+      0.13712274217035494,
+      0.3142236061817758
+     ]
+    },
+    "17 to 48 tokens": {
+     "prompts": 613,
+     "prompts_with": 39,
+     "positions": 23466,
+     "not_converged": 234,
+     "labels": {
+      "cyclic": 213,
+      "unclassified": 21
+     },
+     "positions_interval": [
+      0.005623850746497848,
+      0.015114041277789078
+     ],
+     "prompts_interval": [
+      0.046886649323107835,
+      0.08579182113024682
+     ]
+    }
+   }
+  }
+ },
+ "g4": {
+  "16": {
+   "positions": 68821,
+   "mean": 0.051666645302016825,
+   "median": 0.0488381,
+   "p90": 0.0876342,
+   "max": 0.358943
+  },
+  "32": {
+   "positions": 68821,
+   "mean": 0.004864008485015795,
+   "median": 0.00292062,
+   "p90": 0.0104899,
+   "max": 0.360794
+  },
+  "64": {
+   "positions": 68821,
+   "mean": 0.0009788034141530637,
+   "median": 2.21225e-05,
+   "p90": 0.00122087,
+   "max": 0.334119
+  },
+  "128": {
+   "positions": 68821,
+   "mean": 0.0006004288562831841,
+   "median": 1.35361e-06,
+   "p90": 6.63191e-05,
+   "max": 0.326289
+  },
+  "256": {
+   "positions": 68821,
+   "mean": 0.0005696206429773616,
+   "median": 1.29323e-06,
+   "p90": 2.07133e-06,
+   "max": 0.346644
+  },
+  "512": {
+   "positions": 68821,
+   "mean": 0.0005525665242089769,
+   "median": 1.28664e-06,
+   "p90": 1.82655e-06,
+   "max": 0.32629
+  }
+ },
+ "still_moving": {
+  "positions": 68821,
+  "prompts": 1827,
+  "prompts_with_one_above_noise": 168,
+  "above": {
+   "1e-05": {
+    "positions": 4246,
+    "labels": {
+     "converged": 3365,
+     "unclassified": 172,
+     "cyclic": 708,
+     "drifting": 1
+    }
+   },
+   "0.0001": {
+    "positions": 3960,
+    "labels": {
+     "converged": 3079,
+     "unclassified": 172,
+     "cyclic": 708,
+     "drifting": 1
+    }
+   },
+   "0.001": {
+    "positions": 3109,
+    "labels": {
+     "converged": 2228,
+     "unclassified": 172,
+     "cyclic": 708,
+     "drifting": 1
+    }
+   },
+   "0.01": {
+    "positions": 873,
+    "labels": {
+     "unclassified": 167,
+     "cyclic": 705,
+     "drifting": 1
+    }
+   }
+  },
+  "recurrence": 512,
+  "window": 512,
+  "above_noise_interval": [
+   0.05038324620540834,
+   0.07342846230666289
+  ]
+ },
+ "two_starts": {
+  "prompts": 229,
+  "positions": 8619,
+  "same_final_top1": 227,
+  "apart_anywhere": 6,
+  "apart_only_where_moving": [
+   {
+    "id": "code-0105",
+    "category": "code",
+    "n_tokens": 84,
+    "positions_apart": 59,
+    "first": 20,
+    "largest_distance": 0.084805
+   },
+   {
+    "id": "code-0109",
+    "category": "code",
+    "n_tokens": 92,
+    "positions_apart": 1,
+    "first": 91,
+    "largest_distance": 0.045055
+   },
+   {
+    "id": "code-0280",
+    "category": "code",
+    "n_tokens": 93,
+    "positions_apart": 1,
+    "first": 3,
+    "largest_distance": 0.00107021
+   },
+   {
+    "id": "prose-0142",
+    "category": "prose",
+    "n_tokens": 57,
+    "positions_apart": 37,
+    "first": 20,
+    "largest_distance": 0.258281
+   },
+   {
+    "id": "prose-0212",
+    "category": "prose",
+    "n_tokens": 50,
+    "positions_apart": 41,
+    "first": 7,
+    "largest_distance": 0.0838216
+   }
+  ],
+  "apart_where_settled": [
+   {
+    "id": "prose-0253",
+    "category": "prose",
+    "n_tokens": 47,
+    "positions_apart": 21,
+    "first": 26,
+    "largest_distance": 1.01567,
+    "positions_apart_and_settled": 21,
+    "first_settled": 26
+   }
+  ],
+  "median_final_distance": 2.23201e-06
+ },
+ "g3": {
+  "positions": 68821,
+  "not_fixed_point": 52,
+  "labels": {
+   "fixed_point": 68769,
+   "orbit": 9,
+   "slider": 32,
+   "unknown": 11
+  },
+  "prompts": 1827,
+  "prompts_with": 14,
+  "ours_not_converged_at_128": 923,
+  "of_those_published_fixed_point": 900
+ },
+ "g5": {
+  "other_run": "gpu_bf16_v1",
+  "prompts_in_both": 210,
+  "float32": {
+   "16": {
+    "positions": 8176,
+    "mean": 0.05412024599859345,
+    "median": 0.05121375,
+    "p90": 0.09354680000000001,
+    "max": 0.229341
+   },
+   "32": {
+    "positions": 8176,
+    "mean": 0.00548050079845548,
+    "median": 0.00336902,
+    "p90": 0.012314,
+    "max": 0.149173
+   },
+   "64": {
+    "positions": 8176,
+    "mean": 0.0012047501364673436,
+    "median": 2.9847e-05,
+    "p90": 0.001580505,
+    "max": 0.167484
+   },
+   "128": {
+    "positions": 8176,
+    "mean": 0.0006648821302943983,
+    "median": 1.3456100000000001e-06,
+    "p90": 7.54739e-05,
+    "max": 0.178098
+   },
+   "256": {
+    "positions": 8176,
+    "mean": 0.0006076257595820694,
+    "median": 1.2685e-06,
+    "p90": 1.9387949999999996e-06,
+    "max": 0.179416
+   },
+   "512": {
+    "positions": 8176,
+    "mean": 0.0005624141730068492,
+    "median": 1.264105e-06,
+    "p90": 1.78233e-06,
+    "max": 0.166901
+   }
+  },
+  "other": {
+   "16": {
+    "positions": 8176,
+    "mean": 0.056752570276418786,
+    "median": 0.0535881,
+    "p90": 0.09477125,
+    "max": 0.230342
+   },
+   "32": {
+    "positions": 8176,
+    "mean": 0.01527407148483366,
+    "median": 0.0140119,
+    "p90": 0.0199434,
+    "max": 0.146968
+   },
+   "64": {
+    "positions": 8176,
+    "mean": 0.01369789433708415,
+    "median": 0.01299615,
+    "p90": 0.01584325,
+    "max": 0.166517
+   },
+   "128": {
+    "positions": 8176,
+    "mean": 0.013476508387964775,
+    "median": 0.0129116,
+    "p90": 0.0156918,
+    "max": 0.183601
+   },
+   "256": {
+    "positions": 8176,
+    "mean": 0.01334314806262231,
+    "median": 0.01288595,
+    "p90": 0.0155988,
+    "max": 0.173627
+   },
+   "512": {
+    "positions": 8176,
+    "mean": 0.013263515413405086,
+    "median": 0.012855100000000001,
+    "p90": 0.015524449999999999,
+    "max": 0.167729
+   }
+  }
+ }
+}
