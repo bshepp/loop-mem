@@ -802,3 +802,71 @@ run's order from 4 each (job `6b0edabc54072e8b7174b576`, 76 minutes, about $1.27
   (`series/*.npz`, 282 MB) stay in the runs repository on Hugging Face only.
 - Phase 2 against the plan: done except Jacobian spectra at every position for a sample of prompts. Spend so
   far about $25.98 of the $50.
+
+**D66. Phase 3 moves to a GPU in float32: a check run, then the full capture; what I expect, written before
+either has run (mine, under D58).**
+
+Authority and money. D58 covers Phase 3 on Hugging Face Jobs inside the $50 cap. $25.98 is spent. On 2026-12-01
+Brian was told that this step would use a good part of what is left; no answer has come, the cap is unchanged,
+and the step goes ahead inside it. Limits for this decision: the check run 30 minutes ($2.50 at most), the full
+capture a time limit set from the check run's speed and no more than $10. Anything past the cap stays a new ASK.
+
+Hardware. One H200 (141 GB, $5.00/h), the only single GPU on Hugging Face Jobs that holds the stock model in
+float32 (about 106 GB). A cheaper GPU would mean bf16, which Phase 2 showed puts a floor of about 1% under a
+step on Huginn, and which D21 rules out for analysis.
+
+Code. `loopmem.runs.inkling_phase3` no longer assumes the CPU: the model, the states and the intermediate
+tensors stay on the model's device, saved arrays are moved off it, means and donor states are moved onto it
+where used. A test runs one prompt with every test switched on from the same small model on the CPU and on a
+GPU and compares every array (it ran on the workstation's GPU). `loopmem.runs.inkling_compare` sets two runs
+against each other array by array.
+
+What is run.
+
+1. Check run, `configs/phase3_inkling_gpu_smoke.yaml`: the 42 prompts and the settings of the CPU pilot
+   (`cpu_v1`), compared with it.
+2. Full capture, `configs/phase3_inkling_gpu.yaml`: all 2,467 prompts of prompt set version 2 (about 347k
+   positions; the pilot had 1,265, none in a prompt longer than 48 tokens). Per position: the per-pass metrics,
+   the decoded output at each pass count, the channel quantities, the routing. Full states at a seeded tenth of
+   the positions. Necessity, routing and depth tests on the first 20 prompts of each of the 11 categories; the
+   position tests on the first 5. The mean messages come from the first 110 prompts, which are among the tested
+   ones, as in the pilot.
+
+Predictions for the check run, against `cpu_v1`. If H2 to H5 fail broadly the full capture does not start.
+
+- **H1.** On every prompt the driver's logits are within 1e-3 of the library's forward on the same device (on
+  the CPU the difference was exactly 0).
+- **H2.** The top-1 token at every pass count and position is the CPU's in at least 99.5% of the 3,921 entries.
+- **H3.** The experts chosen at a pass, layer and position are the same set in at least 99.9% of the 47,052
+  entries. I expect a few to differ, not none: the Jacobian pilot found choices that flip when the state changes
+  by 0.1%, and two devices round differently.
+- **H4.** The relative step agrees: median relative difference under 1e-4, and within 1% at 99% or more of the
+  entries.
+- **H5.** The necessity KL, per position: beyond 1% of the CPU's value at under 2% of the entries above 1e-3
+  nats.
+
+Predictions for the full capture. The pilot's numbers are from 42 short prompts; these say which of them I
+expect to hold on 2,467 prompts that include long ones.
+
+- **C1, the hooks do not interfere.** On every prompt the driver's logits are within 1e-3 of the library's
+  forward.
+- **C2, Goodfire's statistics.** The mean weight the cross-pass readers put on block 3 is between 0.65 and 0.95
+  for each of the four reader groups and both reading passes (pilot: 0.71 to 0.90). Coordinate 2027 of block 3
+  has a mean between +28 and +37 after pass 1 and after pass 2 (published +32.4) and a negative mean after pass
+  3; it is positive at 99% or more of positions after passes 1 and 2 and at under 30% after pass 3 (pilot: 16%).
+- **C3, no approach to a fixed point.** The median relative step from pass 2 to 3 is larger than from pass 1 to
+  2, overall and in every category. Overall medians: 0.40 to 0.55, and 0.85 to 1.05 (pilot: 0.46 and 0.95).
+- **C4, message necessity.** Mean message for all four readers: 0.08 to 0.25 nats read by pass 2 and 0.4 to 0.9
+  read by pass 3 (pilot: 0.137 and 0.604). Another prompt's messages read by pass 3: 1.8 to 3.2 (pilot: 2.47).
+  At pass 3 the mean message costs at least 4 times what the mean prelude output costs (pilot: 8.2 times). No
+  single reader group reaches half of the four together at pass 3.
+- **C5, routing.** Consecutive passes share 0.55 to 0.75 of their experts at a layer and position (pilot: 0.67
+  and 0.63). Forcing pass 1's experts on the later passes costs 0.04 to 0.2 nats (pilot: 0.083), less than the
+  mean message at pass 3.
+- **C6, low-information positions (the brief's prediction 4).** At punctuation, the mean message costs more
+  than all 20 of its random control sets in under 15% of the cases (a case is a prompt and a reading pass;
+  chance is 4.8%). For repeated tokens I expect the same and give it 60%: the pilot had no such position. For
+  the first position I make no prediction: the pilot was inconclusive.
+
+No prediction is made for how any of these depends on prompt length, which the pilot could not see. The tables
+give each by category, and the long categories are the new ones.

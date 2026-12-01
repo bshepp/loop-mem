@@ -17,6 +17,10 @@ prelude output instead of its own, the scale against which message necessity is 
 Positions (config section ``positions``, on the prompts that get the necessity test): the mean message at the
 first position, at punctuation and at repeated tokens only, next to random sets of as many other positions.
 
+Runs on the device the config names (``model.device``): the model, the states and every intermediate tensor live
+there, and what is saved is moved to the CPU first. Means and donor states are moved to the device where they are
+used.
+
 Resumable: one ``.npz`` (per-position arrays, and full states at a seeded subsample of positions) and one ``.json``
 (summaries) per prompt; a prompt whose json exists is skipped. Anything at a pass count other than the shipped one is
 extrapolation for Inkling 2 Mini and is labelled so in the record.
@@ -47,6 +51,10 @@ def generator(seed: int) -> torch.Generator:
     return torch.Generator().manual_seed(seed)
 
 
+def device_of(model) -> torch.device:
+    return next(model.parameters()).device
+
+
 def pass_metrics(states: torch.Tensor, hidden: int) -> dict:
     """Step sizes between consecutive states, per position. ``states`` is ``[passes, positions, 2 * hidden]``.
 
@@ -65,23 +73,23 @@ def pass_metrics(states: torch.Tensor, hidden: int) -> dict:
         if delta.shape[0] > 1:
             sizes = torch.linalg.vector_norm(delta, dim=-1)
             out[f"{name}_update_cosine"] = (delta[1:] * delta[:-1]).sum(-1) / (sizes[1:] * sizes[:-1]).clamp_min(1e-300)
-    return {k: v.numpy() for k, v in out.items()}
+    return {k: v.cpu().numpy() for k, v in out.items()}
 
 
 def decode_metrics(log_probs: list[torch.Tensor], input_ids: torch.Tensor, answer_id: int | None) -> dict:
     """What the model outputs at each pass count. ``log_probs[k-1]`` is ``[positions, vocabulary]`` for k passes."""
     stacked = torch.stack(log_probs)  # [passes, positions, vocabulary]
     out = {
-        "kl_from_previous_pass_count": kl_consecutive(stacked).numpy(),  # [passes - 1, positions]
-        "kl_to_last_pass_count": (stacked[-1].exp() * (stacked[-1] - stacked[:-1])).sum(-1).numpy(),  # KL(last || k)
-        "top1": stacked.argmax(-1).numpy(),
-        "entropy": -(stacked.exp() * stacked).sum(-1).numpy(),
-        "next_token_nll": -stacked[:, :-1].gather(-1, input_ids[1:][None, :, None].expand(stacked.shape[0], -1, 1))[..., 0].numpy(),
+        "kl_from_previous_pass_count": kl_consecutive(stacked),  # [passes - 1, positions]
+        "kl_to_last_pass_count": (stacked[-1].exp() * (stacked[-1] - stacked[:-1])).sum(-1),  # KL(last || k)
+        "top1": stacked.argmax(-1),
+        "entropy": -(stacked.exp() * stacked).sum(-1),
+        "next_token_nll": -stacked[:, :-1].gather(-1, input_ids[1:][None, :, None].expand(stacked.shape[0], -1, 1))[..., 0],
     }
     if answer_id is not None:
-        out["answer_probability"] = stacked[:, -1, answer_id].exp().numpy()
-        out["answer_is_top1"] = (stacked[:, -1].argmax(-1) == answer_id).numpy()
-    return out
+        out["answer_probability"] = stacked[:, -1, answer_id].exp()
+        out["answer_is_top1"] = stacked[:, -1].argmax(-1) == answer_id
+    return {k: v.cpu().numpy() for k, v in out.items()}
 
 
 def messages_from_state(loop, state: torch.Tensor) -> torch.Tensor:
@@ -93,8 +101,8 @@ def messages_from_state(loop, state: torch.Tensor) -> torch.Tensor:
 def output_effect(clean: torch.Tensor, edited: torch.Tensor) -> dict:
     """KL from the clean output to the edited one and top-1 agreement, per position (log-probabilities in)."""
     return {
-        "kl": (clean.exp() * (clean - edited)).sum(-1).numpy(),
-        "top1_same": (clean.argmax(-1) == edited.argmax(-1)).numpy(),
+        "kl": (clean.exp() * (clean - edited)).sum(-1).cpu().numpy(),
+        "top1_same": (clean.argmax(-1) == edited.argmax(-1)).cpu().numpy(),
     }
 
 
@@ -115,7 +123,7 @@ def necessity(loop, states: torch.Tensor, log_probs: list[torch.Tensor], mean_me
         out["no_message"][k] = output_effect(clean, log_probs[n - k - 1])
         mean = mean_messages.get(k)
         if mean is not None:
-            mean = mean.to(states.dtype)
+            mean = mean.to(states)
 
             def replace(readers):
                 def edit(messages, layer):
@@ -130,7 +138,7 @@ def necessity(loop, states: torch.Tensor, log_probs: list[torch.Tensor], mean_me
             for r, name in enumerate(READERS):
                 out[f"mean_{name}"][k] = output_effect(clean, run_with(k, replace([r])))
         if donor_states is not None:
-            donor_messages = messages_from_state(loop, donor_states[k - 1].to(states.dtype))
+            donor_messages = messages_from_state(loop, donor_states[k - 1].to(states))
             out["other_prompt"][k] = output_effect(clean, run_with(k, lambda messages, layer: donor_messages[layer].to(messages.dtype)))
     return {variant: by_k for variant, by_k in out.items() if by_k}
 
@@ -148,7 +156,7 @@ def depth_reference(loop, states: torch.Tensor, log_probs: list[torch.Tensor], m
     """
     n = states.shape[0]
     replaced = loop.prelude_output.clone()
-    replaced[:, 1:] = mean_prelude.to(replaced.dtype)
+    replaced[:, 1:] = mean_prelude.to(replaced)
     out = {}
     for k in range(1, n + 1):
         with loop.reading_prelude(replaced):
@@ -197,7 +205,7 @@ def routing_tests(loop, states: torch.Tensor, records: list[dict], log_probs: li
         mean = mean_messages.get(k)
         if mean is None:
             continue
-        mean = mean.to(states.dtype)
+        mean = mean.to(states)
 
         def replace(readers):
             def edit(messages, layer):
@@ -235,11 +243,11 @@ def position_classes(input_ids: list[int], pieces: list[str]) -> dict[str, list[
 def ablate_at(loop, states: torch.Tensor, mean: torch.Tensor, k: int, positions: list[int]) -> torch.Tensor:
     """Log-probabilities of the output when pass k+1 reads the mean message (all four readers) at ``positions``
     only and its own messages everywhere else. ``mean`` is ``[core_layers, 4, hidden]``."""
-    index = torch.tensor(positions, dtype=torch.long)
+    index = torch.tensor(positions, dtype=torch.long, device=states.device)
 
     def edit(messages, layer):
         edited = messages.clone()
-        edited[:, index] = mean[layer].to(messages.dtype)
+        edited[:, index] = mean[layer].to(messages)
         return edited
 
     last = continue_from(loop, states[k - 1], k, states.shape[0], edit)
@@ -267,7 +275,7 @@ def position_tests(loop, states: torch.Tensor, log_probs: list[torch.Tensor], me
         scored = [p for p in range(min(positions) + 1, t) if p not in positions]
         if not scored:
             return {"positions": positions, "scored_positions": 0, "kl_mean": None, "top1_same": None}
-        edited = ablate_at(loop, states, mean_messages[k].to(states.dtype), k, positions)
+        edited = ablate_at(loop, states, mean_messages[k].to(states), k, positions)
         kl = (clean.exp() * (clean - edited)).sum(-1)[scored]
         same = (clean.argmax(-1) == edited.argmax(-1))[scored]
         return {"positions": positions, "scored_positions": len(scored), "kl_mean": float(kl.mean()), "top1_same": float(same.double().mean())}
@@ -287,7 +295,7 @@ def position_tests(loop, states: torch.Tensor, log_probs: list[torch.Tensor], me
 
 def fit_donor(donor: torch.Tensor, positions: int) -> torch.Tensor:
     """Another prompt's states laid over ``positions`` positions: cut if longer, repeated cyclically if shorter."""
-    index = torch.arange(positions) % donor.shape[2]
+    index = torch.arange(positions, device=donor.device) % donor.shape[2]
     return donor[:, :, index]
 
 
@@ -306,7 +314,7 @@ def analyse_prompt(
     arrays, and the states ``[passes, 1, positions, 2 * hidden]`` (kept by the caller only as a donor).
     ``positions_test`` false leaves out the test of low-information positions, which is most of the cost."""
     c = cfg["capture"]
-    ids = torch.tensor(prompt["input_ids"])[None]
+    ids = torch.tensor(prompt["input_ids"], device=device_of(model))[None]
     t0 = time.time()
     loop = inkling_loop.bind(model, ids)
     states, passes = run_recorded(loop, c["passes"], coordinates=c["coordinates"])
@@ -326,13 +334,13 @@ def analyse_prompt(
             arrays[f"channel/{key}"] = torch.stack([p[key][:, :, 0] for p in passes[1:]]).numpy().astype(np.float32)
     # the tracked coordinates of the RMS-normalised block sums, and of the prelude output
     b2, b3 = loop.split(states[:, 0])
-    arrays["coordinate/b2"] = rms_normalise(b2.float())[..., c["coordinates"]].numpy()
-    arrays["coordinate/b3"] = rms_normalise(b3.float())[..., c["coordinates"]].numpy()
-    arrays["coordinate/b1"] = rms_normalise(loop.prelude_output[0].float())[..., c["coordinates"]].numpy()
+    arrays["coordinate/b2"] = rms_normalise(b2.float())[..., c["coordinates"]].cpu().numpy()
+    arrays["coordinate/b3"] = rms_normalise(b3.float())[..., c["coordinates"]].cpu().numpy()
+    arrays["coordinate/b1"] = rms_normalise(loop.prelude_output[0].float())[..., c["coordinates"]].cpu().numpy()
     kept = sample_positions(prompt["id"], positions, c["state_sample_rate"], c["seed"])
     arrays["sample/positions"] = kept.astype(np.int32)
-    arrays["sample/states"] = states[:, 0, kept].float().numpy()
-    arrays["sample/b1"] = loop.prelude_output[0, kept].float().numpy()
+    arrays["sample/states"] = states[:, 0, kept].float().cpu().numpy()
+    arrays["sample/b1"] = loop.prelude_output[0, kept].float().cpu().numpy()
 
     # routing: share of a pass's experts that the previous pass also chose at the same layer and position
     experts = arrays["experts"]
@@ -420,18 +428,19 @@ def analyse_prompt(
 def mean_messages_over(model, prompts: list[dict], passes: int) -> dict:
     """Mean message per reader over all positions (first position left out) of the given prompts:
     ``{k: [core_layers, 4, hidden]}`` for the messages read by pass k+1. Under key 0: the mean prelude output over
-    the same positions, ``[hidden]``, which is what every pass reads through the depth-wise channel."""
+    the same positions, ``[hidden]``, which is what every pass reads through the depth-wise channel. Returned on the
+    CPU, whatever device the model is on."""
     sums: dict = {}
     count = 0
     for prompt in prompts:
-        loop = inkling_loop.bind(model, torch.tensor(prompt["input_ids"])[None])
+        loop = inkling_loop.bind(model, torch.tensor(prompt["input_ids"], device=device_of(model))[None])
         states = loop.run(passes)
         sums[0] = sums.get(0, 0) + loop.prelude_output[0, 1:].double().sum(0)
         for k in range(1, passes):
             messages = messages_from_state(loop, states[k - 1])[:, 0, 1:]  # [layers, positions - 1, 4, hidden]
             sums[k] = sums.get(k, 0) + messages.double().sum(1)
         count += len(prompt["input_ids"]) - 1
-    return {k: (v / count).float() for k, v in sums.items()}
+    return {k: (v / count).float().cpu() for k, v in sums.items()}
 
 
 def to_jsonable(x):
@@ -520,7 +529,12 @@ def main(config_path: str) -> None:
         "prompts": [{"id": p["id"], "category": p["category"], "n_tokens": len(p["input_ids"])} for p in prompts],
         "extrapolation": f"the checkpoint was trained at {shipped} passes; every quantity at another pass count is out of distribution",
         "versions": {"python": sys.version.split()[0], "torch": torch.__version__, "transformers": __import__("transformers").__version__},
-        "host": {"platform": platform.platform(), "torch_threads": torch.get_num_threads()},
+        "host": {
+            "platform": platform.platform(),
+            "torch_threads": torch.get_num_threads(),
+            "device": str(device_of(model)),
+            "gpu": torch.cuda.get_device_name(0) if device_of(model).type == "cuda" else None,
+        },
     }
     (out_dir / "manifest.json").write_text(json.dumps(manifest, indent=1), encoding="utf-8", newline="\n")
     log(f"{len(prompts)} prompts, {sum(len(p['input_ids']) for p in prompts)} tokens, {c['passes']} passes")

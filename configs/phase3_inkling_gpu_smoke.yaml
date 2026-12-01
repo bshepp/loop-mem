@@ -1,0 +1,41 @@
+# Phase 3 on a GPU in float32: the cloud CPU pilot repeated on one H200, to check the device before the full
+# capture (NOTES/decisions.md D66).
+#
+# The prompts and settings of configs/phase3_inkling_cloud_cpu.yaml, unchanged. What differs is the device: stock
+# transformers, every expert de-quantised to float32 at load (about 106 GB), moved onto one H200 (141 GB). The
+# result is set against the CPU run with loopmem.runs.inkling_compare.
+#
+#     hf jobs uv run --flavor h200 --timeout 30m --secrets HF_TOKEN -d cloud/job.py '<json>'
+#
+# Precision: the official checkpoint, weights and arithmetic float32; no re-quantised build, no bf16.
+# Pass counts: the checkpoint was trained at 3 passes. The decoded output at pass counts 1 and 2 (which is also the
+# "no message" variant of the necessity test) is EXTRAPOLATION and is labelled so in the manifest.
+run_id: phase3_inkling_gpu_smoke_v1
+output_dir: results/phase3/gpu_smoke_v1
+threads: 8
+model:
+  repo: thinkingmachines/Inkling-2-Mini
+  revision: c9d028302cd0f035fdf8e7e91f089a4ce94d2195
+  loader: stock
+  dtype: float32
+  device: cuda
+  shipped_passes: 3
+prompts:
+  file: data/prompts_v1.jsonl
+  per_category: 6
+  seed: 0
+  max_tokens: 48
+capture:
+  passes: 3
+  coordinates: [2027]            # Goodfire's outlier coordinate
+  state_sample_rate: 1.0
+  seed: 0
+necessity:
+  mean_from_prompts: 21
+  prompts_per_category: 3
+depth_reference: true
+positions:
+  controls: 20
+  seed: 0
+  prompts_per_category: 1
+verify: true                     # compare the driver's logits with the library's forward on every prompt

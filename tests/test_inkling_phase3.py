@@ -305,3 +305,44 @@ def test_the_stock_loader_gives_the_model_class_the_hooks_are_written_for(model,
     ids = torch.tensor([A["input_ids"]])
     with torch.no_grad():
         assert torch.equal(loaded(input_ids=ids, use_cache=False).logits, model(input_ids=ids, use_cache=False).logits)
+
+
+@pytest.mark.skipif(not torch.cuda.is_available(), reason="needs a CUDA device")
+def test_a_prompt_analysed_on_a_gpu_gives_what_the_cpu_gives(model):
+    """Every array and every summary of one prompt, with all the tests switched on, from the model on a GPU and
+    from the same model on the CPU. Float32 on two devices agrees to rounding, not to the bit."""
+    import copy
+
+    cfg = dict(CFG, depth_reference=True, positions={"controls": 2, "seed": 0})
+    prompt = dict(B, position_classes={"first": [0], "punctuation": [4], "repeat": []})
+    on_gpu = copy.deepcopy(model).to("cuda")
+    assert phase3.device_of(on_gpu).type == "cuda" and phase3.device_of(model).type == "cpu"
+    results = {}
+    for name, m in (("cpu", model), ("gpu", on_gpu)):
+        means = phase3.mean_messages_over(m, [A, B], passes=3)
+        assert all(v.device.type == "cpu" for v in means.values())  # kept on the CPU, moved where they are used
+        _, _, donor = phase3.analyse_prompt(m, A, cfg, None, None, None)
+        assert donor.device.type == phase3.device_of(m).type
+        results[name] = (means, *phase3.analyse_prompt(m, prompt, cfg, means, donor, answer_id=11))
+    (means_c, record_c, arrays_c, _), (means_g, record_g, arrays_g, states_g) = results["cpu"], results["gpu"]
+    assert states_g.device.type == "cuda"
+    for k in means_c:
+        torch.testing.assert_close(means_g[k], means_c[k], rtol=0, atol=1e-5)
+    assert set(arrays_g) == set(arrays_c) and any(k.startswith("necessity/other_prompt") for k in arrays_g)
+    for key, expected in arrays_c.items():
+        got = arrays_g[key]
+        assert isinstance(got, np.ndarray) and got.shape == expected.shape and got.dtype == expected.dtype, key
+        if expected.dtype.kind in "iub":  # token ids, experts, top-1 agreement: the same choices
+            np.testing.assert_array_equal(got, expected, err_msg=key)
+        else:
+            np.testing.assert_allclose(got, expected, rtol=1e-3, atol=2e-5, err_msg=key)
+    assert record_g["library_forward_max_abs_logit_difference"] < 1e-5
+    assert set(record_g) == set(record_c) and set(record_g["positions"]) == {"first", "punctuation"}
+    for name in ("first", "punctuation"):  # the same random control positions on both devices
+        for k in ("read_by_pass2", "read_by_pass3"):
+            c, g = record_c["positions"][name][k], record_g["positions"][name][k]
+            assert [x["positions"] for x in g["controls"]] == [x["positions"] for x in c["controls"]]
+            assert g["candidate"]["kl_mean"] == pytest.approx(c["candidate"]["kl_mean"], rel=1e-3, abs=1e-7)
+    import json
+
+    json.dumps(phase3.to_jsonable(record_g))
