@@ -1,0 +1,335 @@
+{
+ "prompts": [
+  "arith-0197",
+  "arith-0215",
+  "code-0036",
+  "code-0185",
+  "pointer-0071",
+  "pointer-0258",
+  "prose-0218",
+  "prose-0265",
+  "repeat-0083",
+  "repeat-0116",
+  "shuffle-0043",
+  "shuffle-0088",
+  "twohop-0155",
+  "twohop-0207"
+ ],
+ "floor": 0.001,
+ "tolerance": 0.01,
+ "positions": 436,
+ "classes": {
+  "4": {
+   "compared": 436,
+   "different": 0,
+   "pairs": {}
+  },
+  "8": {
+   "compared": 436,
+   "different": 0,
+   "pairs": {}
+  },
+  "16": {
+   "compared": 436,
+   "different": 0,
+   "pairs": {}
+  },
+  "32": {
+   "compared": 436,
+   "different": 0,
+   "pairs": {}
+  },
+  "64": {
+   "compared": 436,
+   "different": 0,
+   "pairs": {}
+  },
+  "128": {
+   "compared": 436,
+   "different": 0,
+   "pairs": {}
+  },
+  "256": {
+   "compared": 436,
+   "different": 0,
+   "pairs": {}
+  },
+  "512": {
+   "compared": 436,
+   "different": 0,
+   "pairs": {}
+  }
+ },
+ "step": {
+  "compared": 4362,
+  "beyond_tolerance": 0,
+  "largest": 0.000996052143693163,
+  "median": 0.0
+ },
+ "below_floor": {
+  "compared": 3486,
+  "largest_absolute": 5.7272999999999985e-06
+ },
+ "top1": {
+  "compared": 6540,
+  "different": 0
+ },
+ "eigenvalues": [
+  {
+   "prompt": "arith-0197",
+   "at": "step16",
+   "map": "full_sequence",
+   "first": 0.8600250277148915,
+   "second": 0.8600259722060724,
+   "converged": [
+    true,
+    true
+   ]
+  },
+  {
+   "prompt": "arith-0197",
+   "at": "step16",
+   "map": "one_position",
+   "first": 0.8600259722060724,
+   "second": 0.8600259722060724,
+   "converged": [
+    true,
+    true
+   ]
+  },
+  {
+   "prompt": "arith-0197",
+   "at": "step64",
+   "map": "full_sequence",
+   "first": 0.8821468287813543,
+   "second": 0.8821468287813543,
+   "converged": [
+    true,
+    true
+   ]
+  },
+  {
+   "prompt": "arith-0197",
+   "at": "step64",
+   "map": "one_position",
+   "first": 0.8821468287813543,
+   "second": 0.882145873581008,
+   "converged": [
+    true,
+    true
+   ]
+  },
+  {
+   "prompt": "code-0036",
+   "at": "step16",
+   "map": "one_position",
+   "first": 0.84238,
+   "second": 0.84238,
+   "converged": [
+    true,
+    true
+   ]
+  },
+  {
+   "prompt": "code-0036",
+   "at": "step64",
+   "map": "one_position",
+   "first": 0.8247146603971581,
+   "second": 0.8247146603971581,
+   "converged": [
+    true,
+    true
+   ]
+  },
+  {
+   "prompt": "pointer-0258",
+   "at": "step16",
+   "map": "one_position",
+   "first": 0.7651248007388549,
+   "second": 0.7651238049949199,
+   "converged": [
+    true,
+    true
+   ]
+  },
+  {
+   "prompt": "pointer-0258",
+   "at": "step64",
+   "map": "one_position",
+   "first": 0.7637227456151873,
+   "second": 0.7637227456151873,
+   "converged": [
+    true,
+    true
+   ]
+  },
+  {
+   "prompt": "prose-0265",
+   "at": "step16",
+   "map": "one_position",
+   "first": 0.7703076006492472,
+   "second": 0.770308235815378,
+   "converged": [
+    true,
+    true
+   ]
+  },
+  {
+   "prompt": "prose-0265",
+   "at": "step64",
+   "map": "one_position",
+   "first": 0.7603918119134371,
+   "second": 0.7603918119134371,
+   "converged": [
+    true,
+    true
+   ]
+  },
+  {
+   "prompt": "repeat-0116",
+   "at": "step16",
+   "map": "one_position",
+   "first": 0.789669506524527,
+   "second": 0.789669506524527,
+   "converged": [
+    true,
+    true
+   ]
+  },
+  {
+   "prompt": "repeat-0116",
+   "at": "step64",
+   "map": "one_position",
+   "first": 0.7889416717738074,
+   "second": 0.7889406727607914,
+   "converged": [
+    true,
+    true
+   ]
+  },
+  {
+   "prompt": "shuffle-0088",
+   "at": "step16",
+   "map": "one_position",
+   "first": 0.7892214635987798,
+   "second": 0.7892214635987798,
+   "converged": [
+    true,
+    true
+   ]
+  },
+  {
+   "prompt": "shuffle-0088",
+   "at": "step64",
+   "map": "one_position",
+   "first": 0.7678949865521977,
+   "second": 0.7678949865521977,
+   "converged": [
+    true,
+    true
+   ]
+  },
+  {
+   "prompt": "twohop-0207",
+   "at": "step16",
+   "map": "full_sequence",
+   "first": 0.8790549935089387,
+   "second": 0.8790541464938324,
+   "converged": [
+    true,
+    true
+   ]
+  },
+  {
+   "prompt": "twohop-0207",
+   "at": "step16",
+   "map": "one_position",
+   "first": 0.7625649293286442,
+   "second": 0.7625649293286442,
+   "converged": [
+    true,
+    true
+   ]
+  },
+  {
+   "prompt": "twohop-0207",
+   "at": "step64",
+   "map": "full_sequence",
+   "first": 0.8913843839248026,
+   "second": 0.8913843839248026,
+   "converged": [
+    true,
+    true
+   ]
+  },
+  {
+   "prompt": "twohop-0207",
+   "at": "step64",
+   "map": "one_position",
+   "first": 0.7738833574602828,
+   "second": 0.7738834249885443,
+   "converged": [
+    true,
+    true
+   ]
+  }
+ ],
+ "per_prompt": {
+  "arith-0197": {
+   "class_differences": 0,
+   "largest_step_difference": 0.0002551548169091587
+  },
+  "arith-0215": {
+   "class_differences": 0,
+   "largest_step_difference": 6.30358043368307e-05
+  },
+  "code-0036": {
+   "class_differences": 0,
+   "largest_step_difference": 0.0007726553589168761
+  },
+  "code-0185": {
+   "class_differences": 0,
+   "largest_step_difference": 0.0008779700699211513
+  },
+  "pointer-0071": {
+   "class_differences": 0,
+   "largest_step_difference": 0.00021804051660033705
+  },
+  "pointer-0258": {
+   "class_differences": 0,
+   "largest_step_difference": 0.00022683452421469572
+  },
+  "prose-0218": {
+   "class_differences": 0,
+   "largest_step_difference": 0.0004955068447131649
+  },
+  "prose-0265": {
+   "class_differences": 0,
+   "largest_step_difference": 0.000996052143693163
+  },
+  "repeat-0083": {
+   "class_differences": 0,
+   "largest_step_difference": 0.00023024604091935694
+  },
+  "repeat-0116": {
+   "class_differences": 0,
+   "largest_step_difference": 0.0007899657302636354
+  },
+  "shuffle-0043": {
+   "class_differences": 0,
+   "largest_step_difference": 0.0005328837732046528
+  },
+  "shuffle-0088": {
+   "class_differences": 0,
+   "largest_step_difference": 0.0006589313851883379
+  },
+  "twohop-0155": {
+   "class_differences": 0,
+   "largest_step_difference": 0.00028995487577250425
+  },
+  "twohop-0207": {
+   "class_differences": 0,
+   "largest_step_difference": 0.00040656968783823403
+  }
+ }
+}

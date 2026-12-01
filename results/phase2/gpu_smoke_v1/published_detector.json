@@ -1,0 +1,296 @@
+{
+ "lookback": 32,
+ "fixed_point_fraction": 0.9,
+ "settings": {
+  "final128_closeness0.05": {
+   "final": 128,
+   "closeness": 0.05,
+   "positions": 436,
+   "prompts": 14,
+   "prompts_with_other_than_fixed_point": 0,
+   "labels": {
+    "fixed_point": 436,
+    "orbit": 0,
+    "slider": 0,
+    "unknown": 0
+   },
+   "by_category": {
+    "arithmetic": {
+     "positions": 24,
+     "other_than_fixed_point": 0,
+     "prompts": 2,
+     "prompts_with": 0
+    },
+    "code": {
+     "positions": 87,
+     "other_than_fixed_point": 0,
+     "prompts": 2,
+     "prompts_with": 0
+    },
+    "pointer": {
+     "positions": 82,
+     "other_than_fixed_point": 0,
+     "prompts": 2,
+     "prompts_with": 0
+    },
+    "prose": {
+     "positions": 91,
+     "other_than_fixed_point": 0,
+     "prompts": 2,
+     "prompts_with": 0
+    },
+    "control_repeat": {
+     "positions": 36,
+     "other_than_fixed_point": 0,
+     "prompts": 2,
+     "prompts_with": 0
+    },
+    "control_shuffle": {
+     "positions": 87,
+     "other_than_fixed_point": 0,
+     "prompts": 2,
+     "prompts_with": 0
+    },
+    "two_hop": {
+     "positions": 29,
+     "other_than_fixed_point": 0,
+     "prompts": 2,
+     "prompts_with": 0
+    }
+   },
+   "against_ours": {
+    "ours_converged": {
+     "fixed_point": 431,
+     "orbit": 0,
+     "slider": 0,
+     "unknown": 0
+    },
+    "ours_not_converged": {
+     "fixed_point": 5,
+     "orbit": 0,
+     "slider": 0,
+     "unknown": 0
+    }
+   },
+   "other_than_fixed_point": []
+  },
+  "final128_closeness0.01": {
+   "final": 128,
+   "closeness": 0.01,
+   "positions": 436,
+   "prompts": 14,
+   "prompts_with_other_than_fixed_point": 0,
+   "labels": {
+    "fixed_point": 436,
+    "orbit": 0,
+    "slider": 0,
+    "unknown": 0
+   },
+   "by_category": {
+    "arithmetic": {
+     "positions": 24,
+     "other_than_fixed_point": 0,
+     "prompts": 2,
+     "prompts_with": 0
+    },
+    "code": {
+     "positions": 87,
+     "other_than_fixed_point": 0,
+     "prompts": 2,
+     "prompts_with": 0
+    },
+    "pointer": {
+     "positions": 82,
+     "other_than_fixed_point": 0,
+     "prompts": 2,
+     "prompts_with": 0
+    },
+    "prose": {
+     "positions": 91,
+     "other_than_fixed_point": 0,
+     "prompts": 2,
+     "prompts_with": 0
+    },
+    "control_repeat": {
+     "positions": 36,
+     "other_than_fixed_point": 0,
+     "prompts": 2,
+     "prompts_with": 0
+    },
+    "control_shuffle": {
+     "positions": 87,
+     "other_than_fixed_point": 0,
+     "prompts": 2,
+     "prompts_with": 0
+    },
+    "two_hop": {
+     "positions": 29,
+     "other_than_fixed_point": 0,
+     "prompts": 2,
+     "prompts_with": 0
+    }
+   },
+   "against_ours": {
+    "ours_converged": {
+     "fixed_point": 431,
+     "orbit": 0,
+     "slider": 0,
+     "unknown": 0
+    },
+    "ours_not_converged": {
+     "fixed_point": 5,
+     "orbit": 0,
+     "slider": 0,
+     "unknown": 0
+    }
+   },
+   "other_than_fixed_point": []
+  },
+  "final512_closeness0.05": {
+   "final": 512,
+   "closeness": 0.05,
+   "positions": 436,
+   "prompts": 14,
+   "prompts_with_other_than_fixed_point": 0,
+   "labels": {
+    "fixed_point": 436,
+    "orbit": 0,
+    "slider": 0,
+    "unknown": 0
+   },
+   "by_category": {
+    "arithmetic": {
+     "positions": 24,
+     "other_than_fixed_point": 0,
+     "prompts": 2,
+     "prompts_with": 0
+    },
+    "code": {
+     "positions": 87,
+     "other_than_fixed_point": 0,
+     "prompts": 2,
+     "prompts_with": 0
+    },
+    "pointer": {
+     "positions": 82,
+     "other_than_fixed_point": 0,
+     "prompts": 2,
+     "prompts_with": 0
+    },
+    "prose": {
+     "positions": 91,
+     "other_than_fixed_point": 0,
+     "prompts": 2,
+     "prompts_with": 0
+    },
+    "control_repeat": {
+     "positions": 36,
+     "other_than_fixed_point": 0,
+     "prompts": 2,
+     "prompts_with": 0
+    },
+    "control_shuffle": {
+     "positions": 87,
+     "other_than_fixed_point": 0,
+     "prompts": 2,
+     "prompts_with": 0
+    },
+    "two_hop": {
+     "positions": 29,
+     "other_than_fixed_point": 0,
+     "prompts": 2,
+     "prompts_with": 0
+    }
+   },
+   "against_ours": {
+    "ours_converged": {
+     "fixed_point": 431,
+     "orbit": 0,
+     "slider": 0,
+     "unknown": 0
+    },
+    "ours_not_converged": {
+     "fixed_point": 5,
+     "orbit": 0,
+     "slider": 0,
+     "unknown": 0
+    }
+   },
+   "other_than_fixed_point": []
+  },
+  "final512_closeness0.01": {
+   "final": 512,
+   "closeness": 0.01,
+   "positions": 436,
+   "prompts": 14,
+   "prompts_with_other_than_fixed_point": 0,
+   "labels": {
+    "fixed_point": 436,
+    "orbit": 0,
+    "slider": 0,
+    "unknown": 0
+   },
+   "by_category": {
+    "arithmetic": {
+     "positions": 24,
+     "other_than_fixed_point": 0,
+     "prompts": 2,
+     "prompts_with": 0
+    },
+    "code": {
+     "positions": 87,
+     "other_than_fixed_point": 0,
+     "prompts": 2,
+     "prompts_with": 0
+    },
+    "pointer": {
+     "positions": 82,
+     "other_than_fixed_point": 0,
+     "prompts": 2,
+     "prompts_with": 0
+    },
+    "prose": {
+     "positions": 91,
+     "other_than_fixed_point": 0,
+     "prompts": 2,
+     "prompts_with": 0
+    },
+    "control_repeat": {
+     "positions": 36,
+     "other_than_fixed_point": 0,
+     "prompts": 2,
+     "prompts_with": 0
+    },
+    "control_shuffle": {
+     "positions": 87,
+     "other_than_fixed_point": 0,
+     "prompts": 2,
+     "prompts_with": 0
+    },
+    "two_hop": {
+     "positions": 29,
+     "other_than_fixed_point": 0,
+     "prompts": 2,
+     "prompts_with": 0
+    }
+   },
+   "against_ours": {
+    "ours_converged": {
+     "fixed_point": 431,
+     "orbit": 0,
+     "slider": 0,
+     "unknown": 0
+    },
+    "ours_not_converged": {
+     "fixed_point": 5,
+     "orbit": 0,
+     "slider": 0,
+     "unknown": 0
+    }
+   },
+   "other_than_fixed_point": []
+  }
+ },
+ "n_prompts": 14,
+ "prompts_without_series": []
+}

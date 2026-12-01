@@ -1,0 +1,98 @@
+{
+ "run_id": "phase2_huginn_gpu_smoke_v1",
+ "config": "configs/phase2_huginn_gpu_smoke.yaml",
+ "config_sha256": "be3d3f26a6b5cc61e1ffd271fd56a58a89b8aa9f6976d62bf1ded35bd1f4bfd8",
+ "git_commit": "114b6af3bed133601cb07b1db857586a5f2d1cce",
+ "started": "2026-12-01 07:57:10",
+ "model_revision": "bb6621b65e90b6a4b9b29ef88dc83866d450470c",
+ "reviewed_code_sha256": {
+  "raven_modeling_minimal.py": "a1d447da93c605a6dc11fbc17cbc7185663f4a41ae12335b34b5847edf0f84aa",
+  "raven_config_minimal.py": "36a39939e76dc9e8f7563187c6498e012ca7f64a3d86b32ff1daa7f4c41a4278"
+ },
+ "thresholds_yaml_sha256": "0aea6cbcc1564ecf6691ee92e5ba1d52ff014969851f3f6bc9a3121456e984be",
+ "prompt_file_sha256": "3d6ccd9aa982fe6b529967c331bc8614a5be3748cf7523e562020fac6358b7db",
+ "prompts": [
+  {
+   "id": "arith-0197",
+   "category": "arithmetic",
+   "n_tokens": 13
+  },
+  {
+   "id": "twohop-0207",
+   "category": "two_hop",
+   "n_tokens": 16
+  },
+  {
+   "id": "pointer-0258",
+   "category": "pointer",
+   "n_tokens": 40
+  },
+  {
+   "id": "prose-0265",
+   "category": "prose",
+   "n_tokens": 46
+  },
+  {
+   "id": "code-0036",
+   "category": "code",
+   "n_tokens": 41
+  },
+  {
+   "id": "repeat-0116",
+   "category": "control_repeat",
+   "n_tokens": 29
+  },
+  {
+   "id": "shuffle-0088",
+   "category": "control_shuffle",
+   "n_tokens": 45
+  },
+  {
+   "id": "arith-0215",
+   "category": "arithmetic",
+   "n_tokens": 13
+  },
+  {
+   "id": "twohop-0155",
+   "category": "two_hop",
+   "n_tokens": 15
+  },
+  {
+   "id": "pointer-0071",
+   "category": "pointer",
+   "n_tokens": 44
+  },
+  {
+   "id": "prose-0218",
+   "category": "prose",
+   "n_tokens": 47
+  },
+  {
+   "id": "code-0185",
+   "category": "code",
+   "n_tokens": 48
+  },
+  {
+   "id": "repeat-0083",
+   "category": "control_repeat",
+   "n_tokens": 9
+  },
+  {
+   "id": "shuffle-0043",
+   "category": "control_shuffle",
+   "n_tokens": 44
+  }
+ ],
+ "versions": {
+  "python": "3.12.12",
+  "torch": "2.11.0+cu128",
+  "transformers": "4.53.3"
+ },
+ "host": {
+  "platform": "Linux-6.12.115-140.210.amzn2023.x86_64-x86_64-with-glibc2.36",
+  "torch_threads": 4,
+  "device": "cuda:0",
+  "gpu": "NVIDIA A10G"
+ },
+ "precision": "weights float32, forward float32, statistics float32, decoded distributions float64"
+}

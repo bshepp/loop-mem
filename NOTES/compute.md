@@ -99,6 +99,14 @@ workstation (D23); Huginn and Inkling 2 Mini are already there.
 | 2026-11-29 | `6b0cf68854072e8b7171bdb8`: stock transformers, float32, six first-light prompts, for comparison with the low-memory loader (`cloud/inkling_stock_logits.py`) | cpu-performance (32 vCPU, 256 GB), $1.90/h | about 3 (script ran 135 s) | about $0.10 (from job timestamps, not from a bill) | about $0.10 of $50 |
 | 2026-11-29 | `6b0cff3b54072e8b7171c98e`: stock transformers, bf16, one GPU, same six prompts, plus forward throughput (`cloud/inkling_stock_logits_gpu.py`) | a100-large (A100 80 GB), $2.50/h | about 4.5 (script ran 235 s) | about $0.19 (from job timestamps) | about $0.29 of $50 |
 
+| 2026-12-01 | `6b0e7c9b6c5d61fff192e6c1`: first attempt at the Huginn short run; failed in under a minute fetching the code archive (Hugging Face client 2.5.0, see below) | a10g-small, $1.00/h | under 1 | about $0.02 | about $0.31 |
+| 2026-12-01 | `6b0e7cf954072e8b71745413`, `6b0e7d126c5d61fff192e6d5`: two diagnostic jobs for that failure | cpu-basic, $0.01/h | about 1 each | under $0.01 | about $0.31 |
+| 2026-12-01 | `6b0e7d3354072e8b71745424`: Huginn short run, 14 prompts of the pilot, float32 (`configs/phase2_huginn_gpu_smoke.yaml`) | a10g-small, $1.00/h | about 18 (script and set-up ran 1,064 s) | about $0.30 | about $0.61 |
+| 2026-12-01 | `6b0e7f6554072e8b7174559e`, `6b0e804854072e8b717455f5`: two attempts at the Inkling pilot that failed at the start (the wrapper called `nvidia-smi` on a CPU machine; the runner's stock loader used a class that does not map the checkpoint's config) | cpu-performance, $1.90/h | about 1.5 each | about $0.05 each | about $0.71 |
+
+Jobs started on 2026-12-01 and not finished when this was written are listed under "Update 2026-12-01" below;
+their rows are added here when they end.
+
 ### What the first job measured (2026-11-29)
 
 Stock transformers, float32, on `cpu-performance`: snapshot download 17 s, load (de-quantising every expert) 70 s,
@@ -117,3 +125,46 @@ Against the float32 reference the bf16 run keeps the top-1 token on all six prom
 to 0.6 (standard deviation 0.06-0.15 over the 50 largest) and the ten largest are in a different order on four of six
 prompts (`verification.md`). That is far above float32 round-off (8e-6), so bf16 is a different numerical function at
 the scale some of this project's measurements work at.
+
+## Update 2026-12-01: runs on Hugging Face Jobs
+
+Brian's answer on 2026-11-30 (`decisions.md`, D58): the rest of Phase 2 and Phase 3 run on Hugging Face Jobs, under
+the same $50 cap.
+
+### How a run gets there
+
+A job runs one commit. `cloud/push_code.py` uploads an archive of HEAD to the private dataset repo
+`bshepp/loop-mem-runs` (`code/<commit>.tar.gz`); `cloud/job.py` fetches it, checks its hash, installs the locked
+environment (`uv sync --frozen`, the versions in `uv.lock`), fetches the model at its pinned revision, copies back
+what an earlier job of the same run left, starts the run script, and uploads new and changed output files every
+few minutes and at the end (`runs/<run_id>/`). `cloud/pull_run.py` copies a run's outputs into its output directory
+here. A job that reaches its time limit is killed; starting the same command again continues it.
+
+Two things learned on the first day:
+
+- Version 2.5.0 of the Hugging Face client cannot download a large file from a private repo from inside a job:
+  the redirect it is given there has no `X-Repo-Commit` header and it refuses the answer. Version 1.12.0 works.
+  `cloud/job.py` pins it.
+- Huginn's float32 weights take 14.1 GB on the GPU (not the 5.7 GB an earlier note of mine assumed), and a prompt
+  needs about 0.07 GB per token on top, so prompts longer than about 130 tokens do not fit an A10G (23 GB). The
+  full run uses an L40S (48 GB).
+
+### What the Huginn short run measured (A10G, float32)
+
+Set-up: 39 s to install the environment, 97 s to fetch the model (15.6 GB), 19 s to load it. Per prompt of 9 to
+48 tokens: 23 to 32 s for two trajectories of 512 recurrences with their statistics, decodes and the perturbation
+table; 50 to 160 s more where Jacobian eigenvalues are computed (10 to 13 s per Arnoldi run on one position, 43 to
+64 s on the full sequence of a 13-token prompt). The workstation's CPU took 2,429 s for the first prompt; the A10G
+161 s. Against the workstation pilot on the same 14 prompts: the same class at every window and position, steps
+equal to 0.1% where they are above 1e-3, leading eigenvalues equal to 1e-6
+(`results/phase2/gpu_smoke_v1/compare_local_v1.md`).
+
+### Started 2026-12-01, cost limits by time limit
+
+| Job | What | Flavor | Time limit | Most it can cost |
+|---|---|---|---|---|
+| `6b0e806754072e8b7174560f` | Huginn, full prompt set, float32 (`configs/phase2_huginn_gpu.yaml`) | l40sx1, $1.80/h | 4 h | $7.20 |
+| `6b0e811754072e8b71745672` | Huginn, 210 prompts in bf16, trajectories only (`configs/phase2_huginn_gpu_bf16.yaml`) | l40sx1, $1.80/h | 75 min | $2.25 |
+| `6b0e80eb54072e8b71745647` | Inkling pilot, float32, stock loader (`configs/phase3_inkling_cloud_cpu.yaml`) | cpu-performance, $1.90/h | 3 h | $5.70 |
+
+If all three ran to their limits the total would be about $15.90 of the $50.
