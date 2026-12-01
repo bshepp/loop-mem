@@ -1,0 +1,47 @@
+# Phase 3, Jacobian spectra of Inkling's pass maps (plan revision section 4, step 6), on a cloud CPU machine in
+# float32 (NOTES/decisions.md D60). The prompts and settings of configs/phase3_jacobian_local.yaml, which was never
+# run: one prompt of at most 16 tokens from each category that has one. Stock transformers, float32; Jacobian
+# products are float32 (LOOPMEM.md section 4).
+#
+# The time one product takes on the real model was not known when this was started. The job's time limit is its
+# cost limit; a prompt that is finished is kept, and the run can be continued.
+#
+#     hf jobs uv run --flavor cpu-performance --timeout 150m --secrets HF_TOKEN -d cloud/job.py '<json>'
+#
+# Stated limits, as in the runner: routing is held at the selection of the operating point; none of the operating
+# points is a fixed point, so an eigenvalue above one does not by itself mean growth under repetition.
+run_id: phase3_jacobian_cpu_v1
+output_dir: results/phase3/jacobian_cpu_v1
+threads: 32
+seed: 0
+passes: 3
+model:
+  repo: thinkingmachines/Inkling-2-Mini
+  revision: c9d028302cd0f035fdf8e7e91f089a4ce94d2195
+  loader: stock
+  dtype: float32
+  device: cpu
+  shipped_passes: 3
+prompts:
+  file: data/prompts_v1.jsonl
+  per_category: 1
+  seed: 0
+  max_tokens: 16
+jacobian:
+  k: 6
+  ncv: 20
+  tol: 0.0001
+  maxiter: 5
+  singular_k: 3
+  singular_ncv: 12
+  singular_maxiter: 5
+  positions:
+  - last
+  full_sequence_max_tokens: 16
+modes:
+  eigenvalues: 2
+  sizes:
+  - 0.001
+  - 0.01
+  - 0.03
+  - 0.1
