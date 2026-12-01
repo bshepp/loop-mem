@@ -1,0 +1,51 @@
+# Phase 2 follow-up: several initial states per prompt (NOTES/decisions.md, D63).
+#
+# The full run (results/phase2/gpu_v1) started every eighth prompt from a second initial state. In 208 of 214
+# prompts the two runs end within 0.1% of each other at every position. In five the positions that differ are on
+# an orbit. In one, prose-0253, both runs settle, and from position 26 on they settle to states far apart (1.02 of
+# the state's length at position 26), with a different top-1 token: two end states for one prompt.
+#
+# This run asks two things, with the predictions written down in D63 before it:
+#   1. prose-0253 from 32 initial states: how many end states, how the starts divide between them, whether each
+#      attracts, where the outcome changes on the line between them, and which part of the initial state decides.
+#   2. The first 350 prompts of the full run's order from 4 initial states each: how common this is. The approved
+#      plan asked for several initial states per prompt; the full run had two on every eighth.
+#
+# Seeds 0 and 1 are the full run's two initial states. Only the last two states of a run are held, so a batch of
+# starts costs little memory. Any prompt found with a split gets the measurements of item 1.
+run_id: phase2_huginn_seeds_v1
+output_dir: results/phase2/seeds_v1
+model:
+  repo: tomg-group-umd/huginn-0125
+  revision: bb6621b65e90b6a4b9b29ef88dc83866d450470c
+  dtype: float32
+  device: cuda
+prompts:
+  file: data/prompts_v1.jsonl
+  per_category: 400             # as in the full run, so that the order is the full run's
+  seed: 0
+  max_tokens: 256
+  limit: 350                    # 50 rounds of the seven categories
+  first: [prose-0253]           # before the others
+seeds:
+  first: 0
+  count: 4
+  count_for:
+    prose-0253: 32
+  recurrences: 256              # in the full run the 90th percentile of the step is at float32 noise from 256 on
+  batch: 8
+  floor: 1.0e-5                 # settled: the full run's noise level for the relative step
+  same_tolerance: 1.0e-2        # one end state: within 1% of the state's length. A settled state whose leading
+                                # eigenvalue is below 0.99 is within 0.1% of its fixed point, so two settled states
+                                # further apart than this are two fixed points
+  moving: 1.0e-3                # still moving: a last step above this
+  tables_every: 50
+jacobian:                       # one-position map at the first split position, at each of the two end states
+  k: 4
+  ncv: 40
+  tol: 1.0e-4
+  maxiter: 30
+  seed: 0
+line:
+  shares: [0.1, 0.2, 0.3, 0.4, 0.45, 0.5, 0.55, 0.6, 0.7, 0.8, 0.9]
+  recurrences: 256

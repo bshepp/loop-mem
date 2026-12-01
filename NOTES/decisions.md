@@ -680,3 +680,55 @@ the thread count and the folders differ. Results and verdicts: `results/phase3/S
 - One finding of Phase 2 bears on how Phase 3 is run at scale: in bf16 Huginn's step stops shrinking near 0.013
   (`results/phase2/gpu_bf16_v1`). An A100 holds Inkling only in bf16. The full capture should run in float32,
   which needs a GPU with more memory than the model's 106 GB or the low-memory loader moved onto a GPU.
+
+**D63. One prompt of the full Huginn run has two end states; a run from several initial states, with what I
+expect, written before it (mine, under D58).**
+
+What was seen. The full run ended at its time limit with 1,712 of 1,827 prompts (the last 115 are being run by a
+resumed job, `6b0ed5166c5d61fff1933350`). 214 of the 1,712 were also started from a second initial state. In 208
+the two runs end within 0.1% of each other at every position. In five, the positions that differ are ones still
+moving at recurrence 512 (orbits). In one, `prose-0253` (47 tokens), both runs are settled (last step 1.8e-6 or
+less in the first; distance between the two constant to four digits from recurrence 96 to 512) and from position
+26 to the last they are settled at different states: 1.02 of the state's length apart at position 26, 0.13 at the
+last, alike to 3e-6 before 26, with a different top-1 token. The two runs come within 0.13 of each other at
+position 26 by recurrence 8 and then part. The published account (Geiping et al.) is that the end state does not
+depend on the initial state, and the Phase 2 note says `[replicated]` on five prompts. This is one counterexample
+in 214, found with two starts a prompt, which finds a prompt with two outcomes at most half the time.
+
+Why it matters here. An end state that depends on the start is one bit the loop keeps for as long as it runs: the
+kind of thing Q2 asks about, on the model where the swap tests said "recomputed". And it bears on Q1: the loop
+has more than one attractor for the same input.
+
+What is run: `configs/phase2_huginn_seeds.yaml` with a new runner, `loopmem.runs.huginn_seeds` (tested on a map
+with two known end states). `prose-0253` from 32 initial states; then the first 350 prompts of the full run's
+order from 4 each. Seeds 0 and 1 are the full run's two. For any prompt with two settled end states more than 1%
+apart: the leading eigenvalues of the one-position map at the first position where they differ, at each end
+state; starts on the line between the two; and starts mixed from the two initial states. The plan asked for
+several initial states per prompt and the full run had two on every eighth, so this also fills that gap. Cost
+limit: 1.5 h on an L40S, $2.70.
+
+Predictions.
+
+- **S1, the observation repeats.** Seeds 0 and 1 on `prose-0253` again end alike before position 26 and apart
+  from it on, 0.9 to 1.1 of the state's length at 26. If they end alike, the outcome changed with the batch the
+  run was in, which means with rounding: the start is then that close to the boundary between the two outcomes,
+  and the 32 starts still say how the outcomes divide.
+- **S2, two end states, both common.** Over 32 starts the settled end states at position 26 fall into exactly two
+  groups, the smaller reached by at least 4. A third group, or a smaller group under 4, is a miss.
+- **S3, both attract.** The leading eigenvalue of the one-position map at position 26 has modulus 0.85 to 0.91
+  at the first run's end state (its step there shrank by 0.88 per recurrence between 48 and 64) and below 0.95 at
+  the other.
+- **S4, one boundary on the line.** Starts on the line from one end state to the other end at the first up to
+  some share of the way and at the second beyond it, with no third outcome, and the change is between shares 0.3
+  and 0.7.
+- **S5, what decides (weak; I give it 60%).** The outcome at position 26 follows the initial state before
+  position 26, not the one at it. The one-position map forgets its own start by about 0.65 per recurrence, while
+  the two runs part between recurrences 8 and 16, when the earlier positions are still 4 to 25% apart. The two
+  mixed starts that differ only after position 26 have to end alike, because Huginn is causal; if they do not,
+  the procedure is wrong.
+- **S6, how common.** Of the other prompts, between 1 and 10 show two settled end states. Basis: 1 of 214 with
+  two starts; four starts find a half-and-half prompt 88% of the time against 50%. None: `prose-0253` is rarer
+  than one in a few hundred. More than 10: the published path independence fails on a noticeable share of
+  ordinary prompts.
+- **S7, orbits do not depend on the start (weak; 70%).** Fewer than 3 prompts have a position where some starts
+  settle while others keep moving by more than 0.1% a recurrence.
