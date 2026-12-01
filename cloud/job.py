@@ -134,7 +134,8 @@ def main() -> int:
     run(["uv", "sync", "--frozen", "--no-dev", "--group", args["group"], "--python", "3.12"], cwd=tree, env=env)
     python = tree / ".venv" / "bin" / "python"
     log(f"environment installed ({time.time() - started:.0f}s)")
-    subprocess.run(["nvidia-smi", "--query-gpu=name,memory.total,driver_version", "--format=csv,noheader"], check=False)
+    if shutil.which("nvidia-smi"):  # absent on a CPU machine
+        subprocess.run(["nvidia-smi", "--query-gpu=name,memory.total,driver_version", "--format=csv,noheader"], check=False)
 
     # 3. the models, at pinned revisions
     for model_repo, revision, patterns in args.get("models", []):
