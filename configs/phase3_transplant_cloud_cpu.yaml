@@ -1,0 +1,19 @@
+# Phase 3, transplant of a decoded value between prompts on Inkling (plan revision section 4, step 9, the causal
+# half), on a cloud CPU machine in float32 (NOTES/decisions.md D60). The settings of
+# configs/phase3_transplant_local.yaml, which was never run; the source run is the capture that ran in the cloud.
+#
+#     hf jobs uv run --flavor cpu-performance --timeout 2h --secrets HF_TOKEN -d cloud/job.py '<json with inputs>'
+run_id: phase3_transplant_cpu_v1
+source_run: results/phase3/content_cpu_v1
+output_dir: results/phase3/transplant_cpu_v1
+threads: 32
+probe:
+  test_share: 0.3                # as in configs/phase3_content_probes.yaml (two-hop questions: held-out cities)
+  seed: 0
+values:
+  - {category: two_hop, label: bridge_country}
+  - {category: arithmetic, label: carry_out_of_digit_1}
+tests:
+  ks: [1, 2]                     # the state of pass 1 as pass 2 reads it, and of pass 2 as pass 3 reads it
+  receivers: 6                   # held-out prompts per value, each with a donor of another value
+  seed: 0

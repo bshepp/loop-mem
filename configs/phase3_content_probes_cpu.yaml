@@ -1,0 +1,15 @@
+# Phase 3, content probes on Inkling (plan revision section 4, step 9, the decoding half): the settings of
+# configs/phase3_content_probes.yaml on the capture that ran in the cloud (configs/phase3_inkling_content_cloud_cpu.yaml).
+# No model is loaded; it runs on the workstation from the captured states.
+#
+#     UV_PROJECT_ENVIRONMENT=.venv-inkling uv run --no-sync python -m loopmem.runs.inkling_content configs/phase3_content_probes_cpu.yaml
+run_id: phase3_content_probes_cpu_v1
+source_run: results/phase3/content_cpu_v1
+output_dir: results/phase3/content_probes_cpu_v1
+hidden_size: 2304
+probe:
+  test_share: 0.3                # two-hop questions are split by city instead: one city of every country held out
+  seed: 0
+  l2: 1.0e-3
+  min_prompts: 60
+  mlp: true                      # also a one-hidden-layer probe (Phase 1, failure case F1)
