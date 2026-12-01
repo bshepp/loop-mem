@@ -1,0 +1,18 @@
+# Phase 3, subspace tests on Inkling (plan revision sections 2 and 4, step 7), on a cloud CPU machine in float32
+# (NOTES/decisions.md D60). The settings of configs/phase3_subspaces_local.yaml, which was never run. The source run
+# and the counter run are the ones that ran in the cloud; the model is loaded as the source run loaded it.
+#
+#     hf jobs uv run --flavor cpu-performance --timeout 3h --secrets HF_TOKEN -d cloud/job.py '<json with inputs>'
+run_id: phase3_subspaces_cpu_v1
+source_run: results/phase3/cpu_v1
+output_dir: results/phase3/subspaces_cpu_v1
+threads: 32
+candidates:
+  counter_run: results/phase3/counter_cpu_v1     # class-mean differences, probe directions, pass 2 minus pass 1
+  coordinates: [2027]                            # Goodfire's outlier coordinate, in both block sums
+  readers: true                                  # what sets the 48 cross-pass readers' weight on block 3
+tests:
+  ks: [1, 2]                     # the state of pass 1 as pass 2 reads it, and of pass 2 as pass 3 reads it
+  swap: true
+  prompts: 3                     # held-out prompts tested
+  seed: 0

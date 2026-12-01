@@ -1,0 +1,112 @@
+{
+ "fit_prompts": [
+  "arith-0020",
+  "arith-0132",
+  "arith-0215",
+  "arith-0261",
+  "code-0049",
+  "code-0185",
+  "code-0207",
+  "code-0238",
+  "code-0242",
+  "code-0271",
+  "pointer-0048",
+  "pointer-0128",
+  "pointer-0144",
+  "pointer-0272",
+  "prose-0037",
+  "prose-0056",
+  "prose-0143",
+  "prose-0278",
+  "repeat-0121",
+  "repeat-0131",
+  "repeat-0143",
+  "shuffle-0095",
+  "shuffle-0105",
+  "shuffle-0114",
+  "twohop-0111",
+  "twohop-0155",
+  "twohop-0207",
+  "twohop-0244",
+  "twohop-0298"
+ ],
+ "test_prompts": [
+  "arith-0197",
+  "arith-0248",
+  "pointer-0071",
+  "pointer-0258",
+  "prose-0042",
+  "prose-0155",
+  "repeat-0015",
+  "repeat-0055",
+  "repeat-0070",
+  "shuffle-0002",
+  "shuffle-0027",
+  "shuffle-0085",
+  "twohop-0183"
+ ],
+ "positions": {
+  "fit": 862,
+  "test": 403
+ },
+ "chance": 0.333333,
+ "probes": {
+  "whole_state": {
+   "accuracy": 1.0,
+   "control_accuracy": 0.335815,
+   "selectivity": 0.664185
+  },
+  "block2_only": {
+   "accuracy": 0.999173,
+   "control_accuracy": 0.35153,
+   "selectivity": 0.647643
+  },
+  "block3_only": {
+   "accuracy": 1.0,
+   "control_accuracy": 0.358974,
+   "selectivity": 0.641026
+  },
+  "passes_2_and_3_only": {
+   "accuracy": 1.0,
+   "control_accuracy": 0.503722,
+   "selectivity": 0.496278
+  },
+  "after_removing_class_means": {
+   "accuracy": 0.333333,
+   "control_accuracy": 0.328371,
+   "selectivity": 0.0049628
+  },
+  "after_removing_probe": {
+   "accuracy": 1.0,
+   "control_accuracy": 0.33416,
+   "selectivity": 0.66584
+  }
+ },
+ "iterated": [
+  {
+   "accuracy": 1.0,
+   "control_accuracy": 0.353184,
+   "selectivity": 0.646816,
+   "dimension_removed_before": 0
+  },
+  {
+   "accuracy": 1.0,
+   "control_accuracy": 0.329198,
+   "selectivity": 0.670802,
+   "dimension_removed_before": 2
+  },
+  {
+   "accuracy": 1.0,
+   "control_accuracy": 0.306865,
+   "selectivity": 0.693135,
+   "dimension_removed_before": 4
+  },
+  {
+   "accuracy": 1.0,
+   "control_accuracy": 0.33995,
+   "selectivity": 0.66005,
+   "dimension_removed_before": 6
+  }
+ ],
+ "overlap_of_probe_and_class_means": 0.512455
+}
