@@ -972,3 +972,44 @@ Predictions.
 - **K4 (80%).** At that position, a change of 0.1% of the state along the leading direction is answered as the
   Jacobian says (relative error under 0.1): with routing held as it is, the pass does enlarge a small change
   there.
+
+**D70. The full Inkling capture is done; the predictions of D66 scored; two things found on the way (mine,
+under D58 and D66).** Job `6b0ef46b6c5d61fff193759c`, one H200, float32, 58 minutes, about $4.85: all 2,467
+prompts of prompt set version 2, 344,862 positions with the first of each prompt left out; necessity, routing
+and depth tests on 220 prompts, position tests on 55. Tables: `results/phase3/gpu_v1/tables.md` and
+`d66_scores.md` (`loopmem.runs.inkling_gpu_scores`, written for this and tested on files made by hand); the
+note: `results/phase3/SUMMARY.md`. The per-position arrays (2.9 GB) stay in the runs repository and on the
+workstation; the per-prompt records (12 MB) are committed.
+
+| | Predicted | Found | |
+|---|---|---|---|
+| C1 | driver within 1e-3 of the library's forward on every prompt | exactly 0 on all 2,467 | held |
+| C2 | readers' weight on block 3 at 0.65 to 0.95; coordinate 2027 at +28 to +37 after passes 1 and 2, negative after pass 3; positive at 99% or more, then under 30% | 0.73 to 0.90; +33.0, +30.1, -5.8; 100%, 100%, 11.8% | held |
+| C3 | step from pass 2 to 3 the larger one, overall and in every category; medians 0.40 to 0.55 and 0.85 to 1.05 | in all 11 categories; 0.480 and 0.998 | held |
+| C4 | mean message 0.08 to 0.25 nats at pass 2 and 0.4 to 0.9 at pass 3; another prompt's 1.8 to 3.2 at pass 3; at least 4 times the depth-wise replacement; no reader group half of the four | 0.229 and 0.767; 3.05; 21 times; 0.14 | held |
+| C5 | consecutive passes share 0.55 to 0.75 of their experts; forcing pass 1's costs 0.04 to 0.2 nats | 0.638 and 0.598; 0.063 | held |
+| C6 | punctuation exceeds all 20 random sets in under 15% of cases; repeated tokens the same (60%) | 5 of 80; 0 of 22 | held |
+
+- All six held, two of them near the edge of their range (the mean message at pass 2; another prompt's
+  messages at pass 3). With the check run and the spectra that is 16 predictions for the GPU runs and no miss.
+  Most of them said that the pilot would repeat at scale. That confirms the pilot and the port; it says less
+  about the model than a prediction that could have gone either way would, and the note says so.
+- What the pilot could not show and the capture does: the message matters more against the depth-wise input
+  than the pilot said (21 times at pass 3, pilot 8.2), least on repeated text (0.08 to 0.12 nats at pass 3) and
+  most on long prose (1.29). The first position costs 3 to 6 times a random position and exceeds all 20
+  controls in 69 of 110 cases.
+- Found on the way, 1. Inkling's tokenizer adds no start token (`arith-0197` is `720`, `39`, ` +`, a space,
+  `496`, `65`, ` =`). The runner, the summary tool and the note said the state at the first position "does not
+  depend on the prompt". It depends on the first token and on nothing after it. The wording is corrected in the
+  code and the note. No number changes: the first position was and is left out of the pooled statistics.
+- Found on the way, 2. The answer measure scores the first token of the answer. Under Inkling's tokenizer that
+  token is a single space for all 300 arithmetic prompts and 126 of the 342 two-hop prompts. So the
+  first-answer-token accuracies in the generated tables are not task accuracies there, and the carry transplant
+  of the pilot could not have shown a transfer whatever the pairing: D62 blamed the pairing, and that was not
+  the cause. On the capital questions the three-pass model's top token is a colon on 97 of 171 prompts. A
+  measure that scores the first token carrying content has to be written before the transplant is repeated or
+  section 4a's prediction about multi-hop answers is scored. Not done.
+- The whole-sequence spectra of D69 change one sentence of the pilot note: "the one converged spectrum has no
+  eigenvalue near +1". At the last position that still holds, on six converged spectra. Over the whole sequence,
+  at the state pass 2 reads, there is a real eigenvalue of 1.001 and of 1.012 on two of the three prompts.
+  Prediction 5 stays inconclusive; the direction is the next candidate for the subspace tests.

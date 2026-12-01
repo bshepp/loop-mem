@@ -287,3 +287,15 @@ at most).
 Measured: a prompt's four spectra with singular values and the mode-wise check took 9 to 12 minutes on the H200
 (37 to 49 minutes on the CPU machine with a sixth of the Arnoldi budget); one Arnoldi run with its singular
 values 1.4 to 2.9 minutes.
+
+### 2026-12-01, 17:22 UTC
+
+| Job | What happened | Flavor | Minutes | Cost | Running total |
+|---|---|---|---|---|---|
+| `6b0ef46b6c5d61fff193759c` | Inkling full capture: all 2,467 prompts of prompt set version 2 (347,329 tokens), with the necessity, routing and depth tests on 220 and the position tests on 55; done | h200 | 58 | about $4.85 | about $34.16 |
+
+Running since 17:15 UTC: `6b0f00926c5d61fff1938cf7`, one-position spectra at every position of one prompt
+(`configs/phase3_jacobian_positions_gpu.yaml`), h200, limit 40 minutes ($3.33 at most).
+
+Measured: the capture alone takes about 1 s for a short prompt and the whole prompt set under an hour. With
+every test, a 436-token prompt took 21 s and a 726-token one 39 s. No prompt ran out of GPU memory.
