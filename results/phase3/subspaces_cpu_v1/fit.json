@@ -1,0 +1,1122 @@
+{
+ "fit_prompts": [
+  "arith-0020",
+  "arith-0132",
+  "arith-0215",
+  "arith-0261",
+  "code-0049",
+  "code-0185",
+  "code-0207",
+  "code-0238",
+  "code-0242",
+  "code-0271",
+  "pointer-0048",
+  "pointer-0128",
+  "pointer-0144",
+  "pointer-0272",
+  "prose-0037",
+  "prose-0056",
+  "prose-0143",
+  "prose-0278",
+  "repeat-0121",
+  "repeat-0131",
+  "repeat-0143",
+  "shuffle-0095",
+  "shuffle-0105",
+  "shuffle-0114",
+  "twohop-0111",
+  "twohop-0155",
+  "twohop-0207",
+  "twohop-0244",
+  "twohop-0298"
+ ],
+ "test_prompts": [
+  "arith-0197",
+  "arith-0248",
+  "pointer-0071",
+  "pointer-0258",
+  "prose-0042",
+  "prose-0155",
+  "repeat-0015",
+  "repeat-0055",
+  "repeat-0070",
+  "shuffle-0002",
+  "shuffle-0027",
+  "shuffle-0085",
+  "twohop-0183"
+ ],
+ "positions": 862,
+ "notes": {},
+ "subspaces": {
+  "counter_class_means": {
+   "dim": 2,
+   "variance_share": 0.290918,
+   "input_variance": 8.34318,
+   "state_variance": [
+    3.24372,
+    3.49025,
+    29.4579
+   ],
+   "controls": [
+    {
+     "dim": 2,
+     "variance_share": 0.290918,
+     "input_variance": 10.5643,
+     "state_variance": [
+      18.2923,
+      22.8726,
+      88.0446
+     ]
+    },
+    {
+     "dim": 2,
+     "variance_share": 0.290918,
+     "input_variance": 11.1145,
+     "state_variance": [
+      18.7387,
+      22.824,
+      86.9187
+     ]
+    },
+    {
+     "dim": 2,
+     "variance_share": 0.290918,
+     "input_variance": 10.2148,
+     "state_variance": [
+      18.9959,
+      23.0881,
+      87.1538
+     ]
+    },
+    {
+     "dim": 2,
+     "variance_share": 0.290918,
+     "input_variance": 11.0867,
+     "state_variance": [
+      18.5408,
+      23.2905,
+      87.1628
+     ]
+    },
+    {
+     "dim": 2,
+     "variance_share": 0.290918,
+     "input_variance": 10.5222,
+     "state_variance": [
+      18.1102,
+      23.0024,
+      87.4236
+     ]
+    },
+    {
+     "dim": 2,
+     "variance_share": 0.290918,
+     "input_variance": 10.3529,
+     "state_variance": [
+      18.2987,
+      23.1536,
+      87.4499
+     ]
+    },
+    {
+     "dim": 2,
+     "variance_share": 0.290918,
+     "input_variance": 11.0491,
+     "state_variance": [
+      18.5497,
+      22.9747,
+      87.4067
+     ]
+    },
+    {
+     "dim": 2,
+     "variance_share": 0.290918,
+     "input_variance": 10.8723,
+     "state_variance": [
+      17.9474,
+      22.8573,
+      88.1073
+     ]
+    },
+    {
+     "dim": 2,
+     "variance_share": 0.290918,
+     "input_variance": 10.6884,
+     "state_variance": [
+      18.5861,
+      22.9487,
+      87.5084
+     ]
+    },
+    {
+     "dim": 2,
+     "variance_share": 0.290918,
+     "input_variance": 10.9365,
+     "state_variance": [
+      18.3702,
+      22.9856,
+      87.396
+     ]
+    },
+    {
+     "dim": 2,
+     "variance_share": 0.290918,
+     "input_variance": 11.2075,
+     "state_variance": [
+      18.2026,
+      22.4618,
+      88.0297
+     ]
+    },
+    {
+     "dim": 2,
+     "variance_share": 0.290918,
+     "input_variance": 10.735,
+     "state_variance": [
+      18.0447,
+      22.7789,
+      87.7595
+     ]
+    },
+    {
+     "dim": 2,
+     "variance_share": 0.290918,
+     "input_variance": 10.9533,
+     "state_variance": [
+      18.121,
+      22.6361,
+      88.1366
+     ]
+    },
+    {
+     "dim": 2,
+     "variance_share": 0.290918,
+     "input_variance": 10.663,
+     "state_variance": [
+      18.8794,
+      23.034,
+      86.4497
+     ]
+    },
+    {
+     "dim": 2,
+     "variance_share": 0.290918,
+     "input_variance": 10.5273,
+     "state_variance": [
+      18.7442,
+      23.3374,
+      86.8986
+     ]
+    },
+    {
+     "dim": 2,
+     "variance_share": 0.290918,
+     "input_variance": 10.6407,
+     "state_variance": [
+      18.4044,
+      23.1355,
+      87.3327
+     ]
+    },
+    {
+     "dim": 2,
+     "variance_share": 0.290918,
+     "input_variance": 10.7504,
+     "state_variance": [
+      18.1372,
+      22.9335,
+      87.698
+     ]
+    },
+    {
+     "dim": 2,
+     "variance_share": 0.290918,
+     "input_variance": 10.1844,
+     "state_variance": [
+      18.3935,
+      23.2994,
+      87.3341
+     ]
+    },
+    {
+     "dim": 2,
+     "variance_share": 0.290918,
+     "input_variance": 10.7281,
+     "state_variance": [
+      18.7989,
+      23.2776,
+      86.7013
+     ]
+    },
+    {
+     "dim": 2,
+     "variance_share": 0.290918,
+     "input_variance": 10.6698,
+     "state_variance": [
+      18.4172,
+      23.2612,
+      86.8867
+     ]
+    }
+   ],
+   "mean_overlap_of_controls_with_candidate": 0.508544,
+   "chance_overlap": 0.000434028
+  },
+  "counter_probe": {
+   "dim": 2,
+   "variance_share": 0.0464758,
+   "input_variance": 1.06567,
+   "state_variance": [
+    0.395498,
+    0.752435,
+    1.76599
+   ],
+   "controls": [
+    {
+     "dim": 2,
+     "variance_share": 0.0464758,
+     "input_variance": 1.6831,
+     "state_variance": [
+      0.527461,
+      0.627509,
+      5.10259
+     ]
+    },
+    {
+     "dim": 2,
+     "variance_share": 0.0464758,
+     "input_variance": 1.91317,
+     "state_variance": [
+      0.571419,
+      0.634335,
+      5.66371
+     ]
+    },
+    {
+     "dim": 2,
+     "variance_share": 0.0464758,
+     "input_variance": 1.43783,
+     "state_variance": [
+      0.667332,
+      0.71912,
+      6.3655
+     ]
+    },
+    {
+     "dim": 2,
+     "variance_share": 0.0464758,
+     "input_variance": 1.75151,
+     "state_variance": [
+      0.697926,
+      0.641468,
+      5.67842
+     ]
+    },
+    {
+     "dim": 2,
+     "variance_share": 0.0464758,
+     "input_variance": 1.80784,
+     "state_variance": [
+      0.666211,
+      0.671013,
+      5.1703
+     ]
+    },
+    {
+     "dim": 2,
+     "variance_share": 0.0464758,
+     "input_variance": 1.79594,
+     "state_variance": [
+      0.553889,
+      0.650222,
+      5.57323
+     ]
+    },
+    {
+     "dim": 2,
+     "variance_share": 0.0464758,
+     "input_variance": 1.6675,
+     "state_variance": [
+      0.625576,
+      0.593411,
+      6.07002
+     ]
+    },
+    {
+     "dim": 2,
+     "variance_share": 0.0464758,
+     "input_variance": 1.84279,
+     "state_variance": [
+      0.528306,
+      0.604663,
+      5.36564
+     ]
+    },
+    {
+     "dim": 2,
+     "variance_share": 0.0464758,
+     "input_variance": 1.40995,
+     "state_variance": [
+      0.688586,
+      0.784571,
+      6.42766
+     ]
+    },
+    {
+     "dim": 2,
+     "variance_share": 0.0464758,
+     "input_variance": 1.35214,
+     "state_variance": [
+      0.719091,
+      0.648977,
+      5.23523
+     ]
+    },
+    {
+     "dim": 2,
+     "variance_share": 0.0464758,
+     "input_variance": 1.80841,
+     "state_variance": [
+      0.564238,
+      0.674911,
+      4.55137
+     ]
+    },
+    {
+     "dim": 2,
+     "variance_share": 0.0464758,
+     "input_variance": 1.85127,
+     "state_variance": [
+      0.649586,
+      0.687242,
+      6.00752
+     ]
+    },
+    {
+     "dim": 2,
+     "variance_share": 0.0464758,
+     "input_variance": 1.89576,
+     "state_variance": [
+      0.596122,
+      0.613327,
+      4.98488
+     ]
+    },
+    {
+     "dim": 2,
+     "variance_share": 0.0464758,
+     "input_variance": 1.55852,
+     "state_variance": [
+      0.557683,
+      0.637295,
+      4.9799
+     ]
+    },
+    {
+     "dim": 2,
+     "variance_share": 0.0464758,
+     "input_variance": 1.88992,
+     "state_variance": [
+      0.739099,
+      0.708092,
+      5.18356
+     ]
+    },
+    {
+     "dim": 2,
+     "variance_share": 0.0464758,
+     "input_variance": 1.64975,
+     "state_variance": [
+      0.66853,
+      0.760362,
+      4.62048
+     ]
+    },
+    {
+     "dim": 2,
+     "variance_share": 0.0464758,
+     "input_variance": 1.36566,
+     "state_variance": [
+      0.538312,
+      0.562764,
+      5.31573
+     ]
+    },
+    {
+     "dim": 2,
+     "variance_share": 0.0464758,
+     "input_variance": 1.93409,
+     "state_variance": [
+      0.544222,
+      0.597398,
+      5.49582
+     ]
+    },
+    {
+     "dim": 2,
+     "variance_share": 0.0464758,
+     "input_variance": 1.63378,
+     "state_variance": [
+      0.68314,
+      0.64257,
+      5.0548
+     ]
+    },
+    {
+     "dim": 2,
+     "variance_share": 0.0464758,
+     "input_variance": 1.45175,
+     "state_variance": [
+      0.709627,
+      0.723183,
+      5.28218
+     ]
+    }
+   ],
+   "mean_overlap_of_controls_with_candidate": 0.0135586,
+   "chance_overlap": 0.000434028
+  },
+  "counter_pass2_minus_pass1": {
+   "dim": 1,
+   "variance_share": 0.0297697,
+   "input_variance": 2.53722,
+   "state_variance": [
+    2.53914,
+    2.64498,
+    5.51809
+   ],
+   "controls": [
+    {
+     "dim": 1,
+     "variance_share": 0.0297697,
+     "input_variance": 1.42066,
+     "state_variance": [
+      0.290794,
+      0.327662,
+      3.57103
+     ]
+    },
+    {
+     "dim": 1,
+     "variance_share": 0.0297697,
+     "input_variance": 0.872041,
+     "state_variance": [
+      0.309787,
+      0.345343,
+      3.40732
+     ]
+    },
+    {
+     "dim": 1,
+     "variance_share": 0.0297697,
+     "input_variance": 1.14356,
+     "state_variance": [
+      0.372359,
+      0.435001,
+      2.89569
+     ]
+    },
+    {
+     "dim": 1,
+     "variance_share": 0.0297697,
+     "input_variance": 0.933957,
+     "state_variance": [
+      0.303958,
+      0.345267,
+      3.03717
+     ]
+    },
+    {
+     "dim": 1,
+     "variance_share": 0.0297697,
+     "input_variance": 1.26486,
+     "state_variance": [
+      0.296109,
+      0.331984,
+      2.75624
+     ]
+    },
+    {
+     "dim": 1,
+     "variance_share": 0.0297697,
+     "input_variance": 0.959548,
+     "state_variance": [
+      0.304075,
+      0.343382,
+      3.64834
+     ]
+    },
+    {
+     "dim": 1,
+     "variance_share": 0.0297697,
+     "input_variance": 1.0025,
+     "state_variance": [
+      0.282254,
+      0.290083,
+      3.255
+     ]
+    },
+    {
+     "dim": 1,
+     "variance_share": 0.0297697,
+     "input_variance": 1.02055,
+     "state_variance": [
+      0.346385,
+      0.388371,
+      3.18393
+     ]
+    },
+    {
+     "dim": 1,
+     "variance_share": 0.0297697,
+     "input_variance": 1.17076,
+     "state_variance": [
+      0.295932,
+      0.323851,
+      3.20077
+     ]
+    },
+    {
+     "dim": 1,
+     "variance_share": 0.0297697,
+     "input_variance": 1.17345,
+     "state_variance": [
+      0.330413,
+      0.34323,
+      3.44149
+     ]
+    },
+    {
+     "dim": 1,
+     "variance_share": 0.0297697,
+     "input_variance": 1.37573,
+     "state_variance": [
+      0.339418,
+      0.310572,
+      2.83496
+     ]
+    },
+    {
+     "dim": 1,
+     "variance_share": 0.0297697,
+     "input_variance": 0.929911,
+     "state_variance": [
+      0.270997,
+      0.314627,
+      3.31128
+     ]
+    },
+    {
+     "dim": 1,
+     "variance_share": 0.0297697,
+     "input_variance": 1.10373,
+     "state_variance": [
+      0.326681,
+      0.348326,
+      2.65084
+     ]
+    },
+    {
+     "dim": 1,
+     "variance_share": 0.0297697,
+     "input_variance": 1.19113,
+     "state_variance": [
+      0.347484,
+      0.298693,
+      3.14946
+     ]
+    },
+    {
+     "dim": 1,
+     "variance_share": 0.0297697,
+     "input_variance": 0.743705,
+     "state_variance": [
+      0.344485,
+      0.333327,
+      3.52766
+     ]
+    },
+    {
+     "dim": 1,
+     "variance_share": 0.0297697,
+     "input_variance": 1.29303,
+     "state_variance": [
+      0.345567,
+      0.361268,
+      3.50325
+     ]
+    },
+    {
+     "dim": 1,
+     "variance_share": 0.0297697,
+     "input_variance": 0.829329,
+     "state_variance": [
+      0.239343,
+      0.267318,
+      3.50815
+     ]
+    },
+    {
+     "dim": 1,
+     "variance_share": 0.0297697,
+     "input_variance": 0.855776,
+     "state_variance": [
+      0.281425,
+      0.338268,
+      3.73865
+     ]
+    },
+    {
+     "dim": 1,
+     "variance_share": 0.0297697,
+     "input_variance": 1.19715,
+     "state_variance": [
+      0.33152,
+      0.389595,
+      3.43372
+     ]
+    },
+    {
+     "dim": 1,
+     "variance_share": 0.0297697,
+     "input_variance": 0.827458,
+     "state_variance": [
+      0.262652,
+      0.315219,
+      2.54814
+     ]
+    }
+   ],
+   "mean_overlap_of_controls_with_candidate": 0.00526869,
+   "chance_overlap": 0.000217014
+  },
+  "coordinate_2027": {
+   "dim": 2,
+   "variance_share": 0.13237,
+   "input_variance": 11.0631,
+   "state_variance": [
+    7.50305,
+    8.72616,
+    29.7958
+   ],
+   "controls": [
+    {
+     "dim": 2,
+     "variance_share": 0.13237,
+     "input_variance": 3.1745,
+     "state_variance": [
+      0.762545,
+      0.954943,
+      15.9771
+     ]
+    },
+    {
+     "dim": 2,
+     "variance_share": 0.13237,
+     "input_variance": 3.23776,
+     "state_variance": [
+      0.684299,
+      0.842815,
+      12.9387
+     ]
+    },
+    {
+     "dim": 2,
+     "variance_share": 0.13237,
+     "input_variance": 3.09298,
+     "state_variance": [
+      0.75957,
+      0.947922,
+      13.6335
+     ]
+    },
+    {
+     "dim": 2,
+     "variance_share": 0.13237,
+     "input_variance": 3.30047,
+     "state_variance": [
+      0.801149,
+      0.970595,
+      14.0307
+     ]
+    },
+    {
+     "dim": 2,
+     "variance_share": 0.13237,
+     "input_variance": 3.48537,
+     "state_variance": [
+      0.825553,
+      0.921599,
+      12.9306
+     ]
+    },
+    {
+     "dim": 2,
+     "variance_share": 0.13237,
+     "input_variance": 3.91867,
+     "state_variance": [
+      0.73773,
+      0.956342,
+      14.0912
+     ]
+    },
+    {
+     "dim": 2,
+     "variance_share": 0.13237,
+     "input_variance": 3.61702,
+     "state_variance": [
+      0.723353,
+      0.785157,
+      14.4736
+     ]
+    },
+    {
+     "dim": 2,
+     "variance_share": 0.13237,
+     "input_variance": 3.22265,
+     "state_variance": [
+      0.702041,
+      0.947972,
+      13.7705
+     ]
+    },
+    {
+     "dim": 2,
+     "variance_share": 0.13237,
+     "input_variance": 3.60499,
+     "state_variance": [
+      0.713709,
+      0.800271,
+      13.5612
+     ]
+    },
+    {
+     "dim": 2,
+     "variance_share": 0.13237,
+     "input_variance": 3.25153,
+     "state_variance": [
+      0.772509,
+      0.965473,
+      13.475
+     ]
+    },
+    {
+     "dim": 2,
+     "variance_share": 0.13237,
+     "input_variance": 3.86063,
+     "state_variance": [
+      0.710986,
+      0.871876,
+      13.8987
+     ]
+    },
+    {
+     "dim": 2,
+     "variance_share": 0.13237,
+     "input_variance": 3.05293,
+     "state_variance": [
+      0.691748,
+      0.815489,
+      12.8935
+     ]
+    },
+    {
+     "dim": 2,
+     "variance_share": 0.13237,
+     "input_variance": 3.18765,
+     "state_variance": [
+      0.656253,
+      0.814041,
+      13.2602
+     ]
+    },
+    {
+     "dim": 2,
+     "variance_share": 0.13237,
+     "input_variance": 3.09754,
+     "state_variance": [
+      0.693996,
+      0.810023,
+      14.2525
+     ]
+    },
+    {
+     "dim": 2,
+     "variance_share": 0.13237,
+     "input_variance": 3.62678,
+     "state_variance": [
+      0.672957,
+      0.878896,
+      13.8108
+     ]
+    },
+    {
+     "dim": 2,
+     "variance_share": 0.13237,
+     "input_variance": 3.34477,
+     "state_variance": [
+      0.81842,
+      0.988281,
+      13.4942
+     ]
+    },
+    {
+     "dim": 2,
+     "variance_share": 0.13237,
+     "input_variance": 3.20621,
+     "state_variance": [
+      0.787258,
+      1.02131,
+      13.1525
+     ]
+    },
+    {
+     "dim": 2,
+     "variance_share": 0.13237,
+     "input_variance": 3.51455,
+     "state_variance": [
+      0.747715,
+      0.912771,
+      14.8884
+     ]
+    },
+    {
+     "dim": 2,
+     "variance_share": 0.13237,
+     "input_variance": 3.40101,
+     "state_variance": [
+      0.736029,
+      0.934277,
+      14.842
+     ]
+    },
+    {
+     "dim": 2,
+     "variance_share": 0.13237,
+     "input_variance": 3.24048,
+     "state_variance": [
+      0.830941,
+      1.01597,
+      15.2343
+     ]
+    }
+   ],
+   "mean_overlap_of_controls_with_candidate": 0.110078,
+   "chance_overlap": 0.000434028
+  },
+  "reader_weights": {
+   "dim": 48,
+   "variance_share": 0.051635,
+   "input_variance": 1.87187e-11,
+   "state_variance": [
+    16.528,
+    19.7563,
+    32.8093
+   ],
+   "controls": [
+    {
+     "dim": 48,
+     "variance_share": 0.051635,
+     "input_variance": 19.551,
+     "state_variance": [
+      8.89385,
+      8.73405,
+      19.7879
+     ]
+    },
+    {
+     "dim": 48,
+     "variance_share": 0.051635,
+     "input_variance": 20.6657,
+     "state_variance": [
+      8.90448,
+      8.79435,
+      20.8456
+     ]
+    },
+    {
+     "dim": 48,
+     "variance_share": 0.051635,
+     "input_variance": 19.7936,
+     "state_variance": [
+      8.93299,
+      8.81796,
+      21.3319
+     ]
+    },
+    {
+     "dim": 48,
+     "variance_share": 0.051635,
+     "input_variance": 20.4182,
+     "state_variance": [
+      8.67781,
+      8.53582,
+      20.2608
+     ]
+    },
+    {
+     "dim": 48,
+     "variance_share": 0.051635,
+     "input_variance": 20.4885,
+     "state_variance": [
+      8.68958,
+      8.60328,
+      20.4444
+     ]
+    },
+    {
+     "dim": 48,
+     "variance_share": 0.051635,
+     "input_variance": 19.4811,
+     "state_variance": [
+      8.4709,
+      8.35209,
+      20.0974
+     ]
+    },
+    {
+     "dim": 48,
+     "variance_share": 0.051635,
+     "input_variance": 20.2877,
+     "state_variance": [
+      9.09497,
+      8.89039,
+      19.7315
+     ]
+    },
+    {
+     "dim": 48,
+     "variance_share": 0.051635,
+     "input_variance": 20.2666,
+     "state_variance": [
+      8.70016,
+      8.57262,
+      19.9194
+     ]
+    },
+    {
+     "dim": 48,
+     "variance_share": 0.051635,
+     "input_variance": 20.5265,
+     "state_variance": [
+      8.40609,
+      8.71391,
+      20.916
+     ]
+    },
+    {
+     "dim": 48,
+     "variance_share": 0.051635,
+     "input_variance": 20.6773,
+     "state_variance": [
+      8.53964,
+      8.59605,
+      20.0721
+     ]
+    },
+    {
+     "dim": 48,
+     "variance_share": 0.051635,
+     "input_variance": 21.0155,
+     "state_variance": [
+      8.65874,
+      8.64687,
+      19.3152
+     ]
+    },
+    {
+     "dim": 48,
+     "variance_share": 0.051635,
+     "input_variance": 19.1676,
+     "state_variance": [
+      7.8137,
+      7.65454,
+      18.0729
+     ]
+    },
+    {
+     "dim": 48,
+     "variance_share": 0.051635,
+     "input_variance": 20.4022,
+     "state_variance": [
+      8.96763,
+      8.69057,
+      20.068
+     ]
+    },
+    {
+     "dim": 48,
+     "variance_share": 0.051635,
+     "input_variance": 20.3803,
+     "state_variance": [
+      8.4705,
+      8.61204,
+      20.3587
+     ]
+    },
+    {
+     "dim": 48,
+     "variance_share": 0.051635,
+     "input_variance": 19.0898,
+     "state_variance": [
+      8.49009,
+      8.37305,
+      19.5361
+     ]
+    },
+    {
+     "dim": 48,
+     "variance_share": 0.051635,
+     "input_variance": 20.5742,
+     "state_variance": [
+      8.91011,
+      8.96949,
+      20.5489
+     ]
+    },
+    {
+     "dim": 48,
+     "variance_share": 0.051635,
+     "input_variance": 20.7021,
+     "state_variance": [
+      8.69173,
+      8.58306,
+      19.4599
+     ]
+    },
+    {
+     "dim": 48,
+     "variance_share": 0.051635,
+     "input_variance": 20.4708,
+     "state_variance": [
+      8.45951,
+      8.54064,
+      19.3272
+     ]
+    },
+    {
+     "dim": 48,
+     "variance_share": 0.051635,
+     "input_variance": 20.338,
+     "state_variance": [
+      8.26263,
+      8.25388,
+      20.234
+     ]
+    },
+    {
+     "dim": 48,
+     "variance_share": 0.051635,
+     "input_variance": 20.3453,
+     "state_variance": [
+      8.96908,
+      8.79949,
+      20.7653
+     ]
+    }
+   ],
+   "mean_overlap_of_controls_with_candidate": 0.0109574,
+   "chance_overlap": 0.0104167
+  }
+ }
+}

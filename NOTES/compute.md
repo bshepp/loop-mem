@@ -216,3 +216,6 @@ Started, each on cpu-performance at $1.90/h:
 With the Huginn full run ($9.00 at most) and the content capture ($5.70 at most) still going, the total if every
 running job reached its limit would be about $30.16 of the $50. The content capture is going at about 7 s a prompt,
 which puts it near $3.50.
+
+Finished at 10:23 UTC: `6b0e947b6c5d61fff192f6b6`, the Inkling subspace tests (3 prompts, 5 candidates, 20 controls
+each), cpu-performance, 49 minutes, about $1.56. Running total about $6.57.
