@@ -273,3 +273,17 @@ Measured on the H200 (stock transformers, float32): the job starts within second
 66 s, load and move to the GPU 110 s. The 42 pilot prompts took 147 s against 49 minutes on `cpu-performance`:
 0.7 s for a prompt of up to 48 tokens with the capture alone, 3 to 4 s with the necessity, routing and depth
 tests, 8 to 15 s with the position tests as well (126 edited runs).
+
+### 2026-12-01, 17:05 UTC
+
+| Job | What happened | Flavor | Minutes | Cost | Running total |
+|---|---|---|---|---|---|
+| `6b0ef57e6c5d61fff193782c` | Inkling Jacobian spectra, 3 prompts, 50 Arnoldi vectors and 12 restarts (`configs/phase3_jacobian_gpu.yaml`): all 12 runs converged | h200 | 34 | about $2.85 | about $29.31 |
+
+Still running: the full capture (`6b0ef46b6c5d61fff193759c`, limit 100 minutes). Started next: the one-position
+spectra at every position of one prompt (`configs/phase3_jacobian_positions_gpu.yaml`), limit 40 minutes ($3.33
+at most).
+
+Measured: a prompt's four spectra with singular values and the mode-wise check took 9 to 12 minutes on the H200
+(37 to 49 minutes on the CPU machine with a sixth of the Arnoldi budget); one Arnoldi run with its singular
+values 1.4 to 2.9 minutes.

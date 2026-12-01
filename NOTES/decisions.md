@@ -926,3 +926,49 @@ Predictions. An unconverged Arnoldi run is not a result (D55), so each predictio
   answered as the Jacobian says (relative error under 0.1) in at least two thirds of the directions, and at 10%
   an expert choice has changed in every direction (pilot: 14 of 18, and 18 of 18). The directions differ from
   the pilot's where the pilot's run had not converged.
+
+**D69. The Jacobian run on the GPU converged everywhere; the predictions of D68 scored; one more run to find
+where the eigenvalue above 1 sits, with what I expect (mine, under D58 and D66).** Job
+`6b0ef57e6c5d61fff193782c`, one H200, float32, 34 minutes, about $2.85. Tables:
+`results/phase3/jacobian_gpu_v1/tables.md`.
+
+| | Predicted | Found | |
+|---|---|---|---|
+| J1 | at least 8 of 12 Arnoldi runs converge, at least 5 of the 6 one-position runs | all 12 | held |
+| J2 | every converged one-position leading modulus between 0.35 and 0.95; 0.912 at `twohop-0215`, state of pass 1 | 0.404 to 0.912; 0.912 | held |
+| J3 | whole sequence at the state of pass 2: leading modulus above 1 on at least two of three prompts | 1.634, 1.642, 1.329 | held |
+| J4 | leading singular values of the one-position maps within 5% of the CPU pilot's | the same to four digits | held |
+| J5 | a change of 0.1% follows the Jacobian in at least two thirds of the directions; at 10% an expert has changed in every direction | 17 of 18; 18 of 18 | held |
+
+- The leading eigenvalues the CPU pilot's unconverged runs returned are the converged ones, to three digits.
+  That could not be known from the pilot.
+- Whole sequence at the state of pass 1: 1.001 (`arith-0197`), 1.384 (`twohop-0215`), 0.871 (`repeat-0007`).
+  No prediction was made.
+- Expert choices that change, of 18 directions: 1 at a change of 0.1% of the state, 9 at 1%, 14 at 3%, 18 at
+  10%.
+
+What this leaves open. At the state pass 3 reads, the whole-sequence map has a leading eigenvalue above 1 on
+all three prompts, and the map at the last position alone does not (0.84, 0.74, 0.68). The model is causal: the
+state of a position after a pass depends on the earlier state at that position and before it. Then the Jacobian
+of the whole-sequence map is block lower triangular and its eigenvalues are those of the one-position maps
+taken together, as was checked for Huginn. So the eigenvalue above 1 should belong to one earlier position.
+
+What is run: `configs/phase3_jacobian_positions_gpu.yaml`, the one-position spectrum at each of the 7 positions
+of `arith-0197` ("72039 + 49665 =", tokens `720`, `39`, ` +`, a space, `496`, `65`, ` =`) at both operating
+points, same Arnoldi budget, and the mode-wise check along the leading direction of each. Limit 40 minutes,
+$3.33 at most. The other two prompts (14 and 11 positions) are not run: they would cost about $5 more.
+
+Predictions.
+
+- **K1, the whole is the positions together.** At each operating point, each of the six leading eigenvalues of
+  the whole-sequence map appears among the six leading eigenvalues of some one-position map, to 0.01 in
+  modulus (state of pass 1: 1.001, 0.789, 0.622, 0.554, 0.554, 0.552; state of pass 2: 1.634, 1.065, 1.065,
+  1.042, 1.042, 1.005). If not, the map is not triangular in the way I think, or holding the other positions
+  fixed does not give the diagonal block.
+- **K2.** No one-position map has a leading modulus more than 0.01 above the whole-sequence one at the same
+  operating point.
+- **K3, where.** At the state of pass 2 the modulus 1.634 belongs to a position before the last. I do not
+  predict which.
+- **K4 (80%).** At that position, a change of 0.1% of the state along the leading direction is answered as the
+  Jacobian says (relative error under 0.1): with routing held as it is, the pass does enlarge a small change
+  there.

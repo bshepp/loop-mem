@@ -1,0 +1,48 @@
+# Phase 3, Jacobian spectra at every position of one prompt (plan revision section 4, step 6), on one H200 in
+# float32 (NOTES/decisions.md D69).
+#
+# In configs/phase3_jacobian_gpu.yaml the whole-sequence map at the state read by pass 3 has a leading eigenvalue
+# above 1 on all three prompts, and the map at the last position alone does not. The model is causal, so the
+# whole-sequence spectrum should be the spectra of the one-position maps taken together. This run takes the
+# one-position spectrum at each of the 7 positions of `arith-0197`, at both operating points, with the same Arnoldi
+# budget. Singular values are cut to one with a small budget: they are not what this run is for.
+#
+#     hf jobs uv run --flavor h200 --timeout 40m --secrets HF_TOKEN -d cloud/job.py '<json>'
+#
+# Stated limits, as in the runner: routing is held at the selection of the operating point; none of the operating
+# points is a fixed point, so an eigenvalue above one does not by itself mean growth under repetition.
+run_id: phase3_jacobian_positions_gpu_v1
+output_dir: results/phase3/jacobian_positions_gpu_v1
+threads: 8
+seed: 0
+passes: 3
+model:
+  repo: thinkingmachines/Inkling-2-Mini
+  revision: c9d028302cd0f035fdf8e7e91f089a4ce94d2195
+  loader: stock
+  dtype: float32
+  device: cuda
+  shipped_passes: 3
+prompts:
+  file: data/prompts_v1.jsonl
+  categories: [arithmetic]       # with this seed and token limit: arith-0197, "72039 + 49665 =", 7 tokens
+  per_category: 1
+  seed: 0
+  max_tokens: 16
+jacobian:
+  k: 6
+  ncv: 50
+  tol: 0.001
+  maxiter: 12
+  singular_k: 1
+  singular_ncv: 6
+  singular_maxiter: 3
+  positions: [0, 1, 2, 3, 4, 5, 6]
+  full_sequence_max_tokens: 0    # the whole-sequence spectra are in jacobian_gpu_v1
+modes:
+  eigenvalues: 1
+  sizes:
+  - 0.001
+  - 0.01
+  - 0.03
+  - 0.1
