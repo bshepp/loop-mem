@@ -27,6 +27,11 @@ Third-party material in this repository
    de-quantisation of Hugging Face transformers (Inkling2LoopDequantizeExperts in
    models/inkling2_loop), which is licensed under the Apache License, Version 2.0.
 
+3. src/loopmem/metrics/published_detector.py re-implements in NumPy the
+   limiting-behaviour detector of Blayney et al. (arXiv 2604.11791) from the authors'
+   code, github.com/HughBlayney/looped-mechanistic-analysis, which is under the MIT
+   License. None of their code is copied here.
+
 
 Not included, and under their own terms
 ---------------------------------------
