@@ -118,3 +118,29 @@ def test_two_runs_on_the_same_prompts_are_set_against_each_other(tmp_path):
     assert result["eigenvalues"][0]["first"] == pytest.approx(1.0) and result["eigenvalues"][0]["second"] == pytest.approx(0.5)
     text = huginn_compare.tables(result, "a", "b")
     assert "| 4 | 2 | 1 | cyclic -> converged: 1 |" in text and "1 beyond 1%" in text and "1 of 4 differ" in text
+
+
+def test_the_numbers_for_the_predictions_are_counted_from_the_records(tmp_path):
+    from loopmem.runs import huginn_gpu_scores as scores
+
+    def write(directory, name, category, labels, steps):
+        (directory / "prompts").mkdir(parents=True, exist_ok=True)
+        record = {"category": category, "n_tokens": len(labels), "labels": {"128": labels, "512": labels}, "report_steps": [32, 512], "relative_step": steps}
+        (directory / "prompts" / f"{name}.json").write_text(json.dumps(record), encoding="utf-8")
+
+    first, second = tmp_path / "f32", tmp_path / "bf16"
+    write(first, "a", "x", ["converged", "converged", "cyclic"], [[1.0, 0.004, 0.02], [1.0, 1e-6, 0.03]])
+    write(first, "b", "y", ["converged", "converged"], [[1.0, 0.002], [1.0, None]])
+    write(second, "a", "x", ["converged", "chaotic", "chaotic"], [[1.0, 0.01, 0.03], [1.0, 0.004, 0.03]])
+    result = scores.scores(first, second)
+    g2 = result["g2"]["512"]
+    assert g2["all"] == {"prompts": 2, "prompts_with": 1, "positions": 3, "not_converged": 1, "labels": {"cyclic": 1}}
+    assert g2["by_category"]["x"]["not_converged"] == 1 and g2["by_length"]["0 to 16 tokens"]["positions"] == 3
+    assert result["g4"][32]["positions"] == 3 and result["g4"][32]["mean"] == pytest.approx((0.004 + 0.02 + 0.002) / 3)
+    assert result["g4"][512]["positions"] == 2  # a step that was not recorded is left out
+    assert result["g5"]["prompts_in_both"] == 1 and result["g5"]["float32"][32]["mean"] == pytest.approx(0.012) and result["g5"]["other"][32]["mean"] == pytest.approx(0.02)
+    low, high = scores.wilson(1, 3)
+    assert 0.05 < low < 1 / 3 < high < 0.8 and scores.wilson(0, 100)[0] == pytest.approx(0.0, abs=1e-12)
+    scores.main(str(first), str(second))
+    text = (first / "d59_scores.md").read_text(encoding="utf-8")
+    assert "| all | 2 | 1 (50.00%) | 3 | 1 (33.33%) |" in text and "## G5" in text and "G3" not in text
