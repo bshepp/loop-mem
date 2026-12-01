@@ -1,0 +1,62 @@
+{
+ "run_id": "phase3_jacobian_cpu_v1",
+ "config": "configs/phase3_jacobian_cloud_cpu.yaml",
+ "config_sha256": "ece631880bdfa76294e964819d43fb7001d8bddb23eba24ef010a735b01f0acb",
+ "git_commit": "780fce08a70055fe4b3272b5881a6d488764d36d",
+ "started": "2026-12-01 09:39:20",
+ "model": {
+  "repo": "thinkingmachines/Inkling-2-Mini",
+  "revision": "c9d028302cd0f035fdf8e7e91f089a4ce94d2195",
+  "loader": "stock",
+  "dtype": "float32",
+  "device": "cpu",
+  "shipped_passes": 3
+ },
+ "loaded_as": "stock transformers, weights cast to float32",
+ "jacobian": {
+  "k": 6,
+  "ncv": 20,
+  "tol": 0.0001,
+  "maxiter": 5,
+  "singular_k": 3,
+  "singular_ncv": 12,
+  "singular_maxiter": 5,
+  "positions": [
+   "last"
+  ],
+  "full_sequence_max_tokens": 16
+ },
+ "near_unit_circle": 0.05,
+ "limits": [
+  "Jacobian products are computed in float32 (the library has no float64 path); ARPACK runs in float64 on top of them",
+  "routing is held at the selection of the operating point",
+  "no operating point is a fixed point: an eigenvalue above one does not by itself mean growth under repetition"
+ ],
+ "extrapolation": null,
+ "prompts": [
+  {
+   "id": "arith-0197",
+   "category": "arithmetic",
+   "n_tokens": 7
+  },
+  {
+   "id": "twohop-0215",
+   "category": "two_hop",
+   "n_tokens": 14
+  },
+  {
+   "id": "repeat-0007",
+   "category": "control_repeat",
+   "n_tokens": 11
+  }
+ ],
+ "versions": {
+  "python": "3.12.12",
+  "torch": "2.11.0+cu128",
+  "transformers": "5.24.1"
+ },
+ "host": {
+  "platform": "Linux-6.12.115-140.210.amzn2023.x86_64-x86_64-with-glibc2.36",
+  "torch_threads": 32
+ }
+}

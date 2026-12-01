@@ -41,14 +41,19 @@ the subspace tests (four conditions, clear, swap and latch, next to matched rand
 the transplant of a decoded value between prompts, and the tables, all tested on a small random model of Inkling's
 architecture, with configs for local pilots
 (`configs/phase3_*.yaml`). Prompt set version 2 (`data/prompts_v2.jsonl`, about 347k token positions under
-Inkling's tokenizer) is built for the full capture. No analysis result on Inkling exists yet beyond loading,
-generation and hook checks. The first pilot was started on the workstation on 2026-11-30 and stopped after 14
-minutes, before any result, when the machine ran short of memory; it was not restarted there. The same pilot was
-started on 2026-12-01 on a cloud CPU machine that holds the model in float32
-(`NOTES/decisions.md`, D24, D38–D52, D56, D60).
+Inkling's tokenizer) is built for the full capture. The first pilot was started on the workstation on 2026-11-30
+and stopped after 14 minutes, before any result, when the machine ran short of memory; it was not restarted there
+(`NOTES/decisions.md`, D24, D38–D52, D56).
 
-Cloud spend: about $0.71 of the $50 cap up to the jobs now running, which are limited to about $15 more between
-them by their time limits (`NOTES/compute.md`).
+Phase 3 has its pilots: on 2026-12-01 six runs on a cloud CPU machine that holds the model in float32 covered
+every step of the plan at small size (`NOTES/decisions.md`, D60, D62). What they show for each of the brief's five
+predictions is in [`results/phase3/SUMMARY.md`](results/phase3/SUMMARY.md): a pass count carried in one or two
+directions of the state is confirmed; a latched scratch register has no support so far; storage at punctuation
+is refuted; carried intermediate results are open. All of it is at pilot scale. The capture at 200k positions
+has not been run: the runners have to be made to run on a GPU first.
+
+Cloud spend: about $15.13 of the $50 cap, plus the Huginn run still going, which its time limit holds to $9.00
+(`NOTES/compute.md`).
 
 Start here:
 
@@ -63,6 +68,7 @@ Start here:
 | [`NOTES/decisions.md`](NOTES/decisions.md) | Dated log of every judgement call |
 | [`results/phase1/SUMMARY.md`](results/phase1/SUMMARY.md) | Phase 1: each probe against known answers, the failure cases, the frozen thresholds |
 | [`results/phase2/SUMMARY.md`](results/phase2/SUMMARY.md) | Phase 2: what matched the published Huginn results, what did not, and what that implies for trusting the harness |
+| [`results/phase3/SUMMARY.md`](results/phase3/SUMMARY.md) | Phase 3, pilot stage: the five predictions against the first runs on Inkling 2 Mini |
 | `NOTES/research_notes/` | Full-text digests of the reading list, one file per group of papers |
 
 ## Layout

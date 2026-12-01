@@ -227,3 +227,7 @@ limit 2 h ($3.80 at most).
 
 Finished at 11:34 UTC: `6b0ea80f6c5d61fff1930833`, the Inkling transplant pilot (two values, 6 receivers each),
 cpu-performance, 37 minutes, about $1.17. Running total about $11.15.
+
+Finished at 11:43 UTC: `6b0e954754072e8b71746815`, the Inkling Jacobian pilot (all 3 prompts: 37, 49 and 37
+minutes), cpu-performance, 126 minutes, about $3.98. Running total about $15.13. Only the Huginn full run is still
+going ($9.00 at most).

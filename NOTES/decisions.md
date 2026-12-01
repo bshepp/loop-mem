@@ -656,3 +656,27 @@ model the check is the full run itself: the 19 prompts of the workstation pilot 
 restart, and are compared with the pilot when it ends. Every record now carries `twin_in_batch` and the device.
 The first job (`6b0e806754072e8b7174560f`) was cancelled at 09:01 UTC, just after an upload, with 59 prompts
 in the repo; the restart (`6b0e8d046c5d61fff192f0ab`) keeps those records and has a limit of 5 hours.
+
+**D62. The Phase 3 pilots ran in the cloud on 2026-12-01; what was decided along the way (mine, under D58 and
+D60).** Six runs on `cpu-performance` machines, stock loader, float32: capture and necessity (42 prompts), pass
+counter (7 replayed), subspace tests (3 prompts), capture for the content probes (942 prompts), transplant (6
+receivers per value), Jacobian (3 prompts); the content probes were fitted on the workstation from the capture,
+with no model. Each used the settings of the local pilot config written for it before any run; only the loader,
+the thread count and the folders differ. Results and verdicts: `results/phase3/SUMMARY.md`.
+
+- The order the plan gives (steps 1 to 4 first) was kept for what depends on what; the content capture and the
+  Jacobian run, which depend on nothing, ran alongside.
+- The runner's stock-loader path had never been run and failed on the first try (it asked `AutoModelForCausalLM`
+  for a config that class does not map). It now loads the model class by name, with a test.
+- The Jacobian run kept the pilot's limit of 100 products per Arnoldi run, because a product takes seconds on a
+  CPU. Eleven of twelve runs did not converge. After Phase 2 (D55) an unconverged eigenvalue is not a claim, so
+  the note uses one spectrum, the singular values (which ARPACK returns only when converged) and the mode-wise
+  check.
+- The transplant of the arithmetic carry could not have shown a transfer: in all six pairs the donor's first
+  answer token is the receiver's own. The pairing has to choose donors whose answer differs. Not rerun.
+- Nothing was run above three passes or on the research model. The plan lists a fourth pass under step 4; it is
+  extrapolation and its predictions are written (plan revision, section 4a). It waits for a GPU and for Brian's
+  word on the budget.
+- One finding of Phase 2 bears on how Phase 3 is run at scale: in bf16 Huginn's step stops shrinking near 0.013
+  (`results/phase2/gpu_bf16_v1`). An A100 holds Inkling only in bf16. The full capture should run in float32,
+  which needs a GPU with more memory than the model's 106 GB or the low-memory loader moved onto a GPU.
