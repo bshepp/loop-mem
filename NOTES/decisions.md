@@ -1044,3 +1044,35 @@ the 7 positions of `arith-0197`, at both operating points; all 14 Arnoldi runs c
   K1 to K4). Spend: about $36.38 of the $50. The next test this points to is in the Phase 3 note's open list:
   these directions through the subspace tests, whose runner still assumes the CPU. It is not started; what the
   remaining budget goes to is Brian's call.
+
+**D72. One four-pass run on Inkling 2 Mini, the "extra pass" of Phase 3 step 4; what I expect, written before
+it (mine, under D20, D58 and D66).** EXTRAPOLATION: the checkpoint was trained at 3 passes, and everything at 4
+is out of distribution and is labelled so wherever it appears.
+
+Why it is in order now. D24 ruled out an early look at a fourth pass, before the toy models and Huginn. Those
+phases are done and the shipped model has its full capture. The approved plan lists the extra pass under Phase 3
+step 4; the sweep over many pass counts is Phase 4 and is not started. In D62 I wrote that this waited for a GPU
+and for Brian's word on the budget. The GPU is there, and the run fits the cap many times over: 20 minutes at
+most, $1.67 at most, with $13.62 left. So the reason I gave no longer holds, and it goes ahead inside the cap.
+
+What is run: `configs/phase3_inkling_gpu_pass4.yaml`, the capture runner at 4 passes on 20 prompts of each of
+the 11 categories (220 prompts, 36,409 tokens), capture only. A test runs the runner at 4 passes on the small
+model. The scoring tool now also gives the readers' weights by core layer.
+
+Predictions. The first is prediction 1 of section 4a of the plan (2026-11-25), given numbers here. For scale,
+on the full capture the readers' mean weight on block 3 is 0.90, 0.76, 0.73 and 0.88 (query, key, value, MoE)
+when pass 3 reads, and coordinate 2027 of block 3 is +33.0, +30.1 and -5.8 after passes 1, 2 and 3.
+
+- **F1, pass 4 reads differently (section 4a, 1).** The readers of pass 4 put less weight on block 3 than the
+  readers of pass 3: lower by 0.10 or more in the mean for at least two of the four reader groups. The reason
+  given then: after pass 3 the marker coordinate is cleared from block 3 and not from block 2, and the marker
+  is a leading part of what makes the readers choose block 3. If all four groups are within 0.03 of pass 3's,
+  the marker is not what steers them.
+- **F2, the harness at another pass count.** The driver's logits are within 1e-3 of the library's forward told
+  to run 4 passes, on every prompt.
+- **F3, what pass 4 writes (weak; 60%).** Coordinate 2027 of block 3 is positive again after pass 4, above +10
+  in the mean: pass 4 does not act as a last pass. Basis: in the partial replay a pass that reads a state not
+  marked as the second pass's does not clear the marker.
+- **F4, the output gets worse.** The next-token loss at 4 passes is higher than at 3 by 0.1 nats or more, and
+  the KL from the 3-pass output to the 4-pass output is 0.3 nats or more in the mean.
+- **F5, no settling.** The median relative step from pass 3 to 4 is 0.8 or more (from pass 2 to 3: 1.00).

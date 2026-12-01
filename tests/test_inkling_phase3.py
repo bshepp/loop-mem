@@ -365,3 +365,18 @@ def test_decode_metrics_one_pass_count_at_a_time_are_the_stacked_formulas():
     np.testing.assert_array_equal(m["answer_is_top1"], (stacked[:, -1].argmax(-1) == 7).numpy())
     assert m["top1"].shape == (3, 5) and m["next_token_nll"].shape == (3, 4) and m["answer_is_top1"].dtype == bool
     assert "answer_probability" not in phase3.decode_metrics(log_probs, ids, None)
+
+
+def test_a_run_at_another_pass_count_records_every_pass_and_matches_the_library_at_that_count(model):
+    """Four passes on a model configured for three: one more state, one more reading pass, and the driver still
+    gives the library's forward when the library is told to run four."""
+    cfg = {"capture": dict(CFG["capture"], passes=4), "verify": True}
+    record, arrays, states = phase3.analyse_prompt(model, A, cfg, None, None, None)
+    t = len(A["input_ids"])
+    assert states.shape == (4, 1, t, 2 * HIDDEN) and record["passes"] == 4
+    assert record["library_forward_max_abs_logit_difference"] < 1e-5 and model.config.loop_num_passes == 3  # set back
+    assert arrays["metric/state_relative_step"].shape == (3, t) and arrays["decode/top1"].shape == (4, t)
+    assert arrays["channel/beta3"].shape == (3, CORE_LAYERS, 4, t) and arrays["coordinate/b3"].shape == (4, t, 2)
+    assert arrays["experts"].shape == (4, CORE_LAYERS, t, TOP_K) and arrays["routing/shared_with_previous_pass"].shape == (3, CORE_LAYERS, t)
+    three, _, _ = phase3.analyse_prompt(model, A, CFG, None, None, None)
+    assert record["last_position_top1_by_pass_count"][:3] == three["last_position_top1_by_pass_count"]  # the first three are the same run

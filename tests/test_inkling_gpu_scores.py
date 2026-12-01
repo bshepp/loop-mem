@@ -119,3 +119,14 @@ def test_the_tables_are_written(run, capsys):
     assert "| punctuation | 2 | 1 | 1 (100%) | 1 (100%) | 0.5000 | 0.1500 |" in text
     assert "1 pass |" in text and "nan" not in text.lower()
     assert json.loads((run / "d66_scores.json").read_text(encoding="utf-8"))["positions"] == 32
+
+
+def test_reader_weights_are_also_given_by_core_layer_and_the_output_can_be_named(run):
+    s = scores.scores(run)
+    by_layer = s["C2"]["weight_on_block3_by_layer"]
+    assert set(by_layer) == {"read_by_pass2", "read_by_pass3"} and np.asarray(by_layer["read_by_pass3"]).shape == (LAYERS, 4)
+    assert by_layer["read_by_pass2"][0][0] == pytest.approx((4 * 0.8 + 8 * 0.6 + 20 * 0.8) / 32)
+    scores.main(str(run), "other_name")
+    text = (run / "other_name.md").read_text(encoding="utf-8")
+    assert "By core layer, all prompts" in text and "| 1 | 0.75, 0.75, 0.75, 0.75 | 0.75, 0.75, 0.75, 0.75 |" in text
+    assert not (run / "d66_scores.md").exists()
