@@ -35,7 +35,7 @@ from loopmem.hooks.inkling_capture import run_recorded, step_recorded
 from loopmem.jacobian.dense import spectrum_summary
 from loopmem.jacobian.passes import pass_spectra
 from loopmem.runs.common import file_sha256, git_commit, log
-from loopmem.runs.inkling_phase3 import load_model, select_prompts, to_jsonable
+from loopmem.runs.inkling_phase3 import device_of, load_model, select_prompts, to_jsonable
 from loopmem.runs.toy_summary import fmt, table
 
 
@@ -87,7 +87,7 @@ def mode_checks(loop, states: torch.Tensor, records: list[dict], vectors: dict, 
             rows = []
             directions = real_directions(values, eigenvectors, cfg["eigenvalues"])
             for d in directions:
-                u = torch.as_tensor(d["direction"], dtype=x.dtype)
+                u = torch.as_tensor(d["direction"], dtype=x.dtype, device=x.device)
                 linear = torch.func.jvp(f, (x,), (u,))[1].detach()
                 by_size = {}
                 for size in cfg["sizes"]:
@@ -125,7 +125,7 @@ def spectra_for_prompt(model, prompt: dict, cfg: dict, near: float) -> tuple[dic
     """Spectra for one prompt at the configured pass count, and with a ``modes`` section in the config the mode-wise
     check. Returns the record and the directions followed (empty without ``modes``)."""
     t0 = time.time()
-    ids = torch.tensor(prompt["input_ids"])[None]
+    ids = torch.tensor(prompt["input_ids"], device=device_of(model))[None]
     modes = cfg.get("modes")
     with torch.no_grad():
         loop = inkling_loop.bind(model, ids)
@@ -242,7 +242,12 @@ def main(config_path: str) -> None:
         "extrapolation": None if cfg["passes"] == shipped else f"run at {cfg['passes']} passes; the checkpoint was trained at {shipped}: OUT OF DISTRIBUTION",
         "prompts": [{"id": p["id"], "category": p["category"], "n_tokens": len(p["input_ids"])} for p in prompts],
         "versions": {"python": sys.version.split()[0], "torch": torch.__version__, "transformers": __import__("transformers").__version__},
-        "host": {"platform": platform.platform(), "torch_threads": torch.get_num_threads()},
+        "host": {
+            "platform": platform.platform(),
+            "torch_threads": torch.get_num_threads(),
+            "device": str(device_of(model)),
+            "gpu": torch.cuda.get_device_name(0) if device_of(model).type == "cuda" else None,
+        },
     }
     (out_dir / "manifest.json").write_text(json.dumps(manifest, indent=1), encoding="utf-8", newline="\n")
     log(f"{len(prompts)} prompts, {cfg['passes']} passes")

@@ -193,3 +193,37 @@ def test_mode_checks_set_the_response_to_a_finite_change_against_the_jacobian(ru
     assert "## Single maps" in text and "## Product of all the passes" in text and "## Mode-wise check" in text
     assert "| p | S1 | 2 |" in text and "nan" not in text.lower()
     assert "## Mode-wise check" not in inkling_jacobian.tables([{k: v for k, v in stored.items() if k != "mode_checks"}], near=0.05)
+
+
+@pytest.mark.skipif(not torch.cuda.is_available(), reason="needs a CUDA device")
+def test_spectra_and_mode_checks_on_a_gpu_agree_with_the_cpu(run):
+    """The same prompt from the same small model on the CPU and on a GPU: the leading eigenvalue, the leading
+    singular value and the mode-wise check for a small change. Float32 on two devices agrees to rounding."""
+    import copy
+
+    from loopmem.runs import inkling_jacobian
+
+    loop, _ = run
+    cfg = {
+        "passes": 3,
+        "seed": 0,
+        "jacobian": {"k": 3, "ncv": 30, "tol": 1e-5, "maxiter": 30, "singular_k": 1, "singular_ncv": 6, "singular_maxiter": 10,
+                     "positions": [2], "full_sequence_max_tokens": 0},
+        "modes": {"eigenvalues": 1, "sizes": [1e-3]},
+    }  # fmt: skip
+    prompt = {"id": "p", "category": "test", "input_ids": [5, 9, 2, 7, 1, 3]}
+    on_gpu = copy.deepcopy(loop.model).to("cuda")
+    cpu, cpu_directions = inkling_jacobian.spectra_for_prompt(loop.model, prompt, cfg, near=0.05)
+    gpu, gpu_directions = inkling_jacobian.spectra_for_prompt(on_gpu, prompt, cfg, near=0.05)
+    assert set(gpu_directions) == set(cpu_directions) == {"S1/position2", "S2/position2"}
+    for point in ("S1", "S2"):
+        a, b = cpu["operating_points"][point]["one_position"]["2"], gpu["operating_points"][point]["one_position"]["2"]
+        assert a["converged"] and b["converged"]
+        np.testing.assert_allclose(np.hypot(b["real"], b["imag"]), np.hypot(a["real"], a["imag"]), rtol=1e-3)
+        np.testing.assert_allclose(b["singular_values"], a["singular_values"], rtol=1e-3)
+        for x, y in zip(cpu["mode_checks"][point]["2"], gpu["mode_checks"][point]["2"]):
+            assert y["linear_gain"] == pytest.approx(x["linear_gain"], rel=1e-2)
+            assert y["by_size"][1e-3]["experts_changed"] == x["by_size"][1e-3]["experts_changed"] == 0.0
+            assert y["by_size"][1e-3]["relative_error"] < 0.05
+    np.testing.assert_allclose(gpu["relative_step_at_measured_positions"]["2"], cpu["relative_step_at_measured_positions"]["2"], rtol=1e-4)
+    __import__("json").dumps(inkling_jacobian.to_jsonable(gpu))
