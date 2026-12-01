@@ -268,8 +268,9 @@ def position_tests(loop, states: torch.Tensor, log_probs: list[torch.Tensor], me
     the last position of the prompt), scored the same way. A class with no position is left out; one that leaves
     too few other positions gets no controls.
 
-    The state at the first position does not depend on the prompt (the model is causal), so an effect there shows
-    that later tokens rely on a constant carried at that position, not that anything about the prompt is stored.
+    The model is causal and its tokenizer adds no start token, so the state at the first position depends on the
+    first token and on nothing after it. An effect there shows that later tokens rely on what that one token
+    leaves at its position, not that anything about the rest of the prompt is stored there.
     """
     n, t = states.shape[0], states.shape[2]
     clean = log_probs[-1]

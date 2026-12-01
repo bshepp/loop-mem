@@ -17,7 +17,7 @@ frozen ``random_controls_per_subspace``):
   donor's, and does the output move towards the donor's?
 
 Replacement is by the mean reader's view of that pass over the fit prompts (mean ablation); the swap is resample
-ablation. Edits and scores leave out the first position, whose state does not depend on the prompt. The tests run on
+ablation. Edits and scores leave out the first position, whose state depends on the first token alone. The tests run on
 prompts that neither the means, the covariance nor the candidates were fitted on.
 
 Candidates (config section ``candidates``): ``counter_run`` (the subspaces of a finished ``inkling_counter`` run),

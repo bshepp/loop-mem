@@ -372,8 +372,9 @@ def main(out_dir: str) -> None:
         (
             "Low-information positions",
             "The messages at these positions alone are replaced by the mean message; the output is scored at the later positions "
-            "that were not touched. The state at the first position does not depend on the prompt (the model is causal): an effect "
-            "there is reliance on a constant, not storage of anything about the prompt.\n\n" + positions_table(records),
+            "that were not touched. The state at the first position depends on the first token alone (the model is causal and its "
+            "tokenizer adds no start token): an effect there is not storage of anything about the rest of the prompt.\n\n"
+            + positions_table(records),
         ),
         ("Routing between passes", between),
         ("Forced routing", forced),

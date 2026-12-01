@@ -5,7 +5,7 @@ capture (``loopmem.runs.inkling_phase3``).
 
 No model is loaded. Reads the per-prompt records (``prompts/*.json``) and arrays (``raw/*.npz``); writes
 ``d66_scores.json`` and ``d66_scores.md`` into the directory. The first position of every prompt is left out: its
-state does not depend on the prompt.
+state depends on the first token alone.
 
 A mean over positions is given with a 95% interval from resampling whole prompts: the positions of one prompt are
 not independent draws. Medians of the step are given the same way.
