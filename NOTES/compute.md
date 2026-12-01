@@ -259,3 +259,17 @@ Nothing is running. Measured: 11 s for a median prompt of 4 starts and 256 recur
 prompt with two end states adds one to two minutes for its eigenvalues, line and mixed starts. An L40S waited 12
 to 16 minutes in the queue twice today; the A10G for this job had the model loaded three minutes after the job
 was created.
+
+### 2026-12-01, 16:25 UTC
+
+| Job | What happened | Flavor | Minutes | Cost | Running total |
+|---|---|---|---|---|---|
+| `6b0ef21f6c5d61fff1936fcb` | Inkling capture, check run: the CPU pilot's 42 prompts in float32 on a GPU (`configs/phase3_inkling_gpu_smoke.yaml`), done | h200 | 6 | about $0.48 | about $26.46 |
+
+Running since 16:23 UTC: `6b0ef46b6c5d61fff193759c`, the full Inkling capture (`configs/phase3_inkling_gpu.yaml`,
+2,467 prompts, 347,329 tokens) on one H200 ($5.00/h), limit 100 minutes ($8.33 at most).
+
+Measured on the H200 (stock transformers, float32): the job starts within seconds; environment 39 s, model files
+66 s, load and move to the GPU 110 s. The 42 pilot prompts took 147 s against 49 minutes on `cpu-performance`:
+0.7 s for a prompt of up to 48 tokens with the capture alone, 3 to 4 s with the necessity, routing and depth
+tests, 8 to 15 s with the position tests as well (126 edited runs).
