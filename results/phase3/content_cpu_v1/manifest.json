@@ -1,0 +1,4747 @@
+{
+ "run_id": "phase3_inkling_content_cpu_v1",
+ "config": "configs/phase3_inkling_content_cloud_cpu.yaml",
+ "config_sha256": "ff8243ac5db59e7f906b33010314642e8c0d12127bb8b6559d159062eb0765ae",
+ "git_commit": "b8134163747d622246593abf0791ce3543913497",
+ "started": "2026-12-01 09:10:40",
+ "model": {
+  "repo": "thinkingmachines/Inkling-2-Mini",
+  "revision": "c9d028302cd0f035fdf8e7e91f089a4ce94d2195",
+  "loader": "stock",
+  "dtype": "float32",
+  "device": "cpu",
+  "shipped_passes": 3
+ },
+ "capture": {
+  "passes": 3,
+  "coordinates": [
+   2027
+  ],
+  "state_sample_rate": 1.0,
+  "seed": 0
+ },
+ "loaded_as": "stock transformers, weights cast to float32",
+ "prompt_file_sha256": "3d6ccd9aa982fe6b529967c331bc8614a5be3748cf7523e562020fac6358b7db",
+ "prompts": [
+  {
+   "id": "arith-0197",
+   "category": "arithmetic",
+   "n_tokens": 7
+  },
+  {
+   "id": "twohop-0154",
+   "category": "two_hop",
+   "n_tokens": 11
+  },
+  {
+   "id": "pointer-0032",
+   "category": "pointer",
+   "n_tokens": 43
+  },
+  {
+   "id": "arith-0215",
+   "category": "arithmetic",
+   "n_tokens": 7
+  },
+  {
+   "id": "twohop-0143",
+   "category": "two_hop",
+   "n_tokens": 13
+  },
+  {
+   "id": "pointer-0050",
+   "category": "pointer",
+   "n_tokens": 36
+  },
+  {
+   "id": "arith-0020",
+   "category": "arithmetic",
+   "n_tokens": 7
+  },
+  {
+   "id": "twohop-0093",
+   "category": "two_hop",
+   "n_tokens": 13
+  },
+  {
+   "id": "pointer-0212",
+   "category": "pointer",
+   "n_tokens": 35
+  },
+  {
+   "id": "arith-0132",
+   "category": "arithmetic",
+   "n_tokens": 7
+  },
+  {
+   "id": "twohop-0051",
+   "category": "two_hop",
+   "n_tokens": 13
+  },
+  {
+   "id": "pointer-0079",
+   "category": "pointer",
+   "n_tokens": 36
+  },
+  {
+   "id": "arith-0261",
+   "category": "arithmetic",
+   "n_tokens": 7
+  },
+  {
+   "id": "twohop-0243",
+   "category": "two_hop",
+   "n_tokens": 14
+  },
+  {
+   "id": "pointer-0015",
+   "category": "pointer",
+   "n_tokens": 40
+  },
+  {
+   "id": "arith-0248",
+   "category": "arithmetic",
+   "n_tokens": 7
+  },
+  {
+   "id": "twohop-0203",
+   "category": "two_hop",
+   "n_tokens": 13
+  },
+  {
+   "id": "pointer-0228",
+   "category": "pointer",
+   "n_tokens": 39
+  },
+  {
+   "id": "arith-0207",
+   "category": "arithmetic",
+   "n_tokens": 7
+  },
+  {
+   "id": "twohop-0321",
+   "category": "two_hop",
+   "n_tokens": 15
+  },
+  {
+   "id": "pointer-0220",
+   "category": "pointer",
+   "n_tokens": 35
+  },
+  {
+   "id": "arith-0155",
+   "category": "arithmetic",
+   "n_tokens": 7
+  },
+  {
+   "id": "twohop-0041",
+   "category": "two_hop",
+   "n_tokens": 13
+  },
+  {
+   "id": "pointer-0213",
+   "category": "pointer",
+   "n_tokens": 36
+  },
+  {
+   "id": "arith-0244",
+   "category": "arithmetic",
+   "n_tokens": 7
+  },
+  {
+   "id": "twohop-0011",
+   "category": "two_hop",
+   "n_tokens": 13
+  },
+  {
+   "id": "pointer-0295",
+   "category": "pointer",
+   "n_tokens": 44
+  },
+  {
+   "id": "arith-0183",
+   "category": "arithmetic",
+   "n_tokens": 7
+  },
+  {
+   "id": "twohop-0140",
+   "category": "two_hop",
+   "n_tokens": 11
+  },
+  {
+   "id": "pointer-0254",
+   "category": "pointer",
+   "n_tokens": 40
+  },
+  {
+   "id": "arith-0111",
+   "category": "arithmetic",
+   "n_tokens": 7
+  },
+  {
+   "id": "twohop-0231",
+   "category": "two_hop",
+   "n_tokens": 13
+  },
+  {
+   "id": "pointer-0166",
+   "category": "pointer",
+   "n_tokens": 44
+  },
+  {
+   "id": "arith-0258",
+   "category": "arithmetic",
+   "n_tokens": 7
+  },
+  {
+   "id": "twohop-0059",
+   "category": "two_hop",
+   "n_tokens": 13
+  },
+  {
+   "id": "pointer-0129",
+   "category": "pointer",
+   "n_tokens": 44
+  },
+  {
+   "id": "arith-0071",
+   "category": "arithmetic",
+   "n_tokens": 7
+  },
+  {
+   "id": "twohop-0131",
+   "category": "two_hop",
+   "n_tokens": 13
+  },
+  {
+   "id": "pointer-0040",
+   "category": "pointer",
+   "n_tokens": 35
+  },
+  {
+   "id": "arith-0144",
+   "category": "arithmetic",
+   "n_tokens": 7
+  },
+  {
+   "id": "twohop-0068",
+   "category": "two_hop",
+   "n_tokens": 11
+  },
+  {
+   "id": "pointer-0180",
+   "category": "pointer",
+   "n_tokens": 39
+  },
+  {
+   "id": "arith-0287",
+   "category": "arithmetic",
+   "n_tokens": 7
+  },
+  {
+   "id": "twohop-0266",
+   "category": "two_hop",
+   "n_tokens": 11
+  },
+  {
+   "id": "pointer-0036",
+   "category": "pointer",
+   "n_tokens": 43
+  },
+  {
+   "id": "arith-0048",
+   "category": "arithmetic",
+   "n_tokens": 7
+  },
+  {
+   "id": "twohop-0177",
+   "category": "two_hop",
+   "n_tokens": 13
+  },
+  {
+   "id": "pointer-0062",
+   "category": "pointer",
+   "n_tokens": 44
+  },
+  {
+   "id": "arith-0128",
+   "category": "arithmetic",
+   "n_tokens": 7
+  },
+  {
+   "id": "twohop-0058",
+   "category": "two_hop",
+   "n_tokens": 11
+  },
+  {
+   "id": "pointer-0183",
+   "category": "pointer",
+   "n_tokens": 36
+  },
+  {
+   "id": "arith-0272",
+   "category": "arithmetic",
+   "n_tokens": 7
+  },
+  {
+   "id": "twohop-0079",
+   "category": "two_hop",
+   "n_tokens": 12
+  },
+  {
+   "id": "pointer-0291",
+   "category": "pointer",
+   "n_tokens": 40
+  },
+  {
+   "id": "arith-0075",
+   "category": "arithmetic",
+   "n_tokens": 7
+  },
+  {
+   "id": "twohop-0142",
+   "category": "two_hop",
+   "n_tokens": 11
+  },
+  {
+   "id": "pointer-0176",
+   "category": "pointer",
+   "n_tokens": 35
+  },
+  {
+   "id": "arith-0158",
+   "category": "arithmetic",
+   "n_tokens": 7
+  },
+  {
+   "id": "twohop-0009",
+   "category": "two_hop",
+   "n_tokens": 12
+  },
+  {
+   "id": "pointer-0178",
+   "category": "pointer",
+   "n_tokens": 44
+  },
+  {
+   "id": "arith-0050",
+   "category": "arithmetic",
+   "n_tokens": 7
+  },
+  {
+   "id": "twohop-0021",
+   "category": "two_hop",
+   "n_tokens": 13
+  },
+  {
+   "id": "pointer-0091",
+   "category": "pointer",
+   "n_tokens": 36
+  },
+  {
+   "id": "arith-0037",
+   "category": "arithmetic",
+   "n_tokens": 7
+  },
+  {
+   "id": "twohop-0020",
+   "category": "two_hop",
+   "n_tokens": 11
+  },
+  {
+   "id": "pointer-0005",
+   "category": "pointer",
+   "n_tokens": 44
+  },
+  {
+   "id": "arith-0169",
+   "category": "arithmetic",
+   "n_tokens": 7
+  },
+  {
+   "id": "twohop-0105",
+   "category": "two_hop",
+   "n_tokens": 13
+  },
+  {
+   "id": "pointer-0118",
+   "category": "pointer",
+   "n_tokens": 44
+  },
+  {
+   "id": "arith-0241",
+   "category": "arithmetic",
+   "n_tokens": 7
+  },
+  {
+   "id": "twohop-0132",
+   "category": "two_hop",
+   "n_tokens": 11
+  },
+  {
+   "id": "pointer-0187",
+   "category": "pointer",
+   "n_tokens": 44
+  },
+  {
+   "id": "arith-0051",
+   "category": "arithmetic",
+   "n_tokens": 7
+  },
+  {
+   "id": "twohop-0285",
+   "category": "two_hop",
+   "n_tokens": 13
+  },
+  {
+   "id": "pointer-0285",
+   "category": "pointer",
+   "n_tokens": 36
+  },
+  {
+   "id": "arith-0181",
+   "category": "arithmetic",
+   "n_tokens": 7
+  },
+  {
+   "id": "twohop-0161",
+   "category": "two_hop",
+   "n_tokens": 14
+  },
+  {
+   "id": "pointer-0073",
+   "category": "pointer",
+   "n_tokens": 44
+  },
+  {
+   "id": "arith-0222",
+   "category": "arithmetic",
+   "n_tokens": 7
+  },
+  {
+   "id": "twohop-0187",
+   "category": "two_hop",
+   "n_tokens": 13
+  },
+  {
+   "id": "pointer-0106",
+   "category": "pointer",
+   "n_tokens": 36
+  },
+  {
+   "id": "arith-0161",
+   "category": "arithmetic",
+   "n_tokens": 7
+  },
+  {
+   "id": "twohop-0290",
+   "category": "two_hop",
+   "n_tokens": 11
+  },
+  {
+   "id": "pointer-0001",
+   "category": "pointer",
+   "n_tokens": 44
+  },
+  {
+   "id": "arith-0104",
+   "category": "arithmetic",
+   "n_tokens": 7
+  },
+  {
+   "id": "twohop-0335",
+   "category": "two_hop",
+   "n_tokens": 15
+  },
+  {
+   "id": "pointer-0104",
+   "category": "pointer",
+   "n_tokens": 35
+  },
+  {
+   "id": "arith-0291",
+   "category": "arithmetic",
+   "n_tokens": 7
+  },
+  {
+   "id": "twohop-0311",
+   "category": "two_hop",
+   "n_tokens": 14
+  },
+  {
+   "id": "pointer-0063",
+   "category": "pointer",
+   "n_tokens": 44
+  },
+  {
+   "id": "arith-0226",
+   "category": "arithmetic",
+   "n_tokens": 7
+  },
+  {
+   "id": "twohop-0253",
+   "category": "two_hop",
+   "n_tokens": 14
+  },
+  {
+   "id": "pointer-0003",
+   "category": "pointer",
+   "n_tokens": 40
+  },
+  {
+   "id": "arith-0266",
+   "category": "arithmetic",
+   "n_tokens": 7
+  },
+  {
+   "id": "twohop-0234",
+   "category": "two_hop",
+   "n_tokens": 12
+  },
+  {
+   "id": "pointer-0150",
+   "category": "pointer",
+   "n_tokens": 44
+  },
+  {
+   "id": "arith-0133",
+   "category": "arithmetic",
+   "n_tokens": 7
+  },
+  {
+   "id": "twohop-0222",
+   "category": "two_hop",
+   "n_tokens": 11
+  },
+  {
+   "id": "pointer-0188",
+   "category": "pointer",
+   "n_tokens": 39
+  },
+  {
+   "id": "arith-0031",
+   "category": "arithmetic",
+   "n_tokens": 7
+  },
+  {
+   "id": "twohop-0190",
+   "category": "two_hop",
+   "n_tokens": 11
+  },
+  {
+   "id": "pointer-0012",
+   "category": "pointer",
+   "n_tokens": 35
+  },
+  {
+   "id": "arith-0007",
+   "category": "arithmetic",
+   "n_tokens": 7
+  },
+  {
+   "id": "twohop-0275",
+   "category": "two_hop",
+   "n_tokens": 13
+  },
+  {
+   "id": "pointer-0119",
+   "category": "pointer",
+   "n_tokens": 44
+  },
+  {
+   "id": "arith-0047",
+   "category": "arithmetic",
+   "n_tokens": 7
+  },
+  {
+   "id": "twohop-0091",
+   "category": "two_hop",
+   "n_tokens": 13
+  },
+  {
+   "id": "pointer-0072",
+   "category": "pointer",
+   "n_tokens": 39
+  },
+  {
+   "id": "arith-0204",
+   "category": "arithmetic",
+   "n_tokens": 7
+  },
+  {
+   "id": "twohop-0106",
+   "category": "two_hop",
+   "n_tokens": 12
+  },
+  {
+   "id": "pointer-0095",
+   "category": "pointer",
+   "n_tokens": 36
+  },
+  {
+   "id": "arith-0000",
+   "category": "arithmetic",
+   "n_tokens": 7
+  },
+  {
+   "id": "twohop-0192",
+   "category": "two_hop",
+   "n_tokens": 11
+  },
+  {
+   "id": "pointer-0232",
+   "category": "pointer",
+   "n_tokens": 39
+  },
+  {
+   "id": "arith-0252",
+   "category": "arithmetic",
+   "n_tokens": 7
+  },
+  {
+   "id": "twohop-0300",
+   "category": "two_hop",
+   "n_tokens": 12
+  },
+  {
+   "id": "pointer-0057",
+   "category": "pointer",
+   "n_tokens": 36
+  },
+  {
+   "id": "arith-0170",
+   "category": "arithmetic",
+   "n_tokens": 7
+  },
+  {
+   "id": "twohop-0149",
+   "category": "two_hop",
+   "n_tokens": 14
+  },
+  {
+   "id": "pointer-0244",
+   "category": "pointer",
+   "n_tokens": 35
+  },
+  {
+   "id": "arith-0124",
+   "category": "arithmetic",
+   "n_tokens": 7
+  },
+  {
+   "id": "twohop-0004",
+   "category": "two_hop",
+   "n_tokens": 11
+  },
+  {
+   "id": "pointer-0281",
+   "category": "pointer",
+   "n_tokens": 36
+  },
+  {
+   "id": "arith-0166",
+   "category": "arithmetic",
+   "n_tokens": 7
+  },
+  {
+   "id": "twohop-0070",
+   "category": "two_hop",
+   "n_tokens": 11
+  },
+  {
+   "id": "pointer-0132",
+   "category": "pointer",
+   "n_tokens": 39
+  },
+  {
+   "id": "arith-0032",
+   "category": "arithmetic",
+   "n_tokens": 7
+  },
+  {
+   "id": "twohop-0077",
+   "category": "two_hop",
+   "n_tokens": 12
+  },
+  {
+   "id": "pointer-0066",
+   "category": "pointer",
+   "n_tokens": 36
+  },
+  {
+   "id": "arith-0097",
+   "category": "arithmetic",
+   "n_tokens": 7
+  },
+  {
+   "id": "twohop-0138",
+   "category": "two_hop",
+   "n_tokens": 11
+  },
+  {
+   "id": "pointer-0014",
+   "category": "pointer",
+   "n_tokens": 36
+  },
+  {
+   "id": "arith-0113",
+   "category": "arithmetic",
+   "n_tokens": 7
+  },
+  {
+   "id": "twohop-0170",
+   "category": "two_hop",
+   "n_tokens": 12
+  },
+  {
+   "id": "pointer-0273",
+   "category": "pointer",
+   "n_tokens": 44
+  },
+  {
+   "id": "arith-0061",
+   "category": "arithmetic",
+   "n_tokens": 7
+  },
+  {
+   "id": "twohop-0172",
+   "category": "two_hop",
+   "n_tokens": 11
+  },
+  {
+   "id": "pointer-0092",
+   "category": "pointer",
+   "n_tokens": 35
+  },
+  {
+   "id": "arith-0205",
+   "category": "arithmetic",
+   "n_tokens": 7
+  },
+  {
+   "id": "twohop-0188",
+   "category": "two_hop",
+   "n_tokens": 11
+  },
+  {
+   "id": "pointer-0085",
+   "category": "pointer",
+   "n_tokens": 44
+  },
+  {
+   "id": "arith-0247",
+   "category": "arithmetic",
+   "n_tokens": 7
+  },
+  {
+   "id": "twohop-0047",
+   "category": "two_hop",
+   "n_tokens": 13
+  },
+  {
+   "id": "pointer-0121",
+   "category": "pointer",
+   "n_tokens": 44
+  },
+  {
+   "id": "arith-0036",
+   "category": "arithmetic",
+   "n_tokens": 7
+  },
+  {
+   "id": "twohop-0173",
+   "category": "two_hop",
+   "n_tokens": 13
+  },
+  {
+   "id": "pointer-0245",
+   "category": "pointer",
+   "n_tokens": 36
+  },
+  {
+   "id": "arith-0253",
+   "category": "arithmetic",
+   "n_tokens": 7
+  },
+  {
+   "id": "twohop-0018",
+   "category": "two_hop",
+   "n_tokens": 10
+  },
+  {
+   "id": "pointer-0074",
+   "category": "pointer",
+   "n_tokens": 40
+  },
+  {
+   "id": "arith-0139",
+   "category": "arithmetic",
+   "n_tokens": 7
+  },
+  {
+   "id": "twohop-0313",
+   "category": "two_hop",
+   "n_tokens": 13
+  },
+  {
+   "id": "pointer-0075",
+   "category": "pointer",
+   "n_tokens": 44
+  },
+  {
+   "id": "arith-0114",
+   "category": "arithmetic",
+   "n_tokens": 7
+  },
+  {
+   "id": "twohop-0298",
+   "category": "two_hop",
+   "n_tokens": 11
+  },
+  {
+   "id": "pointer-0239",
+   "category": "pointer",
+   "n_tokens": 36
+  },
+  {
+   "id": "arith-0023",
+   "category": "arithmetic",
+   "n_tokens": 7
+  },
+  {
+   "id": "twohop-0083",
+   "category": "two_hop",
+   "n_tokens": 13
+  },
+  {
+   "id": "pointer-0224",
+   "category": "pointer",
+   "n_tokens": 35
+  },
+  {
+   "id": "arith-0297",
+   "category": "arithmetic",
+   "n_tokens": 7
+  },
+  {
+   "id": "twohop-0076",
+   "category": "two_hop",
+   "n_tokens": 10
+  },
+  {
+   "id": "pointer-0251",
+   "category": "pointer",
+   "n_tokens": 40
+  },
+  {
+   "id": "arith-0081",
+   "category": "arithmetic",
+   "n_tokens": 7
+  },
+  {
+   "id": "twohop-0148",
+   "category": "two_hop",
+   "n_tokens": 12
+  },
+  {
+   "id": "pointer-0141",
+   "category": "pointer",
+   "n_tokens": 36
+  },
+  {
+   "id": "arith-0224",
+   "category": "arithmetic",
+   "n_tokens": 7
+  },
+  {
+   "id": "twohop-0184",
+   "category": "two_hop",
+   "n_tokens": 11
+  },
+  {
+   "id": "pointer-0162",
+   "category": "pointer",
+   "n_tokens": 44
+  },
+  {
+   "id": "arith-0130",
+   "category": "arithmetic",
+   "n_tokens": 7
+  },
+  {
+   "id": "twohop-0202",
+   "category": "two_hop",
+   "n_tokens": 11
+  },
+  {
+   "id": "pointer-0083",
+   "category": "pointer",
+   "n_tokens": 40
+  },
+  {
+   "id": "arith-0238",
+   "category": "arithmetic",
+   "n_tokens": 7
+  },
+  {
+   "id": "twohop-0280",
+   "category": "two_hop",
+   "n_tokens": 11
+  },
+  {
+   "id": "pointer-0047",
+   "category": "pointer",
+   "n_tokens": 40
+  },
+  {
+   "id": "arith-0125",
+   "category": "arithmetic",
+   "n_tokens": 7
+  },
+  {
+   "id": "twohop-0066",
+   "category": "two_hop",
+   "n_tokens": 13
+  },
+  {
+   "id": "pointer-0151",
+   "category": "pointer",
+   "n_tokens": 36
+  },
+  {
+   "id": "arith-0027",
+   "category": "arithmetic",
+   "n_tokens": 7
+  },
+  {
+   "id": "twohop-0150",
+   "category": "two_hop",
+   "n_tokens": 11
+  },
+  {
+   "id": "pointer-0020",
+   "category": "pointer",
+   "n_tokens": 39
+  },
+  {
+   "id": "arith-0077",
+   "category": "arithmetic",
+   "n_tokens": 7
+  },
+  {
+   "id": "twohop-0325",
+   "category": "two_hop",
+   "n_tokens": 12
+  },
+  {
+   "id": "pointer-0026",
+   "category": "pointer",
+   "n_tokens": 44
+  },
+  {
+   "id": "arith-0141",
+   "category": "arithmetic",
+   "n_tokens": 7
+  },
+  {
+   "id": "twohop-0244",
+   "category": "two_hop",
+   "n_tokens": 11
+  },
+  {
+   "id": "pointer-0136",
+   "category": "pointer",
+   "n_tokens": 43
+  },
+  {
+   "id": "arith-0074",
+   "category": "arithmetic",
+   "n_tokens": 7
+  },
+  {
+   "id": "twohop-0122",
+   "category": "two_hop",
+   "n_tokens": 11
+  },
+  {
+   "id": "pointer-0148",
+   "category": "pointer",
+   "n_tokens": 35
+  },
+  {
+   "id": "arith-0180",
+   "category": "arithmetic",
+   "n_tokens": 7
+  },
+  {
+   "id": "twohop-0024",
+   "category": "two_hop",
+   "n_tokens": 10
+  },
+  {
+   "id": "pointer-0078",
+   "category": "pointer",
+   "n_tokens": 36
+  },
+  {
+   "id": "arith-0268",
+   "category": "arithmetic",
+   "n_tokens": 7
+  },
+  {
+   "id": "twohop-0157",
+   "category": "two_hop",
+   "n_tokens": 13
+  },
+  {
+   "id": "pointer-0287",
+   "category": "pointer",
+   "n_tokens": 40
+  },
+  {
+   "id": "arith-0140",
+   "category": "arithmetic",
+   "n_tokens": 7
+  },
+  {
+   "id": "twohop-0306",
+   "category": "two_hop",
+   "n_tokens": 12
+  },
+  {
+   "id": "pointer-0096",
+   "category": "pointer",
+   "n_tokens": 43
+  },
+  {
+   "id": "arith-0085",
+   "category": "arithmetic",
+   "n_tokens": 7
+  },
+  {
+   "id": "twohop-0267",
+   "category": "two_hop",
+   "n_tokens": 13
+  },
+  {
+   "id": "pointer-0229",
+   "category": "pointer",
+   "n_tokens": 36
+  },
+  {
+   "id": "arith-0208",
+   "category": "arithmetic",
+   "n_tokens": 7
+  },
+  {
+   "id": "twohop-0036",
+   "category": "two_hop",
+   "n_tokens": 11
+  },
+  {
+   "id": "pointer-0037",
+   "category": "pointer",
+   "n_tokens": 40
+  },
+  {
+   "id": "arith-0138",
+   "category": "arithmetic",
+   "n_tokens": 7
+  },
+  {
+   "id": "twohop-0341",
+   "category": "two_hop",
+   "n_tokens": 14
+  },
+  {
+   "id": "pointer-0299",
+   "category": "pointer",
+   "n_tokens": 44
+  },
+  {
+   "id": "arith-0052",
+   "category": "arithmetic",
+   "n_tokens": 7
+  },
+  {
+   "id": "twohop-0206",
+   "category": "two_hop",
+   "n_tokens": 12
+  },
+  {
+   "id": "pointer-0205",
+   "category": "pointer",
+   "n_tokens": 44
+  },
+  {
+   "id": "arith-0263",
+   "category": "arithmetic",
+   "n_tokens": 7
+  },
+  {
+   "id": "twohop-0168",
+   "category": "two_hop",
+   "n_tokens": 11
+  },
+  {
+   "id": "pointer-0261",
+   "category": "pointer",
+   "n_tokens": 44
+  },
+  {
+   "id": "arith-0154",
+   "category": "arithmetic",
+   "n_tokens": 7
+  },
+  {
+   "id": "twohop-0153",
+   "category": "two_hop",
+   "n_tokens": 13
+  },
+  {
+   "id": "pointer-0080",
+   "category": "pointer",
+   "n_tokens": 35
+  },
+  {
+   "id": "arith-0234",
+   "category": "arithmetic",
+   "n_tokens": 7
+  },
+  {
+   "id": "twohop-0212",
+   "category": "two_hop",
+   "n_tokens": 11
+  },
+  {
+   "id": "pointer-0130",
+   "category": "pointer",
+   "n_tokens": 40
+  },
+  {
+   "id": "arith-0150",
+   "category": "arithmetic",
+   "n_tokens": 7
+  },
+  {
+   "id": "twohop-0055",
+   "category": "two_hop",
+   "n_tokens": 13
+  },
+  {
+   "id": "pointer-0284",
+   "category": "pointer",
+   "n_tokens": 39
+  },
+  {
+   "id": "arith-0073",
+   "category": "arithmetic",
+   "n_tokens": 7
+  },
+  {
+   "id": "twohop-0050",
+   "category": "two_hop",
+   "n_tokens": 11
+  },
+  {
+   "id": "pointer-0060",
+   "category": "pointer",
+   "n_tokens": 35
+  },
+  {
+   "id": "arith-0255",
+   "category": "arithmetic",
+   "n_tokens": 7
+  },
+  {
+   "id": "twohop-0246",
+   "category": "two_hop",
+   "n_tokens": 13
+  },
+  {
+   "id": "pointer-0193",
+   "category": "pointer",
+   "n_tokens": 36
+  },
+  {
+   "id": "arith-0295",
+   "category": "arithmetic",
+   "n_tokens": 7
+  },
+  {
+   "id": "twohop-0242",
+   "category": "two_hop",
+   "n_tokens": 12
+  },
+  {
+   "id": "pointer-0242",
+   "category": "pointer",
+   "n_tokens": 44
+  },
+  {
+   "id": "arith-0152",
+   "category": "arithmetic",
+   "n_tokens": 7
+  },
+  {
+   "id": "twohop-0296",
+   "category": "two_hop",
+   "n_tokens": 11
+  },
+  {
+   "id": "pointer-0250",
+   "category": "pointer",
+   "n_tokens": 44
+  },
+  {
+   "id": "arith-0229",
+   "category": "arithmetic",
+   "n_tokens": 7
+  },
+  {
+   "id": "twohop-0175",
+   "category": "two_hop",
+   "n_tokens": 13
+  },
+  {
+   "id": "pointer-0263",
+   "category": "pointer",
+   "n_tokens": 36
+  },
+  {
+   "id": "arith-0098",
+   "category": "arithmetic",
+   "n_tokens": 7
+  },
+  {
+   "id": "twohop-0063",
+   "category": "two_hop",
+   "n_tokens": 13
+  },
+  {
+   "id": "pointer-0107",
+   "category": "pointer",
+   "n_tokens": 36
+  },
+  {
+   "id": "arith-0245",
+   "category": "arithmetic",
+   "n_tokens": 7
+  },
+  {
+   "id": "twohop-0245",
+   "category": "two_hop",
+   "n_tokens": 13
+  },
+  {
+   "id": "pointer-0169",
+   "category": "pointer",
+   "n_tokens": 40
+  },
+  {
+   "id": "arith-0147",
+   "category": "arithmetic",
+   "n_tokens": 7
+  },
+  {
+   "id": "twohop-0330",
+   "category": "two_hop",
+   "n_tokens": 12
+  },
+  {
+   "id": "pointer-0011",
+   "category": "pointer",
+   "n_tokens": 44
+  },
+  {
+   "id": "arith-0254",
+   "category": "arithmetic",
+   "n_tokens": 7
+  },
+  {
+   "id": "twohop-0254",
+   "category": "two_hop",
+   "n_tokens": 11
+  },
+  {
+   "id": "pointer-0033",
+   "category": "pointer",
+   "n_tokens": 36
+  },
+  {
+   "id": "arith-0237",
+   "category": "arithmetic",
+   "n_tokens": 7
+  },
+  {
+   "id": "twohop-0218",
+   "category": "two_hop",
+   "n_tokens": 11
+  },
+  {
+   "id": "pointer-0153",
+   "category": "pointer",
+   "n_tokens": 36
+  },
+  {
+   "id": "arith-0264",
+   "category": "arithmetic",
+   "n_tokens": 7
+  },
+  {
+   "id": "twohop-0019",
+   "category": "two_hop",
+   "n_tokens": 12
+  },
+  {
+   "id": "pointer-0278",
+   "category": "pointer",
+   "n_tokens": 40
+  },
+  {
+   "id": "arith-0284",
+   "category": "arithmetic",
+   "n_tokens": 7
+  },
+  {
+   "id": "twohop-0273",
+   "category": "two_hop",
+   "n_tokens": 13
+  },
+  {
+   "id": "pointer-0100",
+   "category": "pointer",
+   "n_tokens": 43
+  },
+  {
+   "id": "arith-0210",
+   "category": "arithmetic",
+   "n_tokens": 7
+  },
+  {
+   "id": "twohop-0171",
+   "category": "two_hop",
+   "n_tokens": 14
+  },
+  {
+   "id": "pointer-0019",
+   "category": "pointer",
+   "n_tokens": 36
+  },
+  {
+   "id": "arith-0298",
+   "category": "arithmetic",
+   "n_tokens": 7
+  },
+  {
+   "id": "twohop-0295",
+   "category": "two_hop",
+   "n_tokens": 13
+  },
+  {
+   "id": "pointer-0179",
+   "category": "pointer",
+   "n_tokens": 36
+  },
+  {
+   "id": "arith-0008",
+   "category": "arithmetic",
+   "n_tokens": 7
+  },
+  {
+   "id": "twohop-0263",
+   "category": "two_hop",
+   "n_tokens": 13
+  },
+  {
+   "id": "pointer-0018",
+   "category": "pointer",
+   "n_tokens": 40
+  },
+  {
+   "id": "arith-0156",
+   "category": "arithmetic",
+   "n_tokens": 7
+  },
+  {
+   "id": "twohop-0228",
+   "category": "two_hop",
+   "n_tokens": 13
+  },
+  {
+   "id": "pointer-0217",
+   "category": "pointer",
+   "n_tokens": 36
+  },
+  {
+   "id": "arith-0168",
+   "category": "arithmetic",
+   "n_tokens": 7
+  },
+  {
+   "id": "twohop-0039",
+   "category": "two_hop",
+   "n_tokens": 13
+  },
+  {
+   "id": "pointer-0293",
+   "category": "pointer",
+   "n_tokens": 36
+  },
+  {
+   "id": "arith-0066",
+   "category": "arithmetic",
+   "n_tokens": 7
+  },
+  {
+   "id": "twohop-0235",
+   "category": "two_hop",
+   "n_tokens": 14
+  },
+  {
+   "id": "pointer-0076",
+   "category": "pointer",
+   "n_tokens": 35
+  },
+  {
+   "id": "arith-0121",
+   "category": "arithmetic",
+   "n_tokens": 7
+  },
+  {
+   "id": "twohop-0042",
+   "category": "two_hop",
+   "n_tokens": 10
+  },
+  {
+   "id": "pointer-0140",
+   "category": "pointer",
+   "n_tokens": 39
+  },
+  {
+   "id": "arith-0017",
+   "category": "arithmetic",
+   "n_tokens": 7
+  },
+  {
+   "id": "twohop-0160",
+   "category": "two_hop",
+   "n_tokens": 12
+  },
+  {
+   "id": "pointer-0255",
+   "category": "pointer",
+   "n_tokens": 40
+  },
+  {
+   "id": "arith-0022",
+   "category": "arithmetic",
+   "n_tokens": 7
+  },
+  {
+   "id": "twohop-0144",
+   "category": "two_hop",
+   "n_tokens": 11
+  },
+  {
+   "id": "pointer-0189",
+   "category": "pointer",
+   "n_tokens": 36
+  },
+  {
+   "id": "arith-0173",
+   "category": "arithmetic",
+   "n_tokens": 7
+  },
+  {
+   "id": "twohop-0096",
+   "category": "two_hop",
+   "n_tokens": 11
+  },
+  {
+   "id": "pointer-0275",
+   "category": "pointer",
+   "n_tokens": 40
+  },
+  {
+   "id": "arith-0193",
+   "category": "arithmetic",
+   "n_tokens": 7
+  },
+  {
+   "id": "twohop-0272",
+   "category": "two_hop",
+   "n_tokens": 11
+  },
+  {
+   "id": "pointer-0241",
+   "category": "pointer",
+   "n_tokens": 36
+  },
+  {
+   "id": "arith-0033",
+   "category": "arithmetic",
+   "n_tokens": 7
+  },
+  {
+   "id": "twohop-0163",
+   "category": "two_hop",
+   "n_tokens": 13
+  },
+  {
+   "id": "pointer-0108",
+   "category": "pointer",
+   "n_tokens": 39
+  },
+  {
+   "id": "arith-0038",
+   "category": "arithmetic",
+   "n_tokens": 7
+  },
+  {
+   "id": "twohop-0022",
+   "category": "two_hop",
+   "n_tokens": 10
+  },
+  {
+   "id": "pointer-0208",
+   "category": "pointer",
+   "n_tokens": 39
+  },
+  {
+   "id": "arith-0009",
+   "category": "arithmetic",
+   "n_tokens": 7
+  },
+  {
+   "id": "twohop-0016",
+   "category": "two_hop",
+   "n_tokens": 11
+  },
+  {
+   "id": "pointer-0163",
+   "category": "pointer",
+   "n_tokens": 40
+  },
+  {
+   "id": "arith-0246",
+   "category": "arithmetic",
+   "n_tokens": 7
+  },
+  {
+   "id": "twohop-0261",
+   "category": "two_hop",
+   "n_tokens": 13
+  },
+  {
+   "id": "pointer-0090",
+   "category": "pointer",
+   "n_tokens": 40
+  },
+  {
+   "id": "arith-0179",
+   "category": "arithmetic",
+   "n_tokens": 7
+  },
+  {
+   "id": "twohop-0291",
+   "category": "two_hop",
+   "n_tokens": 13
+  },
+  {
+   "id": "pointer-0021",
+   "category": "pointer",
+   "n_tokens": 36
+  },
+  {
+   "id": "arith-0231",
+   "category": "arithmetic",
+   "n_tokens": 7
+  },
+  {
+   "id": "twohop-0307",
+   "category": "two_hop",
+   "n_tokens": 14
+  },
+  {
+   "id": "pointer-0270",
+   "category": "pointer",
+   "n_tokens": 40
+  },
+  {
+   "id": "arith-0174",
+   "category": "arithmetic",
+   "n_tokens": 7
+  },
+  {
+   "id": "twohop-0191",
+   "category": "two_hop",
+   "n_tokens": 13
+  },
+  {
+   "id": "pointer-0113",
+   "category": "pointer",
+   "n_tokens": 36
+  },
+  {
+   "id": "arith-0100",
+   "category": "arithmetic",
+   "n_tokens": 7
+  },
+  {
+   "id": "twohop-0056",
+   "category": "two_hop",
+   "n_tokens": 12
+  },
+  {
+   "id": "pointer-0161",
+   "category": "pointer",
+   "n_tokens": 36
+  },
+  {
+   "id": "arith-0236",
+   "category": "arithmetic",
+   "n_tokens": 7
+  },
+  {
+   "id": "twohop-0015",
+   "category": "two_hop",
+   "n_tokens": 13
+  },
+  {
+   "id": "pointer-0094",
+   "category": "pointer",
+   "n_tokens": 36
+  },
+  {
+   "id": "arith-0134",
+   "category": "arithmetic",
+   "n_tokens": 7
+  },
+  {
+   "id": "twohop-0098",
+   "category": "two_hop",
+   "n_tokens": 11
+  },
+  {
+   "id": "pointer-0200",
+   "category": "pointer",
+   "n_tokens": 35
+  },
+  {
+   "id": "arith-0070",
+   "category": "arithmetic",
+   "n_tokens": 7
+  },
+  {
+   "id": "twohop-0002",
+   "category": "two_hop",
+   "n_tokens": 10
+  },
+  {
+   "id": "pointer-0135",
+   "category": "pointer",
+   "n_tokens": 36
+  },
+  {
+   "id": "arith-0267",
+   "category": "arithmetic",
+   "n_tokens": 7
+  },
+  {
+   "id": "twohop-0025",
+   "category": "two_hop",
+   "n_tokens": 12
+  },
+  {
+   "id": "pointer-0256",
+   "category": "pointer",
+   "n_tokens": 43
+  },
+  {
+   "id": "arith-0060",
+   "category": "arithmetic",
+   "n_tokens": 7
+  },
+  {
+   "id": "twohop-0100",
+   "category": "two_hop",
+   "n_tokens": 12
+  },
+  {
+   "id": "pointer-0234",
+   "category": "pointer",
+   "n_tokens": 36
+  },
+  {
+   "id": "arith-0055",
+   "category": "arithmetic",
+   "n_tokens": 7
+  },
+  {
+   "id": "twohop-0323",
+   "category": "two_hop",
+   "n_tokens": 14
+  },
+  {
+   "id": "pointer-0271",
+   "category": "pointer",
+   "n_tokens": 40
+  },
+  {
+   "id": "arith-0221",
+   "category": "arithmetic",
+   "n_tokens": 7
+  },
+  {
+   "id": "twohop-0318",
+   "category": "two_hop",
+   "n_tokens": 11
+  },
+  {
+   "id": "pointer-0002",
+   "category": "pointer",
+   "n_tokens": 44
+  },
+  {
+   "id": "arith-0269",
+   "category": "arithmetic",
+   "n_tokens": 7
+  },
+  {
+   "id": "twohop-0074",
+   "category": "two_hop",
+   "n_tokens": 11
+  },
+  {
+   "id": "pointer-0206",
+   "category": "pointer",
+   "n_tokens": 36
+  },
+  {
+   "id": "arith-0107",
+   "category": "arithmetic",
+   "n_tokens": 7
+  },
+  {
+   "id": "twohop-0114",
+   "category": "two_hop",
+   "n_tokens": 11
+  },
+  {
+   "id": "pointer-0186",
+   "category": "pointer",
+   "n_tokens": 40
+  },
+  {
+   "id": "arith-0148",
+   "category": "arithmetic",
+   "n_tokens": 7
+  },
+  {
+   "id": "twohop-0125",
+   "category": "two_hop",
+   "n_tokens": 13
+  },
+  {
+   "id": "pointer-0082",
+   "category": "pointer",
+   "n_tokens": 36
+  },
+  {
+   "id": "arith-0192",
+   "category": "arithmetic",
+   "n_tokens": 7
+  },
+  {
+   "id": "twohop-0201",
+   "category": "two_hop",
+   "n_tokens": 13
+  },
+  {
+   "id": "pointer-0112",
+   "category": "pointer",
+   "n_tokens": 43
+  },
+  {
+   "id": "arith-0115",
+   "category": "arithmetic",
+   "n_tokens": 7
+  },
+  {
+   "id": "twohop-0302",
+   "category": "two_hop",
+   "n_tokens": 12
+  },
+  {
+   "id": "pointer-0052",
+   "category": "pointer",
+   "n_tokens": 39
+  },
+  {
+   "id": "arith-0126",
+   "category": "arithmetic",
+   "n_tokens": 7
+  },
+  {
+   "id": "twohop-0182",
+   "category": "two_hop",
+   "n_tokens": 11
+  },
+  {
+   "id": "pointer-0221",
+   "category": "pointer",
+   "n_tokens": 40
+  },
+  {
+   "id": "arith-0277",
+   "category": "arithmetic",
+   "n_tokens": 7
+  },
+  {
+   "id": "twohop-0293",
+   "category": "two_hop",
+   "n_tokens": 12
+  },
+  {
+   "id": "pointer-0249",
+   "category": "pointer",
+   "n_tokens": 40
+  },
+  {
+   "id": "arith-0164",
+   "category": "arithmetic",
+   "n_tokens": 7
+  },
+  {
+   "id": "twohop-0268",
+   "category": "two_hop",
+   "n_tokens": 11
+  },
+  {
+   "id": "pointer-0120",
+   "category": "pointer",
+   "n_tokens": 39
+  },
+  {
+   "id": "arith-0198",
+   "category": "arithmetic",
+   "n_tokens": 7
+  },
+  {
+   "id": "twohop-0108",
+   "category": "two_hop",
+   "n_tokens": 13
+  },
+  {
+   "id": "pointer-0023",
+   "category": "pointer",
+   "n_tokens": 36
+  },
+  {
+   "id": "arith-0091",
+   "category": "arithmetic",
+   "n_tokens": 7
+  },
+  {
+   "id": "twohop-0240",
+   "category": "two_hop",
+   "n_tokens": 13
+  },
+  {
+   "id": "pointer-0223",
+   "category": "pointer",
+   "n_tokens": 44
+  },
+  {
+   "id": "arith-0021",
+   "category": "arithmetic",
+   "n_tokens": 7
+  },
+  {
+   "id": "twohop-0094",
+   "category": "two_hop",
+   "n_tokens": 11
+  },
+  {
+   "id": "pointer-0027",
+   "category": "pointer",
+   "n_tokens": 44
+  },
+  {
+   "id": "arith-0083",
+   "category": "arithmetic",
+   "n_tokens": 7
+  },
+  {
+   "id": "twohop-0237",
+   "category": "two_hop",
+   "n_tokens": 15
+  },
+  {
+   "id": "pointer-0070",
+   "category": "pointer",
+   "n_tokens": 40
+  },
+  {
+   "id": "arith-0213",
+   "category": "arithmetic",
+   "n_tokens": 7
+  },
+  {
+   "id": "twohop-0283",
+   "category": "two_hop",
+   "n_tokens": 12
+  },
+  {
+   "id": "pointer-0028",
+   "category": "pointer",
+   "n_tokens": 39
+  },
+  {
+   "id": "arith-0029",
+   "category": "arithmetic",
+   "n_tokens": 7
+  },
+  {
+   "id": "twohop-0225",
+   "category": "two_hop",
+   "n_tokens": 13
+  },
+  {
+   "id": "pointer-0142",
+   "category": "pointer",
+   "n_tokens": 36
+  },
+  {
+   "id": "arith-0259",
+   "category": "arithmetic",
+   "n_tokens": 7
+  },
+  {
+   "id": "twohop-0198",
+   "category": "two_hop",
+   "n_tokens": 12
+  },
+  {
+   "id": "pointer-0155",
+   "category": "pointer",
+   "n_tokens": 36
+  },
+  {
+   "id": "arith-0187",
+   "category": "arithmetic",
+   "n_tokens": 7
+  },
+  {
+   "id": "twohop-0249",
+   "category": "two_hop",
+   "n_tokens": 16
+  },
+  {
+   "id": "pointer-0039",
+   "category": "pointer",
+   "n_tokens": 40
+  },
+  {
+   "id": "arith-0282",
+   "category": "arithmetic",
+   "n_tokens": 7
+  },
+  {
+   "id": "twohop-0110",
+   "category": "two_hop",
+   "n_tokens": 12
+  },
+  {
+   "id": "pointer-0114",
+   "category": "pointer",
+   "n_tokens": 44
+  },
+  {
+   "id": "arith-0233",
+   "category": "arithmetic",
+   "n_tokens": 7
+  },
+  {
+   "id": "twohop-0049",
+   "category": "two_hop",
+   "n_tokens": 14
+  },
+  {
+   "id": "pointer-0102",
+   "category": "pointer",
+   "n_tokens": 44
+  },
+  {
+   "id": "arith-0214",
+   "category": "arithmetic",
+   "n_tokens": 7
+  },
+  {
+   "id": "twohop-0276",
+   "category": "two_hop",
+   "n_tokens": 11
+  },
+  {
+   "id": "pointer-0280",
+   "category": "pointer",
+   "n_tokens": 39
+  },
+  {
+   "id": "arith-0062",
+   "category": "arithmetic",
+   "n_tokens": 7
+  },
+  {
+   "id": "twohop-0029",
+   "category": "two_hop",
+   "n_tokens": 14
+  },
+  {
+   "id": "pointer-0209",
+   "category": "pointer",
+   "n_tokens": 40
+  },
+  {
+   "id": "arith-0004",
+   "category": "arithmetic",
+   "n_tokens": 7
+  },
+  {
+   "id": "twohop-0265",
+   "category": "two_hop",
+   "n_tokens": 13
+  },
+  {
+   "id": "pointer-0110",
+   "category": "pointer",
+   "n_tokens": 36
+  },
+  {
+   "id": "arith-0069",
+   "category": "arithmetic",
+   "n_tokens": 7
+  },
+  {
+   "id": "twohop-0179",
+   "category": "two_hop",
+   "n_tokens": 13
+  },
+  {
+   "id": "pointer-0044",
+   "category": "pointer",
+   "n_tokens": 39
+  },
+  {
+   "id": "arith-0196",
+   "category": "arithmetic",
+   "n_tokens": 7
+  },
+  {
+   "id": "twohop-0007",
+   "category": "two_hop",
+   "n_tokens": 13
+  },
+  {
+   "id": "pointer-0197",
+   "category": "pointer",
+   "n_tokens": 40
+  },
+  {
+   "id": "arith-0056",
+   "category": "arithmetic",
+   "n_tokens": 7
+  },
+  {
+   "id": "twohop-0134",
+   "category": "two_hop",
+   "n_tokens": 11
+  },
+  {
+   "id": "pointer-0116",
+   "category": "pointer",
+   "n_tokens": 39
+  },
+  {
+   "id": "arith-0095",
+   "category": "arithmetic",
+   "n_tokens": 7
+  },
+  {
+   "id": "twohop-0115",
+   "category": "two_hop",
+   "n_tokens": 13
+  },
+  {
+   "id": "pointer-0087",
+   "category": "pointer",
+   "n_tokens": 40
+  },
+  {
+   "id": "arith-0043",
+   "category": "arithmetic",
+   "n_tokens": 7
+  },
+  {
+   "id": "twohop-0304",
+   "category": "two_hop",
+   "n_tokens": 11
+  },
+  {
+   "id": "pointer-0133",
+   "category": "pointer",
+   "n_tokens": 40
+  },
+  {
+   "id": "arith-0260",
+   "category": "arithmetic",
+   "n_tokens": 7
+  },
+  {
+   "id": "twohop-0223",
+   "category": "two_hop",
+   "n_tokens": 13
+  },
+  {
+   "id": "pointer-0204",
+   "category": "pointer",
+   "n_tokens": 39
+  },
+  {
+   "id": "arith-0109",
+   "category": "arithmetic",
+   "n_tokens": 7
+  },
+  {
+   "id": "twohop-0338",
+   "category": "two_hop",
+   "n_tokens": 13
+  },
+  {
+   "id": "pointer-0199",
+   "category": "pointer",
+   "n_tokens": 40
+  },
+  {
+   "id": "arith-0015",
+   "category": "arithmetic",
+   "n_tokens": 7
+  },
+  {
+   "id": "twohop-0030",
+   "category": "two_hop",
+   "n_tokens": 10
+  },
+  {
+   "id": "pointer-0277",
+   "category": "pointer",
+   "n_tokens": 44
+  },
+  {
+   "id": "arith-0025",
+   "category": "arithmetic",
+   "n_tokens": 7
+  },
+  {
+   "id": "twohop-0127",
+   "category": "two_hop",
+   "n_tokens": 14
+  },
+  {
+   "id": "pointer-0022",
+   "category": "pointer",
+   "n_tokens": 44
+  },
+  {
+   "id": "arith-0278",
+   "category": "arithmetic",
+   "n_tokens": 7
+  },
+  {
+   "id": "twohop-0101",
+   "category": "two_hop",
+   "n_tokens": 14
+  },
+  {
+   "id": "pointer-0123",
+   "category": "pointer",
+   "n_tokens": 44
+  },
+  {
+   "id": "arith-0194",
+   "category": "arithmetic",
+   "n_tokens": 7
+  },
+  {
+   "id": "twohop-0065",
+   "category": "two_hop",
+   "n_tokens": 13
+  },
+  {
+   "id": "pointer-0283",
+   "category": "pointer",
+   "n_tokens": 36
+  },
+  {
+   "id": "arith-0011",
+   "category": "arithmetic",
+   "n_tokens": 7
+  },
+  {
+   "id": "twohop-0053",
+   "category": "two_hop",
+   "n_tokens": 13
+  },
+  {
+   "id": "pointer-0181",
+   "category": "pointer",
+   "n_tokens": 36
+  },
+  {
+   "id": "arith-0146",
+   "category": "arithmetic",
+   "n_tokens": 7
+  },
+  {
+   "id": "twohop-0164",
+   "category": "two_hop",
+   "n_tokens": 11
+  },
+  {
+   "id": "pointer-0000",
+   "category": "pointer",
+   "n_tokens": 35
+  },
+  {
+   "id": "arith-0136",
+   "category": "arithmetic",
+   "n_tokens": 7
+  },
+  {
+   "id": "twohop-0010",
+   "category": "two_hop",
+   "n_tokens": 11
+  },
+  {
+   "id": "pointer-0171",
+   "category": "pointer",
+   "n_tokens": 40
+  },
+  {
+   "id": "arith-0018",
+   "category": "arithmetic",
+   "n_tokens": 7
+  },
+  {
+   "id": "twohop-0309",
+   "category": "two_hop",
+   "n_tokens": 14
+  },
+  {
+   "id": "pointer-0159",
+   "category": "pointer",
+   "n_tokens": 36
+  },
+  {
+   "id": "arith-0006",
+   "category": "arithmetic",
+   "n_tokens": 7
+  },
+  {
+   "id": "twohop-0159",
+   "category": "two_hop",
+   "n_tokens": 13
+  },
+  {
+   "id": "pointer-0272",
+   "category": "pointer",
+   "n_tokens": 35
+  },
+  {
+   "id": "arith-0235",
+   "category": "arithmetic",
+   "n_tokens": 7
+  },
+  {
+   "id": "twohop-0037",
+   "category": "two_hop",
+   "n_tokens": 13
+  },
+  {
+   "id": "pointer-0055",
+   "category": "pointer",
+   "n_tokens": 44
+  },
+  {
+   "id": "arith-0274",
+   "category": "arithmetic",
+   "n_tokens": 7
+  },
+  {
+   "id": "twohop-0026",
+   "category": "two_hop",
+   "n_tokens": 11
+  },
+  {
+   "id": "pointer-0201",
+   "category": "pointer",
+   "n_tokens": 44
+  },
+  {
+   "id": "arith-0218",
+   "category": "arithmetic",
+   "n_tokens": 7
+  },
+  {
+   "id": "twohop-0239",
+   "category": "two_hop",
+   "n_tokens": 14
+  },
+  {
+   "id": "pointer-0029",
+   "category": "pointer",
+   "n_tokens": 40
+  },
+  {
+   "id": "arith-0030",
+   "category": "arithmetic",
+   "n_tokens": 7
+  },
+  {
+   "id": "twohop-0117",
+   "category": "two_hop",
+   "n_tokens": 15
+  },
+  {
+   "id": "pointer-0077",
+   "category": "pointer",
+   "n_tokens": 36
+  },
+  {
+   "id": "arith-0195",
+   "category": "arithmetic",
+   "n_tokens": 7
+  },
+  {
+   "id": "twohop-0327",
+   "category": "two_hop",
+   "n_tokens": 14
+  },
+  {
+   "id": "pointer-0139",
+   "category": "pointer",
+   "n_tokens": 36
+  },
+  {
+   "id": "arith-0223",
+   "category": "arithmetic",
+   "n_tokens": 7
+  },
+  {
+   "id": "twohop-0092",
+   "category": "two_hop",
+   "n_tokens": 11
+  },
+  {
+   "id": "pointer-0172",
+   "category": "pointer",
+   "n_tokens": 39
+  },
+  {
+   "id": "arith-0094",
+   "category": "arithmetic",
+   "n_tokens": 7
+  },
+  {
+   "id": "twohop-0139",
+   "category": "two_hop",
+   "n_tokens": 13
+  },
+  {
+   "id": "pointer-0202",
+   "category": "pointer",
+   "n_tokens": 36
+  },
+  {
+   "id": "arith-0165",
+   "category": "arithmetic",
+   "n_tokens": 7
+  },
+  {
+   "id": "twohop-0038",
+   "category": "two_hop",
+   "n_tokens": 11
+  },
+  {
+   "id": "pointer-0286",
+   "category": "pointer",
+   "n_tokens": 36
+  },
+  {
+   "id": "arith-0200",
+   "category": "arithmetic",
+   "n_tokens": 7
+  },
+  {
+   "id": "twohop-0238",
+   "category": "two_hop",
+   "n_tokens": 12
+  },
+  {
+   "id": "pointer-0297",
+   "category": "pointer",
+   "n_tokens": 40
+  },
+  {
+   "id": "arith-0005",
+   "category": "arithmetic",
+   "n_tokens": 7
+  },
+  {
+   "id": "twohop-0152",
+   "category": "two_hop",
+   "n_tokens": 11
+  },
+  {
+   "id": "pointer-0127",
+   "category": "pointer",
+   "n_tokens": 40
+  },
+  {
+   "id": "arith-0049",
+   "category": "arithmetic",
+   "n_tokens": 7
+  },
+  {
+   "id": "twohop-0124",
+   "category": "two_hop",
+   "n_tokens": 11
+  },
+  {
+   "id": "pointer-0059",
+   "category": "pointer",
+   "n_tokens": 40
+  },
+  {
+   "id": "arith-0212",
+   "category": "arithmetic",
+   "n_tokens": 7
+  },
+  {
+   "id": "twohop-0204",
+   "category": "two_hop",
+   "n_tokens": 11
+  },
+  {
+   "id": "pointer-0146",
+   "category": "pointer",
+   "n_tokens": 44
+  },
+  {
+   "id": "arith-0172",
+   "category": "arithmetic",
+   "n_tokens": 7
+  },
+  {
+   "id": "twohop-0247",
+   "category": "two_hop",
+   "n_tokens": 15
+  },
+  {
+   "id": "pointer-0103",
+   "category": "pointer",
+   "n_tokens": 36
+  },
+  {
+   "id": "arith-0122",
+   "category": "arithmetic",
+   "n_tokens": 7
+  },
+  {
+   "id": "twohop-0103",
+   "category": "two_hop",
+   "n_tokens": 14
+  },
+  {
+   "id": "pointer-0071",
+   "category": "pointer",
+   "n_tokens": 44
+  },
+  {
+   "id": "arith-0053",
+   "category": "arithmetic",
+   "n_tokens": 7
+  },
+  {
+   "id": "twohop-0284",
+   "category": "two_hop",
+   "n_tokens": 11
+  },
+  {
+   "id": "pointer-0215",
+   "category": "pointer",
+   "n_tokens": 36
+  },
+  {
+   "id": "arith-0159",
+   "category": "arithmetic",
+   "n_tokens": 7
+  },
+  {
+   "id": "twohop-0174",
+   "category": "two_hop",
+   "n_tokens": 11
+  },
+  {
+   "id": "pointer-0030",
+   "category": "pointer",
+   "n_tokens": 44
+  },
+  {
+   "id": "arith-0242",
+   "category": "arithmetic",
+   "n_tokens": 7
+  },
+  {
+   "id": "twohop-0221",
+   "category": "two_hop",
+   "n_tokens": 14
+  },
+  {
+   "id": "pointer-0069",
+   "category": "pointer",
+   "n_tokens": 44
+  },
+  {
+   "id": "arith-0108",
+   "category": "arithmetic",
+   "n_tokens": 7
+  },
+  {
+   "id": "twohop-0133",
+   "category": "two_hop",
+   "n_tokens": 13
+  },
+  {
+   "id": "pointer-0010",
+   "category": "pointer",
+   "n_tokens": 44
+  },
+  {
+   "id": "arith-0280",
+   "category": "arithmetic",
+   "n_tokens": 7
+  },
+  {
+   "id": "twohop-0126",
+   "category": "two_hop",
+   "n_tokens": 12
+  },
+  {
+   "id": "pointer-0154",
+   "category": "pointer",
+   "n_tokens": 36
+  },
+  {
+   "id": "arith-0232",
+   "category": "arithmetic",
+   "n_tokens": 7
+  },
+  {
+   "id": "twohop-0336",
+   "category": "two_hop",
+   "n_tokens": 12
+  },
+  {
+   "id": "pointer-0065",
+   "category": "pointer",
+   "n_tokens": 36
+  },
+  {
+   "id": "arith-0206",
+   "category": "arithmetic",
+   "n_tokens": 7
+  },
+  {
+   "id": "twohop-0082",
+   "category": "two_hop",
+   "n_tokens": 11
+  },
+  {
+   "id": "pointer-0101",
+   "category": "pointer",
+   "n_tokens": 36
+  },
+  {
+   "id": "arith-0175",
+   "category": "arithmetic",
+   "n_tokens": 7
+  },
+  {
+   "id": "twohop-0200",
+   "category": "two_hop",
+   "n_tokens": 11
+  },
+  {
+   "id": "pointer-0227",
+   "category": "pointer",
+   "n_tokens": 44
+  },
+  {
+   "id": "arith-0273",
+   "category": "arithmetic",
+   "n_tokens": 7
+  },
+  {
+   "id": "twohop-0255",
+   "category": "two_hop",
+   "n_tokens": 13
+  },
+  {
+   "id": "pointer-0196",
+   "category": "pointer",
+   "n_tokens": 43
+  },
+  {
+   "id": "arith-0239",
+   "category": "arithmetic",
+   "n_tokens": 7
+  },
+  {
+   "id": "twohop-0162",
+   "category": "two_hop",
+   "n_tokens": 11
+  },
+  {
+   "id": "pointer-0248",
+   "category": "pointer",
+   "n_tokens": 35
+  },
+  {
+   "id": "arith-0044",
+   "category": "arithmetic",
+   "n_tokens": 7
+  },
+  {
+   "id": "twohop-0317",
+   "category": "two_hop",
+   "n_tokens": 14
+  },
+  {
+   "id": "pointer-0182",
+   "category": "pointer",
+   "n_tokens": 36
+  },
+  {
+   "id": "arith-0189",
+   "category": "arithmetic",
+   "n_tokens": 7
+  },
+  {
+   "id": "twohop-0314",
+   "category": "two_hop",
+   "n_tokens": 11
+  },
+  {
+   "id": "pointer-0231",
+   "category": "pointer",
+   "n_tokens": 36
+  },
+  {
+   "id": "arith-0145",
+   "category": "arithmetic",
+   "n_tokens": 7
+  },
+  {
+   "id": "twohop-0156",
+   "category": "two_hop",
+   "n_tokens": 11
+  },
+  {
+   "id": "pointer-0045",
+   "category": "pointer",
+   "n_tokens": 44
+  },
+  {
+   "id": "arith-0265",
+   "category": "arithmetic",
+   "n_tokens": 7
+  },
+  {
+   "id": "twohop-0258",
+   "category": "two_hop",
+   "n_tokens": 11
+  },
+  {
+   "id": "pointer-0195",
+   "category": "pointer",
+   "n_tokens": 40
+  },
+  {
+   "id": "arith-0064",
+   "category": "arithmetic",
+   "n_tokens": 7
+  },
+  {
+   "id": "twohop-0310",
+   "category": "two_hop",
+   "n_tokens": 12
+  },
+  {
+   "id": "pointer-0111",
+   "category": "pointer",
+   "n_tokens": 36
+  },
+  {
+   "id": "arith-0059",
+   "category": "arithmetic",
+   "n_tokens": 7
+  },
+  {
+   "id": "twohop-0087",
+   "category": "two_hop",
+   "n_tokens": 13
+  },
+  {
+   "id": "pointer-0190",
+   "category": "pointer",
+   "n_tokens": 40
+  },
+  {
+   "id": "arith-0203",
+   "category": "arithmetic",
+   "n_tokens": 7
+  },
+  {
+   "id": "twohop-0081",
+   "category": "two_hop",
+   "n_tokens": 13
+  },
+  {
+   "id": "pointer-0086",
+   "category": "pointer",
+   "n_tokens": 36
+  },
+  {
+   "id": "arith-0076",
+   "category": "arithmetic",
+   "n_tokens": 7
+  },
+  {
+   "id": "twohop-0264",
+   "category": "two_hop",
+   "n_tokens": 11
+  },
+  {
+   "id": "pointer-0164",
+   "category": "pointer",
+   "n_tokens": 39
+  },
+  {
+   "id": "arith-0012",
+   "category": "arithmetic",
+   "n_tokens": 7
+  },
+  {
+   "id": "twohop-0322",
+   "category": "two_hop",
+   "n_tokens": 12
+  },
+  {
+   "id": "pointer-0025",
+   "category": "pointer",
+   "n_tokens": 44
+  },
+  {
+   "id": "arith-0089",
+   "category": "arithmetic",
+   "n_tokens": 7
+  },
+  {
+   "id": "twohop-0241",
+   "category": "two_hop",
+   "n_tokens": 15
+  },
+  {
+   "id": "pointer-0149",
+   "category": "pointer",
+   "n_tokens": 36
+  },
+  {
+   "id": "arith-0279",
+   "category": "arithmetic",
+   "n_tokens": 7
+  },
+  {
+   "id": "twohop-0181",
+   "category": "two_hop",
+   "n_tokens": 13
+  },
+  {
+   "id": "pointer-0260",
+   "category": "pointer",
+   "n_tokens": 43
+  },
+  {
+   "id": "arith-0296",
+   "category": "arithmetic",
+   "n_tokens": 7
+  },
+  {
+   "id": "twohop-0215",
+   "category": "two_hop",
+   "n_tokens": 14
+  },
+  {
+   "id": "pointer-0004",
+   "category": "pointer",
+   "n_tokens": 43
+  },
+  {
+   "id": "arith-0202",
+   "category": "arithmetic",
+   "n_tokens": 7
+  },
+  {
+   "id": "twohop-0256",
+   "category": "two_hop",
+   "n_tokens": 11
+  },
+  {
+   "id": "pointer-0009",
+   "category": "pointer",
+   "n_tokens": 36
+  },
+  {
+   "id": "arith-0045",
+   "category": "arithmetic",
+   "n_tokens": 7
+  },
+  {
+   "id": "twohop-0251",
+   "category": "two_hop",
+   "n_tokens": 13
+  },
+  {
+   "id": "pointer-0288",
+   "category": "pointer",
+   "n_tokens": 43
+  },
+  {
+   "id": "arith-0093",
+   "category": "arithmetic",
+   "n_tokens": 7
+  },
+  {
+   "id": "twohop-0097",
+   "category": "two_hop",
+   "n_tokens": 13
+  },
+  {
+   "id": "pointer-0210",
+   "category": "pointer",
+   "n_tokens": 40
+  },
+  {
+   "id": "arith-0190",
+   "category": "arithmetic",
+   "n_tokens": 7
+  },
+  {
+   "id": "twohop-0216",
+   "category": "two_hop",
+   "n_tokens": 11
+  },
+  {
+   "id": "pointer-0145",
+   "category": "pointer",
+   "n_tokens": 40
+  },
+  {
+   "id": "arith-0186",
+   "category": "arithmetic",
+   "n_tokens": 7
+  },
+  {
+   "id": "twohop-0075",
+   "category": "two_hop",
+   "n_tokens": 13
+  },
+  {
+   "id": "pointer-0068",
+   "category": "pointer",
+   "n_tokens": 35
+  },
+  {
+   "id": "arith-0072",
+   "category": "arithmetic",
+   "n_tokens": 7
+  },
+  {
+   "id": "twohop-0120",
+   "category": "two_hop",
+   "n_tokens": 11
+  },
+  {
+   "id": "pointer-0043",
+   "category": "pointer",
+   "n_tokens": 40
+  },
+  {
+   "id": "arith-0177",
+   "category": "arithmetic",
+   "n_tokens": 7
+  },
+  {
+   "id": "twohop-0209",
+   "category": "two_hop",
+   "n_tokens": 13
+  },
+  {
+   "id": "pointer-0282",
+   "category": "pointer",
+   "n_tokens": 44
+  },
+  {
+   "id": "arith-0117",
+   "category": "arithmetic",
+   "n_tokens": 7
+  },
+  {
+   "id": "twohop-0220",
+   "category": "two_hop",
+   "n_tokens": 12
+  },
+  {
+   "id": "pointer-0067",
+   "category": "pointer",
+   "n_tokens": 40
+  },
+  {
+   "id": "arith-0086",
+   "category": "arithmetic",
+   "n_tokens": 7
+  },
+  {
+   "id": "twohop-0230",
+   "category": "two_hop",
+   "n_tokens": 11
+  },
+  {
+   "id": "pointer-0031",
+   "category": "pointer",
+   "n_tokens": 40
+  },
+  {
+   "id": "arith-0026",
+   "category": "arithmetic",
+   "n_tokens": 7
+  },
+  {
+   "id": "twohop-0195",
+   "category": "two_hop",
+   "n_tokens": 13
+  },
+  {
+   "id": "pointer-0097",
+   "category": "pointer",
+   "n_tokens": 36
+  },
+  {
+   "id": "arith-0220",
+   "category": "arithmetic",
+   "n_tokens": 7
+  },
+  {
+   "id": "twohop-0282",
+   "category": "two_hop",
+   "n_tokens": 10
+  },
+  {
+   "id": "pointer-0240",
+   "category": "pointer",
+   "n_tokens": 39
+  },
+  {
+   "id": "arith-0123",
+   "category": "arithmetic",
+   "n_tokens": 7
+  },
+  {
+   "id": "twohop-0057",
+   "category": "two_hop",
+   "n_tokens": 14
+  },
+  {
+   "id": "pointer-0008",
+   "category": "pointer",
+   "n_tokens": 43
+  },
+  {
+   "id": "arith-0228",
+   "category": "arithmetic",
+   "n_tokens": 7
+  },
+  {
+   "id": "twohop-0033",
+   "category": "two_hop",
+   "n_tokens": 13
+  },
+  {
+   "id": "pointer-0053",
+   "category": "pointer",
+   "n_tokens": 40
+  },
+  {
+   "id": "arith-0106",
+   "category": "arithmetic",
+   "n_tokens": 7
+  },
+  {
+   "id": "twohop-0147",
+   "category": "two_hop",
+   "n_tokens": 13
+  },
+  {
+   "id": "pointer-0262",
+   "category": "pointer",
+   "n_tokens": 40
+  },
+  {
+   "id": "arith-0199",
+   "category": "arithmetic",
+   "n_tokens": 7
+  },
+  {
+   "id": "twohop-0288",
+   "category": "two_hop",
+   "n_tokens": 11
+  },
+  {
+   "id": "pointer-0157",
+   "category": "pointer",
+   "n_tokens": 40
+  },
+  {
+   "id": "arith-0102",
+   "category": "arithmetic",
+   "n_tokens": 7
+  },
+  {
+   "id": "twohop-0003",
+   "category": "two_hop",
+   "n_tokens": 12
+  },
+  {
+   "id": "pointer-0257",
+   "category": "pointer",
+   "n_tokens": 44
+  },
+  {
+   "id": "arith-0162",
+   "category": "arithmetic",
+   "n_tokens": 7
+  },
+  {
+   "id": "twohop-0252",
+   "category": "two_hop",
+   "n_tokens": 12
+  },
+  {
+   "id": "pointer-0017",
+   "category": "pointer",
+   "n_tokens": 40
+  },
+  {
+   "id": "arith-0067",
+   "category": "arithmetic",
+   "n_tokens": 7
+  },
+  {
+   "id": "twohop-0084",
+   "category": "two_hop",
+   "n_tokens": 11
+  },
+  {
+   "id": "pointer-0274",
+   "category": "pointer",
+   "n_tokens": 44
+  },
+  {
+   "id": "arith-0257",
+   "category": "arithmetic",
+   "n_tokens": 7
+  },
+  {
+   "id": "twohop-0334",
+   "category": "two_hop",
+   "n_tokens": 13
+  },
+  {
+   "id": "pointer-0099",
+   "category": "pointer",
+   "n_tokens": 40
+  },
+  {
+   "id": "arith-0135",
+   "category": "arithmetic",
+   "n_tokens": 7
+  },
+  {
+   "id": "twohop-0185",
+   "category": "two_hop",
+   "n_tokens": 13
+  },
+  {
+   "id": "pointer-0294",
+   "category": "pointer",
+   "n_tokens": 36
+  },
+  {
+   "id": "arith-0119",
+   "category": "arithmetic",
+   "n_tokens": 7
+  },
+  {
+   "id": "twohop-0189",
+   "category": "two_hop",
+   "n_tokens": 13
+  },
+  {
+   "id": "pointer-0246",
+   "category": "pointer",
+   "n_tokens": 40
+  },
+  {
+   "id": "arith-0129",
+   "category": "arithmetic",
+   "n_tokens": 7
+  },
+  {
+   "id": "twohop-0095",
+   "category": "two_hop",
+   "n_tokens": 13
+  },
+  {
+   "id": "pointer-0167",
+   "category": "pointer",
+   "n_tokens": 44
+  },
+  {
+   "id": "arith-0171",
+   "category": "arithmetic",
+   "n_tokens": 7
+  },
+  {
+   "id": "twohop-0129",
+   "category": "two_hop",
+   "n_tokens": 13
+  },
+  {
+   "id": "pointer-0013",
+   "category": "pointer",
+   "n_tokens": 36
+  },
+  {
+   "id": "arith-0250",
+   "category": "arithmetic",
+   "n_tokens": 7
+  },
+  {
+   "id": "twohop-0166",
+   "category": "two_hop",
+   "n_tokens": 13
+  },
+  {
+   "id": "pointer-0156",
+   "category": "pointer",
+   "n_tokens": 43
+  },
+  {
+   "id": "arith-0001",
+   "category": "arithmetic",
+   "n_tokens": 7
+  },
+  {
+   "id": "twohop-0128",
+   "category": "two_hop",
+   "n_tokens": 11
+  },
+  {
+   "id": "pointer-0081",
+   "category": "pointer",
+   "n_tokens": 36
+  },
+  {
+   "id": "arith-0289",
+   "category": "arithmetic",
+   "n_tokens": 7
+  },
+  {
+   "id": "twohop-0008",
+   "category": "two_hop",
+   "n_tokens": 10
+  },
+  {
+   "id": "pointer-0134",
+   "category": "pointer",
+   "n_tokens": 40
+  },
+  {
+   "id": "arith-0087",
+   "category": "arithmetic",
+   "n_tokens": 7
+  },
+  {
+   "id": "twohop-0023",
+   "category": "two_hop",
+   "n_tokens": 12
+  },
+  {
+   "id": "pointer-0051",
+   "category": "pointer",
+   "n_tokens": 44
+  },
+  {
+   "id": "arith-0230",
+   "category": "arithmetic",
+   "n_tokens": 7
+  },
+  {
+   "id": "twohop-0257",
+   "category": "two_hop",
+   "n_tokens": 13
+  },
+  {
+   "id": "pointer-0035",
+   "category": "pointer",
+   "n_tokens": 36
+  },
+  {
+   "id": "arith-0160",
+   "category": "arithmetic",
+   "n_tokens": 7
+  },
+  {
+   "id": "twohop-0109",
+   "category": "two_hop",
+   "n_tokens": 15
+  },
+  {
+   "id": "pointer-0128",
+   "category": "pointer",
+   "n_tokens": 39
+  },
+  {
+   "id": "arith-0065",
+   "category": "arithmetic",
+   "n_tokens": 7
+  },
+  {
+   "id": "twohop-0052",
+   "category": "two_hop",
+   "n_tokens": 11
+  },
+  {
+   "id": "pointer-0056",
+   "category": "pointer",
+   "n_tokens": 39
+  },
+  {
+   "id": "arith-0039",
+   "category": "arithmetic",
+   "n_tokens": 7
+  },
+  {
+   "id": "twohop-0158",
+   "category": "two_hop",
+   "n_tokens": 11
+  },
+  {
+   "id": "pointer-0219",
+   "category": "pointer",
+   "n_tokens": 44
+  },
+  {
+   "id": "arith-0176",
+   "category": "arithmetic",
+   "n_tokens": 7
+  },
+  {
+   "id": "twohop-0328",
+   "category": "two_hop",
+   "n_tokens": 11
+  },
+  {
+   "id": "pointer-0264",
+   "category": "pointer",
+   "n_tokens": 39
+  },
+  {
+   "id": "arith-0270",
+   "category": "arithmetic",
+   "n_tokens": 7
+  },
+  {
+   "id": "twohop-0205",
+   "category": "two_hop",
+   "n_tokens": 13
+  },
+  {
+   "id": "pointer-0126",
+   "category": "pointer",
+   "n_tokens": 40
+  },
+  {
+   "id": "arith-0227",
+   "category": "arithmetic",
+   "n_tokens": 7
+  },
+  {
+   "id": "twohop-0331",
+   "category": "two_hop",
+   "n_tokens": 14
+  },
+  {
+   "id": "pointer-0098",
+   "category": "pointer",
+   "n_tokens": 44
+  },
+  {
+   "id": "arith-0096",
+   "category": "arithmetic",
+   "n_tokens": 7
+  },
+  {
+   "id": "twohop-0197",
+   "category": "two_hop",
+   "n_tokens": 13
+  },
+  {
+   "id": "pointer-0230",
+   "category": "pointer",
+   "n_tokens": 44
+  },
+  {
+   "id": "arith-0019",
+   "category": "arithmetic",
+   "n_tokens": 7
+  },
+  {
+   "id": "twohop-0319",
+   "category": "two_hop",
+   "n_tokens": 13
+  },
+  {
+   "id": "pointer-0144",
+   "category": "pointer",
+   "n_tokens": 35
+  },
+  {
+   "id": "arith-0285",
+   "category": "arithmetic",
+   "n_tokens": 7
+  },
+  {
+   "id": "twohop-0061",
+   "category": "two_hop",
+   "n_tokens": 13
+  },
+  {
+   "id": "pointer-0296",
+   "category": "pointer",
+   "n_tokens": 35
+  },
+  {
+   "id": "arith-0090",
+   "category": "arithmetic",
+   "n_tokens": 7
+  },
+  {
+   "id": "twohop-0176",
+   "category": "two_hop",
+   "n_tokens": 11
+  },
+  {
+   "id": "pointer-0048",
+   "category": "pointer",
+   "n_tokens": 43
+  },
+  {
+   "id": "arith-0058",
+   "category": "arithmetic",
+   "n_tokens": 7
+  },
+  {
+   "id": "twohop-0199",
+   "category": "two_hop",
+   "n_tokens": 14
+  },
+  {
+   "id": "pointer-0088",
+   "category": "pointer",
+   "n_tokens": 43
+  },
+  {
+   "id": "arith-0010",
+   "category": "arithmetic",
+   "n_tokens": 7
+  },
+  {
+   "id": "twohop-0269",
+   "category": "two_hop",
+   "n_tokens": 13
+  },
+  {
+   "id": "pointer-0173",
+   "category": "pointer",
+   "n_tokens": 36
+  },
+  {
+   "id": "arith-0042",
+   "category": "arithmetic",
+   "n_tokens": 7
+  },
+  {
+   "id": "twohop-0299",
+   "category": "two_hop",
+   "n_tokens": 13
+  },
+  {
+   "id": "pointer-0207",
+   "category": "pointer",
+   "n_tokens": 36
+  },
+  {
+   "id": "arith-0120",
+   "category": "arithmetic",
+   "n_tokens": 7
+  },
+  {
+   "id": "twohop-0183",
+   "category": "two_hop",
+   "n_tokens": 13
+  },
+  {
+   "id": "pointer-0160",
+   "category": "pointer",
+   "n_tokens": 39
+  },
+  {
+   "id": "arith-0288",
+   "category": "arithmetic",
+   "n_tokens": 7
+  },
+  {
+   "id": "twohop-0210",
+   "category": "two_hop",
+   "n_tokens": 12
+  },
+  {
+   "id": "pointer-0137",
+   "category": "pointer",
+   "n_tokens": 44
+  },
+  {
+   "id": "arith-0035",
+   "category": "arithmetic",
+   "n_tokens": 7
+  },
+  {
+   "id": "twohop-0119",
+   "category": "two_hop",
+   "n_tokens": 13
+  },
+  {
+   "id": "pointer-0038",
+   "category": "pointer",
+   "n_tokens": 44
+  },
+  {
+   "id": "arith-0243",
+   "category": "arithmetic",
+   "n_tokens": 7
+  },
+  {
+   "id": "twohop-0213",
+   "category": "two_hop",
+   "n_tokens": 13
+  },
+  {
+   "id": "pointer-0124",
+   "category": "pointer",
+   "n_tokens": 39
+  },
+  {
+   "id": "arith-0185",
+   "category": "arithmetic",
+   "n_tokens": 7
+  },
+  {
+   "id": "twohop-0102",
+   "category": "two_hop",
+   "n_tokens": 12
+  },
+  {
+   "id": "pointer-0225",
+   "category": "pointer",
+   "n_tokens": 36
+  },
+  {
+   "id": "arith-0217",
+   "category": "arithmetic",
+   "n_tokens": 7
+  },
+  {
+   "id": "twohop-0196",
+   "category": "two_hop",
+   "n_tokens": 11
+  },
+  {
+   "id": "pointer-0170",
+   "category": "pointer",
+   "n_tokens": 36
+  },
+  {
+   "id": "arith-0082",
+   "category": "arithmetic",
+   "n_tokens": 7
+  },
+  {
+   "id": "twohop-0186",
+   "category": "two_hop",
+   "n_tokens": 11
+  },
+  {
+   "id": "pointer-0177",
+   "category": "pointer",
+   "n_tokens": 36
+  },
+  {
+   "id": "arith-0251",
+   "category": "arithmetic",
+   "n_tokens": 7
+  },
+  {
+   "id": "twohop-0000",
+   "category": "two_hop",
+   "n_tokens": 11
+  },
+  {
+   "id": "pointer-0061",
+   "category": "pointer",
+   "n_tokens": 44
+  },
+  {
+   "id": "arith-0256",
+   "category": "arithmetic",
+   "n_tokens": 7
+  },
+  {
+   "id": "twohop-0219",
+   "category": "two_hop",
+   "n_tokens": 13
+  },
+  {
+   "id": "pointer-0226",
+   "category": "pointer",
+   "n_tokens": 36
+  },
+  {
+   "id": "arith-0016",
+   "category": "arithmetic",
+   "n_tokens": 7
+  },
+  {
+   "id": "twohop-0130",
+   "category": "two_hop",
+   "n_tokens": 11
+  },
+  {
+   "id": "pointer-0064",
+   "category": "pointer",
+   "n_tokens": 43
+  },
+  {
+   "id": "arith-0084",
+   "category": "arithmetic",
+   "n_tokens": 7
+  },
+  {
+   "id": "twohop-0137",
+   "category": "two_hop",
+   "n_tokens": 13
+  },
+  {
+   "id": "pointer-0235",
+   "category": "pointer",
+   "n_tokens": 44
+  },
+  {
+   "id": "arith-0024",
+   "category": "arithmetic",
+   "n_tokens": 7
+  },
+  {
+   "id": "twohop-0064",
+   "category": "two_hop",
+   "n_tokens": 11
+  },
+  {
+   "id": "pointer-0276",
+   "category": "pointer",
+   "n_tokens": 39
+  },
+  {
+   "id": "arith-0249",
+   "category": "arithmetic",
+   "n_tokens": 7
+  },
+  {
+   "id": "twohop-0072",
+   "category": "two_hop",
+   "n_tokens": 10
+  },
+  {
+   "id": "pointer-0041",
+   "category": "pointer",
+   "n_tokens": 36
+  },
+  {
+   "id": "arith-0105",
+   "category": "arithmetic",
+   "n_tokens": 7
+  },
+  {
+   "id": "twohop-0032",
+   "category": "two_hop",
+   "n_tokens": 11
+  },
+  {
+   "id": "pointer-0269",
+   "category": "pointer",
+   "n_tokens": 40
+  },
+  {
+   "id": "arith-0153",
+   "category": "arithmetic",
+   "n_tokens": 7
+  },
+  {
+   "id": "twohop-0214",
+   "category": "two_hop",
+   "n_tokens": 12
+  },
+  {
+   "id": "pointer-0175",
+   "category": "pointer",
+   "n_tokens": 44
+  },
+  {
+   "id": "arith-0041",
+   "category": "arithmetic",
+   "n_tokens": 7
+  },
+  {
+   "id": "twohop-0329",
+   "category": "two_hop",
+   "n_tokens": 13
+  },
+  {
+   "id": "pointer-0292",
+   "category": "pointer",
+   "n_tokens": 35
+  },
+  {
+   "id": "arith-0225",
+   "category": "arithmetic",
+   "n_tokens": 7
+  },
+  {
+   "id": "twohop-0262",
+   "category": "two_hop",
+   "n_tokens": 11
+  },
+  {
+   "id": "pointer-0216",
+   "category": "pointer",
+   "n_tokens": 35
+  },
+  {
+   "id": "arith-0262",
+   "category": "arithmetic",
+   "n_tokens": 7
+  },
+  {
+   "id": "twohop-0180",
+   "category": "two_hop",
+   "n_tokens": 11
+  },
+  {
+   "id": "pointer-0084",
+   "category": "pointer",
+   "n_tokens": 35
+  },
+  {
+   "id": "arith-0201",
+   "category": "arithmetic",
+   "n_tokens": 7
+  },
+  {
+   "id": "twohop-0121",
+   "category": "two_hop",
+   "n_tokens": 13
+  },
+  {
+   "id": "pointer-0131",
+   "category": "pointer",
+   "n_tokens": 44
+  },
+  {
+   "id": "arith-0118",
+   "category": "arithmetic",
+   "n_tokens": 7
+  },
+  {
+   "id": "twohop-0297",
+   "category": "two_hop",
+   "n_tokens": 13
+  },
+  {
+   "id": "pointer-0089",
+   "category": "pointer",
+   "n_tokens": 40
+  },
+  {
+   "id": "arith-0182",
+   "category": "arithmetic",
+   "n_tokens": 7
+  },
+  {
+   "id": "twohop-0136",
+   "category": "two_hop",
+   "n_tokens": 11
+  },
+  {
+   "id": "pointer-0122",
+   "category": "pointer",
+   "n_tokens": 40
+  },
+  {
+   "id": "arith-0191",
+   "category": "arithmetic",
+   "n_tokens": 7
+  },
+  {
+   "id": "twohop-0135",
+   "category": "two_hop",
+   "n_tokens": 13
+  },
+  {
+   "id": "pointer-0290",
+   "category": "pointer",
+   "n_tokens": 36
+  },
+  {
+   "id": "arith-0281",
+   "category": "arithmetic",
+   "n_tokens": 7
+  },
+  {
+   "id": "twohop-0207",
+   "category": "two_hop",
+   "n_tokens": 14
+  },
+  {
+   "id": "pointer-0203",
+   "category": "pointer",
+   "n_tokens": 40
+  },
+  {
+   "id": "arith-0163",
+   "category": "arithmetic",
+   "n_tokens": 7
+  },
+  {
+   "id": "twohop-0320",
+   "category": "two_hop",
+   "n_tokens": 13
+  },
+  {
+   "id": "pointer-0158",
+   "category": "pointer",
+   "n_tokens": 36
+  },
+  {
+   "id": "arith-0014",
+   "category": "arithmetic",
+   "n_tokens": 7
+  },
+  {
+   "id": "twohop-0316",
+   "category": "two_hop",
+   "n_tokens": 12
+  },
+  {
+   "id": "pointer-0192",
+   "category": "pointer",
+   "n_tokens": 43
+  },
+  {
+   "id": "arith-0040",
+   "category": "arithmetic",
+   "n_tokens": 7
+  },
+  {
+   "id": "twohop-0146",
+   "category": "two_hop",
+   "n_tokens": 11
+  },
+  {
+   "id": "pointer-0152",
+   "category": "pointer",
+   "n_tokens": 43
+  },
+  {
+   "id": "arith-0028",
+   "category": "arithmetic",
+   "n_tokens": 7
+  },
+  {
+   "id": "twohop-0226",
+   "category": "two_hop",
+   "n_tokens": 12
+  },
+  {
+   "id": "pointer-0258",
+   "category": "pointer",
+   "n_tokens": 40
+  },
+  {
+   "id": "arith-0209",
+   "category": "arithmetic",
+   "n_tokens": 7
+  },
+  {
+   "id": "twohop-0274",
+   "category": "two_hop",
+   "n_tokens": 11
+  },
+  {
+   "id": "pointer-0184",
+   "category": "pointer",
+   "n_tokens": 39
+  },
+  {
+   "id": "arith-0092",
+   "category": "arithmetic",
+   "n_tokens": 7
+  },
+  {
+   "id": "twohop-0118",
+   "category": "two_hop",
+   "n_tokens": 11
+  },
+  {
+   "id": "pointer-0115",
+   "category": "pointer",
+   "n_tokens": 40
+  },
+  {
+   "id": "arith-0271",
+   "category": "arithmetic",
+   "n_tokens": 7
+  },
+  {
+   "id": "twohop-0339",
+   "category": "two_hop",
+   "n_tokens": 15
+  },
+  {
+   "id": "pointer-0109",
+   "category": "pointer",
+   "n_tokens": 44
+  },
+  {
+   "id": "arith-0131",
+   "category": "arithmetic",
+   "n_tokens": 7
+  },
+  {
+   "id": "twohop-0301",
+   "category": "two_hop",
+   "n_tokens": 14
+  },
+  {
+   "id": "pointer-0238",
+   "category": "pointer",
+   "n_tokens": 40
+  },
+  {
+   "id": "arith-0110",
+   "category": "arithmetic",
+   "n_tokens": 7
+  },
+  {
+   "id": "twohop-0151",
+   "category": "two_hop",
+   "n_tokens": 13
+  },
+  {
+   "id": "pointer-0042",
+   "category": "pointer",
+   "n_tokens": 44
+  },
+  {
+   "id": "arith-0002",
+   "category": "arithmetic",
+   "n_tokens": 7
+  },
+  {
+   "id": "twohop-0279",
+   "category": "two_hop",
+   "n_tokens": 13
+  },
+  {
+   "id": "pointer-0147",
+   "category": "pointer",
+   "n_tokens": 44
+  },
+  {
+   "id": "arith-0290",
+   "category": "arithmetic",
+   "n_tokens": 7
+  },
+  {
+   "id": "twohop-0292",
+   "category": "two_hop",
+   "n_tokens": 10
+  },
+  {
+   "id": "pointer-0253",
+   "category": "pointer",
+   "n_tokens": 40
+  },
+  {
+   "id": "arith-0293",
+   "category": "arithmetic",
+   "n_tokens": 7
+  },
+  {
+   "id": "twohop-0062",
+   "category": "two_hop",
+   "n_tokens": 11
+  },
+  {
+   "id": "pointer-0174",
+   "category": "pointer",
+   "n_tokens": 36
+  },
+  {
+   "id": "arith-0216",
+   "category": "arithmetic",
+   "n_tokens": 7
+  },
+  {
+   "id": "twohop-0116",
+   "category": "two_hop",
+   "n_tokens": 13
+  },
+  {
+   "id": "pointer-0267",
+   "category": "pointer",
+   "n_tokens": 36
+  },
+  {
+   "id": "arith-0286",
+   "category": "arithmetic",
+   "n_tokens": 7
+  },
+  {
+   "id": "twohop-0340",
+   "category": "two_hop",
+   "n_tokens": 12
+  },
+  {
+   "id": "pointer-0007",
+   "category": "pointer",
+   "n_tokens": 36
+  },
+  {
+   "id": "arith-0275",
+   "category": "arithmetic",
+   "n_tokens": 7
+  },
+  {
+   "id": "twohop-0193",
+   "category": "two_hop",
+   "n_tokens": 13
+  },
+  {
+   "id": "pointer-0165",
+   "category": "pointer",
+   "n_tokens": 36
+  },
+  {
+   "id": "arith-0068",
+   "category": "arithmetic",
+   "n_tokens": 7
+  },
+  {
+   "id": "twohop-0045",
+   "category": "two_hop",
+   "n_tokens": 13
+  },
+  {
+   "id": "pointer-0105",
+   "category": "pointer",
+   "n_tokens": 44
+  },
+  {
+   "id": "arith-0167",
+   "category": "arithmetic",
+   "n_tokens": 7
+  },
+  {
+   "id": "twohop-0259",
+   "category": "two_hop",
+   "n_tokens": 13
+  },
+  {
+   "id": "pointer-0211",
+   "category": "pointer",
+   "n_tokens": 40
+  },
+  {
+   "id": "arith-0137",
+   "category": "arithmetic",
+   "n_tokens": 7
+  },
+  {
+   "id": "twohop-0085",
+   "category": "two_hop",
+   "n_tokens": 13
+  },
+  {
+   "id": "pointer-0191",
+   "category": "pointer",
+   "n_tokens": 44
+  },
+  {
+   "id": "arith-0063",
+   "category": "arithmetic",
+   "n_tokens": 7
+  },
+  {
+   "id": "twohop-0260",
+   "category": "two_hop",
+   "n_tokens": 11
+  },
+  {
+   "id": "pointer-0233",
+   "category": "pointer",
+   "n_tokens": 40
+  },
+  {
+   "id": "arith-0078",
+   "category": "arithmetic",
+   "n_tokens": 7
+  },
+  {
+   "id": "twohop-0107",
+   "category": "two_hop",
+   "n_tokens": 14
+  },
+  {
+   "id": "pointer-0034",
+   "category": "pointer",
+   "n_tokens": 36
+  },
+  {
+   "id": "arith-0294",
+   "category": "arithmetic",
+   "n_tokens": 7
+  },
+  {
+   "id": "twohop-0281",
+   "category": "two_hop",
+   "n_tokens": 13
+  },
+  {
+   "id": "pointer-0006",
+   "category": "pointer",
+   "n_tokens": 44
+  },
+  {
+   "id": "arith-0299",
+   "category": "arithmetic",
+   "n_tokens": 7
+  },
+  {
+   "id": "twohop-0006",
+   "category": "two_hop",
+   "n_tokens": 11
+  },
+  {
+   "id": "pointer-0054",
+   "category": "pointer",
+   "n_tokens": 36
+  },
+  {
+   "id": "arith-0116",
+   "category": "arithmetic",
+   "n_tokens": 7
+  },
+  {
+   "id": "twohop-0012",
+   "category": "two_hop",
+   "n_tokens": 10
+  },
+  {
+   "id": "pointer-0279",
+   "category": "pointer",
+   "n_tokens": 36
+  },
+  {
+   "id": "arith-0184",
+   "category": "arithmetic",
+   "n_tokens": 7
+  },
+  {
+   "id": "twohop-0060",
+   "category": "two_hop",
+   "n_tokens": 11
+  },
+  {
+   "id": "pointer-0046",
+   "category": "pointer",
+   "n_tokens": 44
+  },
+  {
+   "id": "arith-0079",
+   "category": "arithmetic",
+   "n_tokens": 7
+  },
+  {
+   "id": "twohop-0078",
+   "category": "two_hop",
+   "n_tokens": 10
+  },
+  {
+   "id": "pointer-0298",
+   "category": "pointer",
+   "n_tokens": 40
+  },
+  {
+   "id": "arith-0046",
+   "category": "arithmetic",
+   "n_tokens": 7
+  },
+  {
+   "id": "twohop-0112",
+   "category": "two_hop",
+   "n_tokens": 11
+  },
+  {
+   "id": "pointer-0265",
+   "category": "pointer",
+   "n_tokens": 40
+  },
+  {
+   "id": "arith-0112",
+   "category": "arithmetic",
+   "n_tokens": 7
+  },
+  {
+   "id": "twohop-0224",
+   "category": "two_hop",
+   "n_tokens": 11
+  },
+  {
+   "id": "pointer-0266",
+   "category": "pointer",
+   "n_tokens": 44
+  },
+  {
+   "id": "arith-0127",
+   "category": "arithmetic",
+   "n_tokens": 7
+  },
+  {
+   "id": "twohop-0090",
+   "category": "two_hop",
+   "n_tokens": 11
+  },
+  {
+   "id": "pointer-0289",
+   "category": "pointer",
+   "n_tokens": 36
+  },
+  {
+   "id": "arith-0143",
+   "category": "arithmetic",
+   "n_tokens": 7
+  },
+  {
+   "id": "twohop-0167",
+   "category": "two_hop",
+   "n_tokens": 15
+  },
+  {
+   "id": "pointer-0252",
+   "category": "pointer",
+   "n_tokens": 43
+  },
+  {
+   "id": "arith-0080",
+   "category": "arithmetic",
+   "n_tokens": 7
+  },
+  {
+   "id": "twohop-0013",
+   "category": "two_hop",
+   "n_tokens": 12
+  },
+  {
+   "id": "pointer-0222",
+   "category": "pointer",
+   "n_tokens": 44
+  },
+  {
+   "id": "arith-0142",
+   "category": "arithmetic",
+   "n_tokens": 7
+  },
+  {
+   "id": "twohop-0044",
+   "category": "two_hop",
+   "n_tokens": 11
+  },
+  {
+   "id": "pointer-0185",
+   "category": "pointer",
+   "n_tokens": 40
+  },
+  {
+   "id": "arith-0219",
+   "category": "arithmetic",
+   "n_tokens": 7
+  },
+  {
+   "id": "twohop-0035",
+   "category": "two_hop",
+   "n_tokens": 13
+  },
+  {
+   "id": "pointer-0198",
+   "category": "pointer",
+   "n_tokens": 40
+  },
+  {
+   "id": "arith-0188",
+   "category": "arithmetic",
+   "n_tokens": 7
+  },
+  {
+   "id": "twohop-0104",
+   "category": "two_hop",
+   "n_tokens": 11
+  },
+  {
+   "id": "pointer-0259",
+   "category": "pointer",
+   "n_tokens": 44
+  },
+  {
+   "id": "arith-0013",
+   "category": "arithmetic",
+   "n_tokens": 7
+  },
+  {
+   "id": "twohop-0337",
+   "category": "two_hop",
+   "n_tokens": 14
+  },
+  {
+   "id": "pointer-0168",
+   "category": "pointer",
+   "n_tokens": 35
+  },
+  {
+   "id": "arith-0151",
+   "category": "arithmetic",
+   "n_tokens": 7
+  },
+  {
+   "id": "twohop-0303",
+   "category": "two_hop",
+   "n_tokens": 14
+  },
+  {
+   "id": "pointer-0268",
+   "category": "pointer",
+   "n_tokens": 39
+  },
+  {
+   "id": "arith-0157",
+   "category": "arithmetic",
+   "n_tokens": 7
+  },
+  {
+   "id": "twohop-0278",
+   "category": "two_hop",
+   "n_tokens": 11
+  },
+  {
+   "id": "pointer-0194",
+   "category": "pointer",
+   "n_tokens": 44
+  },
+  {
+   "id": "arith-0240",
+   "category": "arithmetic",
+   "n_tokens": 7
+  },
+  {
+   "id": "twohop-0308",
+   "category": "two_hop",
+   "n_tokens": 12
+  },
+  {
+   "id": "pointer-0243",
+   "category": "pointer",
+   "n_tokens": 36
+  },
+  {
+   "id": "arith-0292",
+   "category": "arithmetic",
+   "n_tokens": 7
+  },
+  {
+   "id": "twohop-0073",
+   "category": "two_hop",
+   "n_tokens": 12
+  },
+  {
+   "id": "pointer-0237",
+   "category": "pointer",
+   "n_tokens": 40
+  },
+  {
+   "id": "arith-0178",
+   "category": "arithmetic",
+   "n_tokens": 7
+  },
+  {
+   "id": "twohop-0194",
+   "category": "two_hop",
+   "n_tokens": 11
+  },
+  {
+   "id": "pointer-0247",
+   "category": "pointer",
+   "n_tokens": 44
+  },
+  {
+   "id": "arith-0149",
+   "category": "arithmetic",
+   "n_tokens": 7
+  },
+  {
+   "id": "twohop-0031",
+   "category": "two_hop",
+   "n_tokens": 12
+  },
+  {
+   "id": "pointer-0143",
+   "category": "pointer",
+   "n_tokens": 44
+  },
+  {
+   "id": "arith-0101",
+   "category": "arithmetic",
+   "n_tokens": 7
+  },
+  {
+   "id": "twohop-0086",
+   "category": "two_hop",
+   "n_tokens": 11
+  },
+  {
+   "id": "pointer-0093",
+   "category": "pointer",
+   "n_tokens": 40
+  },
+  {
+   "id": "arith-0088",
+   "category": "arithmetic",
+   "n_tokens": 7
+  },
+  {
+   "id": "twohop-0141",
+   "category": "two_hop",
+   "n_tokens": 13
+  },
+  {
+   "id": "pointer-0049",
+   "category": "pointer",
+   "n_tokens": 44
+  },
+  {
+   "id": "arith-0057",
+   "category": "arithmetic",
+   "n_tokens": 7
+  },
+  {
+   "id": "twohop-0155",
+   "category": "two_hop",
+   "n_tokens": 13
+  },
+  {
+   "id": "pointer-0125",
+   "category": "pointer",
+   "n_tokens": 36
+  },
+  {
+   "id": "arith-0276",
+   "category": "arithmetic",
+   "n_tokens": 7
+  },
+  {
+   "id": "twohop-0169",
+   "category": "two_hop",
+   "n_tokens": 13
+  },
+  {
+   "id": "pointer-0218",
+   "category": "pointer",
+   "n_tokens": 40
+  },
+  {
+   "id": "arith-0283",
+   "category": "arithmetic",
+   "n_tokens": 7
+  },
+  {
+   "id": "twohop-0332",
+   "category": "two_hop",
+   "n_tokens": 11
+  },
+  {
+   "id": "pointer-0058",
+   "category": "pointer",
+   "n_tokens": 40
+  },
+  {
+   "id": "arith-0103",
+   "category": "arithmetic",
+   "n_tokens": 7
+  },
+  {
+   "id": "twohop-0165",
+   "category": "two_hop",
+   "n_tokens": 13
+  },
+  {
+   "id": "pointer-0236",
+   "category": "pointer",
+   "n_tokens": 43
+  },
+  {
+   "id": "arith-0211",
+   "category": "arithmetic",
+   "n_tokens": 7
+  },
+  {
+   "id": "twohop-0040",
+   "category": "two_hop",
+   "n_tokens": 11
+  },
+  {
+   "id": "pointer-0117",
+   "category": "pointer",
+   "n_tokens": 40
+  },
+  {
+   "id": "arith-0034",
+   "category": "arithmetic",
+   "n_tokens": 7
+  },
+  {
+   "id": "twohop-0270",
+   "category": "two_hop",
+   "n_tokens": 12
+  },
+  {
+   "id": "pointer-0016",
+   "category": "pointer",
+   "n_tokens": 39
+  },
+  {
+   "id": "arith-0003",
+   "category": "arithmetic",
+   "n_tokens": 7
+  },
+  {
+   "id": "twohop-0069",
+   "category": "two_hop",
+   "n_tokens": 13
+  },
+  {
+   "id": "pointer-0138",
+   "category": "pointer",
+   "n_tokens": 44
+  },
+  {
+   "id": "arith-0054",
+   "category": "arithmetic",
+   "n_tokens": 7
+  },
+  {
+   "id": "twohop-0123",
+   "category": "two_hop",
+   "n_tokens": 13
+  },
+  {
+   "id": "pointer-0214",
+   "category": "pointer",
+   "n_tokens": 40
+  },
+  {
+   "id": "arith-0099",
+   "category": "arithmetic",
+   "n_tokens": 7
+  },
+  {
+   "id": "twohop-0294",
+   "category": "two_hop",
+   "n_tokens": 11
+  },
+  {
+   "id": "pointer-0024",
+   "category": "pointer",
+   "n_tokens": 35
+  },
+  {
+   "id": "twohop-0211",
+   "category": "two_hop",
+   "n_tokens": 14
+  },
+  {
+   "id": "twohop-0232",
+   "category": "two_hop",
+   "n_tokens": 11
+  },
+  {
+   "id": "twohop-0145",
+   "category": "two_hop",
+   "n_tokens": 13
+  },
+  {
+   "id": "twohop-0054",
+   "category": "two_hop",
+   "n_tokens": 11
+  },
+  {
+   "id": "twohop-0043",
+   "category": "two_hop",
+   "n_tokens": 12
+  },
+  {
+   "id": "twohop-0250",
+   "category": "two_hop",
+   "n_tokens": 11
+  },
+  {
+   "id": "twohop-0208",
+   "category": "two_hop",
+   "n_tokens": 11
+  },
+  {
+   "id": "twohop-0067",
+   "category": "two_hop",
+   "n_tokens": 15
+  },
+  {
+   "id": "twohop-0233",
+   "category": "two_hop",
+   "n_tokens": 13
+  },
+  {
+   "id": "twohop-0028",
+   "category": "two_hop",
+   "n_tokens": 12
+  },
+  {
+   "id": "twohop-0305",
+   "category": "two_hop",
+   "n_tokens": 13
+  },
+  {
+   "id": "twohop-0178",
+   "category": "two_hop",
+   "n_tokens": 11
+  },
+  {
+   "id": "twohop-0071",
+   "category": "two_hop",
+   "n_tokens": 13
+  },
+  {
+   "id": "twohop-0014",
+   "category": "two_hop",
+   "n_tokens": 11
+  },
+  {
+   "id": "twohop-0333",
+   "category": "two_hop",
+   "n_tokens": 13
+  },
+  {
+   "id": "twohop-0088",
+   "category": "two_hop",
+   "n_tokens": 11
+  },
+  {
+   "id": "twohop-0315",
+   "category": "two_hop",
+   "n_tokens": 13
+  },
+  {
+   "id": "twohop-0034",
+   "category": "two_hop",
+   "n_tokens": 11
+  },
+  {
+   "id": "twohop-0001",
+   "category": "two_hop",
+   "n_tokens": 13
+  },
+  {
+   "id": "twohop-0289",
+   "category": "two_hop",
+   "n_tokens": 13
+  },
+  {
+   "id": "twohop-0236",
+   "category": "two_hop",
+   "n_tokens": 13
+  },
+  {
+   "id": "twohop-0046",
+   "category": "two_hop",
+   "n_tokens": 11
+  },
+  {
+   "id": "twohop-0113",
+   "category": "two_hop",
+   "n_tokens": 13
+  },
+  {
+   "id": "twohop-0277",
+   "category": "two_hop",
+   "n_tokens": 13
+  },
+  {
+   "id": "twohop-0048",
+   "category": "two_hop",
+   "n_tokens": 12
+  },
+  {
+   "id": "twohop-0326",
+   "category": "two_hop",
+   "n_tokens": 12
+  },
+  {
+   "id": "twohop-0089",
+   "category": "two_hop",
+   "n_tokens": 13
+  },
+  {
+   "id": "twohop-0287",
+   "category": "two_hop",
+   "n_tokens": 13
+  },
+  {
+   "id": "twohop-0099",
+   "category": "two_hop",
+   "n_tokens": 13
+  },
+  {
+   "id": "twohop-0324",
+   "category": "two_hop",
+   "n_tokens": 10
+  },
+  {
+   "id": "twohop-0286",
+   "category": "two_hop",
+   "n_tokens": 11
+  },
+  {
+   "id": "twohop-0027",
+   "category": "two_hop",
+   "n_tokens": 13
+  },
+  {
+   "id": "twohop-0017",
+   "category": "two_hop",
+   "n_tokens": 13
+  },
+  {
+   "id": "twohop-0111",
+   "category": "two_hop",
+   "n_tokens": 14
+  },
+  {
+   "id": "twohop-0217",
+   "category": "two_hop",
+   "n_tokens": 13
+  },
+  {
+   "id": "twohop-0227",
+   "category": "two_hop",
+   "n_tokens": 14
+  },
+  {
+   "id": "twohop-0229",
+   "category": "two_hop",
+   "n_tokens": 15
+  },
+  {
+   "id": "twohop-0271",
+   "category": "two_hop",
+   "n_tokens": 14
+  },
+  {
+   "id": "twohop-0312",
+   "category": "two_hop",
+   "n_tokens": 11
+  },
+  {
+   "id": "twohop-0248",
+   "category": "two_hop",
+   "n_tokens": 14
+  },
+  {
+   "id": "twohop-0080",
+   "category": "two_hop",
+   "n_tokens": 11
+  },
+  {
+   "id": "twohop-0005",
+   "category": "two_hop",
+   "n_tokens": 13
+  }
+ ],
+ "extrapolation": "the checkpoint was trained at 3 passes; every quantity at another pass count is out of distribution",
+ "versions": {
+  "python": "3.12.12",
+  "torch": "2.11.0+cu128",
+  "transformers": "5.24.1"
+ },
+ "host": {
+  "platform": "Linux-6.12.115-140.210.amzn2023.x86_64-x86_64-with-glibc2.36",
+  "torch_threads": 32
+ }
+}

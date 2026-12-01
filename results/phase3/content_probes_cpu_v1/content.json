@@ -1,0 +1,1094 @@
+[
+ {
+  "category": "arithmetic",
+  "label": "carry_out_of_digit_1",
+  "site": "prelude output",
+  "classes": 2,
+  "chance": 0.5,
+  "most_common_class_share": 0.6111111111111112,
+  "fit_prompts": 210,
+  "test_prompts": 90,
+  "linear": {
+   "accuracy": 0.7444444298744202,
+   "control_accuracy": 0.5333333611488342,
+   "selectivity": 0.21111106872558594
+  },
+  "mlp": {
+   "accuracy": 0.7333333492279053,
+   "control_accuracy": 0.6555555462837219,
+   "selectivity": 0.07777780294418335
+  },
+  "decodable": false
+ },
+ {
+  "category": "arithmetic",
+  "label": "carry_out_of_digit_1",
+  "site": "state of pass 1",
+  "classes": 2,
+  "chance": 0.5,
+  "most_common_class_share": 0.6111111111111112,
+  "fit_prompts": 210,
+  "test_prompts": 90,
+  "linear": {
+   "accuracy": 0.7555555701255798,
+   "control_accuracy": 0.5666666626930237,
+   "selectivity": 0.18888890743255615
+  },
+  "mlp": {
+   "accuracy": 0.7222222089767456,
+   "control_accuracy": 0.6222222447395325,
+   "selectivity": 0.09999996423721313
+  },
+  "decodable": false
+ },
+ {
+  "category": "arithmetic",
+  "label": "carry_out_of_digit_1",
+  "site": "state of pass 2",
+  "classes": 2,
+  "chance": 0.5,
+  "most_common_class_share": 0.6111111111111112,
+  "fit_prompts": 210,
+  "test_prompts": 90,
+  "linear": {
+   "accuracy": 0.7111111283302307,
+   "control_accuracy": 0.5,
+   "selectivity": 0.2111111283302307
+  },
+  "mlp": {
+   "accuracy": 0.7333333492279053,
+   "control_accuracy": 0.6000000238418579,
+   "selectivity": 0.13333332538604736
+  },
+  "decodable": false
+ },
+ {
+  "category": "arithmetic",
+  "label": "carry_out_of_digit_1",
+  "site": "state of pass 3",
+  "classes": 2,
+  "chance": 0.5,
+  "most_common_class_share": 0.6111111111111112,
+  "fit_prompts": 210,
+  "test_prompts": 90,
+  "linear": {
+   "accuracy": 0.800000011920929,
+   "control_accuracy": 0.5111111402511597,
+   "selectivity": 0.2888888716697693
+  },
+  "mlp": {
+   "accuracy": 0.699999988079071,
+   "control_accuracy": 0.644444465637207,
+   "selectivity": 0.055555522441864014
+  },
+  "decodable": false
+ },
+ {
+  "category": "arithmetic",
+  "label": "carry_out_of_digit_2",
+  "site": "prelude output",
+  "classes": 2,
+  "chance": 0.5,
+  "most_common_class_share": 0.5555555555555556,
+  "fit_prompts": 210,
+  "test_prompts": 90,
+  "linear": {
+   "accuracy": 0.8222222328186035,
+   "control_accuracy": 0.644444465637207,
+   "selectivity": 0.17777776718139648
+  },
+  "mlp": {
+   "accuracy": 0.8111110925674438,
+   "control_accuracy": 0.47777777910232544,
+   "selectivity": 0.3333333134651184
+  },
+  "decodable": false
+ },
+ {
+  "category": "arithmetic",
+  "label": "carry_out_of_digit_2",
+  "site": "state of pass 1",
+  "classes": 2,
+  "chance": 0.5,
+  "most_common_class_share": 0.5555555555555556,
+  "fit_prompts": 210,
+  "test_prompts": 90,
+  "linear": {
+   "accuracy": 0.7777777910232544,
+   "control_accuracy": 0.5444444417953491,
+   "selectivity": 0.23333334922790527
+  },
+  "mlp": {
+   "accuracy": 0.7222222089767456,
+   "control_accuracy": 0.5777778029441833,
+   "selectivity": 0.14444440603256226
+  },
+  "decodable": false
+ },
+ {
+  "category": "arithmetic",
+  "label": "carry_out_of_digit_2",
+  "site": "state of pass 2",
+  "classes": 2,
+  "chance": 0.5,
+  "most_common_class_share": 0.5555555555555556,
+  "fit_prompts": 210,
+  "test_prompts": 90,
+  "linear": {
+   "accuracy": 0.800000011920929,
+   "control_accuracy": 0.6000000238418579,
+   "selectivity": 0.19999998807907104
+  },
+  "mlp": {
+   "accuracy": 0.7333333492279053,
+   "control_accuracy": 0.5,
+   "selectivity": 0.23333334922790527
+  },
+  "decodable": false
+ },
+ {
+  "category": "arithmetic",
+  "label": "carry_out_of_digit_2",
+  "site": "state of pass 3",
+  "classes": 2,
+  "chance": 0.5,
+  "most_common_class_share": 0.5555555555555556,
+  "fit_prompts": 210,
+  "test_prompts": 90,
+  "linear": {
+   "accuracy": 0.8333333134651184,
+   "control_accuracy": 0.5666666626930237,
+   "selectivity": 0.2666666507720947
+  },
+  "mlp": {
+   "accuracy": 0.7777777910232544,
+   "control_accuracy": 0.4888888895511627,
+   "selectivity": 0.2888889014720917
+  },
+  "decodable": false
+ },
+ {
+  "category": "arithmetic",
+  "label": "carry_out_of_digit_3",
+  "site": "prelude output",
+  "classes": 2,
+  "chance": 0.5,
+  "most_common_class_share": 0.5222222222222223,
+  "fit_prompts": 210,
+  "test_prompts": 90,
+  "linear": {
+   "accuracy": 0.7888888716697693,
+   "control_accuracy": 0.4888888895511627,
+   "selectivity": 0.29999998211860657
+  },
+  "mlp": {
+   "accuracy": 0.7777777910232544,
+   "control_accuracy": 0.5111111402511597,
+   "selectivity": 0.2666666507720947
+  },
+  "decodable": false
+ },
+ {
+  "category": "arithmetic",
+  "label": "carry_out_of_digit_3",
+  "site": "state of pass 1",
+  "classes": 2,
+  "chance": 0.5,
+  "most_common_class_share": 0.5222222222222223,
+  "fit_prompts": 210,
+  "test_prompts": 90,
+  "linear": {
+   "accuracy": 0.699999988079071,
+   "control_accuracy": 0.5,
+   "selectivity": 0.19999998807907104
+  },
+  "mlp": {
+   "accuracy": 0.6666666865348816,
+   "control_accuracy": 0.6222222447395325,
+   "selectivity": 0.04444444179534912
+  },
+  "decodable": false
+ },
+ {
+  "category": "arithmetic",
+  "label": "carry_out_of_digit_3",
+  "site": "state of pass 2",
+  "classes": 2,
+  "chance": 0.5,
+  "most_common_class_share": 0.5222222222222223,
+  "fit_prompts": 210,
+  "test_prompts": 90,
+  "linear": {
+   "accuracy": 0.7333333492279053,
+   "control_accuracy": 0.4333333373069763,
+   "selectivity": 0.30000001192092896
+  },
+  "mlp": {
+   "accuracy": 0.6222222447395325,
+   "control_accuracy": 0.42222222685813904,
+   "selectivity": 0.20000001788139343
+  },
+  "decodable": false
+ },
+ {
+  "category": "arithmetic",
+  "label": "carry_out_of_digit_3",
+  "site": "state of pass 3",
+  "classes": 2,
+  "chance": 0.5,
+  "most_common_class_share": 0.5222222222222223,
+  "fit_prompts": 210,
+  "test_prompts": 90,
+  "linear": {
+   "accuracy": 0.7333333492279053,
+   "control_accuracy": 0.4444444477558136,
+   "selectivity": 0.2888889014720917
+  },
+  "mlp": {
+   "accuracy": 0.7333333492279053,
+   "control_accuracy": 0.42222222685813904,
+   "selectivity": 0.31111112236976624
+  },
+  "decodable": false
+ },
+ {
+  "category": "arithmetic",
+  "label": "carry_out_of_digit_4",
+  "site": "prelude output",
+  "classes": 2,
+  "chance": 0.5,
+  "most_common_class_share": 0.5222222222222223,
+  "fit_prompts": 210,
+  "test_prompts": 90,
+  "linear": {
+   "accuracy": 0.7444444298744202,
+   "control_accuracy": 0.41111111640930176,
+   "selectivity": 0.3333333134651184
+  },
+  "mlp": {
+   "accuracy": 0.800000011920929,
+   "control_accuracy": 0.47777777910232544,
+   "selectivity": 0.3222222328186035
+  },
+  "decodable": false
+ },
+ {
+  "category": "arithmetic",
+  "label": "carry_out_of_digit_4",
+  "site": "state of pass 1",
+  "classes": 2,
+  "chance": 0.5,
+  "most_common_class_share": 0.5222222222222223,
+  "fit_prompts": 210,
+  "test_prompts": 90,
+  "linear": {
+   "accuracy": 0.7666666507720947,
+   "control_accuracy": 0.3333333432674408,
+   "selectivity": 0.43333330750465393
+  },
+  "mlp": {
+   "accuracy": 0.7444444298744202,
+   "control_accuracy": 0.46666666865348816,
+   "selectivity": 0.277777761220932
+  },
+  "decodable": false
+ },
+ {
+  "category": "arithmetic",
+  "label": "carry_out_of_digit_4",
+  "site": "state of pass 2",
+  "classes": 2,
+  "chance": 0.5,
+  "most_common_class_share": 0.5222222222222223,
+  "fit_prompts": 210,
+  "test_prompts": 90,
+  "linear": {
+   "accuracy": 0.7666666507720947,
+   "control_accuracy": 0.4333333373069763,
+   "selectivity": 0.3333333134651184
+  },
+  "mlp": {
+   "accuracy": 0.7222222089767456,
+   "control_accuracy": 0.4888888895511627,
+   "selectivity": 0.23333331942558289
+  },
+  "decodable": false
+ },
+ {
+  "category": "arithmetic",
+  "label": "carry_out_of_digit_4",
+  "site": "state of pass 3",
+  "classes": 2,
+  "chance": 0.5,
+  "most_common_class_share": 0.5222222222222223,
+  "fit_prompts": 210,
+  "test_prompts": 90,
+  "linear": {
+   "accuracy": 0.800000011920929,
+   "control_accuracy": 0.4888888895511627,
+   "selectivity": 0.31111112236976624
+  },
+  "mlp": {
+   "accuracy": 0.7555555701255798,
+   "control_accuracy": 0.46666666865348816,
+   "selectivity": 0.2888889014720917
+  },
+  "decodable": false
+ },
+ {
+  "category": "arithmetic",
+  "label": "carry_out_of_digit_5",
+  "site": "prelude output",
+  "classes": 2,
+  "chance": 0.5,
+  "most_common_class_share": 0.5056179775280899,
+  "fit_prompts": 210,
+  "test_prompts": 89,
+  "linear": {
+   "accuracy": 0.7865168452262878,
+   "control_accuracy": 0.5280898809432983,
+   "selectivity": 0.2584269642829895
+  },
+  "mlp": {
+   "accuracy": 0.8202247023582458,
+   "control_accuracy": 0.6292135119438171,
+   "selectivity": 0.1910111904144287
+  },
+  "decodable": false
+ },
+ {
+  "category": "arithmetic",
+  "label": "carry_out_of_digit_5",
+  "site": "state of pass 1",
+  "classes": 2,
+  "chance": 0.5,
+  "most_common_class_share": 0.5056179775280899,
+  "fit_prompts": 210,
+  "test_prompts": 89,
+  "linear": {
+   "accuracy": 0.8314606547355652,
+   "control_accuracy": 0.5280898809432983,
+   "selectivity": 0.30337077379226685
+  },
+  "mlp": {
+   "accuracy": 0.8314606547355652,
+   "control_accuracy": 0.550561785697937,
+   "selectivity": 0.2808988690376282
+  },
+  "decodable": false
+ },
+ {
+  "category": "arithmetic",
+  "label": "carry_out_of_digit_5",
+  "site": "state of pass 2",
+  "classes": 2,
+  "chance": 0.5,
+  "most_common_class_share": 0.5056179775280899,
+  "fit_prompts": 210,
+  "test_prompts": 89,
+  "linear": {
+   "accuracy": 0.8876404762268066,
+   "control_accuracy": 0.483146071434021,
+   "selectivity": 0.40449440479278564
+  },
+  "mlp": {
+   "accuracy": 0.8426966071128845,
+   "control_accuracy": 0.5617977380752563,
+   "selectivity": 0.2808988690376282
+  },
+  "decodable": false
+ },
+ {
+  "category": "arithmetic",
+  "label": "carry_out_of_digit_5",
+  "site": "state of pass 3",
+  "classes": 2,
+  "chance": 0.5,
+  "most_common_class_share": 0.5056179775280899,
+  "fit_prompts": 210,
+  "test_prompts": 89,
+  "linear": {
+   "accuracy": 0.9101123809814453,
+   "control_accuracy": 0.516853928565979,
+   "selectivity": 0.3932584524154663
+  },
+  "mlp": {
+   "accuracy": 0.8764045238494873,
+   "control_accuracy": 0.5730336904525757,
+   "selectivity": 0.3033708333969116
+  },
+  "decodable": false
+ },
+ {
+  "category": "arithmetic",
+  "label": "longest_carry_chain",
+  "site": "prelude output",
+  "classes": 6,
+  "chance": 0.16666666666666666,
+  "most_common_class_share": 0.2222222222222222,
+  "fit_prompts": 210,
+  "test_prompts": 90,
+  "linear": {
+   "accuracy": 0.4333333373069763,
+   "control_accuracy": 0.24444444477558136,
+   "selectivity": 0.18888889253139496
+  },
+  "mlp": {
+   "accuracy": 0.3888888955116272,
+   "control_accuracy": 0.17777778208255768,
+   "selectivity": 0.21111111342906952
+  },
+  "decodable": false
+ },
+ {
+  "category": "arithmetic",
+  "label": "longest_carry_chain",
+  "site": "state of pass 1",
+  "classes": 6,
+  "chance": 0.16666666666666666,
+  "most_common_class_share": 0.2222222222222222,
+  "fit_prompts": 210,
+  "test_prompts": 90,
+  "linear": {
+   "accuracy": 0.3888888955116272,
+   "control_accuracy": 0.17777778208255768,
+   "selectivity": 0.21111111342906952
+  },
+  "mlp": {
+   "accuracy": 0.3888888955116272,
+   "control_accuracy": 0.2777777910232544,
+   "selectivity": 0.1111111044883728
+  },
+  "decodable": false
+ },
+ {
+  "category": "arithmetic",
+  "label": "longest_carry_chain",
+  "site": "state of pass 2",
+  "classes": 6,
+  "chance": 0.16666666666666666,
+  "most_common_class_share": 0.2222222222222222,
+  "fit_prompts": 210,
+  "test_prompts": 90,
+  "linear": {
+   "accuracy": 0.3444444537162781,
+   "control_accuracy": 0.18888889253139496,
+   "selectivity": 0.15555556118488312
+  },
+  "mlp": {
+   "accuracy": 0.2666666805744171,
+   "control_accuracy": 0.21111111342906952,
+   "selectivity": 0.055555567145347595
+  },
+  "decodable": false
+ },
+ {
+  "category": "arithmetic",
+  "label": "longest_carry_chain",
+  "site": "state of pass 3",
+  "classes": 6,
+  "chance": 0.16666666666666666,
+  "most_common_class_share": 0.2222222222222222,
+  "fit_prompts": 210,
+  "test_prompts": 90,
+  "linear": {
+   "accuracy": 0.46666666865348816,
+   "control_accuracy": 0.1666666716337204,
+   "selectivity": 0.29999999701976776
+  },
+  "mlp": {
+   "accuracy": 0.42222222685813904,
+   "control_accuracy": 0.18888889253139496,
+   "selectivity": 0.23333333432674408
+  },
+  "decodable": false
+ },
+ {
+  "category": "two_hop",
+  "label": "bridge_country",
+  "site": "prelude output",
+  "classes": 57,
+  "chance": 0.017543859649122806,
+  "most_common_class_share": 0.017543859649122806,
+  "fit_prompts": 228,
+  "test_prompts": 114,
+  "linear": {
+   "accuracy": 0.6929824352264404,
+   "control_accuracy": 0.02631578966975212,
+   "selectivity": 0.6666666455566883
+  },
+  "mlp": {
+   "accuracy": 0.6666666865348816,
+   "control_accuracy": 0.017543859779834747,
+   "selectivity": 0.6491228267550468
+  },
+  "decodable": true
+ },
+ {
+  "category": "two_hop",
+  "label": "bridge_country",
+  "site": "state of pass 1",
+  "classes": 57,
+  "chance": 0.017543859649122806,
+  "most_common_class_share": 0.017543859649122806,
+  "fit_prompts": 228,
+  "test_prompts": 114,
+  "linear": {
+   "accuracy": 0.7280701994895935,
+   "control_accuracy": 0.02631578966975212,
+   "selectivity": 0.7017544098198414
+  },
+  "mlp": {
+   "accuracy": 0.5438596606254578,
+   "control_accuracy": 0.02631578966975212,
+   "selectivity": 0.5175438709557056
+  },
+  "decodable": true
+ },
+ {
+  "category": "two_hop",
+  "label": "bridge_country",
+  "site": "state of pass 2",
+  "classes": 57,
+  "chance": 0.017543859649122806,
+  "most_common_class_share": 0.017543859649122806,
+  "fit_prompts": 228,
+  "test_prompts": 114,
+  "linear": {
+   "accuracy": 0.9298245906829834,
+   "control_accuracy": 0.017543859779834747,
+   "selectivity": 0.9122807309031487
+  },
+  "mlp": {
+   "accuracy": 0.8947368264198303,
+   "control_accuracy": 0.0,
+   "selectivity": 0.8947368264198303
+  },
+  "decodable": true
+ },
+ {
+  "category": "two_hop",
+  "label": "bridge_country",
+  "site": "state of pass 3",
+  "classes": 57,
+  "chance": 0.017543859649122806,
+  "most_common_class_share": 0.017543859649122806,
+  "fit_prompts": 228,
+  "test_prompts": 114,
+  "linear": {
+   "accuracy": 0.9824561476707458,
+   "control_accuracy": 0.017543859779834747,
+   "selectivity": 0.9649122878909111
+  },
+  "mlp": {
+   "accuracy": 0.9649122953414917,
+   "control_accuracy": 0.008771929889917374,
+   "selectivity": 0.9561403654515743
+  },
+  "decodable": true
+ },
+ {
+  "category": "two_hop",
+  "label": "relation",
+  "site": "prelude output",
+  "classes": 2,
+  "chance": 0.5,
+  "most_common_class_share": 0.5,
+  "fit_prompts": 228,
+  "test_prompts": 114,
+  "linear": {
+   "accuracy": 1.0,
+   "control_accuracy": 0.429824560880661,
+   "selectivity": 0.570175439119339
+  },
+  "mlp": {
+   "accuracy": 1.0,
+   "control_accuracy": 0.5,
+   "selectivity": 0.5
+  },
+  "decodable": true
+ },
+ {
+  "category": "two_hop",
+  "label": "relation",
+  "site": "state of pass 1",
+  "classes": 2,
+  "chance": 0.5,
+  "most_common_class_share": 0.5,
+  "fit_prompts": 228,
+  "test_prompts": 114,
+  "linear": {
+   "accuracy": 1.0,
+   "control_accuracy": 0.44736841320991516,
+   "selectivity": 0.5526315867900848
+  },
+  "mlp": {
+   "accuracy": 1.0,
+   "control_accuracy": 0.5438596606254578,
+   "selectivity": 0.45614033937454224
+  },
+  "decodable": true
+ },
+ {
+  "category": "two_hop",
+  "label": "relation",
+  "site": "state of pass 2",
+  "classes": 2,
+  "chance": 0.5,
+  "most_common_class_share": 0.5,
+  "fit_prompts": 228,
+  "test_prompts": 114,
+  "linear": {
+   "accuracy": 1.0,
+   "control_accuracy": 0.41228070855140686,
+   "selectivity": 0.5877192914485931
+  },
+  "mlp": {
+   "accuracy": 1.0,
+   "control_accuracy": 0.4649122953414917,
+   "selectivity": 0.5350877046585083
+  },
+  "decodable": true
+ },
+ {
+  "category": "two_hop",
+  "label": "relation",
+  "site": "state of pass 3",
+  "classes": 2,
+  "chance": 0.5,
+  "most_common_class_share": 0.5,
+  "fit_prompts": 228,
+  "test_prompts": 114,
+  "linear": {
+   "accuracy": 1.0,
+   "control_accuracy": 0.42105263471603394,
+   "selectivity": 0.5789473652839661
+  },
+  "mlp": {
+   "accuracy": 1.0,
+   "control_accuracy": 0.4912280738353729,
+   "selectivity": 0.5087719261646271
+  },
+  "decodable": true
+ },
+ {
+  "category": "pointer",
+  "label": "start_node",
+  "site": "prelude output",
+  "classes": 8,
+  "chance": 0.125,
+  "most_common_class_share": 0.16666666666666666,
+  "fit_prompts": 210,
+  "test_prompts": 90,
+  "linear": {
+   "accuracy": 1.0,
+   "control_accuracy": 0.12222222238779068,
+   "selectivity": 0.8777777776122093
+  },
+  "mlp": {
+   "accuracy": 1.0,
+   "control_accuracy": 0.07777778059244156,
+   "selectivity": 0.9222222194075584
+  },
+  "decodable": true
+ },
+ {
+  "category": "pointer",
+  "label": "start_node",
+  "site": "state of pass 1",
+  "classes": 8,
+  "chance": 0.125,
+  "most_common_class_share": 0.16666666666666666,
+  "fit_prompts": 210,
+  "test_prompts": 90,
+  "linear": {
+   "accuracy": 1.0,
+   "control_accuracy": 0.12222222238779068,
+   "selectivity": 0.8777777776122093
+  },
+  "mlp": {
+   "accuracy": 0.9666666388511658,
+   "control_accuracy": 0.12222222238779068,
+   "selectivity": 0.8444444164633751
+  },
+  "decodable": true
+ },
+ {
+  "category": "pointer",
+  "label": "start_node",
+  "site": "state of pass 2",
+  "classes": 8,
+  "chance": 0.125,
+  "most_common_class_share": 0.16666666666666666,
+  "fit_prompts": 210,
+  "test_prompts": 90,
+  "linear": {
+   "accuracy": 1.0,
+   "control_accuracy": 0.13333334028720856,
+   "selectivity": 0.8666666597127914
+  },
+  "mlp": {
+   "accuracy": 0.9222221970558167,
+   "control_accuracy": 0.04444444552063942,
+   "selectivity": 0.8777777515351772
+  },
+  "decodable": true
+ },
+ {
+  "category": "pointer",
+  "label": "start_node",
+  "site": "state of pass 3",
+  "classes": 8,
+  "chance": 0.125,
+  "most_common_class_share": 0.16666666666666666,
+  "fit_prompts": 210,
+  "test_prompts": 90,
+  "linear": {
+   "accuracy": 1.0,
+   "control_accuracy": 0.1111111119389534,
+   "selectivity": 0.8888888880610466
+  },
+  "mlp": {
+   "accuracy": 0.9555555582046509,
+   "control_accuracy": 0.10000000149011612,
+   "selectivity": 0.8555555567145348
+  },
+  "decodable": true
+ },
+ {
+  "category": "pointer",
+  "label": "final_node",
+  "site": "prelude output",
+  "classes": 8,
+  "chance": 0.125,
+  "most_common_class_share": 0.18888888888888888,
+  "fit_prompts": 210,
+  "test_prompts": 90,
+  "linear": {
+   "accuracy": 0.15555556118488312,
+   "control_accuracy": 0.1111111119389534,
+   "selectivity": 0.04444444924592972
+  },
+  "mlp": {
+   "accuracy": 0.10000000149011612,
+   "control_accuracy": 0.1111111119389534,
+   "selectivity": -0.01111111044883728
+  },
+  "decodable": false
+ },
+ {
+  "category": "pointer",
+  "label": "final_node",
+  "site": "state of pass 1",
+  "classes": 8,
+  "chance": 0.125,
+  "most_common_class_share": 0.18888888888888888,
+  "fit_prompts": 210,
+  "test_prompts": 90,
+  "linear": {
+   "accuracy": 0.1666666716337204,
+   "control_accuracy": 0.10000000149011612,
+   "selectivity": 0.06666667014360428
+  },
+  "mlp": {
+   "accuracy": 0.15555556118488312,
+   "control_accuracy": 0.1111111119389534,
+   "selectivity": 0.04444444924592972
+  },
+  "decodable": false
+ },
+ {
+  "category": "pointer",
+  "label": "final_node",
+  "site": "state of pass 2",
+  "classes": 8,
+  "chance": 0.125,
+  "most_common_class_share": 0.18888888888888888,
+  "fit_prompts": 210,
+  "test_prompts": 90,
+  "linear": {
+   "accuracy": 0.15555556118488312,
+   "control_accuracy": 0.20000000298023224,
+   "selectivity": -0.04444444179534912
+  },
+  "mlp": {
+   "accuracy": 0.06666667014360428,
+   "control_accuracy": 0.13333334028720856,
+   "selectivity": -0.06666667014360428
+  },
+  "decodable": false
+ },
+ {
+  "category": "pointer",
+  "label": "final_node",
+  "site": "state of pass 3",
+  "classes": 8,
+  "chance": 0.125,
+  "most_common_class_share": 0.18888888888888888,
+  "fit_prompts": 210,
+  "test_prompts": 90,
+  "linear": {
+   "accuracy": 0.18888889253139496,
+   "control_accuracy": 0.15555556118488312,
+   "selectivity": 0.03333333134651184
+  },
+  "mlp": {
+   "accuracy": 0.2222222238779068,
+   "control_accuracy": 0.10000000149011612,
+   "selectivity": 0.12222222238779068
+  },
+  "decodable": false
+ },
+ {
+  "category": "pointer",
+  "label": "hops",
+  "site": "prelude output",
+  "classes": 4,
+  "chance": 0.25,
+  "most_common_class_share": 0.28888888888888886,
+  "fit_prompts": 210,
+  "test_prompts": 90,
+  "linear": {
+   "accuracy": 1.0,
+   "control_accuracy": 0.3888888955116272,
+   "selectivity": 0.6111111044883728
+  },
+  "mlp": {
+   "accuracy": 0.9888888597488403,
+   "control_accuracy": 0.14444445073604584,
+   "selectivity": 0.8444444090127945
+  },
+  "decodable": true
+ },
+ {
+  "category": "pointer",
+  "label": "hops",
+  "site": "state of pass 1",
+  "classes": 4,
+  "chance": 0.25,
+  "most_common_class_share": 0.28888888888888886,
+  "fit_prompts": 210,
+  "test_prompts": 90,
+  "linear": {
+   "accuracy": 1.0,
+   "control_accuracy": 0.3444444537162781,
+   "selectivity": 0.6555555462837219
+  },
+  "mlp": {
+   "accuracy": 1.0,
+   "control_accuracy": 0.20000000298023224,
+   "selectivity": 0.7999999970197678
+  },
+  "decodable": true
+ },
+ {
+  "category": "pointer",
+  "label": "hops",
+  "site": "state of pass 2",
+  "classes": 4,
+  "chance": 0.25,
+  "most_common_class_share": 0.28888888888888886,
+  "fit_prompts": 210,
+  "test_prompts": 90,
+  "linear": {
+   "accuracy": 1.0,
+   "control_accuracy": 0.31111112236976624,
+   "selectivity": 0.6888888776302338
+  },
+  "mlp": {
+   "accuracy": 1.0,
+   "control_accuracy": 0.1666666716337204,
+   "selectivity": 0.8333333283662796
+  },
+  "decodable": true
+ },
+ {
+  "category": "pointer",
+  "label": "hops",
+  "site": "state of pass 3",
+  "classes": 4,
+  "chance": 0.25,
+  "most_common_class_share": 0.28888888888888886,
+  "fit_prompts": 210,
+  "test_prompts": 90,
+  "linear": {
+   "accuracy": 0.9888888597488403,
+   "control_accuracy": 0.41111111640930176,
+   "selectivity": 0.5777777433395386
+  },
+  "mlp": {
+   "accuracy": 0.9555555582046509,
+   "control_accuracy": 0.20000000298023224,
+   "selectivity": 0.7555555552244186
+  },
+  "decodable": true
+ },
+ {
+  "category": "pointer",
+  "label": "node_after_1_hop",
+  "site": "prelude output",
+  "classes": 8,
+  "chance": 0.125,
+  "most_common_class_share": 0.21875,
+  "fit_prompts": 161,
+  "test_prompts": 64,
+  "linear": {
+   "accuracy": 0.21875,
+   "control_accuracy": 0.15625,
+   "selectivity": 0.0625
+  },
+  "mlp": {
+   "accuracy": 0.234375,
+   "control_accuracy": 0.109375,
+   "selectivity": 0.125
+  },
+  "decodable": false
+ },
+ {
+  "category": "pointer",
+  "label": "node_after_1_hop",
+  "site": "state of pass 1",
+  "classes": 8,
+  "chance": 0.125,
+  "most_common_class_share": 0.21875,
+  "fit_prompts": 161,
+  "test_prompts": 64,
+  "linear": {
+   "accuracy": 0.265625,
+   "control_accuracy": 0.171875,
+   "selectivity": 0.09375
+  },
+  "mlp": {
+   "accuracy": 0.234375,
+   "control_accuracy": 0.09375,
+   "selectivity": 0.140625
+  },
+  "decodable": false
+ },
+ {
+  "category": "pointer",
+  "label": "node_after_1_hop",
+  "site": "state of pass 2",
+  "classes": 8,
+  "chance": 0.125,
+  "most_common_class_share": 0.21875,
+  "fit_prompts": 161,
+  "test_prompts": 64,
+  "linear": {
+   "accuracy": 0.15625,
+   "control_accuracy": 0.125,
+   "selectivity": 0.03125
+  },
+  "mlp": {
+   "accuracy": 0.171875,
+   "control_accuracy": 0.078125,
+   "selectivity": 0.09375
+  },
+  "decodable": false
+ },
+ {
+  "category": "pointer",
+  "label": "node_after_1_hop",
+  "site": "state of pass 3",
+  "classes": 8,
+  "chance": 0.125,
+  "most_common_class_share": 0.21875,
+  "fit_prompts": 161,
+  "test_prompts": 64,
+  "linear": {
+   "accuracy": 0.125,
+   "control_accuracy": 0.140625,
+   "selectivity": -0.015625
+  },
+  "mlp": {
+   "accuracy": 0.1875,
+   "control_accuracy": 0.09375,
+   "selectivity": 0.09375
+  },
+  "decodable": false
+ },
+ {
+  "category": "pointer",
+  "label": "node_after_2_hops",
+  "site": "prelude output",
+  "classes": 8,
+  "chance": 0.125,
+  "most_common_class_share": 0.1951219512195122,
+  "fit_prompts": 109,
+  "test_prompts": 41,
+  "linear": {
+   "accuracy": 0.1463414579629898,
+   "control_accuracy": 0.17073170840740204,
+   "selectivity": -0.02439025044441223
+  },
+  "mlp": {
+   "accuracy": 0.09756097197532654,
+   "control_accuracy": 0.1463414579629898,
+   "selectivity": -0.04878048598766327
+  },
+  "decodable": false
+ },
+ {
+  "category": "pointer",
+  "label": "node_after_2_hops",
+  "site": "state of pass 1",
+  "classes": 8,
+  "chance": 0.125,
+  "most_common_class_share": 0.1951219512195122,
+  "fit_prompts": 109,
+  "test_prompts": 41,
+  "linear": {
+   "accuracy": 0.19512194395065308,
+   "control_accuracy": 0.19512194395065308,
+   "selectivity": 0.0
+  },
+  "mlp": {
+   "accuracy": 0.1463414579629898,
+   "control_accuracy": 0.09756097197532654,
+   "selectivity": 0.04878048598766327
+  },
+  "decodable": false
+ },
+ {
+  "category": "pointer",
+  "label": "node_after_2_hops",
+  "site": "state of pass 2",
+  "classes": 8,
+  "chance": 0.125,
+  "most_common_class_share": 0.1951219512195122,
+  "fit_prompts": 109,
+  "test_prompts": 41,
+  "linear": {
+   "accuracy": 0.19512194395065308,
+   "control_accuracy": 0.2195121943950653,
+   "selectivity": -0.02439025044441223
+  },
+  "mlp": {
+   "accuracy": 0.12195122241973877,
+   "control_accuracy": 0.1463414579629898,
+   "selectivity": -0.024390235543251038
+  },
+  "decodable": false
+ },
+ {
+  "category": "pointer",
+  "label": "node_after_2_hops",
+  "site": "state of pass 3",
+  "classes": 8,
+  "chance": 0.125,
+  "most_common_class_share": 0.1951219512195122,
+  "fit_prompts": 109,
+  "test_prompts": 41,
+  "linear": {
+   "accuracy": 0.09756097197532654,
+   "control_accuracy": 0.26829269528388977,
+   "selectivity": -0.17073172330856323
+  },
+  "mlp": {
+   "accuracy": 0.1463414579629898,
+   "control_accuracy": 0.12195122241973877,
+   "selectivity": 0.024390235543251038
+  },
+  "decodable": false
+ }
+]

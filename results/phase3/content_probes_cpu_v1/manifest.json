@@ -1,0 +1,14 @@
+{
+ "run_id": "phase3_content_probes_cpu_v1",
+ "config": "configs/phase3_content_probes_cpu.yaml",
+ "config_sha256": "29092741be016ef350007e129757fcaf9c7a5d328afdb15aa3fe494a5a7feb7e",
+ "git_commit": "4f1437268a0612eb8fef382fc82b8456b30f1250+dirty",
+ "source_run": {
+  "folder": "results\\phase3\\content_cpu_v1",
+  "run_id": "phase3_inkling_content_cpu_v1",
+  "git_commit": "b8134163747d622246593abf0791ce3543913497"
+ },
+ "decodable_means_selectivity_at_least": 0.5,
+ "position": "the last position of each prompt",
+ "seconds": 165.3
+}

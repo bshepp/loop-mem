@@ -219,3 +219,8 @@ which puts it near $3.50.
 
 Finished at 10:23 UTC: `6b0e947b6c5d61fff192f6b6`, the Inkling subspace tests (3 prompts, 5 candidates, 20 controls
 each), cpu-performance, 49 minutes, about $1.56. Running total about $6.57.
+
+Finished at 10:56 UTC: `6b0e8e8e54072e8b71746220`, the Inkling capture for the content probes (all 942 prompts),
+cpu-performance, 108 minutes, about $3.41. Running total about $9.98. Started at 10:57 UTC:
+`6b0ea80f6c5d61fff1930833`, the transplant pilot (`configs/phase3_transplant_cloud_cpu.yaml`), cpu-performance,
+limit 2 h ($3.80 at most).
