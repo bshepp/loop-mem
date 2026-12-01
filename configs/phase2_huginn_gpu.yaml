@@ -9,6 +9,11 @@
 # what the published detector makes of the same runs (G3, from the kept series), the step at recurrence 32 (G4).
 # The pilot's other sections are run on more prompts than the workstation could afford, and the Jacobian
 # eigenvalues at the recurrences of the approved plan (4, 8, 16, 32, 64) with enough Arnoldi restarts to converge.
+#
+# Hardware: one L40S (48 GB). Huginn's float32 weights take 14 GB, and a prompt needs about 0.07 GB per token on
+# top of that for its 513 states, the twin's and the statistics, so the longest prompts do not fit an A10G's 23 GB
+# (measured on the short run, 2026-12-01). The job is given a time limit as its cost limit; if it ends before the
+# last prompt, what is done is a balanced part of the set, and the note says how many prompts it rests on.
 run_id: phase2_huginn_gpu_v1
 output_dir: results/phase2/gpu_v1
 pool_every: 50                  # pooled metrics every 50 prompts and at the end
@@ -27,14 +32,14 @@ trajectory:
   seed: 0
   twin_rel_eps: 1.0e-4          # thresholds.yaml: fixed_in_advance.twin_rel_eps
   second_seed: 1
-  second_seed_every: 4          # every fourth prompt also runs from a second initial state
+  second_seed_every: 8          # every eighth prompt also runs from a second initial state (the pilot: every fourth)
   report_steps: [1, 2, 3, 4, 6, 8, 12, 16, 24, 32, 48, 64, 96, 128, 192, 256, 384, 512]
   windows: [4, 8, 16, 32, 64, 128, 256, 512]
   decode_steps: [1, 2, 3, 4, 6, 8, 12, 16, 24, 32, 48, 64, 128, 256, 512]
   series: [128, 512]            # step, and cosine to the state after 128 and after 512, for every recurrence
 extras:
   prompts_per_category: 20      # perturbation table
-  jacobian_prompts_per_category: 3
+  jacobian_prompts_per_category: 2
   swap_candidates_kept: 3
   swap_max_tokens: 64           # longer prompts are not held on the GPU to wait for a partner of equal length
 perturbation:
