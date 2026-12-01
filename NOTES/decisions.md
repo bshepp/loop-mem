@@ -1013,3 +1013,34 @@ workstation; the per-prompt records (12 MB) are committed.
   eigenvalue near +1". At the last position that still holds, on six converged spectra. Over the whole sequence,
   at the state pass 2 reads, there is a real eigenvalue of 1.001 and of 1.012 on two of the three prompts.
   Prediction 5 stays inconclusive; the direction is the next candidate for the subspace tests.
+
+**D71. The spectra at every position of one prompt; the predictions of D69 scored (mine, under D58 and D66).**
+Job `6b0f00926c5d61fff1938cf7`, one H200, float32, 27 minutes, about $2.22: the one-position spectrum at each of
+the 7 positions of `arith-0197`, at both operating points; all 14 Arnoldi runs converged. Tables:
+`results/phase3/jacobian_positions_gpu_v1/tables.md`.
+
+| | Predicted | Found | |
+|---|---|---|---|
+| K1 | each of the six leading whole-sequence eigenvalues is among the six leading ones of some one-position map, to 0.01, at both operating points | all twelve, to 0.0012 | held |
+| K2 | no one-position leading modulus more than 0.01 above the whole-sequence one | 1.001 and 1.634, the whole-sequence values | held |
+| K3 | the modulus 1.634 belongs to a position before the last | position 1 (the token `39`) | held |
+| K4 (80%) | there, a change of 0.1% along the leading direction follows the Jacobian | 1.635 against 1.634 | held |
+
+- Both leads are at position 1: the real eigenvalue of 1.001 at the state pass 2 reads, and 1.634 at the state
+  pass 3 reads. Position 2 has a pair of modulus 1.006 at the state pass 3 reads. The other positions are
+  between 0.23 and 0.88.
+- Along the 1.634 direction the response stays close to linear far further than elsewhere: 1.635, 1.645, 1.664
+  and 1.714 times the change at 0.1%, 1%, 3% and 10% of the state, with the first expert flip at 10%. Of the 18
+  directions of this run, 16 flip an expert by 3%.
+- The directions at position 1 at the two operating points have a cosine of 0.61. Coordinate 2027 is the
+  largest or among the three largest coordinates of the four leading directions at positions 1 and 2; each
+  direction is spread over many coordinates.
+- I compared these directions with the pilot's pass-counter directions and report nothing from it: the counter
+  directions are stored in the readers' normalised view of the state and the Jacobian directions in the state
+  itself, so the overlaps I computed (0.01 to 0.15) are not a measurement of anything.
+- Not explained: the same complex pair (0.533 ± 0.146i) among the leading eigenvalues of positions 1 and 2 at
+  the state pass 2 reads; and why the second token.
+- With this run the predictions written before the GPU runs are 20, with no miss (H1 to H5, C1 to C6, J1 to J5,
+  K1 to K4). Spend: about $36.38 of the $50. The next test this points to is in the Phase 3 note's open list:
+  these directions through the subspace tests, whose runner still assumes the CPU. It is not started; what the
+  remaining budget goes to is Brian's call.

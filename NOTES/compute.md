@@ -299,3 +299,15 @@ Running since 17:15 UTC: `6b0f00926c5d61fff1938cf7`, one-position spectra at eve
 
 Measured: the capture alone takes about 1 s for a short prompt and the whole prompt set under an hour. With
 every test, a 436-token prompt took 21 s and a 726-token one 39 s. No prompt ran out of GPU memory.
+
+### 2026-12-01, 17:45 UTC
+
+| Job | What happened | Flavor | Minutes | Cost | Running total |
+|---|---|---|---|---|---|
+| `6b0f00926c5d61fff1938cf7` | Inkling one-position spectra at every position of one prompt (`configs/phase3_jacobian_positions_gpu.yaml`): 14 Arnoldi runs, all converged | h200 | 27 | about $2.22 | about $36.38 |
+
+Nothing is running. About $13.60 of the $50 cap is left. Measured: a one-position Arnoldi run with a cut-down
+singular-value step took 1.0 to 1.6 minutes.
+
+The full capture's per-position arrays (2.9 GB) are on the workstation under `results/phase3/gpu_v1/raw/` (not
+in git) and in the runs repository. The workstation's F: drive had 37 GB free before they were pulled.

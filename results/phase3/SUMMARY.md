@@ -21,7 +21,7 @@ Face Jobs.
 | `gpu_v1` | 1, 2, 3, 5, 8, 10 | capture, message necessity, routing, positions, depth-wise reference | 2,467 prompts, 344,862 positions; necessity, routing and depth tests on 220 prompts (37,329 positions), position tests on 55 |
 | `gpu_smoke_v1` | 1 | the CPU pilot's prompts on the GPU, to compare the two devices | 42 prompts, 1,265 positions |
 | `jacobian_gpu_v1` | 6 | spectra of the pass maps, mode-wise check | 3 prompts of 7, 11 and 14 tokens; 50 Arnoldi vectors, 12 restarts |
-<!-- POSITIONS-RUN -->
+| `jacobian_positions_gpu_v1` | 6 | the one-position spectrum at every position of one prompt | `arith-0197`, 7 positions, both operating points |
 | `cpu_v1` | 1, 2, 3, 5, 8, 10 | the pilot of the capture | 42 prompts, 1,265 positions; necessity on 21 prompts, positions on 7 |
 | `counter_cpu_v1` | 4 | pass-index probe and partial replay | probe: 29 prompts fitted, 13 held out; replay on 7 held-out prompts, 20 controls per candidate |
 | `subspaces_cpu_v1` | 7 | four conditions, clear, latch, swap | 5 candidates, 3 held-out prompts, 20 controls per candidate |
@@ -65,12 +65,16 @@ devices in `gpu_smoke_v1/compare_cpu_v1.md`; the spectra in `jacobian_gpu_v1/tab
 - **At the state pass 3 reads, the whole-sequence map enlarges some small changes.** Its leading eigenvalue is
   1.33 to 1.64 on the three prompts, while the map at the last position alone has 0.68 to 0.84. Neither state
   is a fixed point, so this describes one pass at that state, not repetition. `[measured]`
-<!-- POSITIONS-BRIEF -->
+- **On the one prompt examined position by position, that eigenvalue sits at the second token.** The
+  whole-sequence spectrum is the one-position spectra taken together. Both the eigenvalue of 1.63 and the real
+  eigenvalue of 1.00 at the state pass 2 reads belong to position 1. Position 2 is at 1.01 and the other five
+  are below 0.9. Along the 1.63 direction the pass returns a change 1.63 to 1.71 times as large, for changes of
+  0.1% to 10% of the state. `[measured]`
 - **The pass map is only piecewise smooth.** Of 18 directions, a change of 0.1% of the state flips an expert
   choice in 1, a change of 1% in 9, of 3% in 14, of 10% in all 18. The Jacobian describes the map only up to
   the first flip. `[measured]`
-- **Predictions written before the GPU runs:** 16 across three runs, all held. `[measured]` They were mostly
-  that the pilot's numbers would repeat at scale; the pilot's numbers did. <!-- POSITIONS-COUNT -->
+- **Predictions written before the GPU runs:** 20 across four runs, all held. `[measured]` Most of them said
+  that the pilot's numbers would repeat at scale; the pilot's numbers did.
 
 ## Against the approved plan
 
@@ -81,7 +85,7 @@ devices in `gpu_smoke_v1/compare_cpu_v1.md`; the spectra in `jacobian_gpu_v1/tab
 | 3 | message necessity per pass and per reader group | done on 220 prompts, 20 per category |
 | 4 | pass counter: probe, partial replay | done on 7 prompts (pilot). **Not done:** a fourth pass, and the research model |
 | 5 | routing | switch rates on the full capture; interventions on 220 prompts |
-| 6 | Jacobian spectra, singular values, mode-wise check | 3 prompts, all 12 Arnoldi runs converged<!-- POSITIONS-PLAN -->. **Not done:** more prompts |
+| 6 | Jacobian spectra, singular values, mode-wise check | 3 prompts, all 12 Arnoldi runs converged; every position of one prompt. **Not done:** more prompts |
 | 7 | subspace tests | 5 candidates on 3 prompts (pilot). **Not tested:** Jacobian directions, gate directions |
 | 8 | positions | first position, punctuation and repeated tokens on 55 prompts |
 | 9 | content: decode and transplant | decode on 942 prompts; transplant on 6 receivers per value (pilot) |
@@ -132,7 +136,14 @@ about prompt length or about the first position.
 | J4 | leading singular values of the one-position maps within 5% of the CPU pilot's | the same to four digits | held |
 | J5 | a change of 0.1% follows the Jacobian in at least two thirds of the directions; at 10% an expert has changed in every direction | 17 of 18; 18 of 18 | held |
 
-<!-- POSITIONS-SCORES -->
+**The spectra at every position of one prompt.**
+
+| | Predicted | Found | |
+|---|---|---|---|
+| K1 | at each operating point, each of the six leading eigenvalues of the whole-sequence map is among the six leading ones of some one-position map, to 0.01 | all twelve are | held |
+| K2 | no one-position leading modulus more than 0.01 above the whole-sequence one | the largest are 1.001 and 1.634, the whole-sequence values | held |
+| K3 | the modulus 1.634 belongs to a position before the last (which one was not predicted) | position 1, the second token | held |
+| K4 (given 80%) | at that position a change of 0.1% along the leading direction follows the Jacobian | returned 1.635 times as large, against 1.634 | held |
 
 ## Harness checks (steps 1 and 2)
 
@@ -288,7 +299,38 @@ under repetition. All 12 Arnoldi runs converged (tolerance 1e-3). `[measured]`
   18 directions. In the other one an expert choice flips even at 0.1%, and the response is 11 times the change
   instead of 2. At 1%, 9 of 18 directions have flipped an expert; at 3%, 14; at 10%, all 18. `[measured]`
 
-<!-- POSITIONS-SECTION -->
+**Where the eigenvalues near and above 1 sit.** For `arith-0197` ("72039 + 49665 =") the one-position spectrum
+was taken at each of the 7 positions, at both operating points. All 14 Arnoldi runs converged. `[measured]`
+
+| Position, token | State read by pass 2: leading modulus | State read by pass 3: leading modulus |
+|---|---|---|
+| 0, `720` | 0.23 | 0.66 |
+| 1, `39` | 1.00 | 1.63 |
+| 2, ` +` | 0.79 | 1.01 |
+| 3, a space | 0.50 | 0.81 |
+| 4, `496` | 0.45 | 0.81 |
+| 5, `65` | 0.52 | 0.88 |
+| 6, ` =` | 0.50 | 0.84 |
+
+- **The whole is the positions together.** The model is causal, so the Jacobian of the whole-sequence map is
+  block triangular and its eigenvalues should be those of the one-position maps. They are: each of the six
+  leading whole-sequence eigenvalues, at both operating points, is found at one position to 0.01. `[measured]`
+- **Both leads sit at the second token.** The real eigenvalue of 1.001 (state read by pass 2) and the eigenvalue
+  of 1.634 (state read by pass 3) belong to position 1. Position 2 has a complex pair of modulus 1.006 and a
+  real eigenvalue of 0.973 at the state pass 3 reads. The two directions at position 1 are related and not the
+  same: their cosine is 0.61. `[measured]`
+- **Along the 1.63 direction the pass enlarges a change of finite size.** A change of 0.1%, 1%, 3% and 10% of
+  the state's length at position 1 comes back 1.635, 1.645, 1.664 and 1.714 times as large. No expert choice
+  changes up to 3%, and one layer's does at 10%. Of the 18 directions followed in this run, 16 have flipped an
+  expert by 3%. `[measured]`
+- **What the directions are made of.** Each is spread over many coordinates: the 10 largest hold 5% to 9% of
+  its squared length. Coordinate 2027, the one Goodfire singled out, is the largest or among the three largest
+  coordinates of all four leading directions at positions 1 and 2. `[measured]`
+- The same complex pair, 0.533 ± 0.146i, is among the leading eigenvalues at positions 1 and 2 at the state
+  pass 2 reads. It is not explained. `[measured]`
+
+This is one prompt. Whether an early position carries the leading eigenvalue on other prompts, and why the
+second token here, has not been run. `[inferred]`
 
 For Q1 this means two things. A spectrum with routing held describes Inkling's pass map only inside a region
 whose size varies from under 0.1% to a few percent of the state. And inside that region the last pass, taken
@@ -403,7 +445,7 @@ carries content. It has not been written.
 | 2 | Routing state | **Confirmed, with a small effect on the output** | experts differ by pass (36% to 49% change, 344,862 positions); forcing pass 1's costs 0.063 nats (220 prompts); the previous pass's state sets where the next reads |
 | 3 | Carried intermediate results | **Inconclusive** | bridge country decodable, rising 0.69 to 0.98; transplant at the answer position does not carry it (6 receivers); carries and pointer nodes not decodable; the answer measure needs repair |
 | 4 | Storage at low-information positions | **Refuted for punctuation and repeated tokens; not supported for the first position** | punctuation and repeated tokens equal random positions (80 and 22 cases); the first position costs 3 to 6 times a random one, but its state depends on the first token alone |
-| 5 | Latched scratch register | **Inconclusive** | none of 5 candidates meets the four conditions (3 prompts, pilot); no eigenvalue near +1 at the last position; a real eigenvalue within 0.05 of +1 in the whole-sequence map at the state pass 2 reads, on two of three prompts, not yet tested as a candidate |
+| 5 | Latched scratch register | **Inconclusive** | none of 5 candidates meets the four conditions (3 prompts, pilot); no eigenvalue near +1 at the last position; a real eigenvalue within 0.05 of +1 in the whole-sequence map at the state pass 2 reads, on two of three prompts (at the second token, on the one prompt examined by position), not yet tested as a candidate |
 
 The brief ranked these from most to least likely. So far the order holds at the top: the first is confirmed.
 The last is still without support, with one lead to follow.
@@ -412,7 +454,7 @@ The last is still without support, with one lead to follow.
 
 - **Size.** The capture is at full size. Necessity, routing and depth tests: 220 prompts. Position tests: 55
   prompts. Still at pilot size: 7 prompts for the replay, 3 for the subspace tests, 6 receivers for the
-  transplant. Spectra: 3 prompts of at most 14 tokens.
+  transplant. Spectra: 3 prompts of at most 14 tokens, and every position of one of them.
 - **One checkpoint at one pass count.** Nothing was run at four passes or on the research model.
 - **Spectra are of short prompts.** The whole-sequence map is affordable only there. Whether its leading
   eigenvalue stays above 1 on long prompts is not known.

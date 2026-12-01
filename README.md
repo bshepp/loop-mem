@@ -43,7 +43,8 @@ were made on Hugging Face Jobs (`NOTES/decisions.md`, D58–D59 and D63–D65; `
 pilot was planned for 42 prompts and ended at 19 when the workstation ran short of memory (D43–D54); those 19 are
 in the full run and give the same classes, steps and decoded tokens there.
 
-Phase 3 (Inkling as shipped) is at pilot stage. Its runners are written: the capture and message-necessity runner,
+Phase 3 (Inkling as shipped) has its capture at full size and its other steps at pilot size. Its runners are
+written: the capture and message-necessity runner,
 the pass-counter probe and partial replay, routing interventions, the positions test, Jacobian spectra of the pass maps,
 the subspace tests (four conditions, clear, swap and latch, next to matched random subspaces), content probes and
 the transplant of a decoded value between prompts, and the tables, all tested on a small random model of Inkling's
@@ -53,14 +54,29 @@ Inkling's tokenizer) is built for the full capture. The first pilot was started 
 and stopped after 14 minutes, before any result, when the machine ran short of memory; it was not restarted there
 (`NOTES/decisions.md`, D24, D38–D52, D56).
 
-The pilots: on 2026-12-01 six runs on a cloud CPU machine that holds the model in float32 covered
-every step of the plan at small size (`NOTES/decisions.md`, D60, D62). What they show for each of the brief's five
-predictions is in [`results/phase3/SUMMARY.md`](results/phase3/SUMMARY.md): a pass count carried in one or two
-directions of the state is confirmed; a latched scratch register has no support so far; storage at punctuation
-is refuted; carried intermediate results are open. All of it is at pilot scale. The capture at 200k positions
-has not been run: the runners have to be made to run on a GPU first.
+The runs: on 2026-12-01 six pilot runs on a cloud CPU machine that holds the model in float32 covered every
+step of the plan at small size (`NOTES/decisions.md`, D60, D62). Four runs on one H200 GPU, also in float32,
+followed the same day (D66–D71): a check that the GPU repeats the CPU pilot exactly, the full capture (2,467
+prompts, 344,862 token positions, with the message-necessity, routing and depth tests on 220 prompts and the
+position tests on 55), and Jacobian spectra with enough Arnoldi budget to converge. What they show is in
+[`results/phase3/SUMMARY.md`](results/phase3/SUMMARY.md):
 
-Cloud spend: about $25.98 of the $50 cap; nothing is running (`NOTES/compute.md`).
+- Three passes are not an approach to a fixed point: the state moves by 48% of its length from pass 1 to 2 and
+  by 100% from pass 2 to 3.
+- The output depends on what one pass sends the next, most at pass 3 (0.77 nats when the messages are replaced
+  by their mean, 21 times the same replacement in the depth-wise input).
+- Of the brief's five predictions: a pass count carried in one or two directions of the state is confirmed at
+  pilot scale; routing differs by pass, with a small effect on the output; storage at punctuation and at
+  repeated tokens is refuted; carried intermediate results are open; a latched scratch register has no support
+  so far, with one lead not yet tested (a real eigenvalue near +1 in the whole-sequence pass map).
+- At the state the last pass reads, the whole-sequence pass map has a leading eigenvalue above 1 on all three
+  prompts examined (1.33 to 1.64); on the one prompt examined position by position it sits at the second token.
+- All 20 predictions written before the GPU runs held; most of them said that the pilot would repeat at scale.
+
+Not done: a fourth pass and the research model; the pass counter, the subspace tests and the transplant beyond
+pilot size.
+
+Cloud spend: about $36.38 of the $50 cap; nothing is running (`NOTES/compute.md`).
 
 Start here:
 
