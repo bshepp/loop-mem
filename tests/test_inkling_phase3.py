@@ -1,5 +1,7 @@
 """Phase 3 forward-only runner pieces on a tiny randomly initialised model of Inkling's architecture."""
 
+from pathlib import Path
+
 import numpy as np
 import pytest
 import torch
@@ -286,3 +288,20 @@ def test_analyse_prompt_runs_the_depth_reference_when_the_config_asks(model):
     assert "depth_reference" not in phase3.analyse_prompt(model, A, CFG, means, None, None)[0]
     without = {k: v for k, v in means.items() if k != 0}  # means written before the prelude mean was kept
     assert "depth_reference" not in phase3.analyse_prompt(model, A, dict(CFG, depth_reference=True), without, None, None)[0]
+
+
+def test_the_stock_loader_gives_the_model_class_the_hooks_are_written_for(model, tmp_path, monkeypatch):
+    import transformers
+
+    from loopmem.hooks import inkling
+
+    model.save_pretrained(tmp_path / "snapshot")
+    monkeypatch.setattr(inkling, "snapshot_dir", lambda repo, revision: tmp_path / "snapshot")
+    monkeypatch.setattr(transformers.AutoTokenizer, "from_pretrained", lambda path: f"tokenizer of {Path(path).name}")
+    cfg = {"model": {"repo": "x/y", "revision": "abc", "loader": "stock", "dtype": "float32", "device": "cpu"}}
+    loaded, tokenizer, described = phase3.load_model(cfg)
+    assert type(loaded) is Inkling2LoopForCausalLM and tokenizer == "tokenizer of snapshot" and described == "stock transformers, weights cast to float32"
+    assert not loaded.training and not any(p.requires_grad for p in loaded.parameters())
+    ids = torch.tensor([A["input_ids"]])
+    with torch.no_grad():
+        assert torch.equal(loaded(input_ids=ids, use_cache=False).logits, model(input_ids=ids, use_cache=False).logits)

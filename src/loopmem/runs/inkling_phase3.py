@@ -490,9 +490,10 @@ def load_model(cfg: dict):
             inkling.write_expertless_copy(snapshot, slim)
         model = inkling.load_lazy(slim, inkling.checkpoint_file(snapshot), dtype=dtype, device=m["device"], cache_gb=m.get("expert_cache_gb", 0.0))
         return model, AutoTokenizer.from_pretrained(str(slim)), "expert weights decoded on demand to float32 from the native checkpoint"
-    from transformers import AutoModelForCausalLM
+    # the model class by name: the checkpoint's config is the composite one, which AutoModelForCausalLM does not map
+    from transformers.models.inkling2_loop.modeling_inkling2_loop import Inkling2LoopForCausalLM
 
-    model = AutoModelForCausalLM.from_pretrained(str(snapshot), dtype=dtype).to(m["device"]).eval().requires_grad_(False)
+    model = Inkling2LoopForCausalLM.from_pretrained(str(snapshot), dtype=dtype).to(m["device"]).eval().requires_grad_(False)
     return model, AutoTokenizer.from_pretrained(str(snapshot)), f"stock transformers, weights cast to {m['dtype']}"
 
 
