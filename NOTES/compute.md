@@ -224,3 +224,6 @@ Finished at 10:56 UTC: `6b0e8e8e54072e8b71746220`, the Inkling capture for the c
 cpu-performance, 108 minutes, about $3.41. Running total about $9.98. Started at 10:57 UTC:
 `6b0ea80f6c5d61fff1930833`, the transplant pilot (`configs/phase3_transplant_cloud_cpu.yaml`), cpu-performance,
 limit 2 h ($3.80 at most).
+
+Finished at 11:34 UTC: `6b0ea80f6c5d61fff1930833`, the Inkling transplant pilot (two values, 6 receivers each),
+cpu-performance, 37 minutes, about $1.17. Running total about $11.15.

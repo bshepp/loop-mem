@@ -1,0 +1,382 @@
+{
+ "two_hop.bridge_country": {
+  "receivers": 6,
+  "passes": {
+   "1": {
+    "transplant/own_answer_log_prob_change": {
+     "candidate": -0.0263163,
+     "controls_min": -0.0316412,
+     "controls_median": -0.0174389,
+     "controls_max": 0.00323661,
+     "candidate_above_every_control": false,
+     "candidate_below_every_control": false,
+     "whole_view": -0.0213304
+    },
+    "transplant/donor_answer_log_prob_change": {
+     "candidate": 0.028555,
+     "controls_min": -0.0251184,
+     "controls_median": 0.00866845,
+     "controls_max": 0.0635695,
+     "candidate_above_every_control": false,
+     "candidate_below_every_control": false,
+     "whole_view": 0.000461417
+    },
+    "transplant/top1_is_donor_answer": {
+     "candidate": 0.0,
+     "controls_min": 0.0,
+     "controls_median": 0.0,
+     "controls_max": 0.0,
+     "candidate_above_every_control": false,
+     "candidate_below_every_control": false,
+     "whole_view": 0.0
+    },
+    "transplant/top1_is_own_answer": {
+     "candidate": 0.666667,
+     "controls_min": 0.666667,
+     "controls_median": 0.666667,
+     "controls_max": 0.666667,
+     "candidate_above_every_control": false,
+     "candidate_below_every_control": false,
+     "whole_view": 0.666667
+    },
+    "transplant/kl_from_clean": {
+     "candidate": 0.00242982,
+     "controls_min": 0.000171252,
+     "controls_median": 0.000433772,
+     "controls_max": 0.000976378,
+     "candidate_above_every_control": true,
+     "candidate_below_every_control": false,
+     "whole_view": 0.00363465
+    },
+    "mean/own_answer_log_prob_change": {
+     "candidate": -0.0385615,
+     "controls_min": -0.0811957,
+     "controls_median": -0.045221,
+     "controls_max": -0.00965311,
+     "candidate_above_every_control": false,
+     "candidate_below_every_control": false,
+     "whole_view": null
+    },
+    "mean/donor_answer_log_prob_change": {
+     "candidate": 0.0404725,
+     "controls_min": -0.188279,
+     "controls_median": -0.00954278,
+     "controls_max": 0.087534,
+     "candidate_above_every_control": false,
+     "candidate_below_every_control": false,
+     "whole_view": null
+    },
+    "mean/top1_is_donor_answer": {
+     "candidate": 0.0,
+     "controls_min": 0.0,
+     "controls_median": 0.0,
+     "controls_max": 0.0,
+     "candidate_above_every_control": false,
+     "candidate_below_every_control": false,
+     "whole_view": null
+    },
+    "mean/top1_is_own_answer": {
+     "candidate": 0.666667,
+     "controls_min": 0.666667,
+     "controls_median": 0.666667,
+     "controls_max": 0.666667,
+     "candidate_above_every_control": false,
+     "candidate_below_every_control": false,
+     "whole_view": null
+    },
+    "mean/kl_from_clean": {
+     "candidate": 0.00203022,
+     "controls_min": 0.000997627,
+     "controls_median": 0.00212933,
+     "controls_max": 0.00446238,
+     "candidate_above_every_control": false,
+     "candidate_below_every_control": false,
+     "whole_view": null
+    }
+   },
+   "2": {
+    "transplant/own_answer_log_prob_change": {
+     "candidate": -0.054061,
+     "controls_min": -0.0728397,
+     "controls_median": -0.0374706,
+     "controls_max": 0.0181831,
+     "candidate_above_every_control": false,
+     "candidate_below_every_control": false,
+     "whole_view": -0.093917
+    },
+    "transplant/donor_answer_log_prob_change": {
+     "candidate": 0.130641,
+     "controls_min": -0.0648395,
+     "controls_median": 0.0479847,
+     "controls_max": 0.107623,
+     "candidate_above_every_control": true,
+     "candidate_below_every_control": false,
+     "whole_view": 0.282402
+    },
+    "transplant/top1_is_donor_answer": {
+     "candidate": 0.0,
+     "controls_min": 0.0,
+     "controls_median": 0.0,
+     "controls_max": 0.0,
+     "candidate_above_every_control": false,
+     "candidate_below_every_control": false,
+     "whole_view": 0.0
+    },
+    "transplant/top1_is_own_answer": {
+     "candidate": 0.666667,
+     "controls_min": 0.666667,
+     "controls_median": 0.666667,
+     "controls_max": 0.666667,
+     "candidate_above_every_control": false,
+     "candidate_below_every_control": false,
+     "whole_view": 0.666667
+    },
+    "transplant/kl_from_clean": {
+     "candidate": 0.0209827,
+     "controls_min": 0.00145345,
+     "controls_median": 0.0024106,
+     "controls_max": 0.00491848,
+     "candidate_above_every_control": true,
+     "candidate_below_every_control": false,
+     "whole_view": 0.0282566
+    },
+    "mean/own_answer_log_prob_change": {
+     "candidate": 0.0157169,
+     "controls_min": -0.165231,
+     "controls_median": -0.110886,
+     "controls_max": -0.0752712,
+     "candidate_above_every_control": true,
+     "candidate_below_every_control": false,
+     "whole_view": null
+    },
+    "mean/donor_answer_log_prob_change": {
+     "candidate": 0.0199383,
+     "controls_min": 0.314786,
+     "controls_median": 0.378846,
+     "controls_max": 0.444474,
+     "candidate_above_every_control": false,
+     "candidate_below_every_control": true,
+     "whole_view": null
+    },
+    "mean/top1_is_donor_answer": {
+     "candidate": 0.0,
+     "controls_min": 0.0,
+     "controls_median": 0.0,
+     "controls_max": 0.0,
+     "candidate_above_every_control": false,
+     "candidate_below_every_control": false,
+     "whole_view": null
+    },
+    "mean/top1_is_own_answer": {
+     "candidate": 0.666667,
+     "controls_min": 0.5,
+     "controls_median": 0.5,
+     "controls_max": 0.666667,
+     "candidate_above_every_control": false,
+     "candidate_below_every_control": false,
+     "whole_view": null
+    },
+    "mean/kl_from_clean": {
+     "candidate": 0.00630644,
+     "controls_min": 0.0285598,
+     "controls_median": 0.0354998,
+     "controls_max": 0.0453196,
+     "candidate_above_every_control": false,
+     "candidate_below_every_control": true,
+     "whole_view": null
+    }
+   }
+  },
+  "clean_top1_is_own_answer": 0.666667
+ },
+ "arithmetic.carry_out_of_digit_1": {
+  "receivers": 6,
+  "passes": {
+   "1": {
+    "transplant/own_answer_log_prob_change": {
+     "candidate": -0.00370451,
+     "controls_min": -0.00675824,
+     "controls_median": 0.00126865,
+     "controls_max": 0.0112712,
+     "candidate_above_every_control": false,
+     "candidate_below_every_control": false,
+     "whole_view": -0.00495402
+    },
+    "transplant/donor_answer_log_prob_change": {
+     "candidate": -0.00370451,
+     "controls_min": -0.00675824,
+     "controls_median": 0.00126865,
+     "controls_max": 0.0112712,
+     "candidate_above_every_control": false,
+     "candidate_below_every_control": false,
+     "whole_view": -0.00495402
+    },
+    "transplant/top1_is_donor_answer": {
+     "candidate": 0.666667,
+     "controls_min": 0.5,
+     "controls_median": 0.666667,
+     "controls_max": 0.666667,
+     "candidate_above_every_control": false,
+     "candidate_below_every_control": false,
+     "whole_view": 0.666667
+    },
+    "transplant/top1_is_own_answer": {
+     "candidate": 0.666667,
+     "controls_min": 0.5,
+     "controls_median": 0.666667,
+     "controls_max": 0.666667,
+     "candidate_above_every_control": false,
+     "candidate_below_every_control": false,
+     "whole_view": 0.666667
+    },
+    "transplant/kl_from_clean": {
+     "candidate": 0.000230943,
+     "controls_min": 0.000169076,
+     "controls_median": 0.00030976,
+     "controls_max": 0.000635049,
+     "candidate_above_every_control": false,
+     "candidate_below_every_control": false,
+     "whole_view": 0.00257512
+    },
+    "mean/own_answer_log_prob_change": {
+     "candidate": -0.00347974,
+     "controls_min": -0.0128511,
+     "controls_median": -0.00319195,
+     "controls_max": 0.00688432,
+     "candidate_above_every_control": false,
+     "candidate_below_every_control": false,
+     "whole_view": null
+    },
+    "mean/donor_answer_log_prob_change": {
+     "candidate": -0.00347974,
+     "controls_min": -0.0128511,
+     "controls_median": -0.00319195,
+     "controls_max": 0.00688432,
+     "candidate_above_every_control": false,
+     "candidate_below_every_control": false,
+     "whole_view": null
+    },
+    "mean/top1_is_donor_answer": {
+     "candidate": 0.666667,
+     "controls_min": 0.5,
+     "controls_median": 0.666667,
+     "controls_max": 0.666667,
+     "candidate_above_every_control": false,
+     "candidate_below_every_control": false,
+     "whole_view": null
+    },
+    "mean/top1_is_own_answer": {
+     "candidate": 0.666667,
+     "controls_min": 0.5,
+     "controls_median": 0.666667,
+     "controls_max": 0.666667,
+     "candidate_above_every_control": false,
+     "candidate_below_every_control": false,
+     "whole_view": null
+    },
+    "mean/kl_from_clean": {
+     "candidate": 0.000336487,
+     "controls_min": 0.000211112,
+     "controls_median": 0.000355177,
+     "controls_max": 0.000528278,
+     "candidate_above_every_control": false,
+     "candidate_below_every_control": false,
+     "whole_view": null
+    }
+   },
+   "2": {
+    "transplant/own_answer_log_prob_change": {
+     "candidate": -0.0288259,
+     "controls_min": -0.00356321,
+     "controls_median": 0.000163931,
+     "controls_max": 0.00338714,
+     "candidate_above_every_control": false,
+     "candidate_below_every_control": true,
+     "whole_view": -0.0178425
+    },
+    "transplant/donor_answer_log_prob_change": {
+     "candidate": -0.0288259,
+     "controls_min": -0.00356321,
+     "controls_median": 0.000163931,
+     "controls_max": 0.00338714,
+     "candidate_above_every_control": false,
+     "candidate_below_every_control": true,
+     "whole_view": -0.0178425
+    },
+    "transplant/top1_is_donor_answer": {
+     "candidate": 0.5,
+     "controls_min": 0.5,
+     "controls_median": 0.5,
+     "controls_max": 0.5,
+     "candidate_above_every_control": false,
+     "candidate_below_every_control": false,
+     "whole_view": 0.666667
+    },
+    "transplant/top1_is_own_answer": {
+     "candidate": 0.5,
+     "controls_min": 0.5,
+     "controls_median": 0.5,
+     "controls_max": 0.5,
+     "candidate_above_every_control": false,
+     "candidate_below_every_control": false,
+     "whole_view": 0.666667
+    },
+    "transplant/kl_from_clean": {
+     "candidate": 0.000733953,
+     "controls_min": 7.10946e-05,
+     "controls_median": 0.000137638,
+     "controls_max": 0.000241586,
+     "candidate_above_every_control": true,
+     "candidate_below_every_control": false,
+     "whole_view": 0.00508499
+    },
+    "mean/own_answer_log_prob_change": {
+     "candidate": -0.0141692,
+     "controls_min": -0.00554359,
+     "controls_median": -0.00207909,
+     "controls_max": 0.0051673,
+     "candidate_above_every_control": false,
+     "candidate_below_every_control": true,
+     "whole_view": null
+    },
+    "mean/donor_answer_log_prob_change": {
+     "candidate": -0.0141692,
+     "controls_min": -0.00554359,
+     "controls_median": -0.00207909,
+     "controls_max": 0.0051673,
+     "candidate_above_every_control": false,
+     "candidate_below_every_control": true,
+     "whole_view": null
+    },
+    "mean/top1_is_donor_answer": {
+     "candidate": 0.5,
+     "controls_min": 0.5,
+     "controls_median": 0.666667,
+     "controls_max": 0.666667,
+     "candidate_above_every_control": false,
+     "candidate_below_every_control": false,
+     "whole_view": null
+    },
+    "mean/top1_is_own_answer": {
+     "candidate": 0.5,
+     "controls_min": 0.5,
+     "controls_median": 0.666667,
+     "controls_max": 0.666667,
+     "candidate_above_every_control": false,
+     "candidate_below_every_control": false,
+     "whole_view": null
+    },
+    "mean/kl_from_clean": {
+     "candidate": 0.00028808,
+     "controls_min": 6.66928e-05,
+     "controls_median": 0.000158988,
+     "controls_max": 0.000309706,
+     "candidate_above_every_control": false,
+     "candidate_below_every_control": false,
+     "whole_view": null
+    }
+   }
+  },
+  "clean_top1_is_own_answer": 0.5
+ }
+}

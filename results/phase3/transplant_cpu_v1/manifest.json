@@ -1,0 +1,32 @@
+{
+ "run_id": "phase3_transplant_cpu_v1",
+ "config": "configs/phase3_transplant_cloud_cpu.yaml",
+ "config_sha256": "2747d43cdf1275e9c2971beeb3a9e974752a69d6449f9b17548453eeac9339a4",
+ "git_commit": "4f1437268a0612eb8fef382fc82b8456b30f1250",
+ "started": "2026-12-01 10:59:44",
+ "source_run": {
+  "folder": "results/phase3/content_cpu_v1",
+  "run_id": "phase3_inkling_content_cpu_v1",
+  "git_commit": "b8134163747d622246593abf0791ce3543913497"
+ },
+ "model": {
+  "repo": "thinkingmachines/Inkling-2-Mini",
+  "revision": "c9d028302cd0f035fdf8e7e91f089a4ce94d2195",
+  "loader": "stock",
+  "dtype": "float32",
+  "device": "cpu",
+  "shipped_passes": 3
+ },
+ "loaded_as": "stock transformers, weights cast to float32",
+ "controls_per_subspace": 20,
+ "frozen_controls_per_subspace": 20,
+ "versions": {
+  "python": "3.12.12",
+  "torch": "2.11.0+cu128",
+  "transformers": "5.24.1"
+ },
+ "host": {
+  "platform": "Linux-6.12.115-140.210.amzn2023.x86_64-x86_64-with-glibc2.36",
+  "torch_threads": 32
+ }
+}

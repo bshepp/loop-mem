@@ -1,0 +1,80 @@
+{
+ "two_hop.bridge_country": {
+  "classes": 57,
+  "fit_prompts": 228,
+  "held_out_prompts": 114,
+  "pairs": [
+   [
+    "twohop-0307",
+    "twohop-0171"
+   ],
+   [
+    "twohop-0297",
+    "twohop-0237"
+   ],
+   [
+    "twohop-0283",
+    "twohop-0269"
+   ],
+   [
+    "twohop-0009",
+    "twohop-0315"
+   ],
+   [
+    "twohop-0134",
+    "twohop-0272"
+   ],
+   [
+    "twohop-0171",
+    "twohop-0307"
+   ]
+  ],
+  "dim": {
+   "1": 56,
+   "2": 56
+  },
+  "variance_share": {
+   "1": 0.217782,
+   "2": 0.452309
+  }
+ },
+ "arithmetic.carry_out_of_digit_1": {
+  "classes": 2,
+  "fit_prompts": 210,
+  "held_out_prompts": 90,
+  "pairs": [
+   [
+    "arith-0036",
+    "arith-0263"
+   ],
+   [
+    "arith-0032",
+    "arith-0071"
+   ],
+   [
+    "arith-0124",
+    "arith-0073"
+   ],
+   [
+    "arith-0155",
+    "arith-0133"
+   ],
+   [
+    "arith-0075",
+    "arith-0138"
+   ],
+   [
+    "arith-0048",
+    "arith-0037"
+   ]
+  ],
+  "dim": {
+   "1": 1,
+   "2": 1
+  },
+  "variance_share": {
+   "1": 0.0549291,
+   "2": 0.0459036
+  }
+ }
+}
