@@ -97,6 +97,7 @@ Start here:
 | [`results/phase2/SUMMARY.md`](results/phase2/SUMMARY.md) | Phase 2: what matched the published Huginn results, what did not, and what that implies for trusting the harness |
 | [`results/phase3/SUMMARY.md`](results/phase3/SUMMARY.md) | Phase 3, pilot stage: the five predictions against the first runs on Inkling 2 Mini |
 | `NOTES/research_notes/` | Full-text digests of the reading list, one file per group of papers |
+| `NOTES/commit_map.tsv` | Old and new hash of every commit made before the history was rewritten on 2026-12-02 (D75) |
 
 ## Layout
 
@@ -127,6 +128,14 @@ only; mean or resample ablation, never zero ablation as a headline; every subspa
 subspace; thresholds fixed on the toy model before the target run; fixed seeds and pinned versions; every claim tagged
 `[measured]`, `[replicated]` or `[inferred]`; null results reported as prominently as positive ones; write-ups stay
 mechanistic; anything at a pass count the model was not trained on is labelled extrapolation.
+
+## Commit hashes
+
+The history of this repository was rewritten once, on 2026-12-02, to take one statement out of every earlier
+version of three text files: the brief and two notes (`NOTES/decisions.md`, D74 and D75). No code, config, prompt
+set, threshold or result file was changed in any commit, and the order and dates of the commits are as they were.
+Every commit hash changed. The run manifests, `thresholds.yaml` and the prompt-set manifests record hashes from
+before the rewrite; [`NOTES/commit_map.tsv`](NOTES/commit_map.tsv) gives the hash each one has here.
 
 ## Licence
 

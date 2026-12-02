@@ -1115,3 +1115,26 @@ it to come out: he is not sure that it is accurate.
 - No result or prediction rested on it.
 - The earlier wording is still in the git history, and in the code archives of the private runs repository on
   Hugging Face. Rewriting the history before the repository is made public is Brian's to decide. Not done.
+
+**D75. The history rewritten, so that no earlier version of a file has the removed statement either (Brian's
+decision).** 2026-12-02. Brian: "Yes go ahead and rewrite it."
+
+- Done with `git filter-repo` on a fresh clone. In every commit, the statement and the notes' mentions of it were
+  replaced by the wording those files have after D74. The entry D74 and the message of its commit were shortened
+  in the same pass: they described the statement more closely than they should have.
+- Nothing else changed. Checked commit by commit against the original: the same 136 commits in the same order,
+  with the same authors, dates and messages (that one message excepted). Each differs from its original only in
+  `LOOPMEM.md`, `NOTES/verification.md` or `NOTES/decisions.md`. No code, config, prompt set, threshold or result
+  file differs in any commit.
+- Every commit hash changed. `NOTES/commit_map.tsv` gives the old and the new hash of each of the 136 commits.
+- Hashes recorded before this date are the old ones and are left as recorded: in the manifests and summaries
+  under `results/`, in `thresholds.yaml` (`frozen_at_commit`, `fitted_at_commit`), in the prompt-set manifests
+  under `data/`, and in the names of the code archives in the private runs repository. To find one of them in
+  this repository, look it up in the map. `thresholds.yaml` is the same file in every commit as before, so its
+  freeze stands.
+- What a reader can check: several sets of predictions are recorded as committed before their runs (D59, D63,
+  D66, D68, D69, D72). The commit dates that show the order were not changed. They are dates written by the
+  machine that made the commits, as they always were. The repository with the original history, which has
+  GitHub's own record of when each push arrived, is kept private.
+- The rewritten history is in a new GitHub repository under the old name. The repository with the original
+  history was renamed and stays private. Commits from D75 onward exist only in the new one.
