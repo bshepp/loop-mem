@@ -1138,3 +1138,49 @@ decision).** 2026-12-02. Brian: "Yes go ahead and rewrite it."
   GitHub's own record of when each push arrived, is kept private.
 - The rewritten history is in a new GitHub repository under the old name. The repository with the original
   history was renamed and stays private. Commits from D75 onward exist only in the new one.
+
+**D76. The last of the budget: the Jacobian directions through the subspace tests. Plan, and predictions for the
+first of two runs (Brian's decision; the design is mine).** 2026-12-02. Asked what the last $13 should go to, I
+recommended the test that prediction 5 still lacks (the open list of `results/phase3/SUMMARY.md`, item 1). Brian:
+"Please go ahead with as you describe". About $13.06 of the $50 was left.
+
+Two things stand between the directions on file and that test.
+
+- The directions kept so far are at the last position of three prompts, where no eigenvalue is near 1, and one
+  per position of `arith-0197`. The directions of the eigenvalues above 1 on the other two prompts were not kept.
+- A Jacobian direction belongs to one position of one prompt, in raw state coordinates. The subspace tests take a
+  subspace of the reader's view (each block sum normalised) and edit every position of prompts the subspace was
+  not found on. Tested that way alone, a null would say only that the direction is not a register shared by all
+  positions.
+
+So there are two runs, each on one H200 in float32.
+
+1. **Spectra with positions** (`configs/phase3_jacobian_whole_gpu.yaml`, this entry). Whole-sequence Arnoldi
+   with eigenvectors on eight prompts. The model is causal, so each eigenvalue belongs to one position and the
+   eigenvector's part there is an eigenvector of the one-position map. That gives the position and the direction
+   of the six leading eigenvalues per operating point for one Arnoldi run, where the run by position needed one
+   per position. Each part is checked against the one-position map by one product, and followed by the mode-wise
+   check. Prompts: the three already examined, two more short ones, and the first twelve tokens of a prose, a
+   code and a pointer prompt (no prompt of those categories is short enough whole).
+2. **Subspace tests** (config and predictions to follow, before it runs). Each direction is carried into the
+   reader's view by the derivative of the normalisation at its own state, where it is an eigenvector of the
+   view-to-view map with the same eigenvalue. It is then tested twice, next to 20 matched random subspaces each
+   time: at its own prompt and position, and as a subspace at every position of held-out prompts. The gate
+   directions and the pilot's candidates go through the second test on the same prompts.
+
+Predictions for run 1, written before it:
+
+| | Prediction | My probability |
+|---|---|---|
+| W1 | On the three earlier prompts the six leading whole-sequence moduli, at both operating points, agree with `jacobian_gpu_v1` to 0.01 | 95% |
+| W2 | On `arith-0197` the eigenvalues 1.001 (state read by pass 2) and 1.634 (state read by pass 3) are placed at position 1, confirmed there (residual below 0.05) | 90% |
+| W3 | At the state pass 3 reads, the leading modulus is above 1 on at least 4 of the 5 new prompts | 75% |
+| W4 | At the state pass 2 reads, the leading modulus is 0.95 or more on at least 3 of the 5 new prompts | 55% |
+| W5 | The leading eigenvalue at the state pass 3 reads sits at position 1, 2 or 3 on at least 5 of the 8 prompts | 55% |
+| W6 | No eigenvalue above 1 sits at position 0, on any prompt | 80% |
+| W7 | At least 2 of the 5 new prompts have a real eigenvalue within 0.05 of +1 at the state pass 2 reads | 50% |
+| W8 | At least 90% of the eigenvalues found are confirmed at a position | 75% |
+| W9 | At a change of 0.1% of the state's length, at least 85% of the directions followed answer within 5% of the Jacobian's prediction | 80% |
+
+W3 to W7 could go either way: they are the first look at whether what one prompt showed holds on others.
+Budget for this run: 45 minutes at most (about $3.75), expected about 30.

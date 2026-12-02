@@ -17,6 +17,12 @@ the Jacobian's prediction, and the experts the pass then selects next to those o
 to what size of change the spectra describe the map, and where routing flips take over. The directions are kept in
 ``raw/<id>.npz`` for the subspace tests.
 
+Whole-sequence eigenvectors (``jacobian.full_sequence_vectors``): the model is causal, so each eigenvalue of the
+whole-sequence map belongs to one position, and the eigenvector's part at that position is an eigenvector of the
+one-position map there. The position of every leading eigenvalue is recorded, the part is checked against the
+one-position map by one product, and the mode-wise check and the kept directions then cover those positions. This
+finds where the leading eigenvalues of a prompt sit at the cost of one Arnoldi run per operating point.
+
 Resumable: one json per prompt; a prompt whose json exists is skipped. ``tables.md`` is rewritten at the end.
 """
 
@@ -33,7 +39,7 @@ import yaml
 from loopmem.hooks import inkling_loop
 from loopmem.hooks.inkling_capture import run_recorded, step_recorded
 from loopmem.jacobian.dense import spectrum_summary
-from loopmem.jacobian.passes import pass_spectra
+from loopmem.jacobian.passes import home_positions, pass_spectra
 from loopmem.runs.common import file_sha256, git_commit, log
 from loopmem.runs.inkling_phase3 import device_of, load_model, select_prompts, to_jsonable
 from loopmem.runs.toy_summary import fmt, table
@@ -63,6 +69,38 @@ def real_directions(values: np.ndarray, vectors: np.ndarray, n: int, tolerance: 
             if size > 1e-6:
                 out.append({"eigenvalue": complex(value), "part": name, "direction": part / size})
     return out
+
+
+def locate(loop, state: torch.Tensor, values: np.ndarray, vectors: np.ndarray, tolerance: float = 0.05) -> tuple[list[dict], np.ndarray]:
+    """Where each eigenvalue of a whole-sequence map sits, and its eigenvector of the one-position map there.
+
+    ``state`` is the operating point ``[1, positions, state size]``; ``values`` and ``vectors`` are what Arnoldi
+    returned for the whole-sequence map at it. For each: the position (``home_positions``), the share of the
+    vector's length there, and the residual of its part at that position as an eigenvector of the one-position map,
+    ``|J v - value v| / |value|`` for unit ``v`` (one product each for the real and the imaginary part).
+    ``confirmed`` when the residual is below ``tolerance``. Returns the rows and the unit parts ``[n, state size]``.
+    Call inside ``reference_experts``.
+    """
+    n_positions = state.shape[1]
+    blocks = vectors.reshape(len(vectors), n_positions, -1)
+    rows, parts = [], []
+    for value, vector, position in zip(values, blocks, home_positions(vectors, n_positions)):
+        part = vector[position]
+        share = float(np.linalg.norm(part) / np.linalg.norm(vector))
+        part = part / np.linalg.norm(part)
+        f, x = loop.position_map(state, position), state[0, position]
+        image = sum(
+            scale * torch.func.jvp(f, (x,), (torch.as_tensor(piece, dtype=x.dtype, device=x.device),))[1].detach().double().cpu().numpy()
+            for scale, piece in ((1.0, part.real), (1j, part.imag))
+            if np.any(piece)
+        )
+        residual = float(np.linalg.norm(image - value * part) / abs(value))
+        rows.append(
+            {"eigenvalue": [float(value.real), float(value.imag)], "modulus": float(abs(value)), "position": position, "share_of_the_vector_there": share,
+             "residual_in_the_one_position_map": residual, "confirmed": residual < tolerance}
+        )  # fmt: skip
+        parts.append(part)
+    return rows, np.stack(parts) if parts else np.zeros((0, blocks.shape[-1]), dtype=complex)
 
 
 def mode_checks(loop, states: torch.Tensor, records: list[dict], vectors: dict, cfg: dict) -> tuple[dict, dict]:
@@ -139,6 +177,16 @@ def spectra_for_prompt(model, prompt: dict, cfg: dict, near: float) -> tuple[dic
                 found = entry.pop("vectors", None)
                 if found is not None and len(found):
                     vectors.setdefault(name, {})[position] = (np.array(entry["real"]) + 1j * np.array(entry["imag"]), found)
+            whole = point.get("full_sequence", {})
+            found = whole.pop("vectors", None)
+            if found is not None and len(found):  # the positions of the whole-sequence eigenvalues, and their directions there
+                values = np.array(whole["real"]) + 1j * np.array(whole["imag"])
+                whole["by_eigenvalue"], parts = locate(loop, states[int(name.removeprefix("S")) - loop.first_pass], values, found)
+                confirmed = [row["confirmed"] for row in whole["by_eigenvalue"]]
+                for position in sorted({row["position"] for row in whole["by_eigenvalue"]}):
+                    keep = [i for i, row in enumerate(whole["by_eigenvalue"]) if row["position"] == position and confirmed[i]]
+                    if keep and str(position) not in vectors.get(name, {}):
+                        vectors.setdefault(name, {})[str(position)] = (values[keep], parts[keep])
         if modes:
             checks, directions = mode_checks(loop, states, records, vectors, modes)
     for point in spectra["operating_points"].values():
@@ -149,6 +197,7 @@ def spectra_for_prompt(model, prompt: dict, cfg: dict, near: float) -> tuple[dic
         "id": prompt["id"],
         "category": prompt["category"],
         "n_tokens": ids.shape[1],
+        **({"cut_from_tokens": prompt["cut_from_tokens"]} if "cut_from_tokens" in prompt else {}),
         "passes": cfg["passes"],
         "relative_step_at_measured_positions": {str(p): step[:, 0, p].tolist() for p in spectra["positions"]},
         **spectra,
@@ -163,8 +212,14 @@ def tables(records: list[dict], near: float) -> str:
     """The run as tables: spectra of the single maps, singular values of the product, and the mode-wise check."""
     moduli = lambda e: " ".join(fmt(float(m), 3) for m in np.abs(np.array(e.get("real", [])) + 1j * np.array(e.get("imag", []))))  # noqa: E731
     singular = lambda e: " ".join(fmt(float(v), 3) for v in e["singular_values"]) or "not converged"  # noqa: E731
-    spectra, products, checks = [], [], []
+    spectra, products, checks, homes = [], [], [], []
     for r in records:
+        for name, point in r["operating_points"].items():
+            for row in point.get("full_sequence", {}).get("by_eigenvalue", []):
+                homes.append(
+                    [r["id"], r["n_tokens"], f"{name}, read by {point['reads']}", fmt(row["modulus"], 3), f"{fmt(row['eigenvalue'][0], 3)}, {fmt(row['eigenvalue'][1], 3)}",
+                     row["position"], fmt(row["share_of_the_vector_there"], 3), fmt(row["residual_in_the_one_position_map"], 4), "yes" if row["confirmed"] else "no"]
+                )  # fmt: skip
         for name, point in r["operating_points"].items():
             maps = [(f"one position ({p})", e) for p, e in point["one_position"].items()] + ([("whole sequence", point["full_sequence"])] if "full_sequence" in point else [])
             for label, e in maps:
@@ -174,7 +229,7 @@ def tables(records: list[dict], near: float) -> str:
                      counts.get("above_1", "–"), counts.get("above_0.9", "–"), counts.get("complex_near_unit_circle", "–"), counts.get("real_near_plus_1", "–"),
                      singular(e), fmt(e["seconds"] / 60, 1)]
                 )  # fmt: skip
-        product = r["product_of_all_passes"]
+        product = r.get("product_of_all_passes", {"one_position": {}})
         for label, e in [(f"one position ({p})", e) for p, e in product["one_position"].items()] + ([("whole sequence", product["full_sequence"])] if "full_sequence" in product else []):
             products.append([r["id"], f"{e['from']} to {e['to']}", label, singular(e)])
         for name, by_position in r.get("mode_checks", {}).items():
@@ -196,8 +251,19 @@ def tables(records: list[dict], near: float) -> str:
          "complex near the unit circle", "real near +1", "leading singular values", "minutes"],
         spectra,
     )  # fmt: skip
-    text += "\n## Product of all the passes\n\nWhat the loop as run does to a small change of its first state.\n\n"
-    text += table(["prompt", "from, to", "map", "leading singular values"], products)
+    if homes:
+        text += (
+            "\n## Where the whole-sequence eigenvalues sit\n\nThe model is causal, so each eigenvalue of the whole-sequence map belongs to one "
+            "position: the first at which its eigenvector is not zero. The residual is that of the eigenvector's part there as an eigenvector "
+            "of the one-position map, relative to the eigenvalue.\n\n"
+        )
+        text += table(
+            ["prompt", "tokens", "operating point", "modulus", "real, imaginary", "position", "share of the vector there", "residual in the one-position map", "confirmed"],
+            homes,
+        )  # fmt: skip
+    if products:
+        text += "\n## Product of all the passes\n\nWhat the loop as run does to a small change of its first state.\n\n"
+        text += table(["prompt", "from, to", "map", "leading singular values"], products)
     if checks:
         text += (
             "\n## Mode-wise check\n\nThe state at one position is moved along a leading eigenvector by a share of its length and the pass run "
@@ -240,7 +306,7 @@ def main(config_path: str) -> None:
             "no operating point is a fixed point: an eigenvalue above one does not by itself mean growth under repetition",
         ],
         "extrapolation": None if cfg["passes"] == shipped else f"run at {cfg['passes']} passes; the checkpoint was trained at {shipped}: OUT OF DISTRIBUTION",
-        "prompts": [{"id": p["id"], "category": p["category"], "n_tokens": len(p["input_ids"])} for p in prompts],
+        "prompts": [{"id": p["id"], "category": p["category"], "n_tokens": len(p["input_ids"]), **({"cut_from_tokens": p["cut_from_tokens"]} if "cut_from_tokens" in p else {})} for p in prompts],
         "versions": {"python": sys.version.split()[0], "torch": torch.__version__, "transformers": __import__("transformers").__version__},
         "host": {
             "platform": platform.platform(),

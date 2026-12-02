@@ -171,6 +171,15 @@ def test_prompts_are_selected_in_rounds_within_the_token_limit_and_the_categorie
     assert {p["category"] for p in phase3.select_prompts(cfg, WordTokenizer())} == {"a", "c"}
     cfg["prompts"]["per_category"] = 100
     assert len(phase3.select_prompts(cfg, WordTokenizer())) == 2 * 4  # four prompts per category fit the limit
+    # named prompts: in the order given, nothing drawn; ``@n`` cuts a prompt to its first n tokens
+    del cfg["prompts"]["categories"]
+    cfg["prompts"]["ids"] = ["c-1", "a-0", "b-5@4"]
+    named = phase3.select_prompts(cfg, WordTokenizer())
+    assert [p["id"] for p in named] == ["c-1", "a-0", "b-5@4"] and [len(p["input_ids"]) for p in named] == [4, 3, 4]
+    assert named[2]["cut_from_tokens"] == 8 and "cut_from_tokens" not in named[0] and named[2]["input_ids"] == [0, 1, 1, 1]
+    cfg["prompts"]["ids"] = ["a-0", "b-5"]  # eight tokens: over the limit when not cut
+    with pytest.raises(ValueError, match="b-5"):
+        phase3.select_prompts(cfg, WordTokenizer())
 
 
 def test_low_information_positions_are_found_from_the_tokens():

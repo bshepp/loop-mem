@@ -227,3 +227,51 @@ def test_spectra_and_mode_checks_on_a_gpu_agree_with_the_cpu(run):
             assert y["by_size"][1e-3]["relative_error"] < 0.05
     np.testing.assert_allclose(gpu["relative_step_at_measured_positions"]["2"], cpu["relative_step_at_measured_positions"]["2"], rtol=1e-4)
     __import__("json").dumps(inkling_jacobian.to_jsonable(gpu))
+
+
+def test_home_positions_of_a_block_triangular_matrix():
+    rng = np.random.default_rng(0)
+    size, n = 4, 3
+    matrix = np.zeros((n * size, n * size))
+    for i in range(n):
+        for j in range(i + 1):
+            matrix[i * size : (i + 1) * size, j * size : (j + 1) * size] = rng.standard_normal((size, size))
+    values, vectors = np.linalg.eig(matrix)
+    found = passes.home_positions(vectors.T, n)
+    for value, position in zip(values, found):
+        block = matrix[position * size : (position + 1) * size, position * size : (position + 1) * size]
+        assert np.abs(np.linalg.eigvals(block) - value).min() < 1e-8  # the eigenvalue is one of that position's block
+    assert sorted(found) == [0] * size + [1] * size + [2] * size
+
+
+def test_whole_sequence_eigenvalues_are_placed_at_their_position_and_followed_there(run):
+    from loopmem.runs import inkling_jacobian
+
+    loop, states = run
+    cfg = {
+        "passes": 3,
+        "seed": 0,
+        "jacobian": {"k": 4, "ncv": 60, "tol": 1e-6, "maxiter": 60, "singular_k": 0, "positions": [],
+                     "full_sequence_max_tokens": POSITIONS, "full_sequence_vectors": True},
+        "modes": {"eigenvalues": 4, "sizes": [1e-3]},
+    }  # fmt: skip
+    record, directions = inkling_jacobian.spectra_for_prompt(loop.model, {"id": "p", "category": "test", "input_ids": [5, 9, 2, 7, 1, 3]}, cfg, near=0.05)
+    assert record["operating_points"]["S1"]["one_position"] == {} and record["product_of_all_passes"] == {"one_position": {}}
+    for index, name in enumerate(("S1", "S2")):
+        whole = record["operating_points"][name]["full_sequence"]
+        assert "vectors" not in whole and whole["converged"] and whole["singular_values"] == [] and len(whole["by_eigenvalue"]) == 4
+        positions = set()
+        for row in whole["by_eigenvalue"]:
+            assert row["confirmed"] and row["residual_in_the_one_position_map"] < 1e-2 and 0 < row["share_of_the_vector_there"] <= 1
+            position = row["position"]
+            dense = spectrum(dense_jacobian(loop.position_map(states[index], position), states[index, 0, position].clone()))
+            assert np.abs(dense - complex(*row["eigenvalue"])).min() < 2e-3 * row["modulus"]  # an eigenvalue of that position's own map
+            positions.add(position)
+        assert set(record["mode_checks"][name]) == {str(p) for p in positions}
+        for position in positions:
+            rows = record["mode_checks"][name][str(position)]
+            assert directions[f"{name}/position{position}"].shape == (len(rows), 2 * HIDDEN)
+            assert all(r["by_size"][1e-3]["relative_error"] < 0.05 for r in rows)
+    stored = __import__("json").loads(__import__("json").dumps(inkling_jacobian.to_jsonable(record)))
+    text = inkling_jacobian.tables([stored], near=0.05)
+    assert "## Where the whole-sequence eigenvalues sit" in text and "## Product of all the passes" not in text and "nan" not in text.lower()

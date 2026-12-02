@@ -1,0 +1,61 @@
+# Phase 3, where the leading eigenvalues of Inkling's whole-sequence pass maps sit, on more prompts, and their
+# directions (plan revision section 4, step 6), on one H200 in float32 (NOTES/decisions.md D76).
+#
+# configs/phase3_jacobian_gpu.yaml found a leading eigenvalue above 1 in the whole-sequence map at the state pass 3
+# reads on all three prompts, and configs/phase3_jacobian_positions_gpu.yaml placed it at the second token on the
+# one prompt examined by position. Those runs kept directions at the last position only, or one per position. This
+# run keeps the whole-sequence eigenvectors. The model is causal, so each eigenvalue belongs to one position and
+# the eigenvector's part there is an eigenvector of the one-position map: one Arnoldi run per operating point gives
+# the positions of the six leading eigenvalues and their directions, which the subspace tests need.
+#
+# Prompts, eight: the three of the earlier runs (their eigenvalues should come out again); one more arithmetic and
+# one more two-hop prompt (a draw with seed 1 among those not yet used); and the first twelve tokens of the first
+# prose, code and pointer prompts of the full capture, since no prompt of those categories has 16 tokens or fewer.
+# Same Arnoldi settings as the earlier runs. No singular values: they are in the earlier runs.
+#
+#     hf jobs uv run --flavor h200 --timeout 45m --secrets HF_TOKEN -d cloud/job.py '<json>'
+#
+# Stated limits, as in the runner: routing is held at the selection of the operating point; none of the operating
+# points is a fixed point, so an eigenvalue above one does not by itself mean growth under repetition.
+run_id: phase3_jacobian_whole_gpu_v1
+output_dir: results/phase3/jacobian_whole_gpu_v1
+threads: 8
+seed: 0
+passes: 3
+model:
+  repo: thinkingmachines/Inkling-2-Mini
+  revision: c9d028302cd0f035fdf8e7e91f089a4ce94d2195
+  loader: stock
+  dtype: float32
+  device: cuda
+  shipped_passes: 3
+prompts:
+  file: data/prompts_v1.jsonl
+  ids:
+  - arith-0197            # "72039 + 49665 =", 7 tokens: examined at every position in jacobian_positions_gpu_v1
+  - twohop-0215           # 14 tokens
+  - repeat-0007           # 11 tokens
+  - arith-0068            # "49514 + 53766 =", 7 tokens
+  - twohop-0032           # "The capital of the country where Liverpool is located is", 11 tokens
+  - prose-0198@12         # the first twelve tokens of a prose prompt
+  - code-0199@12
+  - pointer-0032@12
+  per_category: 1         # not used when the prompts are named
+  seed: 0
+  max_tokens: 16
+jacobian:
+  k: 6
+  ncv: 50
+  tol: 0.001
+  maxiter: 12
+  singular_k: 0
+  positions: []                  # no one-position runs: the positions come from the whole-sequence eigenvectors
+  full_sequence_max_tokens: 16
+  full_sequence_vectors: true
+modes:
+  eigenvalues: 6                 # every eigenvalue found is followed at its position
+  sizes:
+  - 0.001
+  - 0.01
+  - 0.03
+  - 0.1

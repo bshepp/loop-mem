@@ -467,20 +467,41 @@ def to_jsonable(x):
 
 def select_prompts(cfg: dict, tokenizer) -> list[dict]:
     """Up to ``per_category`` prompts per category within the token limit, in rounds of one per category.
-    ``categories``, if given, restricts the run to those."""
+    ``categories``, if given, restricts the run to those.
+
+    With ``ids`` the run is those prompts, in that order, and nothing is drawn. An id may end in ``@n``: the
+    prompt cut to its first ``n`` tokens, which is a prompt in its own right for a causal model (the record keeps
+    the id as written, which is also a file name, and the length it was cut from)."""
     import random
 
     c = cfg["prompts"]
+    wanted = {}
+    for item in c.get("ids") or []:
+        name, _, cut = item.partition("@")
+        wanted[name] = (item, int(cut) if cut else None)
     by_category: dict[str, list] = {}
+    named: dict[str, dict] = {}
     for line in Path(c["file"]).read_text(encoding="utf-8").splitlines():
         row = json.loads(line)
         if c.get("categories") and row["category"] not in c["categories"]:
             continue
+        if wanted and row["id"] not in wanted:
+            continue
         row["input_ids"] = tokenizer.encode(row["text"], add_special_tokens=True)
+        if wanted:
+            row["id"], cut = wanted[row["id"]]
+            if cut is not None and len(row["input_ids"]) > cut:
+                row["cut_from_tokens"], row["input_ids"] = len(row["input_ids"]), row["input_ids"][:cut]
+            named[row["id"]] = row
         if cfg.get("positions"):
             row["position_classes"] = position_classes(row["input_ids"], [tokenizer.decode([i]) for i in row["input_ids"]])
         if len(row["input_ids"]) <= c["max_tokens"]:
             by_category.setdefault(row["category"], []).append(row)
+    if wanted:
+        missing = [item for item, _ in wanted.values() if item not in named or len(named[item]["input_ids"]) > c["max_tokens"]]
+        if missing:
+            raise ValueError(f"prompts not in {c['file']} or over the token limit: {missing}")
+        return [named[item] for item, _ in wanted.values()]
     rng = random.Random(c["seed"])
     chosen = {k: rng.sample(v, min(c["per_category"], len(v))) for k, v in by_category.items()}
     return [v[i] for i in range(c["per_category"]) for v in chosen.values() if i < len(v)]

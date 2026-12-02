@@ -59,13 +59,29 @@ def arnoldi(op, k: int, ncv: int | None = None, tol: float = 0.0, maxiter: int |
 
 
 def singular_values(op, k: int, tol: float = 0.0, seed: int = 0, ncv: int | None = None, maxiter: int | None = None) -> list[float]:
-    """The ``k`` largest singular values, largest first; an empty list if ARPACK does not converge."""
+    """The ``k`` largest singular values, largest first; an empty list if ARPACK does not converge or ``k`` is 0."""
+    if k == 0:
+        return []
     v0 = np.random.default_rng(seed).standard_normal(min(op.shape))
     try:
         values = svds(op, k=k, which="LM", v0=v0, tol=tol, ncv=ncv, maxiter=maxiter, return_singular_vectors=False)
     except ArpackNoConvergence:
         return []
     return np.sort(values)[::-1].tolist()
+
+
+def home_positions(vectors: np.ndarray, n_positions: int, share: float = 0.02) -> list[int]:
+    """For eigenvectors of the whole-sequence map of a causal model, the position each one belongs to.
+
+    A position's next state does not depend on later positions, so the Jacobian of the whole-sequence map is block
+    lower triangular: its eigenvalues are those of the one-position maps, and an eigenvector of an eigenvalue of
+    the block of position p is zero before p, with an eigenvector of that block as its part at p. The position is
+    taken as the first one that holds at least ``share`` of the vector's length; before it Arnoldi leaves rounding
+    of the size of its tolerance. ``vectors`` is ``[n, positions * state size]``, positions outermost.
+    """
+    blocks = np.linalg.norm(vectors.reshape(len(vectors), n_positions, -1), axis=-1)
+    blocks = blocks / np.linalg.norm(blocks, axis=-1, keepdims=True)
+    return [int(np.argmax(row >= share)) for row in blocks]
 
 
 def position_chain(loop: PassLoop, states: torch.Tensor, position: int, row: int = 0) -> Map:
@@ -100,7 +116,9 @@ def pass_spectra(loop: PassLoop, states: torch.Tensor, cfg: dict, seed: int = 0,
     ``ncv``, ``tol``, ``maxiter`` for Arnoldi; ``singular_k`` singular values (optionally ``singular_ncv`` and
     ``singular_maxiter``); ``positions`` (indices, or "last"); ``full_sequence_max_tokens``, above which the
     whole-sequence maps are skipped. With ``vectors``, the one-position entries also carry their eigenvectors (see
-    ``arnoldi``); the caller takes them out before writing the result.
+    ``arnoldi``), and with ``full_sequence_vectors`` in ``cfg`` the whole-sequence ones do too; the caller takes
+    them out before writing the result. With ``singular_k`` of 0 no singular values are computed and the product of
+    the passes, which has nothing else, is left out.
     """
     n_states, _, n_positions, _ = states.shape
     first = loop.first_pass
@@ -125,8 +143,10 @@ def pass_spectra(loop: PassLoop, states: torch.Tensor, cfg: dict, seed: int = 0,
         for position in positions:
             point["one_position"][str(position)] = measure(loop.position_map(states[index], position), states[index, 0, position].clone(), True, vectors)
         if whole:
-            point["full_sequence"] = measure(loop.step, states[index].clone(), True)
+            point["full_sequence"] = measure(loop.step, states[index].clone(), True, vectors and bool(cfg.get("full_sequence_vectors")))
         out["operating_points"][f"S{k}"] = point
+    if cfg["singular_k"] == 0:
+        return out
     ends = {"from": f"S{first}", "to": f"S{first + n_states - 1}"}
     for position in positions:
         out["product_of_all_passes"]["one_position"][str(position)] = {**measure(position_chain(loop, states, position), states[0, 0, position].clone(), False), **ends}
