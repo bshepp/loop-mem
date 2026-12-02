@@ -80,8 +80,15 @@ def _reachable(target: torch.Tensor, available: torch.Tensor) -> bool:
     return bool(available[0] <= target <= available[-1])
 
 
+def principal_coordinates(cov: torch.Tensor) -> tuple[torch.Tensor, torch.Tensor]:
+    """The decomposition ``matched_random_subspaces`` works in: variances (smallest first, floored at zero) and the
+    principal directions as columns, in float64. Worth computing once when many candidates share a covariance."""
+    spectrum, principal = torch.linalg.eigh(cov.double())
+    return spectrum.clamp(min=0.0), principal
+
+
 def matched_random_subspaces(
-    cov: torch.Tensor, candidate: torch.Tensor, n: int, generator: torch.Generator, margin: int = 8
+    cov: torch.Tensor, candidate: torch.Tensor, n: int, generator: torch.Generator, margin: int = 8, decomposition: tuple | None = None
 ) -> list[torch.Tensor]:
     """``n`` random subspaces with the candidate's dimension and captured variance, direction by direction, as
     ``matched_random_subspace`` gives one, at a cost that allows states of a few thousand dimensions.
@@ -92,13 +99,13 @@ def matched_random_subspaces(
     (least, when less is wanted) orthogonal to the chosen ones within the span of the leading (trailing) principal
     directions, ``margin`` more of them than directions chosen so far; ``matched_random_subspace`` searches the whole
     space, which needs a decomposition per direction. When even the anchor does not reach the target, the anchor is
-    used and the caller can see the forced choice from the overlap with the candidate.
+    used and the caller can see the forced choice from the overlap with the candidate. ``decomposition`` is
+    ``principal_coordinates(cov)`` if the caller already has it.
     """
     c, basis = cov.double(), candidate.double()
     dim = c.shape[0]
     targets = torch.linalg.eigvalsh(basis @ c @ basis.T).flip(0)  # variances inside the candidate, largest first
-    spectrum, principal = torch.linalg.eigh(c)  # smallest variance first; columns are directions
-    spectrum = spectrum.clamp(min=0.0)
+    spectrum, principal = decomposition or principal_coordinates(c)  # smallest variance first; columns are directions
     variance = lambda y: float((spectrum * y * y).sum())  # noqa: E731  (of a unit vector in principal coordinates)
 
     def anchor(chosen: torch.Tensor, more: bool) -> torch.Tensor:

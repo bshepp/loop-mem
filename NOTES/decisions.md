@@ -1163,8 +1163,8 @@ So there are two runs, each on one H200 in float32.
    check. Prompts: the three already examined, two more short ones, and the first twelve tokens of a prose, a
    code and a pointer prompt (no prompt of those categories is short enough whole).
 2. **Subspace tests** (config and predictions to follow, before it runs). Each direction is carried into the
-   reader's view by the derivative of the normalisation at its own state, where it is an eigenvector of the
-   view-to-view map with the same eigenvalue. It is then tested twice, next to 20 matched random subspaces each
+   reader's view by the derivative of the normalisation at its own state (what this gives is corrected in D77).
+   It is then tested twice, next to 20 matched random subspaces each
    time: at its own prompt and position, and as a subspace at every position of held-out prompts. The gate
    directions and the pilot's candidates go through the second test on the same prompts.
 
@@ -1184,3 +1184,49 @@ Predictions for run 1, written before it:
 
 W3 to W7 could go either way: they are the first look at whether what one prompt showed holds on others.
 Budget for this run: 45 minutes at most (about $3.75), expected about 30.
+
+**D77. The subspace tests on a GPU: what is run, a correction to D76, and predictions (mine).** 2026-12-02.
+Written while the run of D76 was still going and before any of its results had been looked at.
+
+Correction to D76. I wrote that a Jacobian direction, carried into the reader's view, is "an eigenvector of the
+view-to-view map with the same eigenvalue". That is wrong in general. With `v` an eigenvector of the pass map at
+the state `x` and `N` the derivative of the normalisation at `x`, the carried direction `N v` is what a move along
+`v` changes in what the next pass reads, and the pass answers a change of `N v` in its input with `λ v` in its
+output state. Seen by the pass after, that answer is normalised at the *next* state, which is a different state
+(the loop moves 48% and 100% of its length per pass), so the same direction does not come back. The test does not
+rest on the claim: it replaces the content along `N v` and measures what happens.
+
+What is run (`configs/phase3_subspaces_gpu.yaml`, one H200, float32, 50 minutes at most):
+
+- **Where found.** Every direction set kept by the two Jacobian runs, at its own prompt and position, next to 20
+  matched random subspaces edited at the same position: output effect, clear, latch, swap. Also the pass's answer
+  to the edit against the Jacobian's answer to that same edit, which says whether mean ablation of one direction
+  is inside the region the spectrum describes.
+- **As a subspace of every position.** On 42 held-out prompts of at most 128 tokens, six per category: the span of
+  the directions with modulus 0.95 or more (pooled per operating point, and per operating point for each of the
+  three earlier prompts), the gate directions, coordinate 2027, the reader-weight directions and two references.
+  The pilot had three prompts.
+- New in the runner: a candidate and its 20 controls go through a pass as one batch. The first prompt is also
+  measured one subspace at a time and the difference recorded.
+
+"Near or above 1" below means modulus 0.95 or more (the frozen `jacobian_near_unit_circle`).
+
+| | Prediction | My probability |
+|---|---|---|
+| L1 | Where found: persistence in the next state exceeds all 20 controls for at least 70% of the sets near or above 1 | 75% |
+| L2 | The median persistence in the next state is higher for the sets near or above 1 than for the rest | 85% |
+| L3 | The edit (mean ablation of the set at one position) is 0.3% to 3% of the state's length for at least 80% of sets | 80% |
+| L4 | The pass answers the edit within 20% of the Jacobian's answer for between 30% and 70% of sets | 55% |
+| L5 | Output effect when the next pass reads it replaced: fewer than 30% of the sets near or above 1 exceed all 20 controls | 60% |
+| L6 | Sets near or above 1 found at the state pass 2 reads: at least half are still missing more in the state of pass 3 than every control | 45% |
+| L7 | No set near or above 1 meets all four conditions of the scratch-subspace test | 80% |
+| G1 | Neither pooled span meets all four conditions | 90% |
+| G2 | At least one pooled span passes condition 3 (the next pass reads it more than every control) | 45% |
+| G3 | The reader-weight directions pass conditions 1 to 3 and fail condition 4, as in the pilot | 70% |
+| G4 | The gate directions pass condition 3 and fail condition 4 | 60% |
+| G5 | No candidate qualifies on the held-out prompts | 85% |
+| G6 | Batched and one-at-a-time output effects differ by less than 1e-4 nats on the subspaces checked | 90% |
+
+L1 and L2 are close to restating the eigenvalue if an edit of this size is inside the linear region; L3 and L4
+say whether it is. L5, L6 and G2 are the ones that bear on prediction 5: a register the loop uses would exceed
+its controls in output effect and stay cleared two passes on.

@@ -1,0 +1,41 @@
+# Phase 3, subspace tests on Inkling (plan revision sections 2 and 4, step 7), on one H200 in float32
+# (NOTES/decisions.md D76, D77). The test the fifth prediction still lacked: the directions of the eigenvalues near
+# and above 1, next to the gate directions and the pilot's candidates, at more than pilot size.
+#
+# The means, the covariance for the matched controls and the split come from the stored states of the full capture
+# (`gpu_v1`: 2,467 prompts, one position in ten). The Jacobian directions come from the two runs named below and are
+# tested twice: where each was found (one position of its own prompt), and as subspaces of every position of
+# held-out prompts (per prompt and operating point, and pooled, the span of those with modulus 0.95 or more, which
+# is the frozen `jacobian_near_unit_circle`). Every subspace next to 20 matched random subspaces (frozen).
+#
+#     hf jobs uv run --flavor h200 --timeout 50m --secrets HF_TOKEN -d cloud/job.py '<json with inputs>'
+#
+# inputs: phase3_inkling_gpu_v1, phase3_jacobian_whole_gpu_v1, phase3_jacobian_positions_gpu_v1. The job's time
+# limit is its cost limit: the local tests run first and write their tables; a held-out prompt that is finished is
+# kept, and `python -m loopmem.runs.inkling_subspaces <config> finish` rebuilds the tables from what is there.
+run_id: phase3_subspaces_gpu_v1
+source_run: results/phase3/gpu_v1
+output_dir: results/phase3/subspaces_gpu_v1
+threads: 16
+split:
+  test_share: 0.1                # of the capture's prompts, held out from the means and the covariance
+  seed: 0
+candidates:
+  coordinates: [2027]            # Goodfire's outlier coordinate, in both block sums
+  readers: true                  # what sets the 48 cross-pass readers' weight on block 3
+  gates: 8                       # leading directions of what the 48 message gates read of the message
+  principal: 2                   # reference: the output layers read these
+  input_principal: 2             # reference: fails condition 1 by construction
+  jacobian:
+    runs:
+    - results/phase3/jacobian_whole_gpu_v1        # six leading eigenvalues per operating point, eight prompts
+    - results/phase3/jacobian_positions_gpu_v1    # the leading eigenvalue at each position of arith-0197
+    per_prompt: [arith-0197, twohop-0215, repeat-0007]   # spans of single prompts for these three; pooled spans always
+tests:
+  ks: [1, 2]                     # the state of pass 1 as pass 2 reads it, and of pass 2 as pass 3 reads it
+  swap: true
+  batched: true                  # a candidate and its 20 controls through each pass as one batch
+  prompts: 42                    # held-out prompts, in rounds of one per category
+  max_tokens: 128
+  seed: 0
+local: true                      # each direction where it was found
