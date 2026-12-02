@@ -585,8 +585,9 @@ from MIT". Acted on as follows.
   and the expert decoder follows transformers' code. `LICENSE` and `NOTICE` were added. `NOTICE` names what the
   licence does not cover: the prompt sets contain public-domain book text and excerpts of the CPython standard
   library, which stay under the PSF licence (`data/LICENSE-CPython.txt`).
-- Before the GitHub repository is made public, one sentence of `LOOPMEM.md` is Brian's to decide about. The brief
-  is not edited without asking. A scan of the tracked files and of the history found no tokens or keys.
+- Before the GitHub repository is made public, one sentence of `LOOPMEM.md` is Brian's to decide about (decided on
+  2026-12-01: D74). The brief is not edited without asking. A scan of the tracked files and of the history found
+  no tokens or keys.
 
 **D59. The Huginn run on a GPU: what is run, and what I expect, written before any of it has run (mine).**
 
@@ -1103,3 +1104,14 @@ only. Tables: `results/phase3/gpu_pass4_v1/tables.md` and `d72_scores.md`.
 - Spend: about $36.94 of the $50. Nothing is running. I stop spending here: what is left of the plan (the
   subspace tests with the new candidate directions, the repaired answer measure and transplant, the research
   model and Phase 4) needs either new code that has not been written or Brian's decision on the budget.
+
+**D74. One statement taken out of the brief (Brian's decision; the extent is mine).** 2026-12-01. The brief
+carried one statement that came from a private conversation and that no public source can check. Brian asked for
+it to come out: he is not sure that it is accurate.
+
+- Removed from the brief: the statement, in the two places that had it, and the source tag that only it used.
+  Brian asked for the first place; the second place and the tag are my reading of what he meant.
+- Notes that mentioned it are reworded.
+- No result or prediction rested on it.
+- The earlier wording is still in the git history, and in the code archives of the private runs repository on
+  Hugging Face. Rewriting the history before the repository is made public is Brian's to decide. Not done.
