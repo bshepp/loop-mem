@@ -1,0 +1,89 @@
+{
+ "run_id": "phase3_jacobian_whole_gpu_v1",
+ "config": "configs/phase3_jacobian_whole_gpu.yaml",
+ "config_sha256": "ca570d5fba5a99abe13e3693110f52377b610d8cea4daa355c9e7d7c665bb394",
+ "git_commit": "5d11b4bea8da77664256871ea7008a7bb4682f25",
+ "started": "2026-12-02 23:33:06",
+ "model": {
+  "repo": "thinkingmachines/Inkling-2-Mini",
+  "revision": "c9d028302cd0f035fdf8e7e91f089a4ce94d2195",
+  "loader": "stock",
+  "dtype": "float32",
+  "device": "cuda",
+  "shipped_passes": 3
+ },
+ "loaded_as": "stock transformers, weights cast to float32",
+ "jacobian": {
+  "k": 6,
+  "ncv": 50,
+  "tol": 0.001,
+  "maxiter": 12,
+  "singular_k": 0,
+  "positions": [],
+  "full_sequence_max_tokens": 16,
+  "full_sequence_vectors": true
+ },
+ "near_unit_circle": 0.05,
+ "limits": [
+  "Jacobian products are computed in float32 (the library has no float64 path); ARPACK runs in float64 on top of them",
+  "routing is held at the selection of the operating point",
+  "no operating point is a fixed point: an eigenvalue above one does not by itself mean growth under repetition"
+ ],
+ "extrapolation": null,
+ "prompts": [
+  {
+   "id": "arith-0197",
+   "category": "arithmetic",
+   "n_tokens": 7
+  },
+  {
+   "id": "twohop-0215",
+   "category": "two_hop",
+   "n_tokens": 14
+  },
+  {
+   "id": "repeat-0007",
+   "category": "control_repeat",
+   "n_tokens": 11
+  },
+  {
+   "id": "arith-0068",
+   "category": "arithmetic",
+   "n_tokens": 7
+  },
+  {
+   "id": "twohop-0032",
+   "category": "two_hop",
+   "n_tokens": 11
+  },
+  {
+   "id": "prose-0198@12",
+   "category": "prose",
+   "n_tokens": 12,
+   "cut_from_tokens": 44
+  },
+  {
+   "id": "code-0199@12",
+   "category": "code",
+   "n_tokens": 12,
+   "cut_from_tokens": 65
+  },
+  {
+   "id": "pointer-0032@12",
+   "category": "pointer",
+   "n_tokens": 12,
+   "cut_from_tokens": 43
+  }
+ ],
+ "versions": {
+  "python": "3.12.12",
+  "torch": "2.11.0+cu128",
+  "transformers": "5.24.1"
+ },
+ "host": {
+  "platform": "Linux-6.12.115-140.210.amzn2023.x86_64-x86_64-with-glibc2.36",
+  "torch_threads": 8,
+  "device": "cuda:0",
+  "gpu": "NVIDIA H200"
+ }
+}
