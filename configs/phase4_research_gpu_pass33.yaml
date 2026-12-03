@@ -1,0 +1,45 @@
+# Phase 4, the sweep over pass counts: the research model at 33 passes (NOTES/decisions.md D93).
+#
+# The research model saw 1 to 5 passes in training and was post-trained at 3: everything past 5 is EXTRAPOLATION.
+#
+# The brief's Phase 4 asks for 1 to 32 passes, with the state metrics, the trajectory classes and the loss against
+# the pass count. One run to 33 gives every count on the way (33 completes Inkling's eleventh round of three). At
+# nine passes Inkling had gone round its three-pass programme three times, each round a little worse, and the
+# research model was still settling (D91, D92). Does the cycle go on, does the copy keep getting worse, and does
+# the research model arrive?
+#
+# The capture runner at 33 passes on the prompts of at most 128 tokens (20 per category of prompt set version 2;
+# the long categories have none that short), capture only. Afterwards, with no model:
+#
+#     uv run python -m loopmem.runs.inkling_gpu_scores results/phase4/research_pass33_v1 d93_scores
+#     uv run python -m loopmem.runs.inkling_extra_pass results/phase4/research_pass33_v1
+#     uv run python -m loopmem.runs.inkling_classes results/phase4/research_pass33_v1
+#
+#     hf jobs uv run --flavor h200 --timeout 30m --secrets HF_TOKEN -d cloud/job.py '<json>'
+#
+# Precision: the official checkpoint, weights and arithmetic float32, on one H200; no re-quantised build, no bf16.
+run_id: phase4_research_gpu_pass33_v1
+output_dir: results/phase4/research_pass33_v1
+threads: 8
+model:
+  repo: thinkingmachines/TML-d24-varloop-research
+  revision: 91a57fe2b779bbd12c0f74d1f518cbd5b84e8d0d
+  loader: stock
+  dtype: float32
+  device: cuda
+  shipped_passes: 3              # the count it was post-trained at, and the config's default
+  training_note: "the checkpoint saw 1 to 5 passes in training (sampled 1:2:6:2:1) and was post-trained at 3; passes above 5 are OUT OF DISTRIBUTION"
+prompts:
+  file: data/prompts_v2.jsonl
+  per_category: 20
+  seed: 0
+  max_tokens: 128                # short prompts only: 33 output distributions per prompt are held at once
+capture:
+  passes: 33                     # EXTRAPOLATION beyond the pass counts the checkpoint saw in training
+  coordinates: [2027]            # Inkling's marker coordinate; whether this checkpoint has one is part of the question
+  state_sample_rate: 0.1         # one position in ten keeps its state at every pass, for the trajectory classes
+  seed: 0
+necessity:
+  mean_from_prompts: 11          # the runner computes mean messages before it starts; none is used here
+  prompts_per_category: 0        # no necessity, routing or depth tests
+verify: true                     # the driver's logits against the library's forward at 33 passes, on every prompt

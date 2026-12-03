@@ -1794,3 +1794,20 @@ Tables: `results/phase4/research_pass9_v1/d89_scores.md` and `extra_pass.md`. Al
   steps keep shrinking, slowly (0.08 of the state at pass 9, where the frozen threshold for "converged" is 0.01).
   It is settling and has not settled.
 - Inkling at 9 passes is 0.05 nats worse than the research model at 9 and equal to it at 3.
+
+**D93. The sweep to 33 passes on both checkpoints: predictions (mine).** The brief's Phase 4 sweep (1 to 32),
+on the prompts of at most 128 tokens (140 prompts, 20 per category), about 12 minutes and $1 each
+(`configs/phase4_inkling_gpu_pass33.yaml`, `configs/phase4_research_gpu_pass33.yaml`). EXTRAPOLATION past 3
+for Inkling and past 5 for the research model. The trajectory classes come afterwards from the stored states
+with the frozen thresholds; no twin run is made, so "chaotic" cannot be assigned. Written while the hold test of
+D90 is still running and before any of its results.
+
+| | Prediction | My probability |
+|---|---|---|
+| V1 | Inkling still cycles at the end: the probe puts the state of pass 33 at pass 3 for 90% of positions or more, and that of pass 31 at pass 1 for half or more | 80% |
+| V2 | its sharp phase holds up: the loss with 33 passes is within 0.10 nats of the loss with 9 on the same prompts | 60% |
+| V3 | in every one of the 11 rounds the loss at the multiple of 3 is below the loss at the two counts before it | 60% |
+| V4 | the frozen classifier calls fewer than 10% of Inkling's trajectories cyclic at 32 passes: the return after three passes is far from exact | 75% |
+| V5 | the research model's median step at pass 33 is below 0.03 of the state | 40% |
+| V6 | the frozen classifier calls at least half of the research model's trajectories converged at 32 passes | 15% |
+| V7 | the research model's loss with 33 passes is within 0.05 nats of its loss with 3 | 55% |
