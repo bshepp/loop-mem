@@ -526,8 +526,9 @@ was distorted: condition 3 was easier to pass than it should be, and the second 
 The pilot's table had the same controls. I
 ran both tests again with the same control subspaces and every control's edit rescaled to the size of its
 candidate's, prompt by prompt. For the controls that is no longer mean ablation: it is the comparison per unit
-of change. Output effects below are against those controls. Persistence and donor-likeness are ratios and were
-not affected. `[measured]`
+of change. Output effects below are against those controls. Persistence and donor-likeness are ratios: a
+candidate's own values are the same in both runs, and the comparison with its controls barely moves.
+`[measured]`
 
 ### Where a direction was found
 
@@ -535,9 +536,9 @@ not affected. `[measured]`
 |---|---|---|
 | Still missing in the next state, as a share of what was removed: median | 1.20 | 0.76 |
 | The same for its controls: median | 0.013 | 0.008 |
-| Sets that exceed all 20 controls | 41 | 44 |
+| Sets that exceed all 20 controls (the same with controls of matched size) | 41 | 44 |
 | Still missing two passes on (sets found at the state pass 2 reads): median, controls' median | 0.61, 0.005 (10 sets) | 0.28, 0.004 (32 sets) |
-| Sets that exceed all 20 controls two passes on | 9 of 10 | 25 of 32 |
+| Sets that exceed all 20 controls two passes on (with controls of matched size) | 9 of 10 (8 of 10) | 25 of 32 (30 of 32) |
 | Another prompt's content put there: how far the next state goes towards the donor's, median; controls' | 0.51, 0.002 | 0.25, -0.001 |
 | Output effect when the next pass reads the edit, over the median control of matched size: median | 2.8 | 2.1 |
 | Sets that exceed all 20 such controls; that exceed the median one | 17; 40 | 12; 37 |
@@ -547,9 +548,10 @@ not affected. `[measured]`
 
 `[measured]`
 
-- **What the loop holds along such a direction is carried, not rebuilt.** Removed at one position, it is still
-  missing in the next state for 85 of 86 sets, where along a random direction 1% is. The share that stays
-  follows the eigenvalue: it is 0.97 times the modulus at the median (rank correlation 0.83). `[measured]` To
+- **What the loop holds along such a direction is carried, not rebuilt.** Removed at one position, more of it
+  is still missing in the next state than along any of the 20 random directions, for 85 of 86 sets. Along a
+  random direction about 1% of what was removed is still missing. The share that stays follows the
+  eigenvalue: it is 0.97 times the modulus at the median (rank correlation 0.83). `[measured]` To
   first order that is what an eigenvalue means, so it confirms the spectra more than it adds to them. What it
   adds: it holds for an edit the size of mean ablation, which is outside the linear region for most sets
   (below), and it goes on for a second pass, which one map's eigenvalue does not say. `[inferred]`
