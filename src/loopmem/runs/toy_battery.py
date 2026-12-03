@@ -641,15 +641,12 @@ def section_clear(loaded: Loaded, cfg: dict) -> dict | None:
 
 
 @torch.no_grad()
-def section_scratch(loaded: Loaded, cfg: dict) -> dict | None:
-    """The four conditions on candidate subspaces at the query positions of the pointer task, with random controls.
-
-    Status known in advance: the subspace a probe for the final answer reads is read by the output layers (it fails
-    condition 4); for msg the antisymmetric subspace {(v, -v)} cannot be read by the output layers at all, which take
-    b2 + b3, so condition 4 holds exactly; the prelude output's own leading directions fail condition 1 by definition.
-    """
-    if loaded.spec.task != "ptr":
-        return None
+def scratch_setup(loaded: Loaded, cfg: dict) -> dict:
+    """What the scratch-subspace test of the pointer task is run on: the prompts, the unedited run, the per-pass
+    means (the donors of mean ablation), the input state of condition 1, the candidate subspaces (not yet
+    orthonormalised) and the covariance of the states pooled over the passes, which the controls of Phase 1 were
+    matched on. Shared by ``section_scratch`` and by the re-check with controls of the right size
+    (``loopmem.runs.toy_scratch_controls``), so that both test the same candidates on the same prompts."""
     c = cfg["scratch"]
     task, model = loaded.task, loaded.model
     n = analysis_passes(loaded)
@@ -693,6 +690,26 @@ def section_scratch(loaded: Loaded, cfg: dict) -> dict | None:
 
     real_states = clean[1 - loop.first_pass :]  # every state a pass produced; leaves out the noise state of iter
     cov = torch.cov(real_states[:, :, queries].flatten(0, 2).double().T)
+    return {
+        "loop": loop, "clean": clean, "means": means, "input_state": input_state, "scored": scored, "queries": queries, "passes": n,
+        "candidates": candidates, "covariance": cov, "real_states": real_states,
+    }  # fmt: skip
+
+
+@torch.no_grad()
+def section_scratch(loaded: Loaded, cfg: dict) -> dict | None:
+    """The four conditions on candidate subspaces at the query positions of the pointer task, with random controls.
+
+    Status known in advance: the subspace a probe for the final answer reads is read by the output layers (it fails
+    condition 4); for msg the antisymmetric subspace {(v, -v)} cannot be read by the output layers at all, which take
+    b2 + b3, so condition 4 holds exactly; the prelude output's own leading directions fail condition 1 by definition.
+    """
+    if loaded.spec.task != "ptr":
+        return None
+    c = cfg["scratch"]
+    s = scratch_setup(loaded, cfg)
+    loop, clean, means, input_state, scored, queries, n = (s[key] for key in ("loop", "clean", "means", "input_state", "scored", "queries", "passes"))
+    candidates, cov = s["candidates"], s["covariance"]
 
     def measure(basis: torch.Tensor) -> dict:
         report = scratch_conditions(

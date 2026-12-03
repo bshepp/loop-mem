@@ -320,3 +320,34 @@ def test_tests_in_the_readers_coordinates_do_not_depend_on_what_the_reader_canno
         loop = DirectionLoop(lengths)
         raw.append(clear_test(loop, first_two, loop.start.mean(dim=(0, 1), keepdim=True), k=0, n_passes=3)["output"]["kl"])
     assert abs(raw[0] - raw[1]) > 1e-3
+
+
+def test_an_edit_of_matched_size_moves_each_prompt_as_far_as_the_reference_subspace_would():
+    loop = BuiltLoop()
+    state = loop.run(2)[-1]
+    donor = state.mean(dim=(0, 1), keepdim=True)
+    plain = subspace_edit(SINK, donor, positions=[0, 2])(state)
+    reference = subspace_edit(HELD, donor, positions=[0, 2])(state)
+    resized = subspace_edit(SINK, donor, positions=[0, 2], match=HELD)(state)
+    size = lambda edited: (edited - state)[:, [0, 2]].pow(2).sum(dim=(-2, -1)).sqrt()  # noqa: E731  one number per prompt
+    torch.testing.assert_close(size(resized), size(reference))
+    assert not torch.allclose(size(plain), size(reference))
+    assert torch.equal(resized[:, 1], state[:, 1])  # the position that is not edited
+    # the change stays inside the edited subspace and keeps the direction of the plain replacement
+    change, plain_change = (resized - state)[:, [0, 2]], (plain - state)[:, [0, 2]]
+    torch.testing.assert_close(change[..., :6], torch.zeros_like(change[..., :6]))
+    cosine = torch.nn.functional.cosine_similarity(change.flatten(1), plain_change.flatten(1), dim=1)
+    torch.testing.assert_close(cosine, torch.ones_like(cosine))
+    assert torch.equal(subspace_edit(SINK, donor, positions=[0, 2], match=SINK)(state), plain)  # matched to itself: the plain edit
+
+
+def test_scratch_conditions_with_edits_of_matched_size():
+    loop, n = BuiltLoop(batch=64), 4
+    means = mean_states(loop, n)
+    context_as_state = torch.cat([loop.context, loop.context], dim=-1)
+    plain = scratch_conditions(loop, HELD, means, n_passes=n, input_state=context_as_state)
+    same = scratch_conditions(loop, HELD, means, n_passes=n, input_state=context_as_state, match=HELD)
+    assert same == plain
+    resized = scratch_conditions(loop, RECOMPUTED, means, n_passes=n, input_state=context_as_state, match=HELD)
+    assert resized["effect_between"] == scratch_conditions(loop, RECOMPUTED, means, n_passes=n, input_state=context_as_state)["effect_between"]  # overwritten anyway
+    assert resized["effect_last"] != scratch_conditions(loop, RECOMPUTED, means, n_passes=n, input_state=context_as_state)["effect_last"]

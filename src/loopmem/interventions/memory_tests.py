@@ -23,11 +23,23 @@ from loopmem.interventions.subspace import project, replace_component
 from loopmem.loop import Edit, PassLoop
 
 
-def subspace_edit(basis: torch.Tensor, donor: torch.Tensor, positions=None) -> Edit:
-    """Edit that replaces the subspace component of a state by the donor's, at all positions or only at ``positions``."""
+def subspace_edit(basis: torch.Tensor, donor: torch.Tensor, positions=None, match: torch.Tensor | None = None) -> Edit:
+    """Edit that replaces the subspace component of a state by the donor's, at all positions or only at ``positions``.
+
+    With ``match`` (another subspace) the change is rescaled, prompt by prompt, to the size of the change the same
+    replacement would make inside ``match`` (root-sum-square over the edited positions): the state is moved as far as
+    it would be there, inside ``basis`` and in the direction of its own replacement. For a control this is the
+    comparison with a candidate per unit of change; it is then no longer a replacement by the donor.
+    """
 
     def edit(state: torch.Tensor) -> torch.Tensor:
-        replaced = replace_component(state, basis, donor.expand_as(state))
+        change = project(donor.expand_as(state) - state, basis)
+        if match is not None:
+            at = slice(None) if positions is None else positions
+            size = lambda x: x[:, at].pow(2).sum(dim=(-2, -1)).sqrt()  # noqa: E731  one number per prompt
+            wanted = size(project(donor.expand_as(state) - state, match))
+            change = change * (wanted / size(change).clamp_min(1e-30))[:, None, None]
+        replaced = state + change
         if positions is None:
             return replaced
         out = state.clone()
@@ -200,8 +212,12 @@ def scratch_conditions(
     scored=None,
     space: StateSpace = RAW,
     clean: torch.Tensor | None = None,
+    match: torch.Tensor | None = None,
 ) -> dict:
     """The four measurements behind the scratch-subspace test, for one subspace.
+
+    With ``match`` (raw state space only) every edit is rescaled to the size of the same edit inside ``match``; see
+    ``subspace_edit``.
 
     ``donors`` is indexed like the output of ``run`` (one donor state per pass, e.g. the per-pass mean).
     ``input_state`` is what the input layers alone put into the state's coordinates (the prelude output, laid out like
@@ -216,12 +232,18 @@ def scratch_conditions(
     clean = loop.run(n_passes) if clean is None else clean
     clean_logits = loop.readout(clean[-1])
     first_real = max(loop.first_pass, 1)
+    if match is None:
+        make = lambda donor: space.edit(basis, donor, positions)  # noqa: E731
+    else:
+        if space is not RAW:
+            raise ValueError("edits of matched size are defined in the raw state space")
+        make = lambda donor: subspace_edit(basis, donor, positions, match)  # noqa: E731
     between = []
     for k in range(first_real, n_passes):
-        edit = space.edit(basis, donors[k - loop.first_pass], positions)
+        edit = make(donors[k - loop.first_pass])
         edited = loop.run(n_passes, edits={k: edit}, clean=clean)
         between.append(output_effect(clean_logits, loop.readout(edited[-1]), scored)["kl"])
-    last_edit = space.edit(basis, donors[n_passes - loop.first_pass], positions)
+    last_edit = make(donors[n_passes - loop.first_pass])
     return {
         "input_variance": _variance_inside(_at(space.view(input_state), positions), basis),
         "state_variance": [_variance_inside(_at(space.view(s), positions), basis) for s in clean],
