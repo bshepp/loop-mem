@@ -532,6 +532,15 @@ def test_the_whole_run_from_a_config(model, run, tmp_path, monkeypatch, device):
     text = (out / "tables.md").read_text(encoding="utf-8")
     assert "## The four conditions" in text and "## Jacobian directions where they were found" in text and "nan" not in text.lower()
     assert json.loads((out / "summary.json").read_text(encoding="utf-8"))["prompts"] == 2
+    # the numbers the predictions are scored on come out of the same folder
+    from loopmem.runs import inkling_subspace_scores
+
+    inkling_subspace_scores.main(str(out))
+    scored = json.loads((out / "d77_scores.json").read_text(encoding="utf-8"))
+    assert scored["sets"]["tested"] + scored["sets"]["not_tested"] == len(fit["direction_sets"]) and scored["held_out_prompts"] == 2
+    assert scored["G6"]["checked"] >= 1 and scored["G6"]["largest_difference"] < 1e-4 and scored["G5"]["candidates"] == len(fit["subspaces"])
+    assert scored["L3"]["sets"] == scored["sets"]["tested"] and set(scored["G3"]) == {"1_low_variance_in_input", "2_variance_appears_in_loop", "3_read_by_next_pass", "4_output_reads_much_less", "qualifies"}
+    assert "## Against the predictions" in (out / "d77_scores.md").read_text(encoding="utf-8")
     before = (out / "prompts" / f"{fit['tested'][0]}.json").stat().st_mtime_ns
     subspaces.main(str(config), only_finish=True)
     subspaces.main(str(config))  # nothing finished is run again
