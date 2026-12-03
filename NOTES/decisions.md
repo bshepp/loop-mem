@@ -1390,3 +1390,71 @@ the 25 before: 56, of which 45 held, 10 missed and one held in one half.
 **Spending.** The three runs cost about $5.68 ($2.91, $1.56, $1.21). About $42.62 of the $50 is spent and about
 $7.38 is left. Brian's approval was for the subspace tests of the Jacobian directions; that test is done, so I
 stop here and leave the rest unspent. Nothing is running.
+
+**D81. A new cap, the free toy items first, and a correction about the frozen ratio (Brian's instructions; the
+readings and the design are mine).** 2026-12-03. Brian, to the report of D80: "Do the free toy items first. the cap
+is $30, git author email?" and, shortly after: "Continue as long as you feel comfortbale. i need to go to bed."
+
+How I read them.
+
+- **The toy items** are the three in the no-cost list that need no decision: the scratch-subspace test on the
+  toys with controls of the right size, one pass more on the message-passing toys trained at a fixed count, and
+  the "where found" test on toys whose answer is known. Phase 5 on toys was in the same list, but the brief gives
+  Phase 5 its own ASK and one line does not clearly cover it. It is not started; I ask.
+- **The cap.** $42.62 is spent, so "$30" cannot be a total. It is either $30 on top of the $50 (a total of $80)
+  or $30 from here (a total of $72.62). Until Brian says which, I hold to the smaller: no more than $30 from
+  here. Nothing is spent on the toy items.
+- **Going on while he sleeps** covers the free work. I do not start a paid run tonight: what the $30 is for was
+  not said in so many words (the research model and Phase 4 are each a new ASK in my own log), and nobody can be
+  asked. The next paid step is prepared and waits for one word.
+- **The git author email** is a question back to me. Answered in the report; nothing is changed.
+
+Correction to D79, D80 and the Phase 3 note. I wrote that the frozen `scratch_much_less_ratio` "rests on" the
+toys' scratch-subspace test and its controls. It does not. The ratio was fitted on each candidate's own two
+effects (after the last pass over between passes) for subspaces whose status is known by construction
+(`toy_much_less.py`); no control enters it. What the controls decide on the toys is conditions 1 and 3 and the
+second half of condition 4, and so the verdicts in the Phase 1 table, where the test "accepts the
+by-construction subspace in 1 of 4 models". That is what the re-check can change. The frozen value is untouched
+either way.
+
+Predictions, written before any of the three is run. For item A I have today read the Phase 1 table it repeats;
+for item B I have not looked at the toys' accuracy by pass count; for item C nothing exists yet.
+
+*A. The toys' scratch-subspace test with controls of the right size* (the eight pointer-task models, the same
+candidates and seeds as Phase 1; controls matched in variance pooled over the passes as before, then matched in
+variance within a pass, then the first kind with each edit rescaled to the size of the candidate's).
+
+| | Prediction | My probability |
+|---|---|---|
+| A1 | With the controls of Phase 1 every number of the Phase 1 table comes out again (candidates' effects to 1e-4 relative, every verdict the same) | 95% |
+| A2 | The toys have the mismatch too: for at least half of the candidates the edit differs from its median control's by more than 20%, one way or the other | 70% |
+| A3 | With edits of matched size the test accepts the subspace that is scratch by construction in at least 2 of the 4 message-passing models (Phase 1: 1 of 4) | 45% |
+| A4 | Of the other candidates at most one qualifies, under either kind of corrected control | 80% |
+| A5 | Between the Phase 1 controls and those of matched size, at least a tenth of the verdicts on conditions 3 and 4 change | 60% |
+
+*B. One pass more than trained* (the six message-passing toys trained at a fixed count n: pointer n = 4, parity
+and addition n = 6; the six trained with a sampled count as the comparison, at the same n). The "signature of
+the last pass" is the direction from the mean state of pass n-1 to the mean state of pass n, at the scored
+positions, on prompts held out from every fit.
+
+| | Prediction | My probability |
+|---|---|---|
+| B1 | Accuracy at n+1 passes is at least 5 points below accuracy at n in at least 4 of the 6 fixed-count toys, and within 1 point in at least 5 of the 6 sampled-count toys | 65% |
+| B2 | A probe for the pass index, fitted on passes 1 to n, puts the state of pass n+1 at an earlier pass than n for most positions, in at least 4 of the 6 fixed-count toys (the extra pass reverts, as on Inkling, and does not repeat) | 45% |
+| B3 | Along the signature of the last pass, the state of pass n+1 lies nearer the state of pass n-1 than that of pass n in at least 4 of the 6 fixed-count toys | 40% |
+| B4 | That reversion is larger (median over models) in the fixed-count toys than in the sampled-count toys | 55% |
+| B5 | In the fixed-count toys the step from pass n to n+1 is larger, relative to the state, than the step from n-1 to n in at least 4 of 6 | 50% |
+
+*C. The "where found" test on toys with known answers* (message-passing toys; the six leading eigenvalues of the
+dense one-position Jacobian at a scored position; each direction cleared there, next to 20 controls with edits of
+matched size; in raw state coordinates, where the part of a direction that the output layers cannot read is known
+exactly, and in the reader's view as on Inkling).
+
+| | Prediction | My probability |
+|---|---|---|
+| C1 | Persistence in the next state follows the modulus (rank correlation at least 0.6 over all sets), and exceeds every control for at least 80% of the sets of modulus 0.95 or more | 70% |
+| C2 | Negatives: of the sets with modulus below 0.5, at least 80% have a persistence below 0.6 | 75% |
+| C3 | Known positive for condition 4: the antisymmetric part of every direction, edited in raw coordinates, changes the output by less than 1e-6 nats when the output layers read it, in every case | 90% |
+| C4 | In the pointer toys trained at a fixed count, that antisymmetric part changes the output more than its median control when the next pass reads it, for at least half of the sets | 55% |
+| C5 | Known carried content: in the counter toys, for at least 70% of the operating points one of the six leading directions lies at least 0.3 inside the subspace that separates the counts (chance: its dimension over 128) | 50% |
+| C6 | In the counter toys, clearing the leading direction that lies most inside the count subspace changes the output more than every control for at least 60% of the operating points | 50% |
