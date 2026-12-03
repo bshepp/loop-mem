@@ -1,0 +1,107 @@
+# Inkling 2 Mini past its three passes: a round of three, a counter that steers it, and no private scratch space
+
+Draft of 3 December 2026, for Brian Sheppard to edit and send to Tim Li. Not sent.
+Code, configs, raw outputs and a log of every judgement call: `github.com/bshepp/loop-mem` (private at the time
+of writing).
+
+**The question.** Inkling 2 Mini runs its middle block three times with tied weights. Is the state after three
+passes near a fixed point, and does the loop keep a memory of its own from pass to pass? Both were measured on
+the official checkpoint in float32, and, out of distribution, at up to 33 passes, next to the variable-loop
+research model. Numbers are measured unless marked [inferred] or [replicated].
+
+## 1. Stability
+
+**In distribution, the three passes are three different steps.** The state moves by 48% of its length from pass
+1 to 2 and by 100% from pass 2 to 3 (344,862 token positions). At the state the last pass reads, one pass as a
+map of the whole sequence has a leading eigenvalue above 1 on all eight prompts examined (1.02 to 2.44; Figure
+2). This is not an approach to a fixed point.
+
+**Out of distribution, Inkling 2 Mini goes round the same three steps again** (Figure 1). On 220 prompts the
+next-token loss with 3, 4, 5 and 6 passes is 2.370, 2.604, 2.585 and 2.407 nats. Run to 33 passes on 140 short
+prompts, the loss is lowest at the multiple of three in all 11 rounds, and the sharp phase ends 0.11 nats worse
+than at three passes. The state keeps stepping by 0.5 to 0.75 of its length, and 12% of it differs from one
+round to the next.
+
+**The research model keeps its output.** It saw one to five passes in training; its loss moves by 0.02 nats
+between 3 and 33 passes. Its state does not reach a fixed point either: it keeps moving by 5% of its length a
+pass. The varied training count is the likely reason for the difference [inferred]: the two checkpoints also
+differ in later training, but a toy model of the same loop shape shows the same contrast between a fixed and a
+sampled pass count.
+
+**Trajectory classes** at 32 passes, by thresholds fixed on toy models before any run on Inkling (5,025
+positions per checkpoint, each prompt run twice from states 1e-4 apart):
+
+| | converged | cyclic | chaotic | drifting | unclassified |
+|---|---|---|---|---|---|
+| Inkling 2 Mini | 0.0% | 3.5% | 39.5% | 0.0% | 57.0% |
+| Research model | 4.3% | 12.6% | 15.5% | 0.0% | 67.6% |
+
+Two nearby runs either come together down to rounding or jump to about a tenth of the state apart, prompt by
+prompt. The fixed rule counts the jump as chaotic; steady exponential growth was not shown. The two runs' outputs
+stay close: the same top token at 98.2% and 99.8% of positions at 33 passes.
+
+![Figure 1](figures/passes.png)
+
+*Figure 1. Next-token loss, step size and trajectory classes against the number of passes. EXTRAPOLATION beyond
+3 passes for Inkling 2 Mini and beyond 5 for the research model.*
+
+## 2. What sets the phase: a causal result
+
+A linear read-out recovers the pass index from the state at 100% of held-out positions. On 35 held-out prompts,
+pass 4 was made to read the third state with two directions of it (of 4,608) taken from the second state. It
+then acted as a last pass at 100% of positions (20 random pairs of directions of the same variance: 6 to 9%),
+the output moved three quarters of the way back to the three-pass output, and the run carried on exactly one
+pass behind. One direction is enough; the outlier coordinate reported by Goodfire is a small part of it.
+
+Holding those directions at every pass from the fourth to the twelfth stops the round: the steps fall to 0.11
+of the state. The loss then rises by 0.23 nats, above every phase of the unedited round. So the round is not
+what keeps this checkpoint from a plateau [inferred].
+
+## 3. Memory: the five predictions
+
+| Prediction | What happened |
+|---|---|
+| 1. The state carries which pass it is | Confirmed, causally (section 2) |
+| 2. Routing differs by pass | Confirmed: 36% to 49% of experts change between passes; forcing another pass's experts costs only 0.063 nats |
+| 3. Intermediate results are carried on multi-step prompts | Open: a two-hop question's bridge entity is decodable, more so each pass, but a transplant between prompts did not carry it and the answer measure needs repair |
+| 4. Storage at low-information positions | Refuted for punctuation and repeated tokens: they matter no more than random positions |
+| 5. A latched scratch register | Not supported: none of 86 leading Jacobian directions and none of 12 candidate subspaces meets the four conditions against matched random controls |
+
+The loop does carry content along its leading eigen-directions instead of rebuilding it: cleared at one
+position, it is still missing after the next pass (1.2 times what was removed; matched random directions:
+0.01). But the input layers write those directions and the output layers read them, so it is not a register the
+loop keeps to itself.
+
+![Figure 2](figures/eigenvalues.png)
+
+*Figure 2. Leading eigenvalues of one pass as a map of the whole sequence, at the two operating points inside
+the shipped three passes (in distribution). Eight prompts of 7 to 14 tokens, six eigenvalues each.*
+
+## 4. In distribution and extrapolation
+
+In distribution: everything at three passes on Inkling 2 Mini (step sizes, eigenvalues, routing, positions, the
+subspace tests, the pass read-out), and one to five passes on the research model. Extrapolation: every other
+pass count on Inkling 2 Mini, including Figure 1 past three passes and both tests of section 2, and the research
+model past five passes.
+
+## 5. Methods
+
+- **Models.** `thinkingmachines/Inkling-2-Mini` (revision `c9d0283`) and `thinkingmachines/TML-d24-varloop-research`
+  (`91a57fe`): official weights, stock transformers, float32, one H200 GPU. A step-by-step driver of the loop
+  reproduces the library's logits exactly on every prompt at every pass count used.
+- **State.** The pair of block sums one pass hands the next (2 × 2,304 numbers per position), edited in the
+  normalised form the next pass reads.
+- **Prompts.** A fixed, versioned set in seven categories; 2,467 prompts in distribution, 35 to 220 elsewhere.
+  The task measure is next-token loss on the prompt.
+- **Controls.** Subspace edits are reported next to 20 random subspaces of the same dimension and variance
+  (3 for the run that holds the counter). Ablations use a mean or another state, never zero.
+- **Thresholds and predictions.** Thresholds were fitted on 38 toy models with known answers and frozen before
+  any run on Inkling. Predictions were written down before each run: of the 52 for runs past three passes, 42
+  held.
+- **Harness check.** The same code reproduces the published picture of Huginn-0125 on 1,827 prompts: a fixed
+  point at 98.7% of positions and the published rate of tokens that do not settle (0.08% here, against 0.05 to
+  0.14%) [replicated].
+
+**Limits.** Spectra on eight prompts of at most 14 tokens; the sweep and both tests of section 2 on prompts of
+at most 128 tokens; one perturbation size for the twin runs; the two checkpoints differ in more than their
+training pass counts.

@@ -2008,3 +2008,18 @@ Four of the six predictions of D97 held.
 - So the round is not what stands between Inkling and a plateau like the research model's. Stopping the
   round gives a state that settles, on an output that is worse than cycling. A pass count the model can run
   past has to be trained in.
+
+**D100. The two-page note is drafted (mine).** 2026-12-03. `report/note.md` with `report/figures/` (the two
+figures of section 9 of the brief, made by `loopmem.runs.phase4_figure` and `loopmem.runs.phase3_figure` from
+stored outputs). Neutral third person, for Brian to edit and send; not sent. Choices in it that are mine:
+
+- The first figure follows the approved plan revision (section 5): loss, raw and angular step and class
+  fractions against the pass count for both checkpoints, the research model's training range shaded, n = 3
+  marked. The task measure is next-token loss, not accuracy on an answer: the answer measure of Phase 3 scores
+  a token that often does not carry the answer.
+- It carries the causal result on the pass counter, which the plan revision asked for "if it holds".
+- It is about 1,250 words with its tables, a little over two pages with the figures. The paragraph on trajectory
+  classes and the methods list are where to cut.
+- It does not contain the statement removed in D74, and makes no claim about experience.
+- A copy for reading on a phone is published privately; it is rebuilt from `report/note.md` and is not the
+  source.

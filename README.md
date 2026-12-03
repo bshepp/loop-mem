@@ -127,8 +127,11 @@ What they show is in [`results/phase4/SUMMARY.md`](results/phase4/SUMMARY.md):
   `results/phase4/figures/passes.png`; the eigenvalue figure is
   `results/phase3/jacobian_whole_gpu_v1/figures/eigenvalues.png`.
 
+The two-page note of section 9 of the brief is drafted in [`report/note.md`](report/note.md), with its two
+figures in `report/figures/`; it is for Brian to edit and has not been sent (D100).
+
 Not done: the transplant beyond pilot size and the answer measure it needs (prediction 3); Phase 5, which the
-brief makes a separate decision; the two-page note of section 9 of the brief.
+brief makes a separate decision.
 
 Cloud spend: about $42.62 before 2026-12-03 and about $10.81 that day, against the limit Brian set for it ($32 of
 credit, until 21:00 his time; D85). The job log is in `NOTES/compute.md`.
@@ -148,6 +151,7 @@ Start here:
 | [`results/phase2/SUMMARY.md`](results/phase2/SUMMARY.md) | Phase 2: what matched the published Huginn results, what did not, and what that implies for trusting the harness |
 | [`results/phase3/SUMMARY.md`](results/phase3/SUMMARY.md) | Phase 3: the five predictions against the runs on Inkling 2 Mini as shipped |
 | [`results/phase4/SUMMARY.md`](results/phase4/SUMMARY.md) | Phase 4: Inkling 2 Mini and the research model beyond their trained pass counts (extrapolation) |
+| [`report/note.md`](report/note.md) | Draft of the two-page note for Tim Li, with `report/figures/` |
 | `NOTES/research_notes/` | Full-text digests of the reading list, one file per group of papers |
 | `NOTES/commit_map.tsv` | Old and new hash of every commit made before the history was rewritten on 2026-12-02 (D75) |
 

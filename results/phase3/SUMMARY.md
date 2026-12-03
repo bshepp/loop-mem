@@ -721,7 +721,7 @@ carries content. It has not been written.
 
 | # | Prediction | Verdict | Basis |
 |---|---|---|---|
-| 1 | Pass-phase state | **Confirmed at pilot scale** | pass decodable at 100%; one direction swapped makes pass 3 read, route and write as pass 2; 20 controls do nothing (7 prompts); a fourth pass (extrapolation, 220 prompts) does not repeat the last pass |
+| 1 | Pass-phase state | **Confirmed** (at pilot scale here; on 35 held-out prompts in Phase 4) | pass decodable at 100%; one direction swapped makes pass 3 read, route and write as pass 2; 20 controls do nothing (7 prompts); a fourth pass (extrapolation, 220 prompts) does not repeat the last pass. Added 2026-12-03 from the Phase 4 note: the replay holds on 35 held-out prompts (88.7% of positions, controls 0%), and pass 4 handed the counter content of the second state acts as a last pass (100%, controls 6 to 9%; extrapolation) |
 | 2 | Routing state | **Confirmed, with a small effect on the output** | experts differ by pass (36% to 49% change, 344,862 positions); forcing pass 1's costs 0.063 nats (220 prompts); the previous pass's state sets where the next reads |
 | 3 | Carried intermediate results | **Inconclusive** | bridge country decodable, rising 0.69 to 0.98; transplant at the answer position does not carry it (6 receivers); carries and pointer nodes not decodable; the answer measure needs repair |
 | 4 | Storage at low-information positions | **Refuted for punctuation and repeated tokens; not supported for the first position** | punctuation and repeated tokens equal random positions (80 and 22 cases); the first position costs 3 to 6 times a random one, but its state depends on the first token alone |
