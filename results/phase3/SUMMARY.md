@@ -768,13 +768,13 @@ directions that are in plain view of the input and the output. What that content
 
 1. What the content carried along the leading directions is, and whether it is what a multi-step prompt needs
    (prediction 3). The directions are in hand; the probes for them are not written.
-2. Passes 5 and 6 on Inkling. Its fourth pass puts the state back near the start of the loop; a toy of the
-   same loop shape cycles beyond its trained count (Phase 1 note, addition of 2026-12-03). Whether a later pass
-   clears the marker and sharpens the output again, and after how many, is one run of about 9 minutes
-   (`configs/phase4_inkling_gpu_pass6.yaml`, predictions in D84). Extrapolation. Prepared, not run.
-3. The pass counter's replay and the transplant at more than pilot size. Their runners still assume the CPU.
+2. Passes 5 and 6 on Inkling: run on 2026-12-03, and on to 33 passes (Phase 4 note,
+   `results/phase4/SUMMARY.md`). Pass 6 clears the marker and sharpens the output again; the loop goes round
+   its three passes for as long as it is run. Extrapolation.
+3. The pass counter's replay at more than pilot size: done on 35 held-out prompts with 20 controls per
+   candidate (Phase 4 note, "The hold test"): 88.7% of positions, where the pilot had 7 prompts. The transplant
+   is still at pilot size, and its runner still assumes the CPU.
 4. An answer measure that scores the first token carrying content, then the transplant again, and at positions
    other than the last.
 5. Spectra on prompts longer than 14 tokens.
-6. The research model, and more pass counts on both models (Phase 4). The predictions are already written down
-   (plan revision, section 4a); the first of them is scored above.
+6. The research model, and more pass counts on both models (Phase 4): run on 2026-12-03, in the Phase 4 note.

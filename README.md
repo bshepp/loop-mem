@@ -94,17 +94,44 @@ Three checks on the trained toy models followed on 2026-12-03, at no cost (D81, 
 - A message-passing toy trained at a fixed pass count on a task of distinct steps is right at that count and
   at no other, and cycles with period 2 beyond it. The same toy trained with a sampled count holds its answer.
   Inkling's fourth pass also leaves the trained behaviour, differently: its stored state lies back among the
-  states of passes 1 and 2 (extrapolation). Its fifth and sixth passes have not been run; the run is prepared
-  (`configs/phase4_inkling_gpu_pass6.yaml`, D84).
+  states of passes 1 and 2 (extrapolation). What its later passes do is Phase 4, below.
 - On toys with known answers, the test used on Inkling's Jacobian directions reads the eigenvalue faithfully,
   returns zero where the output cannot read a direction, and cannot see content that is held robustly.
 
-Not done: the research model and other pass counts; the pass counter's replay and the transplant beyond pilot
-size.
+Phase 4 (Inkling beyond the shipped loop count) was run on 2026-12-03 on both checkpoints, in float32 on one
+H200 per run (D85 to D97): captures at 6, 9 and 33 passes, a test that hands a pass the counter content of an
+earlier state, twin runs from states 1e-4 apart, and a run that holds the counter at every pass beyond the
+third. Everything past three passes is extrapolation for Inkling 2 Mini, and past five for the research model.
+What they show is in [`results/phase4/SUMMARY.md`](results/phase4/SUMMARY.md):
 
-Cloud spend: about $42.62; nothing is running. Brian set a new cap of $30 on 2026-12-03, which I read as $30
-from here until he says otherwise (D81). What costs nothing, and what the rest of the plan would cost, is at
-the end of `NOTES/compute.md`.
+- Inkling 2 Mini does not settle and does not fall apart: it goes round its three passes again and again.
+  Run to 33 passes, its loss is lowest at every multiple of 3 (11 rounds of 11), and from about pass 20 each
+  round repeats the one before in its averages. The sharp phase ends 0.11 nats worse than at 3 passes.
+- The round is not exact: after pass 33 the state is 12% away from where it was after pass 30.
+- The research model, which saw one to five passes in training, keeps its output: the loss rises by 0.02 nats
+  over 30 more passes. Its state does not reach a fixed point either; it keeps moving by 5% a pass.
+- One or two directions of the state decide which pass a pass acts as. Pass 4, handed those directions from
+  the second state, acts as a last pass at 100% of positions on 35 held-out prompts (random directions of the
+  same variance: 6 to 9%), and the run then carries on one pass behind.
+- Holding those directions at every pass from the fourth on stops the round: the state nearly settles (steps
+  fall to 0.11 of the state), and the loss rises by 0.23 nats in nine passes, above every phase of the
+  unedited round. The round is not what stands between Inkling and a plateau.
+- Two runs from states 1e-4 apart either come together down to rounding or end about a tenth of the state
+  apart, prompt by prompt (together on 74 of Inkling's 140 prompts and on 101 of the research model's). By
+  the frozen thresholds, at 32 passes Inkling's positions are 0% converged, 3.5% cyclic, 39.5% chaotic and
+  57% unclassified; the research model's 4.3%, 12.6%, 15.5% and 67.6%. The separation is a jump to a bounded
+  distance, and some of it happens inside the three trained passes; the outputs stay close.
+- The brief's Phase 4 question (at n = 3, is the state near a fixed point, mid-trajectory, or at one phase of
+  a cycle?): for Inkling 2 Mini, one phase of a cycle of period 3.
+- Of 52 predictions written before these runs, 42 held. The figure the brief asks for is
+  `results/phase4/figures/passes.png`; the eigenvalue figure is
+  `results/phase3/jacobian_whole_gpu_v1/figures/eigenvalues.png`.
+
+Not done: the transplant beyond pilot size and the answer measure it needs (prediction 3); Phase 5, which the
+brief makes a separate decision; the two-page note of section 9 of the brief.
+
+Cloud spend: about $42.62 before 2026-12-03 and about $10.81 that day, against the limit Brian set for it ($32 of
+credit, until 21:00 his time; D85). The job log is in `NOTES/compute.md`.
 
 Start here:
 
@@ -119,7 +146,8 @@ Start here:
 | [`NOTES/decisions.md`](NOTES/decisions.md) | Dated log of every judgement call |
 | [`results/phase1/SUMMARY.md`](results/phase1/SUMMARY.md) | Phase 1: each probe against known answers, the failure cases, the frozen thresholds |
 | [`results/phase2/SUMMARY.md`](results/phase2/SUMMARY.md) | Phase 2: what matched the published Huginn results, what did not, and what that implies for trusting the harness |
-| [`results/phase3/SUMMARY.md`](results/phase3/SUMMARY.md) | Phase 3, pilot stage: the five predictions against the first runs on Inkling 2 Mini |
+| [`results/phase3/SUMMARY.md`](results/phase3/SUMMARY.md) | Phase 3: the five predictions against the runs on Inkling 2 Mini as shipped |
+| [`results/phase4/SUMMARY.md`](results/phase4/SUMMARY.md) | Phase 4: Inkling 2 Mini and the research model beyond their trained pass counts (extrapolation) |
 | `NOTES/research_notes/` | Full-text digests of the reading list, one file per group of papers |
 | `NOTES/commit_map.tsv` | Old and new hash of every commit made before the history was rewritten on 2026-12-02 (D75) |
 

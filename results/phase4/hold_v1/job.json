@@ -1,0 +1,26 @@
+{
+ "arguments": {
+  "repo": "bshepp/loop-mem-runs",
+  "commit": "fa58b41d6cb835d92968b0df432235b024241b17",
+  "code_sha256": "9a1e6a0a2cc5de6c4e725c2323f421c096c8543a9ff271ae5df043b99f764f1c",
+  "group": "inkling",
+  "module": "loopmem.runs.inkling_reset",
+  "config": "configs/phase4_hold_gpu.yaml",
+  "models": [
+   [
+    "thinkingmachines/Inkling-2-Mini",
+    "c9d028302cd0f035fdf8e7e91f089a4ce94d2195",
+    [
+     "*.json",
+     "*.jinja",
+     "model-00001-of-00001.safetensors",
+     "tiktoken/*"
+    ]
+   ]
+  ],
+  "upload_every": 240
+ },
+ "exit_code": 0,
+ "seconds": 449,
+ "ended": "2026-12-03 18:04:32 UTC"
+}

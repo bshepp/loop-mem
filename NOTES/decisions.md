@@ -1895,7 +1895,7 @@ than on the 220 prompts of D87 to D92.)
 runs from nearby states, and the sweep of D95 leaves open what the inexact part of Inkling's round is. A new
 runner (`loopmem.runs.inkling_twin`, tested on the small model on both devices) runs each of the 140 prompts
 twice, the second time with the state of pass 1 moved at every position by the frozen relative size (1e-4), and
-applies the frozen classifier to every position (4,885) at the brief's pass counts from 4 up. About 18 minutes
+applies the frozen classifier to every position (5,025; I first wrote 4,885 here, a miscount) at the brief's pass counts from 4 up. About 18 minutes
 and $1.50 for each checkpoint (`configs/phase4_inkling_gpu_twin33.yaml`, `configs/phase4_research_gpu_twin33.yaml`).
 EXTRAPOLATION past 3 for Inkling and past 5 for the research model. Both models choose experts by a hard top-k,
 so a pass is not a continuous map: a small difference can flip a choice. That is the reason for T1.
@@ -1927,3 +1927,84 @@ twin runs of D96 are in progress and before any of their results.
 | P4 | the held run at 12 passes has a lower loss than the unedited run averaged over its last round (passes 10, 11 and 12) | 70% |
 | P5 | and a lower loss than the unedited run at 12 passes, which is itself a sharp phase | 40% |
 | P6 | with random directions held instead, the loss at 12 passes stays within 0.02 nats of the unedited loss, for all three controls of both candidates | 85% |
+
+**D98. The twin runs, scored: two nearby runs either come together or end a tenth of the state apart (mine).**
+EXTRAPOLATION past 3 for Inkling and past 5 for the research model. Jobs `6b11ababeac0109646ac7ae2` (Inkling 2
+Mini) and `6b11abac9a452457e1860275` (research model), one H200 each, float32, 13 minutes each, about $1.12 and
+$1.05: the 140 prompts, 5,025 positions, 33 passes, each prompt twice from states 1e-4 apart. Tables:
+`results/phase4/inkling_twin33_v1/tables.md` and `results/phase4/research_twin33_v1/tables.md`; the figure of
+section 9 of the brief is `results/phase4/figures/passes.png`. Four of the seven predictions of D96 held.
+
+| | Predicted | Found | |
+|---|---|---|---|
+| T1 (70%) | Inkling: the median distance between the two runs after pass 33 is above the starting 1e-4 | 1.1e-6: at the median position the runs come together | missed |
+| T2 (50%) | Inkling: at least 10% of positions chaotic at 32 passes by the frozen rule | 39.5% | held |
+| T3 (45%) | Inkling: the two outputs at 33 passes within 0.01 nats | 0.0066; the top token agrees at 98.2% of positions | held |
+| T4 (55%) | Research model: the median distance after pass 33 is below the starting value | 4.7e-7 | held |
+| T5 (60%) | Research model: fewer than 5% chaotic at 32 passes | 15.5% | missed |
+| T6 (75%) | Both, at the shipped 3 passes: KL between the two outputs below 1e-5 nats | 4.7e-5 and 4.3e-5 | missed |
+| T7 (75%) | The sweep's classes repeat: under 10% of Inkling's positions cyclic and under 10% of the research model's converged at 32 | 3.5% and 4.3% | held |
+
+| Class at 32 passes (5,025 positions each) | converged | cyclic | chaotic | drifting | unclassified |
+|---|---|---|---|---|---|
+| Inkling 2 Mini | 0.0% | 3.5% | 39.5% | 0.0% | 57.0% |
+| Research model | 4.3% | 12.6% | 15.5% | 0.0% | 67.6% |
+
+- **The outcome is all or nothing, prompt by prompt.** On 74 of Inkling's 140 prompts the two runs come
+  together at every position, down to rounding (median distance 7e-7 of the state). On the other 66 one
+  position comes apart and every position after it in the prompt is apart too (66 of 66). For the research
+  model: 101 prompts together, 39 apart. The classifier's "chaotic" positions are those.
+- **What comes apart does so in a jump, early, and stays apart.** Three quarters of the separated positions
+  cross 1% of the state by pass 7, growing 12-fold in that one pass (median); 0.9% of Inkling's positions that
+  are apart at pass 12 are together again at pass 33. I had explained my T1 by the hard top-k choice of
+  experts, the one discontinuous step in a pass. The pattern fits it; the run did not record the experts, so
+  it is not shown.
+- **The size of the separation is the size of the motion that is left.** Separated runs end 12% of the state
+  apart on Inkling (quartiles 8% to 17%) and 5% on the research model (3% to 8%). Those are the two numbers of
+  D95: Inkling's state is 12% away from where it was one round earlier, and the research model's keeps moving
+  by 5% a pass.
+- **It starts inside the trained passes.** After pass 3, 6.8% of Inkling's positions and 5.1% of the research
+  model's are already more than 1% of the state apart (29 and 30 of the 140 prompts have a position more
+  than 0.1% apart), from a difference of
+  one part in ten thousand. The output barely notices: 5e-5 nats, the same top token at 99.9% of positions.
+  My T6 expected less than that.
+- **The outputs stay close on both.** At 33 passes: 0.0066 nats and 98.2% the same top token on Inkling,
+  0.0003 nats and 99.8% on the research model.
+- The brief's "chaotic" asks for exponential separation. The frozen rule (a growth rate of the log distance
+  above 0.1 a pass until the runs are a tenth apart) is met by a jump as well as by steady growth, and what is
+  seen here is a jump to a bounded distance. I report the class as the frozen rule gives it and say so.
+
+**D99. Holding the counter at every pass beyond three, scored: the state settles and the output drifts
+(mine).** EXTRAPOLATION. Job `6b11ad69eac0109646ac7c36`, one H200, float32, 7.5 minutes, about $0.62: the 35
+prompts of the hold test; from the fourth pass to the twelfth every pass reads its state with the counter content
+of the unedited second state; two candidates, three controls each. Tables: `results/phase4/hold_v1/tables.md`.
+Four of the six predictions of D97 held.
+
+| | Predicted | Found | |
+|---|---|---|---|
+| P1 (80%) | every written state is taken for a third pass at 90% of positions or more | 100% at every pass from 4 to 12 | held |
+| P2 (65%) | the loss with 12 held passes is more than 0.10 nats above the three-pass loss | 3.058 against 2.832 | held |
+| P3 (55%) | the median step into pass 12 is below 0.30 of the state | 0.108 (unedited 0.588) | held |
+| P4 (70%) | the held run at 12 passes has a lower loss than the unedited run averaged over passes 10 to 12 | 3.058 against 2.963 | missed |
+| P5 (40%) | and a lower loss than the unedited run at 12 passes | 3.058 against 2.926 | missed |
+| P6 (85%) | with random directions held, the loss at 12 passes stays within 0.02 nats of the unedited loss | 2.922 to 2.929 against 2.926, all six controls | held |
+
+| After pass | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Held: next-token loss | 2.832 | 2.912 | 2.948 | 2.972 | 2.996 | 3.013 | 3.031 | 3.039 | 3.055 | 3.058 |
+| Unedited: next-token loss | 2.832 | 2.991 | 2.942 | 2.903 | 3.014 | 2.940 | 2.923 | 3.019 | 2.945 | 2.926 |
+| Held: median step into the pass | 0.93 | 0.42 | 0.29 | 0.21 | 0.16 | 0.14 | 0.13 | 0.12 | 0.11 | 0.11 |
+| Unedited: median step into the pass | 0.93 | 0.81 | 0.50 | 0.66 | 0.72 | 0.49 | 0.60 | 0.67 | 0.48 | 0.59 |
+| Held: KL from the three-pass output | 0 | 0.063 | 0.101 | 0.136 | 0.163 | 0.189 | 0.212 | 0.231 | 0.247 | 0.261 |
+
+- **Two directions are enough to stop the round.** With the counter content held, every pass from the fourth
+  on acts as a last pass, the marker stays cleared (about +0.5), and the steps shrink from 0.93 to 0.11 of
+  the state where the unedited run keeps stepping by 0.5 to 0.7. The single direction does the same (step
+  0.109, loss 3.037 at 12 passes). Random directions change nothing.
+- **A last pass applied again is not harmless.** The output moves away from the three-pass output at every
+  held pass and the loss rises by 0.23 nats in nine of them, ending above every phase of the unedited round.
+  The one-pass hold of D94 was the best of it. I had given P4 70%: I expected a held run to beat the average
+  of a round, and it does not.
+- So the round is not what stands between Inkling and a plateau like the research model's. Stopping the
+  round gives a state that settles, on an output that is worse than cycling. A pass count the model can run
+  past has to be trained in.

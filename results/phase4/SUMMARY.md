@@ -1,0 +1,271 @@
+# Phase 4: Inkling 2 Mini beyond the shipped loop count
+
+What happens when the loop is run for more passes than the checkpoint was trained with, on Inkling 2 Mini and
+on the variable-loop research model, and what decides it. Written 2026-12-03, the day of the runs. Every claim
+is tagged `[measured]`, `[replicated]` or `[inferred]`.
+
+**EXTRAPOLATION.** Inkling 2 Mini was trained at three passes. Everything here about any other pass count is
+out of distribution for it. The research model saw one to five passes in training (sampled 1:2:6:2:1) and was
+post-trained at three: for it, passes above five are out of distribution. Thinking Machines caution against
+comparing the two checkpoints directly, because their later training differs; the pass counts seen in training
+are the difference this note leans on, and not the only one.
+
+## In brief
+
+- **At three passes Inkling 2 Mini is at one phase of a cycle of period 3.** Run past its trained count it
+  goes round its three passes again and again, to 33 passes at least: the loss is lowest at every multiple of
+  3, and from about pass 20 each round repeats the one before in its averages. The sharp phase ends 0.11 nats
+  worse than at 3 passes. `[measured]`, extrapolation.
+- **The research model keeps its output.** Its loss moves by 0.02 nats between 3 and 33 passes. `[measured]`
+  That it was trained with the pass count varied is the likely reason `[inferred]`: a toy of the same loop shape
+  shows the same contrast between a fixed and a sampled count (Phase 1 note, addition of 2026-12-03).
+- **Neither state reaches a fixed point.** Inkling's steps stay at 0.5 to 0.75 of the state, and its round is
+  not exact (12% of the state differs from one round to the next). The research model's state keeps moving by
+  5% a pass. By the thresholds frozen in Phase 1, at 32 passes 0% of Inkling's positions and 4% of the research
+  model's are converged. `[measured]`
+- **One or two directions of the state decide which pass a pass acts as.** Handed those directions from the
+  second state, pass 4 acts as a last pass at 100% of positions (random directions of the same variance: 6 to
+  9%), and the run carries on one pass behind. `[measured]` This is the causal form of the brief's prediction 1.
+- **Stopping the round does not give a plateau.** With those directions held at every pass from the fourth on,
+  the state nearly settles (steps fall to 0.11) and the loss rises by 0.23 nats in nine passes, above every
+  phase of the unedited round. `[measured]`
+- **Two runs from states 1e-4 apart either come together or end a tenth of the state apart,** prompt by
+  prompt: together on 74 of Inkling's 140 prompts and on 101 of the research model's. The frozen rule calls
+  39.5% of Inkling's positions and 15.5% of the research model's chaotic at 32 passes; the separation is a jump
+  to a bounded distance, not steady growth. Some of it happens inside the three trained passes. The outputs
+  stay close (0.007 and 0.0003 nats at 33 passes). `[measured]`
+- Of 52 predictions written before these runs, 42 held and 10 missed (table below).
+
+## What this note rests on
+
+Official checkpoints, stock transformers, weights and arithmetic in float32, one H200 GPU per run through
+Hugging Face Jobs: `thinkingmachines/Inkling-2-Mini` at revision `c9d0283` and
+`thinkingmachines/TML-d24-varloop-research` at revision `91a57fe`. The research model loads with the same
+library class; its pass count is the config's `loop_num_passes`. The step-by-step driver gives the library's own
+logits at every pass count used here, on every prompt (largest difference exactly 0). `[measured]`
+
+| Run | What | Size |
+|---|---|---|
+| `inkling_pass6_v1`, `inkling_pass9_v1` | capture at 6 and at 9 passes | 220 prompts of prompt set version 2 (20 per category), 36,189 positions |
+| `research_pass6_v1`, `research_pass9_v1` | the same on the research model | the same prompts |
+| `inkling_pass33_v1`, `research_pass33_v1` | the sweep: capture at 33 passes, which gives every count from 1 to 33 | the 140 of those prompts with at most 128 tokens, 5,025 positions |
+| `reset_v1` | the hold test: a pass reads its state with the counter content of an earlier state | 35 held-out prompts (5 per category, 1,328 tokens), 4 edits, 3 candidates, 20 controls each |
+| `inkling_twin33_v1`, `research_twin33_v1` | twin trajectories: every prompt run twice from states 1e-4 apart, the frozen classifier on every position | the 140 prompts, 5,025 positions |
+| `hold_v1` | the counter content held at every pass from the fourth to the twelfth | the 35 prompts of the hold test, 2 candidates, 3 controls each |
+
+Positions are counted with the first position of every prompt left out. The task measure is the next-token loss
+on the prompt itself with n passes, over every position: the answer measure of Phase 3 scores the first token of
+the answer, which is often not the token that carries it (Phase 3 note, "Content"), so accuracy on the answer is
+not reported. The probe is a linear read-out of the pass index, fitted on the three trained passes of the full
+capture of Phase 3 on prompts that are then left alone. Predictions were written into `NOTES/decisions.md` and
+committed before each run; the entries are D84 to D97.
+
+## The first nine passes (220 prompts)
+
+| After pass | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 |
+|---|---|---|---|---|---|---|---|---|---|
+| Inkling 2 Mini: next-token loss with that many passes | 2.941 | 2.758 | 2.370 | 2.604 | 2.585 | 2.407 | 2.622 | 2.568 | 2.426 |
+| coordinate 2027 of block 3 | +33.4 | +30.2 | -5.8 | +25.1 | +27.7 | -2.5 | +25.6 | +26.2 | -1.2 |
+| pass the probe takes the state for | 1 | 2 | 3 | 1 (72%) | 2 (98%) | 3 (99.9%) | 1 (73%) | 2 (91%) | 3 (99.8%) |
+| relative step from the pass before | | 0.48 | 1.00 | 0.88 | 0.59 | 0.85 | 0.83 | 0.55 | 0.81 |
+| Research model: next-token loss | 2.410 | 2.391 | 2.368 | 2.367 | 2.368 | 2.369 | 2.371 | 2.372 | 2.374 |
+| the same coordinate | +5.8 | +7.4 | +4.8 | +5.0 | +4.8 | +4.9 | +4.8 | +4.8 | +4.8 |
+| pass the probe takes the state for | 1 | 2 | 3 | 3 (96%) | 3 (99%) | 3 (98%) | 3 (99%) | 3 (99%) | 3 (99%) |
+| relative step from the pass before | | 0.42 | 0.44 | 0.22 | 0.16 | 0.12 | 0.10 | 0.09 | 0.08 |
+
+- **Inkling goes round its three passes again.** Pass 4 puts the state back near the start of the loop; pass 5
+  then behaves as a second pass and pass 6 as a last one: it clears the marker coordinate, reads the way pass 3
+  reads (the readers' weights on block 3 return to pass 3's), picks 75% of pass 3's experts, and the loss
+  comes back to within 0.04 nats of the three-pass loss. The third round repeats the second. `[measured]`
+- **Each round is a slightly worse copy.** The loss at the sharp phase is 2.370, 2.407, 2.426, and the marker
+  is cleared at 87%, 68% and 62% of positions. `[measured]`
+- **The research model settles where Inkling cycles.** Its loss is flat to 0.006 nats from three passes to
+  nine, from pass 3 on every step is smaller than the one before, the probe takes every later state for a third pass, and it
+  has no marker of the pass: no coordinate of block 3 moves by more than 2.6 between passes. `[measured]`
+- Both checkpoints reach the same loss at three passes (2.370 and 2.368) in opposite ways: the research model
+  is within 0.05 nats of it after one pass, Inkling gets there in three distinct steps. `[measured]`
+
+## To 33 passes (140 prompts of at most 128 tokens)
+
+| Passes | 1 | 2 | 3 | 4 | 5 | 6 | 9 | 12 | 18 | 24 | 30 | 31 | 32 | 33 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Inkling 2 Mini: loss | 3.459 | 3.259 | 2.892 | 3.125 | 3.081 | 2.944 | 2.970 | 2.980 | 2.999 | 2.999 | 3.005 | 3.184 | 3.104 | 3.004 |
+| Research model: loss | 2.892 | 2.884 | 2.855 | 2.856 | 2.858 | 2.860 | 2.867 | 2.869 | 2.871 | 2.875 | 2.876 | 2.877 | 2.876 | 2.876 |
+| Inkling 2 Mini: step into this pass | | 0.47 | 0.95 | 0.82 | 0.54 | 0.76 | 0.72 | 0.71 | 0.71 | 0.70 | 0.70 | 0.75 | 0.50 | 0.70 |
+| Research model: step into this pass | | 0.41 | 0.43 | 0.20 | 0.14 | 0.10 | 0.066 | 0.058 | 0.056 | 0.053 | 0.053 | 0.053 | 0.053 | 0.053 |
+
+These are the short prompts, so the losses are higher than on the 220. The figure is
+`figures/passes.png` (numbers in `figures/passes.json`).
+
+- **Inkling settles into a round of three, not into a state.** From about pass 20 every round repeats the one
+  before in its averages: loss 3.185, 3.104, 3.004; steps of 0.50, 0.70 and 0.75 of the state; marker
+  coordinate +25.4, +24.2, +0.9; output entropy 3.12, 2.90, 2.76 nats; KL between the outputs of consecutive
+  pass counts 0.16, 0.21, 0.25 nats. In all 11 rounds the loss is lowest at the multiple of 3. The sharp phase
+  ends 0.11 nats above the three-pass loss, and 0.08 of that is lost in the first three rounds. `[measured]`
+- **The probe still follows the round at the end:** it takes the state of pass 33 for a third pass at 96% of
+  positions, that of pass 32 for a second at 76%, that of pass 31 for a first at 56%. `[measured]`
+- **The round is not exact.** After pass 33 the state is 12% away from the state after pass 30 (median over
+  stored positions; a tenth of them under 5%, a tenth over 28%), and that distance has barely moved since pass
+  20. `[measured]`
+- **The research model does not reach a fixed point either.** Its step stops shrinking at 5.3% of the state
+  (level from pass 20) and consecutive updates point against each other (cosine -0.8). Its output does settle:
+  the KL between the outputs of consecutive pass counts is 0.0012 nats from pass 20 on, and the loss creeps up
+  by 0.021 nats over 30 passes. `[measured]`
+
+## The hold test: the counter content steers the round
+
+Pass k+1 reads the state of pass k with only a candidate subspace of it, in the reader's view, taken from the
+state of an earlier pass. Candidates: the two class-mean directions that separate the three passes; the single
+direction from the mean state of pass 2 to that of pass 3; coordinate 2027 in both block sums. Controls: 20
+random subspaces per candidate, matched in dimension and in variance within the edited pass. On these 35 prompts
+the loss with 1 to 5 passes is 3.239, 3.072, 2.832, 2.991, 2.942.
+
+| Edit (class-mean directions) | The written state is read as | Controls | Loss | KL from the reference output |
+|---|---|---|---|---|
+| pass 3 reads state 2 with the counter content of state 1 | a second pass at 88.7% of positions (unedited 0%) | 0.0% | 2.923 (unedited 2.832; two passes 3.072) | 0.215 (unedited 0.479) from the two-pass output |
+| **the hold:** pass 4 reads state 3 with the counter content of state 2 | a third pass at 100.0% (unedited 6.6%) | 5.6 to 8.6% | 2.912 (unedited 2.991; three passes 2.832) | 0.063 (unedited 0.235) from the three-pass output |
+| pass 4 reads state 3 with the counter content of state 1 | a second pass at 99.6% (unedited 29.8%) | 25.1 to 31.3% | 3.057 (two passes 3.072) | 0.163 (unedited 0.204) from the two-pass output |
+| the hold, then one unedited pass | | | 2.991 (unedited four passes 2.991; five passes 2.942) | 0.066 from the four-pass output, 0.111 from the five-pass one |
+
+- **One or two directions of the state decide which pass a pass acts as.** Handed the counter content of the
+  second state, pass 4 acts as a last pass: it clears the marker (+3.0 after the pass; unedited about +26),
+  picks 75% of pass 3's experts (unedited 62%), and its output moves three quarters of the way back to the
+  three-pass output in KL. The single direction does the same (99.9%, loss 2.908). No random subspace of the
+  same variance does anything: the written state moves 0.2% to 0.7% of the way, against 73%. `[measured]`
+- **The edit moves the phase of the round and nothing else.** One unedited pass later the run gives the
+  four-pass output: it is one pass behind. `[measured]`
+- **Half the loss comes back.** 49.96% of the gap between the four-pass and the three-pass loss (bootstrap
+  interval over prompts 17% to 70%): the held pass is a last pass applied to a state a last pass has already
+  written. `[measured]`
+- **The outlier coordinate is a small part of the counter.** Coordinate 2027 alone moves the written state 8%
+  of the way and the loss by 0.017 nats. `[measured]`
+- The pilot's replay of Phase 3 (7 prompts) holds at five times its size. `[measured]`
+
+## Holding the counter at every pass beyond three
+
+The edit of the hold test, made at every pass from the fourth to the twelfth: each pass reads the state before
+it with the candidate's content taken from the unedited second state. Same 35 prompts and fit; two candidates,
+three controls each.
+
+| After pass | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Held: next-token loss | 2.832 | 2.912 | 2.948 | 2.972 | 2.996 | 3.013 | 3.031 | 3.039 | 3.055 | 3.058 |
+| Unedited: next-token loss | 2.832 | 2.991 | 2.942 | 2.903 | 3.014 | 2.940 | 2.923 | 3.019 | 2.945 | 2.926 |
+| Held: median step into the pass | 0.93 | 0.42 | 0.29 | 0.21 | 0.16 | 0.14 | 0.13 | 0.12 | 0.11 | 0.11 |
+| Unedited: median step into the pass | 0.93 | 0.81 | 0.50 | 0.66 | 0.72 | 0.49 | 0.60 | 0.67 | 0.48 | 0.59 |
+| Held: KL from the three-pass output | 0 | 0.063 | 0.101 | 0.136 | 0.163 | 0.189 | 0.212 | 0.231 | 0.247 | 0.261 |
+| Held: share of positions read as a third pass | | 100% | 100% | 100% | 100% | 100% | 100% | 100% | 100% | 100% |
+
+- **Two directions are enough to stop the round.** Every held pass acts as a last pass, the marker stays
+  cleared (about +0.5), and the steps shrink to 0.11 of the state where the unedited run keeps stepping by
+  0.5 to 0.7. The single direction does the same (step 0.109, loss 3.037 at 12 passes). With random directions
+  held, the run is the unedited one (loss at 12 passes 2.922 to 2.929 against 2.926). `[measured]`
+- **A last pass applied again is not harmless.** The output moves away from the three-pass output at every
+  held pass, and the loss ends at 3.058: above the unedited run at 12 passes (2.926) and above the average of
+  its last round (2.963). `[measured]`
+- So the round is not what stands between Inkling and a plateau like the research model's. `[inferred]`
+
+## Twin trajectories and the frozen classes
+
+Every prompt of the sweep run twice to 33 passes, the second time with the state of pass 1 moved at every
+position by 1e-4 of its length in a random direction (the frozen `twin_rel_eps`). The frozen classifier on every
+position, with the twin; a window of w passes is what it sees. Float32 rounding puts the floor of the distance
+between two runs near 5e-7 of the state.
+
+| Passes seen | 4 | 8 | 16 | 32 |
+|---|---|---|---|---|
+| Inkling 2 Mini: converged / cyclic / chaotic / unclassified, % | 0 / 0 / 30.0 / 70.0 | 0 / 0 / 34.3 / 65.7 | 0 / 0.7 / 38.7 / 60.6 | 0 / 3.5 / 39.5 / 57.0 |
+| Research model: converged / cyclic / chaotic / unclassified, % | 0 / 0 / 19.9 / 80.1 | 0.8 / 0.1 / 21.2 / 77.9 | 3.7 / 5.6 / 20.2 / 70.5 | 4.3 / 12.6 / 15.5 / 67.6 |
+
+| After pass | 1 | 3 | 6 | 12 | 21 | 33 |
+|---|---|---|---|---|---|---|
+| Inkling 2 Mini: median distance between the two runs | 1.0e-4 | 4.1e-5 | 2.0e-5 | 6.5e-6 | 1.9e-6 | 1.1e-6 |
+| share of positions more than 1% of the state apart | 0% | 6.8% | 29.3% | 35.6% | 40.1% | 40.1% |
+| Research model: median distance between the two runs | 1.0e-4 | 2.1e-5 | 5.4e-6 | 8.6e-7 | 5.0e-7 | 4.7e-7 |
+| share of positions more than 1% of the state apart | 0% | 5.1% | 15.2% | 19.2% | 19.7% | 19.9% |
+
+No position is drifting at any window. The class fractions against the pass count are the lower row of
+`figures/passes.png`.
+
+- **All or nothing, prompt by prompt.** On 74 of Inkling's 140 prompts the two runs come together at every
+  position, down to rounding. On the other 66 one position comes apart and every position after it in the
+  prompt is apart too (66 of 66). Research model: 101 together, 39 apart. `[measured]`
+- **A jump, early, to a bounded distance.** Three quarters of the separated positions cross 1% of the state
+  by pass 7, growing 12-fold in that one pass (median, Inkling; 7-fold on the research model). They stay
+  apart: of Inkling's positions apart at pass 12, 0.9% are together again at pass 33. They end 12% of the
+  state apart on Inkling (quartiles 8% to 17%) and 5% on the research model (3% to 8%): the size of the motion
+  each model keeps (previous sections). `[measured]`
+- The frozen rule for "chaotic" (growth of the log distance above 0.1 a pass until the runs are a tenth apart)
+  is met by such a jump. The brief's definition asks for exponential separation, which this is not shown to
+  be. `[measured]` A flipped choice of experts, the one hard choice in a pass, would produce this pattern; the
+  twin run did not record the experts. `[inferred]`
+- **It starts inside the trained passes.** After pass 3, 6.8% of Inkling's positions and 5.1% of the research
+  model's are more than 1% of the state apart. The output barely moves: 5e-5 nats between the two runs' outputs
+  at 3 passes on both checkpoints, the same top token at 99.9% of positions. `[measured]`
+- **The outputs stay close at any count:** at 33 passes 0.0066 nats and the same top token at 98.2% of
+  positions on Inkling, 0.0003 nats and 99.8% on the research model. `[measured]`
+
+## The brief's question
+
+*At n = 3, is the state near a fixed point, mid-trajectory, or at one phase of a cycle?*
+
+For Inkling 2 Mini: at one phase of a cycle of period 3. The three passes are three different steps, a counter
+in the state tells each pass which step it is, and past the trained count the counter and the steps go round
+again. The cycle is in the averages and in the output; position by position the state does not return exactly,
+and under the frozen thresholds 3.5% of positions are cyclic at 32 passes. `[measured]`
+
+For the research model: its output is at the start of a plateau; its state is neither at a fixed point nor on
+a short cycle. `[measured]`
+
+## The predictions of 2026-11-25 (plan revision, section 4a)
+
+| | Prediction | Outcome |
+|---|---|---|
+| 1 | Inkling's pass 4 reads differently: its readers put visibly less weight on block 3 | Held: 0.53 to 0.66 at pass 4 against 0.74 to 0.90 at passes 2 and 3 (scored in the Phase 3 note) |
+| 2 | Setting coordinate 2027 to its pass-3 value in the state the output layers read moves the two-pass output towards the three-pass one more than a random coordinate does | Not tested |
+| 3 | The research model clears the marker less, and not at the last pass of a four- or five-pass run | Held, in a stronger form: it has no marker at all (the coordinate stays between +4.8 and +7.4 at every pass) |
+| 4 | Multi-hop answers arrive pass by pass | Phase 3 note, "Content": open, the answer measure needs repair |
+
+## Predictions written before the runs of this phase
+
+| Set (decision entry) | Run | Held | Missed |
+|---|---|---|---|
+| X (D84) | Inkling at 6 passes | 7 of 8 | the marker is cleared after pass 5 (it is cleared after pass 6) |
+| R (D86) | research model at 6 passes | 6 of 7 | it has a marker coordinate of its own (it has none) |
+| Y (D88) | Inkling at 9 passes | 6 of 6 | |
+| Z (D89) | research model at 9 passes | 4 of 4 | |
+| H (D90) | the hold test | 6 of 7 | more than half the loss comes back: 49.96% did |
+| V (D93) | the sweep to 33 | 5 of 7 | the research model's step below 0.03; half its trajectories converged |
+| T (D96) | twin runs | 4 of 7 | Inkling's runs do not come together at the median; under 5% of the research model chaotic; outputs at 3 passes within 1e-5 nats |
+| P (D97) | the counter held | 4 of 6 | a held run beats the unedited round, and its sharp phase |
+
+42 of 52. Every prediction, hit or miss, is in its decision entry with the numbers (D87, D89, D91, D92, D94,
+D95, D98, D99).
+
+## Limits
+
+- **Extrapolation.** Nothing here says what either checkpoint was built to do past its trained counts. For
+  Inkling 2 Mini every pass count but 3 is out of distribution.
+- **Prompts.** The sweep, the twins and the tests of the counter are on prompts of at most 128 tokens (140, 140
+  and 35 prompts). The first nine passes are on 220 prompts that include the long ones, and show the same
+  round.
+- **The task measure is next-token loss on the prompt,** not accuracy on an answer.
+- **One perturbation size and one seed** for the twins (1e-4, the frozen value). How the share of separated
+  prompts depends on the size was not measured.
+- **The class "chaotic" is the frozen rule's,** met here by a jump. No Lyapunov exponent was estimated.
+- **The hold tests use a fit from the three trained passes** (class-mean directions and a probe from the full
+  capture of Phase 3). The probe was not refitted on later passes; "read as a third pass" means the state falls
+  on pass 3's side of that read-out.
+- **Two checkpoints differ in more than the training pass counts.** The contrast between them is consistent
+  with that difference and does not isolate it.
+- Plan-revision prediction 2 and the angular form of the classifier's statistics were not run.
+
+## Open
+
+1. What makes a prompt's twins come apart: the experts were not recorded in the twin run. One run with the
+   routing recorded would say whether a flipped expert choice starts it.
+2. Whether a smaller perturbation separates fewer prompts, and whether the separated share keeps growing with
+   prompt length.
+3. Phase 5 (inducing a state that survives more passes) is the brief's next step and has its own decision.
+   The toy result of 2026-12-03 and the held-counter run here both say that a pass count the model can run
+   past has to be trained in; the randomised loop count of Phase 5 is the direct test.
