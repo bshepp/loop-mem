@@ -1592,3 +1592,11 @@ tested at six passes on the small model. Predictions, written now:
 | X6 | the pass probe puts the state of pass 5 mostly at pass 2 | 55% |
 | X7 | and the state of pass 6 mostly at pass 3 | 45% |
 | X8 | the loss with 5 passes is at least 0.1 nats above the loss with 3 | 70% |
+
+**D85. The limit is the credit that is left (Brian's).** 2026-12-03. Brian: "$32 is what's left in credits. That's
+the limit until about 9PM tonight." That settles D81's question: the limit is what the account holds, $32 from
+here, until about 21:00 his time. I plan to stay under $30 of it. He had the list of what the money would go to
+(the research model and Phase 4 among it) in two reports and answered both with the limit, so I take the limit
+as the go for that list, cheapest and sharpest first, and report after each run. The six-pass run of D84 starts
+now. He reads this session on his phone and cannot open the notes there; results go into the messages
+themselves and onto one private page.
