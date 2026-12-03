@@ -1,0 +1,365 @@
+{
+ "title": "Leading eigenvalues of one pass of Inkling 2 Mini, as a map of the whole sequence\nShipped three passes, in distribution. Eight prompts, the six of largest modulus for each",
+ "operating_points": {
+  "S1": "the state pass 2 reads",
+  "S2": "the state pass 3 reads"
+ },
+ "spectra": {
+  "S1": [
+   {
+    "prompt": "arith-0068",
+    "category": "arithmetic",
+    "tokens": 7,
+    "converged": true,
+    "real": [
+     0.658772,
+     0.658772,
+     -0.635557,
+     -0.582908,
+     -0.582908,
+     -0.0341183
+    ],
+    "imag": [
+     0.199204,
+     -0.199204,
+     0.0,
+     0.120377,
+     -0.120377,
+     0.59096
+    ]
+   },
+   {
+    "prompt": "arith-0197",
+    "category": "arithmetic",
+    "tokens": 7,
+    "converged": true,
+    "real": [
+     1.00134,
+     0.788618,
+     0.621693,
+     0.533939,
+     0.533939,
+     0.532186
+    ],
+    "imag": [
+     0.0,
+     0.0,
+     0.0,
+     0.145864,
+     -0.145864,
+     0.146478
+    ]
+   },
+   {
+    "prompt": "code-0199@12",
+    "category": "code",
+    "tokens": 12,
+    "converged": true,
+    "real": [
+     1.20619,
+     0.745836,
+     -0.73054,
+     0.693604,
+     -0.656486,
+     0.638666
+    ],
+    "imag": [
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   {
+    "prompt": "pointer-0032@12",
+    "category": "pointer",
+    "tokens": 12,
+    "converged": true,
+    "real": [
+     1.4429,
+     1.14371,
+     0.848654,
+     0.848654,
+     0.803348,
+     0.737872
+    ],
+    "imag": [
+     0.0,
+     0.0,
+     0.214033,
+     -0.214033,
+     0.0,
+     0.0
+    ]
+   },
+   {
+    "prompt": "prose-0198@12",
+    "category": "prose",
+    "tokens": 12,
+    "converged": true,
+    "real": [
+     1.08864,
+     1.08673,
+     0.976866,
+     0.965034,
+     0.907199,
+     0.75569
+    ],
+    "imag": [
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   {
+    "prompt": "repeat-0007",
+    "category": "control_repeat",
+    "tokens": 11,
+    "converged": true,
+    "real": [
+     0.870704,
+     -0.709907,
+     0.686289,
+     0.649341,
+     0.627987,
+     0.597688
+    ],
+    "imag": [
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0931745
+    ]
+   },
+   {
+    "prompt": "twohop-0032",
+    "category": "two_hop",
+    "tokens": 11,
+    "converged": true,
+    "real": [
+     0.558259,
+     0.558259,
+     0.803961,
+     0.75991,
+     0.697878,
+     0.697878
+    ],
+    "imag": [
+     0.841026,
+     -0.841026,
+     0.0,
+     0.0,
+     0.232608,
+     -0.232608
+    ]
+   },
+   {
+    "prompt": "twohop-0215",
+    "category": "two_hop",
+    "tokens": 14,
+    "converged": true,
+    "real": [
+     1.38418,
+     1.012,
+     -0.0787037,
+     -0.0787037,
+     0.788424,
+     0.788424
+    ],
+    "imag": [
+     0.0,
+     0.0,
+     0.9082,
+     -0.9082,
+     0.32231,
+     -0.32231
+    ]
+   }
+  ],
+  "S2": [
+   {
+    "prompt": "arith-0068",
+    "category": "arithmetic",
+    "tokens": 7,
+    "converged": true,
+    "real": [
+     1.01777,
+     0.974469,
+     0.956359,
+     0.91838,
+     0.885884,
+     0.885884
+    ],
+    "imag": [
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.132808,
+     -0.132808
+    ]
+   },
+   {
+    "prompt": "arith-0197",
+    "category": "arithmetic",
+    "tokens": 7,
+    "converged": true,
+    "real": [
+     1.63388,
+     1.04565,
+     1.04565,
+     0.932248,
+     0.932248,
+     1.0012
+    ],
+    "imag": [
+     0.0,
+     0.201897,
+     -0.201897,
+     0.464648,
+     -0.464648,
+     0.0926579
+    ]
+   },
+   {
+    "prompt": "code-0199@12",
+    "category": "code",
+    "tokens": 12,
+    "converged": true,
+    "real": [
+     1.6163,
+     1.02829,
+     0.929875,
+     0.929596,
+     0.868157,
+     0.861893
+    ],
+    "imag": [
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   {
+    "prompt": "pointer-0032@12",
+    "category": "pointer",
+    "tokens": 12,
+    "converged": true,
+    "real": [
+     2.44073,
+     1.81557,
+     1.49243,
+     1.22378,
+     1.13179,
+     0.927758
+    ],
+    "imag": [
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   {
+    "prompt": "prose-0198@12",
+    "category": "prose",
+    "tokens": 12,
+    "converged": true,
+    "real": [
+     1.95798,
+     1.54742,
+     1.11499,
+     1.02016,
+     0.983669,
+     0.934195
+    ],
+    "imag": [
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   {
+    "prompt": "repeat-0007",
+    "category": "control_repeat",
+    "tokens": 11,
+    "converged": true,
+    "real": [
+     1.32916,
+     1.17347,
+     1.12846,
+     1.10709,
+     0.913714,
+     0.913714
+    ],
+    "imag": [
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0869795,
+     -0.0869795
+    ]
+   },
+   {
+    "prompt": "twohop-0032",
+    "category": "two_hop",
+    "tokens": 11,
+    "converged": true,
+    "real": [
+     1.45255,
+     1.26581,
+     1.11263,
+     1.05603,
+     1.02833,
+     1.02243
+    ],
+    "imag": [
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   {
+    "prompt": "twohop-0215",
+    "category": "two_hop",
+    "tokens": 14,
+    "converged": true,
+    "real": [
+     1.64216,
+     1.3939,
+     1.36715,
+     1.36715,
+     1.3396,
+     1.24492
+    ],
+    "imag": [
+     0.0,
+     0.0,
+     0.144332,
+     -0.144332,
+     0.0,
+     0.0
+    ]
+   }
+  ]
+ }
+}
