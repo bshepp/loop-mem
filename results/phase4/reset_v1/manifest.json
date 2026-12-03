@@ -1,0 +1,94 @@
+{
+ "run_id": "phase4_reset_gpu_v1",
+ "config": "configs/phase4_reset_gpu.yaml",
+ "config_sha256": "cb9145c26a59736e56c72b7142ce7a6bc0cbf84125b6065f38d0c530def46fb1",
+ "git_commit": "d0365a8bbe0edefcd75b0f7e687816c7ba1c57f1",
+ "fit_git_commit": "927c214c21415ad089befd8928b121c7d6dd3a02+dirty",
+ "started": "2026-12-03 17:15:00",
+ "source_run": {
+  "folder": "results/phase3/gpu_v1",
+  "run_id": "phase3_inkling_gpu_v1",
+  "git_commit": "82d0ce106dd94ecbcad514e22fd4bf04e040ee12"
+ },
+ "model": {
+  "repo": "thinkingmachines/Inkling-2-Mini",
+  "revision": "c9d028302cd0f035fdf8e7e91f089a4ce94d2195",
+  "loader": "stock",
+  "dtype": "float32",
+  "device": "cuda",
+  "shipped_passes": 3
+ },
+ "loaded_as": "stock transformers, weights cast to float32",
+ "edits": [
+  {
+   "k": 2,
+   "source": 1,
+   "passes": 3
+  },
+  {
+   "k": 3,
+   "source": 2,
+   "passes": 4
+  },
+  {
+   "k": 3,
+   "source": 1,
+   "passes": 4
+  },
+  {
+   "k": 3,
+   "source": 2,
+   "passes": 5
+  }
+ ],
+ "extrapolation": "the checkpoint was trained at 3 passes; every quantity at another pass count is out of distribution",
+ "controls_per_candidate": 20,
+ "frozen_controls_per_subspace": 20,
+ "tested": [
+  "arith-0057",
+  "code-0270",
+  "pointer-0096",
+  "prose-0104",
+  "repeat-0143",
+  "shuffle-0120",
+  "twohop-0104",
+  "arith-0000",
+  "code-0146",
+  "pointer-0089",
+  "prose-0093",
+  "repeat-0093",
+  "shuffle-0129",
+  "twohop-0138",
+  "arith-0254",
+  "code-0207",
+  "pointer-0031",
+  "prose-0250",
+  "repeat-0139",
+  "shuffle-0056",
+  "twohop-0043",
+  "arith-0165",
+  "code-0041",
+  "pointer-0002",
+  "prose-0025",
+  "repeat-0058",
+  "shuffle-0058",
+  "twohop-0234",
+  "arith-0066",
+  "code-0029",
+  "pointer-0206",
+  "prose-0247",
+  "repeat-0025",
+  "shuffle-0077",
+  "twohop-0056"
+ ],
+ "versions": {
+  "python": "3.12.12",
+  "torch": "2.11.0+cu128",
+  "transformers": "5.24.1"
+ },
+ "host": {
+  "platform": "Linux-6.12.115-140.210.amzn2023.x86_64-x86_64-with-glibc2.36",
+  "device": "cuda:0",
+  "gpu": "NVIDIA H200"
+ }
+}

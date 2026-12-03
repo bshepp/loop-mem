@@ -446,3 +446,6 @@ here the running total is counted against that $32.
 | `6b119e159a452457e185f3be` | The research model at six passes, 220 prompts, capture only (`configs/phase4_research_gpu_pass6.yaml`), done | h200 | 7 | about $0.62 | about $1.31 |
 | `6b119ff8eac0109646ac6cda` | Inkling 2 Mini at nine passes (extrapolation), 220 prompts, capture only (`configs/phase4_inkling_gpu_pass9.yaml`), done | h200 | 11 | about $0.90 | about $2.21 |
 | `6b11a0baeac0109646ac6e0e` | The research model at nine passes, 220 prompts, capture only (`configs/phase4_research_gpu_pass9.yaml`), done | h200 | 12 | about $0.96 | about $3.17 |
+| `6b11a2d2eac0109646ac7026` | The hold test on Inkling 2 Mini: 35 held-out prompts, four edits, 20 controls each (`configs/phase4_reset_gpu.yaml`), done | h200 | 23 | about $1.92 | about $5.09 |
+| `6b11a446eac0109646ac7163` | Inkling 2 Mini at 33 passes (extrapolation), 140 prompts, capture only (`configs/phase4_inkling_gpu_pass33.yaml`), done | h200 | 18 | about $1.49 | about $6.58 |
+| `6b11a448eac0109646ac7165` | The research model at 33 passes, 140 prompts, capture only (`configs/phase4_research_gpu_pass33.yaml`), done | h200 | 17 | about $1.44 | about $8.02 |

@@ -1,0 +1,34 @@
+# Phase 4, twin trajectories: Inkling 2 Mini at 33 passes, every prompt run twice (NOTES/decisions.md D96).
+#
+# Inkling 2 Mini was trained at 3 passes: everything past 3 is EXTRAPOLATION.
+#
+# The brief's trajectory classes include "chaotic": two runs from states differing by a tiny perturbation separate
+# exponentially. The sweep of D93 made one run per prompt, so that class could not be assigned. Here the same 140
+# prompts are run twice, the second time with the state of pass 1 moved at every position by the frozen relative
+# size (thresholds.yaml, twin_rel_eps = 1e-4), and the frozen classifier is applied to every position at the brief's
+# pass counts. This also answers a question the sweep leaves open: is the round Inkling goes through attracting
+# (two nearby runs come together) or not?
+#
+#     hf jobs uv run --flavor h200 --timeout 30m --secrets HF_TOKEN -d cloud/job.py '<json>'
+#
+# Precision: the official checkpoint, weights and arithmetic float32, on one H200; no re-quantised build, no bf16.
+run_id: phase4_inkling_gpu_twin33_v1
+output_dir: results/phase4/inkling_twin33_v1
+threads: 8
+model:
+  repo: thinkingmachines/Inkling-2-Mini
+  revision: c9d028302cd0f035fdf8e7e91f089a4ce94d2195
+  loader: stock
+  dtype: float32
+  device: cuda
+  shipped_passes: 3
+prompts:
+  file: data/prompts_v2.jsonl
+  per_category: 20
+  seed: 0
+  max_tokens: 128                # the prompts of the sweep
+twin:
+  passes: 33                     # EXTRAPOLATION beyond the pass counts the checkpoint saw in training
+  seed: 0
+  windows: [4, 6, 8, 12, 16, 24, 32, 33]     # the brief's pass counts from 4 up (the classifier needs three steps), and the whole run
+  decode_pass_counts: [3, 6, 12, 24, 33]     # where the two outputs are compared

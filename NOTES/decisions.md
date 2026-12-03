@@ -1811,3 +1811,101 @@ D90 is still running and before any of its results.
 | V5 | the research model's median step at pass 33 is below 0.03 of the state | 40% |
 | V6 | the frozen classifier calls at least half of the research model's trajectories converged at 32 passes | 15% |
 | V7 | the research model's loss with 33 passes is within 0.05 nats of its loss with 3 | 55% |
+
+**D94. The hold test, scored: the counter content steers the cycle (mine).** EXTRAPOLATION wherever a run passes
+3. Job `6b11a2d2eac0109646ac7026`, one H200, float32, 23 minutes, about $1.92: 35 held-out prompts (5 per
+category, 1,328 tokens), four edits, each with three candidates, 20 controls per candidate matched within the
+edited pass, and the whole state. Tables: `results/phase4/reset_v1/tables.md`. Six of the seven predictions of
+D90 held; H3 landed on the line.
+
+| | Predicted | Found | |
+|---|---|---|---|
+| H1 (75%) | pass 3, handed the class-mean content of state 1, writes a state the probe takes for a second pass at 80% of positions or more; controls under 10% | 88.7%; controls 0.0% | held |
+| H2 (60%) | the hold test: pass 4, handed the content of state 2, writes a state taken for a third pass at 60% or more; controls under 30% | 100.0% (unedited 6.6%); controls 5.6 to 8.6% | held |
+| H3 (50%) | and the loss of that four-pass run is below the midpoint of the three-pass and four-pass losses | 2.9115 against a midpoint of 2.9115 (2.832 and 2.991): 49.96% of the gap recovered | missed, by 0.00006 nats |
+| H4 (55%) | the single direction (pass 3 minus pass 2) does about as much as the two class-mean directions | 99.9% against 100.0%; loss 2.908 | held |
+| H5 (60%) | coordinate 2027 alone does not: under 50% | 9.4% (controls 5.1 to 8.3%) | held |
+| H6 (60%) | with the content of state 1, pass 4 writes a state taken for a second pass at 60% or more | 99.6% (unedited 29.8%) | held |
+| H7 (55%) | after the hold edit and one more unedited pass, the output is nearer the unedited four-pass output than the five-pass one | KL 0.066 against 0.111; loss 2.991, the unedited four-pass loss to three decimals (five-pass: 2.942) | held |
+
+- **One or two directions of the state decide which pass a pass is.** Pass 4 read the third state with two
+  directions (of 4,608) taken from the second state, and acted as a last pass: the marker coordinate ends at
+  +3.0 (unedited pass 4: about +26; pass 3: -3.7), it picks 75% of pass 3's experts (unedited 62%), and the
+  output's KL from the three-pass output falls from 0.235 to 0.063 nats. One direction alone does the same
+  (+3.5, 75%, 0.065). No random subspace of the same variance does anything (state likeness 0.002 to 0.007
+  against 0.73).
+- **The run is then one pass behind.** One unedited pass later it gives the four-pass output, not the five-pass
+  one. The edit moved the phase of the cycle and nothing else.
+- **Half the loss comes back, not all of it.** The held pass is a last pass applied to a state that a last pass
+  has already written; the bootstrap interval over prompts for the share of the gap recovered is 0.17 to 0.70.
+- **The marker coordinate is a small part of it.** Coordinate 2027 alone moves the written state 8% of the way
+  and the loss by 0.017 nats; the direction that works is spread over many coordinates.
+- The pilot's replay holds at five times its size: 88.7% of positions (pilot: 7 prompts), and the loss moves from
+  the three-pass value (2.832) towards the two-pass value (3.072): 2.923.
+
+**D95. The sweep to 33 passes, scored: Inkling keeps a round of three, the research model keeps moving a
+little (mine).** EXTRAPOLATION past 3 for Inkling and past 5 for the research model. Jobs
+`6b11a446eac0109646ac7163` (Inkling 2 Mini) and `6b11a448eac0109646ac7165` (research model), one H200 each,
+float32, 18 and 17 minutes, about $1.49 and $1.44: the 140 prompts of at most 128 tokens (5,025 positions),
+capture only; the driver repeats the library exactly at 33 passes on all 140 (largest logit difference 0).
+Tables: `d93_scores.md`, `extra_pass.md` and `classes.md` in `results/phase4/inkling_pass33_v1` and
+`results/phase4/research_pass33_v1`. Five of the seven predictions of D93 held.
+
+| | Predicted | Found | |
+|---|---|---|---|
+| V1 (80%) | Inkling still cycles: the probe puts the state of pass 33 at pass 3 for 90% or more, that of pass 31 at pass 1 for half or more | 96% and 56% | held |
+| V2 (60%) | the loss with 33 passes is within 0.10 nats of the loss with 9 | 3.004 against 2.970 | held |
+| V3 (60%) | in all 11 rounds the loss at the multiple of 3 is below the loss at the two counts before | all 11 | held |
+| V4 (75%) | the frozen classifier calls fewer than 10% of Inkling's trajectories cyclic at 32 passes | 3.6% (96.4% unclassified) | held |
+| V5 (40%) | the research model's median step at pass 33 is below 0.03 | 0.053, and level since pass 20 | missed |
+| V6 (15%) | the classifier calls at least half of its trajectories converged at 32 | 4.3% converged, 11.8% cyclic, 83.9% unclassified | missed, as the probability said |
+| V7 (55%) | its loss with 33 passes is within 0.05 nats of its loss with 3 | 2.876 against 2.855 | held |
+
+| Passes | 1 | 2 | 3 | 4 | 5 | 6 | 9 | 12 | 18 | 24 | 30 | 31 | 32 | 33 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Inkling 2 Mini: loss | 3.459 | 3.259 | 2.892 | 3.125 | 3.081 | 2.944 | 2.970 | 2.980 | 2.999 | 2.999 | 3.005 | 3.184 | 3.104 | 3.004 |
+| Research model: loss | 2.892 | 2.884 | 2.855 | 2.856 | 2.858 | 2.860 | 2.867 | 2.869 | 2.871 | 2.875 | 2.876 | 2.877 | 2.876 | 2.876 |
+| Inkling 2 Mini: step | | 0.47 | 0.95 | 0.82 | 0.54 | 0.76 | 0.72 | 0.71 | 0.71 | 0.70 | 0.70 | 0.75 | 0.50 | 0.70 |
+| Research model: step | | 0.41 | 0.43 | 0.20 | 0.14 | 0.10 | 0.066 | 0.058 | 0.056 | 0.053 | 0.053 | 0.053 | 0.053 | 0.053 |
+
+(The step in a column is the one into that pass. These prompts are the short ones, so the losses are higher
+than on the 220 prompts of D87 to D92.)
+
+- **Inkling settles into a round of three, not into a state.** From about pass 20 every round repeats the one
+  before in its averages: loss 3.185, 3.104, 3.004; steps of 0.50, 0.70 and 0.75 of the state; marker
+  coordinate +25.4, +24.2, +0.9; output entropy 3.12, 2.90, 2.76. The sharp phase stays at the multiples of 3
+  and ends 0.11 nats worse than at 3 passes; most of that loss comes in the first three rounds.
+- **The round is not exact.** The state after pass 33 is 12% away from the state after pass 30 (median over
+  positions; a tenth of positions under 5%, a tenth over 28%), and that distance stopped shrinking near pass
+  20. Under the frozen thresholds 3.6% of trajectories are cyclic and the rest unclassified. Whether what is
+  left is noise that two nearby runs share or motion that separates them is what the twin run of D96 measures.
+- **The research model does not reach a fixed point either.** Its step stops shrinking at 5.3% of the state
+  (level from pass 20), consecutive updates point against each other (cosine -0.8), and the classifier calls
+  4% of its trajectories converged. Its output does settle: the KL between the outputs of consecutive pass
+  counts is 0.0012 nats from pass 20 on (Inkling: 0.16 to 0.25), and the loss creeps up by 0.021 nats over
+  30 passes.
+- **Answer to the brief's Phase 4 question** (at n = 3, is the state near a fixed point, mid-trajectory, or at
+  one phase of a cycle?): for Inkling 2 Mini, one phase of a cycle of period 3 that persists to 33 passes and
+  is driven by the counter content of the state (D94). For the research model, near the start of a plateau in
+  the output, with a state that keeps moving by a twentieth of its length.
+- The classes here rest on the 467 stored positions of 114 prompts and have no twin, so "chaotic" could not be
+  assigned. D96 classifies every position with a twin.
+
+**D96. Twin runs to 33 passes on both checkpoints: predictions (mine).** The brief's class "chaotic" needs two
+runs from nearby states, and the sweep of D95 leaves open what the inexact part of Inkling's round is. A new
+runner (`loopmem.runs.inkling_twin`, tested on the small model on both devices) runs each of the 140 prompts
+twice, the second time with the state of pass 1 moved at every position by the frozen relative size (1e-4), and
+applies the frozen classifier to every position (4,885) at the brief's pass counts from 4 up. About 18 minutes
+and $1.50 for each checkpoint (`configs/phase4_inkling_gpu_twin33.yaml`, `configs/phase4_research_gpu_twin33.yaml`).
+EXTRAPOLATION past 3 for Inkling and past 5 for the research model. Both models choose experts by a hard top-k,
+so a pass is not a continuous map: a small difference can flip a choice. That is the reason for T1.
+
+| | Prediction | My probability |
+|---|---|---|
+| T1 | Inkling: two nearby runs do not come together: the median distance between them after pass 33 is above the starting 1e-4 of the state | 70% |
+| T2 | Inkling: the frozen classifier calls at least 10% of positions chaotic at 32 passes | 50% |
+| T3 | Inkling: the two outputs at 33 passes are still close: KL below 0.01 nats | 45% |
+| T4 | Research model: the two runs come together: the median distance after pass 33 is below the starting value | 55% |
+| T5 | Research model: the classifier calls fewer than 5% of positions chaotic at 32 passes | 60% |
+| T6 | Both checkpoints, at the shipped 3 passes: the KL between the two outputs is below 1e-5 nats | 75% |
+| T7 | With the twin, fewer than 10% of Inkling's positions are cyclic at 32 passes and fewer than 10% of the research model's are converged (the sweep's classes repeat on ten times the positions) | 75% |

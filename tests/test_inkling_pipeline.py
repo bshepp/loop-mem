@@ -134,7 +134,7 @@ def test_capture_tables_counter_and_content_probes_run_from_their_configs(tmp_pa
     subspace_path.write_text(yaml.safe_dump(subspace_cfg), encoding="utf-8")
     inkling_subspaces.main(str(subspace_path))
     manifest = json.loads((tmp_path / "subspaces" / "manifest.json").read_text(encoding="utf-8"))
-    assert manifest["controls_per_subspace"] == 2 and manifest["frozen"] == {"random_controls_per_subspace": 20, "scratch_much_less_ratio": 0.05}
+    assert manifest["controls_per_subspace"] == 2 and manifest["frozen"] == {"random_controls_per_subspace": 20, "scratch_much_less_ratio": 0.05, "jacobian_near_unit_circle": 0.05}
     tested = json.loads((tmp_path / "subspaces" / "fit.json").read_text(encoding="utf-8"))
     assert tested["test_prompts"] == fit["test_prompts"] and tested["fit_prompts"] == fit["fit_prompts"]  # held out from the counter fit too
     found = json.loads((tmp_path / "subspaces" / "summary.json").read_text(encoding="utf-8"))
