@@ -1622,3 +1622,41 @@ Inkling 2 Mini saw 3 passes only. The research model saw 1 to 5 and was then pos
 | R5 | a pass probe fitted on its own passes 1 to 3 puts the state of pass 4 mostly at pass 3: it stays, where Inkling's went back to pass 1 | 60% |
 | R6 | the median step from pass 3 to pass 4 is below 0.6 of the state (Inkling: 0.875) | 55% |
 | R7 | it has a marker of its own: some coordinate of block 3 whose mean changes by more than 20 between two consecutive passes among the first three (Inkling's 2027 goes from +30 to -6) | 40% |
+
+**D87. Inkling 2 Mini at six passes: it runs its three passes again (mine).** EXTRAPOLATION for this checkpoint.
+Job `6b119cce9a452457e185f180`, one H200, float32, 8 minutes, about $0.69: the 220 prompts of the four-pass run,
+36,189 positions, capture only. Tables: `results/phase4/inkling_pass6_v1/d84_scores.md` and `extra_pass.md`.
+
+| | Predicted | Found | |
+|---|---|---|---|
+| X1 | driver within 1e-3 of the library's forward at 6 passes | exactly 0 on all 220 prompts | held |
+| X2 | passes 1 to 4 repeat the four-pass run | coordinate after pass 4 +25.15 (was +25.1), loss with 4 passes 2.604 (was 2.60) | held |
+| X3 (30%) | the marker coordinate is cleared after pass 5 | +27.7, positive at every position | **missed** |
+| X4 (50%) | it is cleared after pass 6 | -2.5, positive at 32% of positions | held |
+| X5 (45%) | the loss with 6 passes is below the loss with 5 and with 4 | 2.407 against 2.585 and 2.604 | held |
+| X6 (55%) | the pass probe puts the state of pass 5 mostly at pass 2 | 98% | held |
+| X7 (45%) | and the state of pass 6 mostly at pass 3 | 99.9% | held |
+| X8 | the loss with 5 passes is at least 0.1 nats above the loss with 3 | 0.215 above | held |
+
+| After pass | 1 | 2 | 3 | 4 | 5 | 6 |
+|---|---|---|---|---|---|---|
+| Coordinate 2027 of block 3 | +33.4 | +30.2 | -5.8 | +25.2 | +27.7 | -2.5 |
+| Pass the probe takes its state for (share of positions) | 1 | 2 | 3 | 1 (72%) | 2 (98%) | 3 (99.9%) |
+| Next-token loss with that many passes, nats | 2.94 | 2.76 | 2.37 | 2.60 | 2.59 | 2.41 |
+| Entropy of the output | 2.78 | 2.67 | 2.28 | 2.74 | 2.50 | 2.31 |
+| Readers' weight on block 3 when it reads (query, key, value, MoE) | | 0.90, 0.84, 0.82, 0.89 | 0.89, 0.77, 0.74, 0.88 | 0.60, 0.66, 0.53, 0.63 | 0.89, 0.80, 0.77, 0.88 | 0.88, 0.77, 0.74, 0.87 |
+| Relative step from the pass before, median | | 0.48 | 1.00 | 0.88 | 0.59 | 0.85 |
+| Experts shared with pass 1, 2, 3 | | | | 0.56, 0.54, 0.52 | 0.62, 0.66, 0.60 | 0.54, 0.61, 0.75 |
+
+- **Beyond its trained count the loop goes round again, with period 3.** Pass 4 puts the state back near the
+  start, pass 5 then acts as a second pass and pass 6 as a last pass: it clears the marker, reads as pass 3
+  reads, takes three quarters of pass 3's experts, and the loss comes back down to within 0.04 nats of the
+  three-pass loss.
+- **The second round is a worse copy, not the same thing.** Pass 4 is the odd one: it reads block 3 far less than
+  any trained pass does and its state is only roughly a first pass's (72% by the probe). The marker is cleared at
+  68% of positions after pass 6, against 87% after pass 3. The six-pass loss is 0.04 above the three-pass loss.
+- **For the brief's first question:** at the shipped count the state is not near a fixed point and not on a
+  plateau. It is at one phase of a cycle of period 3, and the shipped count is the first point of that cycle at
+  which the output is sharp. Measured to six passes on 220 prompts; whether the cycle goes on is not known.
+- The guess of D84 (a restart points to period 3) was right, and the toy's period 2 was not the pattern. Seven of
+  the eight predictions held; the one that missed was the one I thought unlikely.

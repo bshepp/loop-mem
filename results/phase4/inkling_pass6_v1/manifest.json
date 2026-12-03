@@ -1,0 +1,1139 @@
+{
+ "run_id": "phase4_inkling_gpu_pass6_v1",
+ "config": "configs/phase4_inkling_gpu_pass6.yaml",
+ "config_sha256": "abd8c1c46a52be68a5755ce40e7e6ff24545cc861e8ebcfa774e5893baf67fce",
+ "git_commit": "7030786e9ad3514f52f71d97847201b3d58ef2c7",
+ "started": "2026-12-03 16:48:57",
+ "model": {
+  "repo": "thinkingmachines/Inkling-2-Mini",
+  "revision": "c9d028302cd0f035fdf8e7e91f089a4ce94d2195",
+  "loader": "stock",
+  "dtype": "float32",
+  "device": "cuda",
+  "shipped_passes": 3
+ },
+ "capture": {
+  "passes": 6,
+  "coordinates": [
+   2027
+  ],
+  "state_sample_rate": 0.05,
+  "seed": 0
+ },
+ "loaded_as": "stock transformers, weights cast to float32",
+ "prompt_file_sha256": "6e0a82a40690865acdb2f70305ae193abfd00dd7e9520c037e9a37803255bb1e",
+ "prompts": [
+  {
+   "id": "arith-0197",
+   "category": "arithmetic",
+   "n_tokens": 7
+  },
+  {
+   "id": "twohop-0050",
+   "category": "two_hop",
+   "n_tokens": 11
+  },
+  {
+   "id": "pointer-0047",
+   "category": "pointer",
+   "n_tokens": 40
+  },
+  {
+   "id": "prose-0055",
+   "category": "prose",
+   "n_tokens": 53
+  },
+  {
+   "id": "code-0016",
+   "category": "code",
+   "n_tokens": 84
+  },
+  {
+   "id": "repeat-0091",
+   "category": "control_repeat",
+   "n_tokens": 37
+  },
+  {
+   "id": "shuffle-0018",
+   "category": "control_shuffle",
+   "n_tokens": 49
+  },
+  {
+   "id": "proselong-0133",
+   "category": "prose_long",
+   "n_tokens": 358
+  },
+  {
+   "id": "codelong-0196",
+   "category": "code_long",
+   "n_tokens": 519
+  },
+  {
+   "id": "repeatlong-0022",
+   "category": "control_repeat_long",
+   "n_tokens": 183
+  },
+  {
+   "id": "shufflelong-0086",
+   "category": "control_shuffle_long",
+   "n_tokens": 405
+  },
+  {
+   "id": "arith-0215",
+   "category": "arithmetic",
+   "n_tokens": 7
+  },
+  {
+   "id": "twohop-0037",
+   "category": "two_hop",
+   "n_tokens": 13
+  },
+  {
+   "id": "pointer-0204",
+   "category": "pointer",
+   "n_tokens": 39
+  },
+  {
+   "id": "prose-0154",
+   "category": "prose",
+   "n_tokens": 45
+  },
+  {
+   "id": "code-0133",
+   "category": "code",
+   "n_tokens": 102
+  },
+  {
+   "id": "repeat-0021",
+   "category": "control_repeat",
+   "n_tokens": 25
+  },
+  {
+   "id": "shuffle-0006",
+   "category": "control_shuffle",
+   "n_tokens": 52
+  },
+  {
+   "id": "proselong-0035",
+   "category": "prose_long",
+   "n_tokens": 417
+  },
+  {
+   "id": "codelong-0014",
+   "category": "code_long",
+   "n_tokens": 572
+  },
+  {
+   "id": "repeatlong-0024",
+   "category": "control_repeat_long",
+   "n_tokens": 166
+  },
+  {
+   "id": "shufflelong-0045",
+   "category": "control_shuffle_long",
+   "n_tokens": 346
+  },
+  {
+   "id": "arith-0020",
+   "category": "arithmetic",
+   "n_tokens": 7
+  },
+  {
+   "id": "twohop-0169",
+   "category": "two_hop",
+   "n_tokens": 13
+  },
+  {
+   "id": "pointer-0000",
+   "category": "pointer",
+   "n_tokens": 35
+  },
+  {
+   "id": "prose-0282",
+   "category": "prose",
+   "n_tokens": 54
+  },
+  {
+   "id": "code-0243",
+   "category": "code",
+   "n_tokens": 57
+  },
+  {
+   "id": "repeat-0083",
+   "category": "control_repeat",
+   "n_tokens": 8
+  },
+  {
+   "id": "shuffle-0031",
+   "category": "control_shuffle",
+   "n_tokens": 53
+  },
+  {
+   "id": "proselong-0113",
+   "category": "prose_long",
+   "n_tokens": 449
+  },
+  {
+   "id": "codelong-0173",
+   "category": "code_long",
+   "n_tokens": 639
+  },
+  {
+   "id": "repeatlong-0016",
+   "category": "control_repeat_long",
+   "n_tokens": 515
+  },
+  {
+   "id": "shufflelong-0075",
+   "category": "control_shuffle_long",
+   "n_tokens": 330
+  },
+  {
+   "id": "arith-0132",
+   "category": "arithmetic",
+   "n_tokens": 7
+  },
+  {
+   "id": "twohop-0241",
+   "category": "two_hop",
+   "n_tokens": 15
+  },
+  {
+   "id": "pointer-0252",
+   "category": "pointer",
+   "n_tokens": 43
+  },
+  {
+   "id": "prose-0149",
+   "category": "prose",
+   "n_tokens": 52
+  },
+  {
+   "id": "code-0035",
+   "category": "code",
+   "n_tokens": 130
+  },
+  {
+   "id": "repeat-0029",
+   "category": "control_repeat",
+   "n_tokens": 36
+  },
+  {
+   "id": "shuffle-0048",
+   "category": "control_shuffle",
+   "n_tokens": 44
+  },
+  {
+   "id": "proselong-0036",
+   "category": "prose_long",
+   "n_tokens": 434
+  },
+  {
+   "id": "codelong-0040",
+   "category": "code_long",
+   "n_tokens": 459
+  },
+  {
+   "id": "repeatlong-0009",
+   "category": "control_repeat_long",
+   "n_tokens": 170
+  },
+  {
+   "id": "shufflelong-0081",
+   "category": "control_shuffle_long",
+   "n_tokens": 452
+  },
+  {
+   "id": "arith-0261",
+   "category": "arithmetic",
+   "n_tokens": 7
+  },
+  {
+   "id": "twohop-0286",
+   "category": "two_hop",
+   "n_tokens": 11
+  },
+  {
+   "id": "pointer-0170",
+   "category": "pointer",
+   "n_tokens": 36
+  },
+  {
+   "id": "prose-0063",
+   "category": "prose",
+   "n_tokens": 54
+  },
+  {
+   "id": "code-0045",
+   "category": "code",
+   "n_tokens": 81
+  },
+  {
+   "id": "repeat-0124",
+   "category": "control_repeat",
+   "n_tokens": 18
+  },
+  {
+   "id": "shuffle-0147",
+   "category": "control_shuffle",
+   "n_tokens": 63
+  },
+  {
+   "id": "proselong-0154",
+   "category": "prose_long",
+   "n_tokens": 376
+  },
+  {
+   "id": "codelong-0041",
+   "category": "code_long",
+   "n_tokens": 394
+  },
+  {
+   "id": "repeatlong-0035",
+   "category": "control_repeat_long",
+   "n_tokens": 441
+  },
+  {
+   "id": "shufflelong-0079",
+   "category": "control_shuffle_long",
+   "n_tokens": 344
+  },
+  {
+   "id": "arith-0248",
+   "category": "arithmetic",
+   "n_tokens": 7
+  },
+  {
+   "id": "twohop-0051",
+   "category": "two_hop",
+   "n_tokens": 13
+  },
+  {
+   "id": "pointer-0124",
+   "category": "pointer",
+   "n_tokens": 39
+  },
+  {
+   "id": "prose-0280",
+   "category": "prose",
+   "n_tokens": 64
+  },
+  {
+   "id": "code-0066",
+   "category": "code",
+   "n_tokens": 73
+  },
+  {
+   "id": "repeat-0085",
+   "category": "control_repeat",
+   "n_tokens": 10
+  },
+  {
+   "id": "shuffle-0030",
+   "category": "control_shuffle",
+   "n_tokens": 42
+  },
+  {
+   "id": "proselong-0179",
+   "category": "prose_long",
+   "n_tokens": 345
+  },
+  {
+   "id": "codelong-0087",
+   "category": "code_long",
+   "n_tokens": 459
+  },
+  {
+   "id": "repeatlong-0000",
+   "category": "control_repeat_long",
+   "n_tokens": 268
+  },
+  {
+   "id": "shufflelong-0016",
+   "category": "control_shuffle_long",
+   "n_tokens": 426
+  },
+  {
+   "id": "arith-0207",
+   "category": "arithmetic",
+   "n_tokens": 7
+  },
+  {
+   "id": "twohop-0181",
+   "category": "two_hop",
+   "n_tokens": 13
+  },
+  {
+   "id": "pointer-0166",
+   "category": "pointer",
+   "n_tokens": 44
+  },
+  {
+   "id": "prose-0170",
+   "category": "prose",
+   "n_tokens": 47
+  },
+  {
+   "id": "code-0076",
+   "category": "code",
+   "n_tokens": 66
+  },
+  {
+   "id": "repeat-0048",
+   "category": "control_repeat",
+   "n_tokens": 9
+  },
+  {
+   "id": "shuffle-0100",
+   "category": "control_shuffle",
+   "n_tokens": 46
+  },
+  {
+   "id": "proselong-0223",
+   "category": "prose_long",
+   "n_tokens": 454
+  },
+  {
+   "id": "codelong-0135",
+   "category": "code_long",
+   "n_tokens": 701
+  },
+  {
+   "id": "repeatlong-0029",
+   "category": "control_repeat_long",
+   "n_tokens": 207
+  },
+  {
+   "id": "shufflelong-0091",
+   "category": "control_shuffle_long",
+   "n_tokens": 358
+  },
+  {
+   "id": "arith-0155",
+   "category": "arithmetic",
+   "n_tokens": 7
+  },
+  {
+   "id": "twohop-0222",
+   "category": "two_hop",
+   "n_tokens": 11
+  },
+  {
+   "id": "pointer-0032",
+   "category": "pointer",
+   "n_tokens": 43
+  },
+  {
+   "id": "prose-0276",
+   "category": "prose",
+   "n_tokens": 50
+  },
+  {
+   "id": "code-0019",
+   "category": "code",
+   "n_tokens": 92
+  },
+  {
+   "id": "repeat-0062",
+   "category": "control_repeat",
+   "n_tokens": 12
+  },
+  {
+   "id": "shuffle-0023",
+   "category": "control_shuffle",
+   "n_tokens": 45
+  },
+  {
+   "id": "proselong-0092",
+   "category": "prose_long",
+   "n_tokens": 370
+  },
+  {
+   "id": "codelong-0064",
+   "category": "code_long",
+   "n_tokens": 503
+  },
+  {
+   "id": "repeatlong-0005",
+   "category": "control_repeat_long",
+   "n_tokens": 151
+  },
+  {
+   "id": "shufflelong-0039",
+   "category": "control_shuffle_long",
+   "n_tokens": 400
+  },
+  {
+   "id": "arith-0244",
+   "category": "arithmetic",
+   "n_tokens": 7
+  },
+  {
+   "id": "twohop-0161",
+   "category": "two_hop",
+   "n_tokens": 14
+  },
+  {
+   "id": "pointer-0097",
+   "category": "pointer",
+   "n_tokens": 36
+  },
+  {
+   "id": "prose-0104",
+   "category": "prose",
+   "n_tokens": 47
+  },
+  {
+   "id": "code-0041",
+   "category": "code",
+   "n_tokens": 56
+  },
+  {
+   "id": "repeat-0004",
+   "category": "control_repeat",
+   "n_tokens": 9
+  },
+  {
+   "id": "shuffle-0094",
+   "category": "control_shuffle",
+   "n_tokens": 57
+  },
+  {
+   "id": "proselong-0031",
+   "category": "prose_long",
+   "n_tokens": 420
+  },
+  {
+   "id": "codelong-0030",
+   "category": "code_long",
+   "n_tokens": 571
+  },
+  {
+   "id": "repeatlong-0021",
+   "category": "control_repeat_long",
+   "n_tokens": 178
+  },
+  {
+   "id": "shufflelong-0049",
+   "category": "control_shuffle_long",
+   "n_tokens": 374
+  },
+  {
+   "id": "arith-0183",
+   "category": "arithmetic",
+   "n_tokens": 7
+  },
+  {
+   "id": "twohop-0312",
+   "category": "two_hop",
+   "n_tokens": 11
+  },
+  {
+   "id": "pointer-0290",
+   "category": "pointer",
+   "n_tokens": 36
+  },
+  {
+   "id": "prose-0147",
+   "category": "prose",
+   "n_tokens": 63
+  },
+  {
+   "id": "code-0276",
+   "category": "code",
+   "n_tokens": 46
+  },
+  {
+   "id": "repeat-0069",
+   "category": "control_repeat",
+   "n_tokens": 38
+  },
+  {
+   "id": "shuffle-0029",
+   "category": "control_shuffle",
+   "n_tokens": 55
+  },
+  {
+   "id": "proselong-0257",
+   "category": "prose_long",
+   "n_tokens": 334
+  },
+  {
+   "id": "codelong-0152",
+   "category": "code_long",
+   "n_tokens": 439
+  },
+  {
+   "id": "repeatlong-0023",
+   "category": "control_repeat_long",
+   "n_tokens": 279
+  },
+  {
+   "id": "shufflelong-0095",
+   "category": "control_shuffle_long",
+   "n_tokens": 426
+  },
+  {
+   "id": "arith-0298",
+   "category": "arithmetic",
+   "n_tokens": 7
+  },
+  {
+   "id": "twohop-0327",
+   "category": "two_hop",
+   "n_tokens": 14
+  },
+  {
+   "id": "pointer-0113",
+   "category": "pointer",
+   "n_tokens": 36
+  },
+  {
+   "id": "prose-0227",
+   "category": "prose",
+   "n_tokens": 47
+  },
+  {
+   "id": "code-0200",
+   "category": "code",
+   "n_tokens": 103
+  },
+  {
+   "id": "repeat-0056",
+   "category": "control_repeat",
+   "n_tokens": 27
+  },
+  {
+   "id": "shuffle-0009",
+   "category": "control_shuffle",
+   "n_tokens": 45
+  },
+  {
+   "id": "proselong-0239",
+   "category": "prose_long",
+   "n_tokens": 464
+  },
+  {
+   "id": "codelong-0113",
+   "category": "code_long",
+   "n_tokens": 511
+  },
+  {
+   "id": "repeatlong-0001",
+   "category": "control_repeat_long",
+   "n_tokens": 245
+  },
+  {
+   "id": "shufflelong-0053",
+   "category": "control_shuffle_long",
+   "n_tokens": 338
+  },
+  {
+   "id": "arith-0111",
+   "category": "arithmetic",
+   "n_tokens": 7
+  },
+  {
+   "id": "twohop-0104",
+   "category": "two_hop",
+   "n_tokens": 11
+  },
+  {
+   "id": "pointer-0122",
+   "category": "pointer",
+   "n_tokens": 40
+  },
+  {
+   "id": "prose-0046",
+   "category": "prose",
+   "n_tokens": 54
+  },
+  {
+   "id": "code-0268",
+   "category": "code",
+   "n_tokens": 57
+  },
+  {
+   "id": "repeat-0095",
+   "category": "control_repeat",
+   "n_tokens": 41
+  },
+  {
+   "id": "shuffle-0005",
+   "category": "control_shuffle",
+   "n_tokens": 50
+  },
+  {
+   "id": "proselong-0020",
+   "category": "prose_long",
+   "n_tokens": 356
+  },
+  {
+   "id": "codelong-0170",
+   "category": "code_long",
+   "n_tokens": 576
+  },
+  {
+   "id": "repeatlong-0017",
+   "category": "control_repeat_long",
+   "n_tokens": 190
+  },
+  {
+   "id": "shufflelong-0083",
+   "category": "control_shuffle_long",
+   "n_tokens": 380
+  },
+  {
+   "id": "arith-0258",
+   "category": "arithmetic",
+   "n_tokens": 7
+  },
+  {
+   "id": "twohop-0282",
+   "category": "two_hop",
+   "n_tokens": 10
+  },
+  {
+   "id": "pointer-0072",
+   "category": "pointer",
+   "n_tokens": 39
+  },
+  {
+   "id": "prose-0197",
+   "category": "prose",
+   "n_tokens": 56
+  },
+  {
+   "id": "code-0141",
+   "category": "code",
+   "n_tokens": 67
+  },
+  {
+   "id": "repeat-0043",
+   "category": "control_repeat",
+   "n_tokens": 21
+  },
+  {
+   "id": "shuffle-0049",
+   "category": "control_shuffle",
+   "n_tokens": 43
+  },
+  {
+   "id": "proselong-0051",
+   "category": "prose_long",
+   "n_tokens": 422
+  },
+  {
+   "id": "codelong-0044",
+   "category": "code_long",
+   "n_tokens": 614
+  },
+  {
+   "id": "repeatlong-0008",
+   "category": "control_repeat_long",
+   "n_tokens": 535
+  },
+  {
+   "id": "shufflelong-0010",
+   "category": "control_shuffle_long",
+   "n_tokens": 340
+  },
+  {
+   "id": "arith-0071",
+   "category": "arithmetic",
+   "n_tokens": 7
+  },
+  {
+   "id": "twohop-0244",
+   "category": "two_hop",
+   "n_tokens": 11
+  },
+  {
+   "id": "pointer-0278",
+   "category": "pointer",
+   "n_tokens": 40
+  },
+  {
+   "id": "prose-0162",
+   "category": "prose",
+   "n_tokens": 49
+  },
+  {
+   "id": "code-0267",
+   "category": "code",
+   "n_tokens": 80
+  },
+  {
+   "id": "repeat-0109",
+   "category": "control_repeat",
+   "n_tokens": 31
+  },
+  {
+   "id": "shuffle-0047",
+   "category": "control_shuffle",
+   "n_tokens": 46
+  },
+  {
+   "id": "proselong-0200",
+   "category": "prose_long",
+   "n_tokens": 429
+  },
+  {
+   "id": "codelong-0003",
+   "category": "code_long",
+   "n_tokens": 386
+  },
+  {
+   "id": "repeatlong-0004",
+   "category": "control_repeat_long",
+   "n_tokens": 197
+  },
+  {
+   "id": "shufflelong-0000",
+   "category": "control_shuffle_long",
+   "n_tokens": 329
+  },
+  {
+   "id": "arith-0144",
+   "category": "arithmetic",
+   "n_tokens": 7
+  },
+  {
+   "id": "twohop-0226",
+   "category": "two_hop",
+   "n_tokens": 12
+  },
+  {
+   "id": "pointer-0229",
+   "category": "pointer",
+   "n_tokens": 36
+  },
+  {
+   "id": "prose-0294",
+   "category": "prose",
+   "n_tokens": 47
+  },
+  {
+   "id": "code-0120",
+   "category": "code",
+   "n_tokens": 51
+  },
+  {
+   "id": "repeat-0015",
+   "category": "control_repeat",
+   "n_tokens": 14
+  },
+  {
+   "id": "shuffle-0122",
+   "category": "control_shuffle",
+   "n_tokens": 63
+  },
+  {
+   "id": "proselong-0102",
+   "category": "prose_long",
+   "n_tokens": 548
+  },
+  {
+   "id": "codelong-0120",
+   "category": "code_long",
+   "n_tokens": 508
+  },
+  {
+   "id": "repeatlong-0007",
+   "category": "control_repeat_long",
+   "n_tokens": 278
+  },
+  {
+   "id": "shufflelong-0076",
+   "category": "control_shuffle_long",
+   "n_tokens": 407
+  },
+  {
+   "id": "arith-0048",
+   "category": "arithmetic",
+   "n_tokens": 7
+  },
+  {
+   "id": "twohop-0266",
+   "category": "two_hop",
+   "n_tokens": 11
+  },
+  {
+   "id": "pointer-0046",
+   "category": "pointer",
+   "n_tokens": 44
+  },
+  {
+   "id": "prose-0123",
+   "category": "prose",
+   "n_tokens": 56
+  },
+  {
+   "id": "code-0110",
+   "category": "code",
+   "n_tokens": 86
+  },
+  {
+   "id": "repeat-0025",
+   "category": "control_repeat",
+   "n_tokens": 12
+  },
+  {
+   "id": "shuffle-0053",
+   "category": "control_shuffle",
+   "n_tokens": 51
+  },
+  {
+   "id": "proselong-0183",
+   "category": "prose_long",
+   "n_tokens": 424
+  },
+  {
+   "id": "codelong-0174",
+   "category": "code_long",
+   "n_tokens": 570
+  },
+  {
+   "id": "repeatlong-0038",
+   "category": "control_repeat_long",
+   "n_tokens": 201
+  },
+  {
+   "id": "shufflelong-0024",
+   "category": "control_shuffle_long",
+   "n_tokens": 352
+  },
+  {
+   "id": "arith-0128",
+   "category": "arithmetic",
+   "n_tokens": 7
+  },
+  {
+   "id": "twohop-0133",
+   "category": "two_hop",
+   "n_tokens": 13
+  },
+  {
+   "id": "pointer-0041",
+   "category": "pointer",
+   "n_tokens": 36
+  },
+  {
+   "id": "prose-0148",
+   "category": "prose",
+   "n_tokens": 56
+  },
+  {
+   "id": "code-0214",
+   "category": "code",
+   "n_tokens": 77
+  },
+  {
+   "id": "repeat-0037",
+   "category": "control_repeat",
+   "n_tokens": 18
+  },
+  {
+   "id": "shuffle-0015",
+   "category": "control_shuffle",
+   "n_tokens": 52
+  },
+  {
+   "id": "proselong-0240",
+   "category": "prose_long",
+   "n_tokens": 381
+  },
+  {
+   "id": "codelong-0104",
+   "category": "code_long",
+   "n_tokens": 412
+  },
+  {
+   "id": "repeatlong-0015",
+   "category": "control_repeat_long",
+   "n_tokens": 265
+  },
+  {
+   "id": "shufflelong-0089",
+   "category": "control_shuffle_long",
+   "n_tokens": 344
+  },
+  {
+   "id": "arith-0272",
+   "category": "arithmetic",
+   "n_tokens": 7
+  },
+  {
+   "id": "twohop-0031",
+   "category": "two_hop",
+   "n_tokens": 12
+  },
+  {
+   "id": "pointer-0163",
+   "category": "pointer",
+   "n_tokens": 40
+  },
+  {
+   "id": "prose-0094",
+   "category": "prose",
+   "n_tokens": 57
+  },
+  {
+   "id": "code-0140",
+   "category": "code",
+   "n_tokens": 77
+  },
+  {
+   "id": "repeat-0011",
+   "category": "control_repeat",
+   "n_tokens": 38
+  },
+  {
+   "id": "shuffle-0139",
+   "category": "control_shuffle",
+   "n_tokens": 56
+  },
+  {
+   "id": "proselong-0291",
+   "category": "prose_long",
+   "n_tokens": 396
+  },
+  {
+   "id": "codelong-0145",
+   "category": "code_long",
+   "n_tokens": 471
+  },
+  {
+   "id": "repeatlong-0011",
+   "category": "control_repeat_long",
+   "n_tokens": 291
+  },
+  {
+   "id": "shufflelong-0042",
+   "category": "control_shuffle_long",
+   "n_tokens": 374
+  },
+  {
+   "id": "arith-0075",
+   "category": "arithmetic",
+   "n_tokens": 7
+  },
+  {
+   "id": "twohop-0280",
+   "category": "two_hop",
+   "n_tokens": 11
+  },
+  {
+   "id": "pointer-0260",
+   "category": "pointer",
+   "n_tokens": 43
+  },
+  {
+   "id": "prose-0096",
+   "category": "prose",
+   "n_tokens": 44
+  },
+  {
+   "id": "code-0230",
+   "category": "code",
+   "n_tokens": 104
+  },
+  {
+   "id": "repeat-0146",
+   "category": "control_repeat",
+   "n_tokens": 16
+  },
+  {
+   "id": "shuffle-0108",
+   "category": "control_shuffle",
+   "n_tokens": 52
+  },
+  {
+   "id": "proselong-0086",
+   "category": "prose_long",
+   "n_tokens": 411
+  },
+  {
+   "id": "codelong-0130",
+   "category": "code_long",
+   "n_tokens": 378
+  },
+  {
+   "id": "repeatlong-0019",
+   "category": "control_repeat_long",
+   "n_tokens": 210
+  },
+  {
+   "id": "shufflelong-0020",
+   "category": "control_shuffle_long",
+   "n_tokens": 356
+  },
+  {
+   "id": "arith-0158",
+   "category": "arithmetic",
+   "n_tokens": 7
+  },
+  {
+   "id": "twohop-0007",
+   "category": "two_hop",
+   "n_tokens": 13
+  },
+  {
+   "id": "pointer-0250",
+   "category": "pointer",
+   "n_tokens": 44
+  },
+  {
+   "id": "prose-0095",
+   "category": "prose",
+   "n_tokens": 48
+  },
+  {
+   "id": "code-0252",
+   "category": "code",
+   "n_tokens": 117
+  },
+  {
+   "id": "repeat-0136",
+   "category": "control_repeat",
+   "n_tokens": 34
+  },
+  {
+   "id": "shuffle-0025",
+   "category": "control_shuffle",
+   "n_tokens": 60
+  },
+  {
+   "id": "proselong-0104",
+   "category": "prose_long",
+   "n_tokens": 452
+  },
+  {
+   "id": "codelong-0079",
+   "category": "code_long",
+   "n_tokens": 562
+  },
+  {
+   "id": "repeatlong-0036",
+   "category": "control_repeat_long",
+   "n_tokens": 237
+  },
+  {
+   "id": "shufflelong-0030",
+   "category": "control_shuffle_long",
+   "n_tokens": 338
+  }
+ ],
+ "extrapolation": "the checkpoint was trained at 3 passes; every quantity at another pass count is out of distribution",
+ "versions": {
+  "python": "3.12.12",
+  "torch": "2.11.0+cu128",
+  "transformers": "5.24.1"
+ },
+ "host": {
+  "platform": "Linux-6.12.115-140.210.amzn2023.x86_64-x86_64-with-glibc2.36",
+  "torch_threads": 8,
+  "device": "cuda:0",
+  "gpu": "NVIDIA H200"
+ }
+}

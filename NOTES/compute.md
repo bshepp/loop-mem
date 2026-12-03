@@ -434,3 +434,12 @@ Two ways to pay less, neither tried:
   slower, and the Jacobian products must stay in float32 in any case.
 - Other providers list an H200 at about $3.30 to $5.30 an hour (third-party price trackers from October and
   November 2026, which disagree with each other). At most a third off, for a new job wrapper and a new approval.
+
+### 2026-12-03, 17:00 UTC
+
+Brian: "$32 is what's left in credits. That's the limit until about 9PM tonight." (`decisions.md`, D85). From
+here the running total is counted against that $32.
+
+| Job | What happened | Flavor | Minutes | Cost | Spent of the $32 |
+|---|---|---|---|---|---|
+| `6b119cce9a452457e185f180` | Inkling 2 Mini at six passes (extrapolation), 220 prompts, capture only (`configs/phase4_inkling_gpu_pass6.yaml`), done | h200 | 8 | about $0.69 | about $0.69 |
