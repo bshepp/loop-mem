@@ -422,7 +422,9 @@ length (a three-pass forward is 48 of them); one whole-sequence Arnoldi run 2 to
 Two ways to pay less, neither tried:
 
 - The brief allows the forward pass in bf16 if the states are analysed in float32. In bf16 the model is 53 GB and
-  fits an A100 at $2.50 an hour. Whether the bf16 forward gives the float32 numbers on Inkling has not been
-  checked (one comparison job, about $1.30), the A100 is slower, and the Jacobian products must stay in float32.
+  fits an A100 at $2.50 an hour. I do not expect it to hold up: on Huginn the bf16 forward put a floor of 1.3%
+  of the state's length under the step sizes (Phase 2), which is the size of the edits and of the linear region
+  measured on Inkling. It has not been checked on Inkling (one comparison job, about $1.30), the A100 is
+  slower, and the Jacobian products must stay in float32 in any case.
 - Other providers list an H200 at about $3.30 to $5.30 an hour (third-party price trackers from October and
   November 2026, which disagree with each other). At most a third off, for a new job wrapper and a new approval.
