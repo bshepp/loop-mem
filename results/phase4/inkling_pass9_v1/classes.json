@@ -1,0 +1,364 @@
+{
+ "passes": 9,
+ "positions": 1879,
+ "prompts": 180,
+ "windows": [
+  8,
+  9
+ ],
+ "forms": {
+  "state": {
+   "windows": {
+    "8": {
+     "share": {
+      "converged": 0.0,
+      "cyclic": 0.0,
+      "chaotic": 0.0,
+      "drifting": 0.0,
+      "unclassified": 1.0
+     },
+     "rule_met": {
+      "drifting": 0.0,
+      "chaotic": 0.0,
+      "cyclic": 0.0,
+      "converged": 0.0
+     },
+     "median": {
+      "step": 0.8720389604568481,
+      "return_distance": 0.39302554726600647,
+      "update_cosine": -0.7821666598320007,
+      "step_ratio": 0.6425336003303528
+     }
+    },
+    "9": {
+     "share": {
+      "converged": 0.0,
+      "cyclic": 0.0,
+      "chaotic": 0.0,
+      "drifting": 0.0,
+      "unclassified": 1.0
+     },
+     "rule_met": {
+      "drifting": 0.0,
+      "chaotic": 0.0,
+      "cyclic": 0.0,
+      "converged": 0.0
+     },
+     "median": {
+      "step": 0.8603646755218506,
+      "return_distance": 0.3553139567375183,
+      "update_cosine": -0.7822957038879395,
+      "step_ratio": 0.6325846910476685
+     },
+     "share_by_category": {
+      "arithmetic": {
+       "converged": 0.0,
+       "cyclic": 0.0,
+       "chaotic": 0.0,
+       "drifting": 0.0,
+       "unclassified": 1.0
+      },
+      "code": {
+       "converged": 0.0,
+       "cyclic": 0.0,
+       "chaotic": 0.0,
+       "drifting": 0.0,
+       "unclassified": 1.0
+      },
+      "code_long": {
+       "converged": 0.0,
+       "cyclic": 0.0,
+       "chaotic": 0.0,
+       "drifting": 0.0,
+       "unclassified": 1.0
+      },
+      "control_repeat": {
+       "converged": 0.0,
+       "cyclic": 0.0,
+       "chaotic": 0.0,
+       "drifting": 0.0,
+       "unclassified": 1.0
+      },
+      "control_repeat_long": {
+       "converged": 0.0,
+       "cyclic": 0.0,
+       "chaotic": 0.0,
+       "drifting": 0.0,
+       "unclassified": 1.0
+      },
+      "control_shuffle": {
+       "converged": 0.0,
+       "cyclic": 0.0,
+       "chaotic": 0.0,
+       "drifting": 0.0,
+       "unclassified": 1.0
+      },
+      "control_shuffle_long": {
+       "converged": 0.0,
+       "cyclic": 0.0,
+       "chaotic": 0.0,
+       "drifting": 0.0,
+       "unclassified": 1.0
+      },
+      "pointer": {
+       "converged": 0.0,
+       "cyclic": 0.0,
+       "chaotic": 0.0,
+       "drifting": 0.0,
+       "unclassified": 1.0
+      },
+      "prose": {
+       "converged": 0.0,
+       "cyclic": 0.0,
+       "chaotic": 0.0,
+       "drifting": 0.0,
+       "unclassified": 1.0
+      },
+      "prose_long": {
+       "converged": 0.0,
+       "cyclic": 0.0,
+       "chaotic": 0.0,
+       "drifting": 0.0,
+       "unclassified": 1.0
+      },
+      "two_hop": {
+       "converged": 0.0,
+       "cyclic": 0.0,
+       "chaotic": 0.0,
+       "drifting": 0.0,
+       "unclassified": 1.0
+      }
+     }
+    }
+   },
+   "median_return_by_pass": {
+    "1": [
+     null,
+     0.4766528904438019,
+     0.9933448433876038,
+     0.8691837191581726,
+     0.5896933674812317,
+     0.842173159122467,
+     0.8278094530105591,
+     0.5532746315002441,
+     0.807295024394989
+    ],
+    "2": [
+     null,
+     null,
+     1.0684725046157837,
+     0.6290283203125,
+     0.8977574706077576,
+     0.8504218459129333,
+     0.5614801645278931,
+     0.8115732669830322,
+     0.8201887011528015
+    ],
+    "3": [
+     null,
+     null,
+     null,
+     0.6194853186607361,
+     0.4511709213256836,
+     0.3704010844230652,
+     0.3469798266887665,
+     0.24678461253643036,
+     0.22251830995082855
+    ],
+    "6": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     0.612103283405304,
+     0.47324636578559875,
+     0.40819400548934937
+    ]
+   }
+  },
+  "reader_view": {
+   "windows": {
+    "8": {
+     "share": {
+      "converged": 0.0,
+      "cyclic": 0.0,
+      "chaotic": 0.0,
+      "drifting": 0.0,
+      "unclassified": 1.0
+     },
+     "rule_met": {
+      "drifting": 0.0,
+      "chaotic": 0.0,
+      "cyclic": 0.0,
+      "converged": 0.0
+     },
+     "median": {
+      "step": 0.8827894926071167,
+      "return_distance": 0.38608935475349426,
+      "update_cosine": -0.8000825643539429,
+      "step_ratio": 0.6177734136581421
+     }
+    },
+    "9": {
+     "share": {
+      "converged": 0.0,
+      "cyclic": 0.0,
+      "chaotic": 0.0,
+      "drifting": 0.0,
+      "unclassified": 1.0
+     },
+     "rule_met": {
+      "drifting": 0.0,
+      "chaotic": 0.0,
+      "cyclic": 0.0,
+      "converged": 0.0
+     },
+     "median": {
+      "step": 0.8737242221832275,
+      "return_distance": 0.34105387330055237,
+      "update_cosine": -0.8000825643539429,
+      "step_ratio": 0.6110824942588806
+     },
+     "share_by_category": {
+      "arithmetic": {
+       "converged": 0.0,
+       "cyclic": 0.0,
+       "chaotic": 0.0,
+       "drifting": 0.0,
+       "unclassified": 1.0
+      },
+      "code": {
+       "converged": 0.0,
+       "cyclic": 0.0,
+       "chaotic": 0.0,
+       "drifting": 0.0,
+       "unclassified": 1.0
+      },
+      "code_long": {
+       "converged": 0.0,
+       "cyclic": 0.0,
+       "chaotic": 0.0,
+       "drifting": 0.0,
+       "unclassified": 1.0
+      },
+      "control_repeat": {
+       "converged": 0.0,
+       "cyclic": 0.0,
+       "chaotic": 0.0,
+       "drifting": 0.0,
+       "unclassified": 1.0
+      },
+      "control_repeat_long": {
+       "converged": 0.0,
+       "cyclic": 0.0,
+       "chaotic": 0.0,
+       "drifting": 0.0,
+       "unclassified": 1.0
+      },
+      "control_shuffle": {
+       "converged": 0.0,
+       "cyclic": 0.0,
+       "chaotic": 0.0,
+       "drifting": 0.0,
+       "unclassified": 1.0
+      },
+      "control_shuffle_long": {
+       "converged": 0.0,
+       "cyclic": 0.0,
+       "chaotic": 0.0,
+       "drifting": 0.0,
+       "unclassified": 1.0
+      },
+      "pointer": {
+       "converged": 0.0,
+       "cyclic": 0.0,
+       "chaotic": 0.0,
+       "drifting": 0.0,
+       "unclassified": 1.0
+      },
+      "prose": {
+       "converged": 0.0,
+       "cyclic": 0.0,
+       "chaotic": 0.0,
+       "drifting": 0.0,
+       "unclassified": 1.0
+      },
+      "prose_long": {
+       "converged": 0.0,
+       "cyclic": 0.0,
+       "chaotic": 0.0,
+       "drifting": 0.0,
+       "unclassified": 1.0
+      },
+      "two_hop": {
+       "converged": 0.0,
+       "cyclic": 0.0,
+       "chaotic": 0.0,
+       "drifting": 0.0,
+       "unclassified": 1.0
+      }
+     }
+    }
+   },
+   "median_return_by_pass": {
+    "1": [
+     null,
+     0.4840904474258423,
+     0.9910796880722046,
+     0.920085608959198,
+     0.5691268444061279,
+     0.8562352061271667,
+     0.8595618605613708,
+     0.533656895160675,
+     0.8228035569190979
+    ],
+    "2": [
+     null,
+     null,
+     1.0784543752670288,
+     0.6337224841117859,
+     0.9218672513961792,
+     0.8654188513755798,
+     0.5408413410186768,
+     0.8313384652137756,
+     0.8483438491821289
+    ],
+    "3": [
+     null,
+     null,
+     null,
+     0.6335969567298889,
+     0.4521509110927582,
+     0.37057337164878845,
+     0.33375313878059387,
+     0.24501346051692963,
+     0.21891270577907562
+    ],
+    "6": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     0.6223531365394592,
+     0.47690796852111816,
+     0.40619784593582153
+    ]
+   }
+  }
+ },
+ "run": "phase4_inkling_gpu_pass9_v1",
+ "extrapolation": "the checkpoint was trained at 3 passes; every quantity at another pass count is out of distribution",
+ "thresholds": {
+  "tail": 3,
+  "max_lag": 8,
+  "converged_step": 0.01,
+  "drift_update_cosine": 0.95,
+  "drift_step_ratio": 0.9,
+  "chaos_rate": 0.1
+ },
+ "twin": "none: the class chaotic cannot be assigned"
+}
