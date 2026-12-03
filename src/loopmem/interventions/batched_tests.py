@@ -17,7 +17,9 @@ def project_rows(x: torch.Tensor, bases: torch.Tensor) -> torch.Tensor:
     return torch.einsum("rtk,rkd->rtd", torch.einsum("rtd,rkd->rtk", x, bases), bases)
 
 
-def edit_rows(state: torch.Tensor, bases: torch.Tensor, donor_view: torch.Tensor, hidden: int, positions: list[int], match_first: bool = False) -> torch.Tensor:
+def edit_rows(
+    state: torch.Tensor, bases: torch.Tensor, donor_view: torch.Tensor, hidden: int | None, positions: list[int], match_first: bool = False, raw: bool = False
+) -> torch.Tensor:
     """``counter_swap.edit_in_view`` with a subspace per row: in the reader's view, row r's component inside subspace
     r is replaced by the donor's, at ``positions``; each block sum keeps its length.
 
@@ -25,13 +27,21 @@ def edit_rows(state: torch.Tensor, bases: torch.Tensor, donor_view: torch.Tensor
     edited positions): the other rows then move the view as far as the first does, each inside its own subspace
     and in the direction of its own replacement. That is no longer a replacement by the donor for those rows; it
     is the comparison for a first row whose content is unusually far from the donor's.
+
+    With ``raw`` the subspaces and the donor are in the raw state's own coordinates and the edit is made there, with
+    no rescaling of the block sums (``memory_tests.subspace_edit``, one subspace per row): for loops whose tests are
+    stated in raw coordinates, such as the toy models.
     """
-    view = reader_view(state, hidden)
+    view = state if raw else reader_view(state, hidden)
     change = project_rows(donor_view.to(view.dtype).expand_as(view) - view, bases)
     if match_first:
         size = _rss(change[:, positions])
         change = change * (size[0] / size.clamp_min(1e-30))[:, None, None]
     new = view + change
+    if raw:
+        out = state.clone()
+        out[:, positions] = new[:, positions]
+        return out
     scales = [
         torch.linalg.vector_norm(block.float(), dim=-1, keepdim=True) / torch.linalg.vector_norm(seen, dim=-1, keepdim=True)
         for block, seen in ((state[..., :hidden], view[..., :hidden]), (state[..., hidden:], view[..., hidden:]))
@@ -96,6 +106,8 @@ def measure_rows(
     donor_states: torch.Tensor | None = None,
     donor_logits: torch.Tensor | None = None,
     match_first: bool = False,
+    raw: bool = False,
+    hidden: int | None = None,
 ) -> tuple[list[dict], dict]:
     """Every measurement of the subspace tests on one prompt, for R subspaces.
 
@@ -105,16 +117,19 @@ def measure_rows(
     positions edited and measured; ``scored`` a mask ``[positions]`` of the positions whose output is compared;
     ``donor_states`` and ``donor_logits`` another prompt's unedited run laid over the same positions, for the swap.
     With ``match_first`` the clearing edits of the other rows are rescaled to the size of the first row's (see
-    ``edit_rows``); the swap is left as it is.
+    ``edit_rows``); the swap is left as it is. With ``raw`` everything is in the raw state's coordinates instead of
+    the reader's view (``means`` and the subspaces are then given there). ``hidden`` is the width of one block sum
+    when the loop does not say (``loop.hidden``).
 
     Returns one dictionary per row, laid out as ``inkling_subspaces.test_prompt`` lays out a subspace, and for the
     first row the edit and what the next state then differed by, both in raw state coordinates:
     ``{k: {"edit": [edited positions, 2 * hidden], "next_difference": [edited positions, 2 * hidden]}}``.
     """
-    rows, hidden = bases.shape[0], loop.hidden
+    rows = bases.shape[0]
+    hidden = None if raw else (loop.hidden if hidden is None else hidden)
     bases = bases.to(clean)
     means = means.to(clean)
-    view = lambda state: reader_view(state, hidden)  # noqa: E731
+    view = (lambda state: state) if raw else (lambda state: reader_view(state, hidden))  # noqa: E731
     wide = clean.expand(-1, rows, -1, -1)  # the unedited run in every row
     out = [
         {"effect_between": {}, "top1_changed_between": {}, "removed_share": {}, "persistence": {}, "persistence_anywhere": {}, "latch": {}, "swap": {}}
@@ -131,7 +146,7 @@ def measure_rows(
 
     for k in ks:
         at_k = wide[k - loop.first_pass]
-        cleared = edit_rows(at_k, bases, means[k - loop.first_pass], hidden, positions, match_first)
+        cleared = edit_rows(at_k, bases, means[k - loop.first_pass], hidden, positions, match_first, raw)
         after = run_on(cleared, k)
         kl, changed = output_rows(clean_logits, loop.readout(after[-1]), scored)
         view_at, view_cleared = view(at_k), view(cleared)
@@ -150,7 +165,7 @@ def measure_rows(
         swapped = None
         if donor_states is not None:
             donor_view = view(donor_states[k - loop.first_pass].to(clean))
-            states = run_on(edit_rows(at_k, bases, donor_view, hidden, positions), k)
+            states = run_on(edit_rows(at_k, bases, donor_view, hidden, positions, raw=raw), k)
             own = [view(wide[j - loop.first_pass]) for j in later]
             moved = [project_rows(view(state) - o, bases)[:, positions] for state, o in zip(states, own)]
             gap = [project_rows(view(donor_states[j - loop.first_pass].to(clean)).expand_as(o) - o, bases)[:, positions] for j, o in zip(later, own)]
@@ -170,7 +185,7 @@ def measure_rows(
             }
             if swapped is not None:
                 entry["swap"][k] = {"donor_likeness": {f"pass{j}": float(v[r]) for j, v in zip(later, likeness)}, **swapped[r]}
-    last = edit_rows(wide[-1], bases, means[passes - loop.first_pass], hidden, positions, match_first)
+    last = edit_rows(wide[-1], bases, means[passes - loop.first_pass], hidden, positions, match_first, raw)
     kl, changed = output_rows(clean_logits, loop.readout(last), scored)
     for r in range(rows):
         out[r]["effect_last"], out[r]["top1_changed_last"] = kl[r], changed[r]
