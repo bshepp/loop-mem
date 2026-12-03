@@ -93,7 +93,9 @@ Three checks on the trained toy models followed on 2026-12-03, at no cost (D81, 
 - The toys' scratch-subspace table stands when its controls are given the right size.
 - A message-passing toy trained at a fixed pass count on a task of distinct steps is right at that count and
   at no other, and cycles with period 2 beyond it. The same toy trained with a sampled count holds its answer.
-  Inkling's fourth pass behaved like the first of these; its fifth and sixth have not been run.
+  Inkling's fourth pass also leaves the trained behaviour, differently: its stored state lies back among the
+  states of passes 1 and 2 (extrapolation). Its fifth and sixth passes have not been run; the run is prepared
+  (`configs/phase4_inkling_gpu_pass6.yaml`, D84).
 - On toys with known answers, the test used on Inkling's Jacobian directions reads the eigenvalue faithfully,
   returns zero where the output cannot read a direction, and cannot see content that is held robustly.
 

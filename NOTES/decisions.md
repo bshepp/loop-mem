@@ -1558,3 +1558,37 @@ statement about its fourth pass is.
 | I1 | the probe puts the state of pass 4 at pass 2 for most positions (and not at pass 1 or pass 3) | 60% |
 | I2 | along the last pass's signature, the state of pass 4 lies nearer that of pass 2 than that of pass 3 | 70% |
 | I3 | of the three earlier states, the state of pass 4 is nearest that of pass 2 (median distance) | 55% |
+
+**D84. Where Inkling's fourth state lies, scored; the next paid step prepared and not started (mine).**
+2026-12-03. The analysis of D83 ran on the workstation from stored states (`loopmem.runs.inkling_extra_pass`;
+`results/phase3/gpu_pass4_v1/extra_pass.md`): 1,879 positions on 180 prompts, the probe and the signature fitted
+on 1,990 other prompts. EXTRAPOLATION for this checkpoint.
+
+| | Predicted | Found | |
+|---|---|---|---|
+| I1 (60%) | the pass probe puts the state of pass 4 at pass 2 for most positions | at pass 1 for 72%, pass 2 for 9%, pass 3 for 18% | **missed** |
+| I2 (70%) | along the last pass's signature the state of pass 4 is nearer pass 2 than pass 3 | 0.21 of the way from pass 2 to pass 3 | held |
+| I3 (55%) | the state of pass 4 is nearest that of pass 2 | a tie: median distance 0.6336 to pass 1 and 0.6337 to pass 2 (pass 3: 0.92); nearest position by position: pass 2 for 50%, pass 1 for 47%, pass 3 for 3% | **missed**, by nothing |
+
+- The probe is exact on passes 1 to 3 of the prompts it was not fitted on (accuracy 1.000).
+- **Inkling's fourth pass goes back to the start of the loop, not one step back.** Its state lies among the states
+  of passes 1 and 2, as near to one as to the other (cosine 0.80 with each, 0.57 with pass 3), and what tells
+  the passes apart calls it a first pass. The pointer toys went back one step (pass 5 to where pass 3 was). So
+  the toy's cycle of period 2 is not what Inkling shows. If Inkling cycles at all, a restart points to period 3:
+  pass 5 like pass 2, pass 6 like pass 3.
+- That replaces the guess of D82 (55% that pass 5 clears the marker), which I made before this look.
+
+**The next paid step, prepared:** `configs/phase4_inkling_gpu_pass6.yaml`, the capture at six passes on the 220
+prompts of the four-pass run, about 9 minutes on one H200, about $0.75. It is not started (D81). The runner is
+tested at six passes on the small model. Predictions, written now:
+
+| | Prediction | My probability |
+|---|---|---|
+| X1 | the driver is within 1e-3 of the library's forward at 6 passes on every prompt | 85% |
+| X2 | passes 1 to 4 repeat the four-pass run: coordinate 2027 of block 3 after pass 4 within 0.5 of +25.1, loss with 4 passes within 0.01 of 2.60 | 90% |
+| X3 | the coordinate is cleared after pass 5 (positive at fewer than half of the positions) | 30% |
+| X4 | it is cleared after pass 6 | 50% |
+| X5 | the loss with 6 passes is below the loss with 5 and with 4 | 45% |
+| X6 | the pass probe puts the state of pass 5 mostly at pass 2 | 55% |
+| X7 | and the state of pass 6 mostly at pass 3 | 45% |
+| X8 | the loss with 5 passes is at least 0.1 nats above the loss with 3 | 70% |

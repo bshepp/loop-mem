@@ -368,6 +368,16 @@ Toys whose task is solved by settling do not break at all. `[measured]` For Inkl
 how a count fixed in training can make the trained count a peak and one phase of a cycle. It says what to look
 for at five and six passes; it does not say that Inkling does it. `[inferred]`
 
+**Where the state of pass 4 lies** (`gpu_pass4_v1/extra_pass.md`; from stored states, no model; extrapolation).
+The four-pass run kept the state of every pass at 1,879 positions of 180 prompts. A probe for the pass index,
+fitted on passes 1 to 3 of 1,990 other prompts, is exact on passes 1 to 3 of these and puts the state of pass 4
+at pass 1 for 72% of positions, at pass 2 for 9% and at pass 3 for 18%. Along the direction from the mean state
+of pass 2 to that of pass 3, the state of pass 4 is 0.21 of the way. It is as near the state of pass 1 as that
+of pass 2 (cosine 0.80 with each, median distance 0.63) and far from that of pass 3 (0.57 and 0.92).
+`[measured]` So the fourth pass does not step back by one, as the toy's extra pass does: it puts the loop back
+near its start. If later passes then repeat the trained sequence, the fifth would act as a second pass and the
+sixth as a last pass. That is a guess with a cheap test, not a finding. `[inferred]`
+
 ## Routing (step 5, prediction 2)
 
 Over 344,862 positions. `[measured]`
@@ -758,9 +768,10 @@ directions that are in plain view of the input and the output. What that content
 
 1. What the content carried along the leading directions is, and whether it is what a multi-step prompt needs
    (prediction 3). The directions are in hand; the probes for them are not written.
-2. Passes 5 and 6 on Inkling. A toy of the same loop shape, trained at a fixed count on a task of distinct
-   steps, cycles with period 2 beyond its count (Phase 1 note, addition of 2026-12-03). Whether Inkling's fifth
-   pass clears the marker again is one cheap run. Extrapolation.
+2. Passes 5 and 6 on Inkling. Its fourth pass puts the state back near the start of the loop; a toy of the
+   same loop shape cycles beyond its trained count (Phase 1 note, addition of 2026-12-03). Whether a later pass
+   clears the marker and sharpens the output again, and after how many, is one run of about 9 minutes
+   (`configs/phase4_inkling_gpu_pass6.yaml`, predictions in D84). Extrapolation. Prepared, not run.
 3. The pass counter's replay and the transplant at more than pilot size. Their runners still assume the CPU.
 4. An answer measure that scores the first token carrying content, then the transplant again, and at positions
    other than the last.

@@ -1,0 +1,68 @@
+{
+ "trained_passes": 3,
+ "passes": 4,
+ "positions": 1879,
+ "fit_positions_per_pass": 20000,
+ "probe_accuracy_on_trained_passes": 1.0,
+ "placed": {
+  "1": [
+   1.0,
+   0.0,
+   0.0
+  ],
+  "2": [
+   0.0,
+   1.0,
+   0.0
+  ],
+  "3": [
+   0.0,
+   0.0,
+   1.0
+  ],
+  "4": [
+   0.7221926556679085,
+   0.09473124002128792,
+   0.18307610431080362
+  ]
+ },
+ "signature": {
+  "size_over_state": 1.1455383829165866,
+  "along": [
+   -0.02817215213565501,
+   0.0,
+   1.0,
+   0.21193180975044212
+  ]
+ },
+ "later_passes": {
+  "4": {
+   "cosine_with_pass": [
+    0.7981389760971069,
+    0.7980939745903015,
+    0.5733567476272583
+   ],
+   "median_distance_to_pass": [
+    0.6335969567298889,
+    0.6337224841117859,
+    0.920085608959198
+   ],
+   "share_of_positions_nearest_pass": [
+    0.46780202235231505,
+    0.50345928685471,
+    0.028738690792974985
+   ],
+   "placed_by_the_probe": [
+    0.7221926556679085,
+    0.09473124002128792,
+    0.18307610431080362
+   ],
+   "along_the_signature": 0.21193180975044212,
+   "reversion": 0.7880681902495579
+  }
+ },
+ "prompts": 180,
+ "fit_prompts": 1990,
+ "extra_run": "phase3_inkling_gpu_pass4_v1",
+ "extrapolation": "the checkpoint was trained at 3 passes; every quantity at another pass count is out of distribution"
+}
