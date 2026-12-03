@@ -1230,3 +1230,39 @@ What is run (`configs/phase3_subspaces_gpu.yaml`, one H200, float32, 50 minutes 
 L1 and L2 are close to restating the eigenvalue if an edit of this size is inside the linear region; L3 and L4
 say whether it is. L5, L6 and G2 are the ones that bear on prediction 5: a register the loop uses would exceed
 its controls in output effect and stay cleared two passes on.
+
+**D78. The spectra run of D76 scored (mine).** Job `6b10a9fa219d723235d53864`, one H200, float32, 35 minutes,
+about $2.91. Eight prompts, 16 whole-sequence Arnoldi runs, all converged; 96 eigenvalues, 91 placed at a position
+and confirmed there. Tables: `results/phase3/jacobian_whole_gpu_v1/tables.md` and `d76_scores.md`.
+
+| | Predicted | Found | |
+|---|---|---|---|
+| W1 | the earlier prompts' moduli agree with `jacobian_gpu_v1` to 0.01 | largest difference 4e-6 over 6 spectra | held |
+| W2 | on `arith-0197`, 1.001 and 1.634 at position 1, confirmed | both at position 1, confirmed | held |
+| W3 | leading modulus above 1 at the state pass 3 reads on at least 4 of 5 new prompts | 5 of 5 (1.02 to 2.44) | held |
+| W4 | leading modulus 0.95 or more at the state pass 2 reads on at least 3 of 5 new prompts | 4 of 5 | held |
+| W5 (55%) | the leading eigenvalue at the state pass 3 reads at position 1, 2 or 3 on at least 5 of 8 prompts | 4 of 8 | **missed** |
+| W6 | no eigenvalue above 1 at position 0 | none | held |
+| W7 (50%) | a real eigenvalue within 0.05 of +1 at the state pass 2 reads on at least 2 of 5 new prompts | 1 of 5 | **missed** |
+| W8 | at least 90% of eigenvalues confirmed at a position | 91 of 96 | held |
+| W9 | at 0.1% of the state's length, at least 85% of directions answer within 5% of the Jacobian | 82 of 94 | held |
+
+- **The last pass's map has an eigenvalue above 1 on every prompt.** All eight, 1.02 to 2.44, including the
+  first twelve tokens of a prose, a code and a pointer prompt. At the state pass 2 reads, six of eight have a
+  leading modulus of 0.95 or more.
+- **They are not at the second token.** That was `arith-0197`. The 44 eigenvalues above 1 sit at every position
+  from 1 to 11 and never at position 0. The other arithmetic prompt, of the same form, has its leading
+  eigenvalue at position 5, and no eigenvalue above 0.69 at the state pass 2 reads. Where they sit depends on
+  the tokens, not on the form of the prompt. W5 was the wrong guess.
+- **The last position can carry one.** On the pointer prompt the leading eigenvalue (2.44) is at the last
+  position. The earlier statement that the map contracts at the last position was true of three prompts.
+- **A real eigenvalue near +1 at the state pass 2 reads is not general.** Two of the three earlier prompts had
+  one; one of the five new ones does. W7 missed.
+- **The linear region is as small as before.** At 0.1% of the state's length 82 of 94 directions answer within
+  5%; at 1%, 48; at 3%, 2. An expert choice has flipped for 12, 46 and 79 of the 94.
+- The five eigenvalues that were not confirmed hold 2% to 7% of their eigenvector's length at the position
+  chosen, where Arnoldi's tolerance leaves a residual of 8% to 9%. They are left out of the subspace tests.
+- The finite-size gains of a real direction depend on its sign, which Arnoldi leaves arbitrary: for the 1.634
+  direction of `arith-0197` this run finds 1.63, 1.62, 1.67, 1.61 at 0.1% to 10% where the run by position found
+  1.635, 1.645, 1.664, 1.714. I had reported the earlier four as "the pass enlarges a change of finite size"
+  without saying that.

@@ -319,3 +319,102 @@ in git) and in the runs repository. The workstation's F: drive had 37 GB free be
 | `6b0f08c754072e8b71751eb0` | Inkling at four passes (extrapolation), 220 prompts, capture only (`configs/phase3_inkling_gpu_pass4.yaml`), done | h200 | 7 | about $0.56 | about $36.94 |
 
 Nothing is running. About $13.06 of the $50 cap is left.
+
+### 2026-12-03, 00:10 UTC
+
+Brian approved spending the remainder on the subspace tests of the Jacobian directions (`decisions.md`, D76).
+
+| Job | What happened | Flavor | Minutes | Cost | Running total |
+|---|---|---|---|---|---|
+| `6b10a9fa219d723235d53864` | Inkling whole-sequence spectra with eigenvectors, eight prompts (`configs/phase3_jacobian_whole_gpu.yaml`): 16 Arnoldi runs, all converged | h200 | 35 | about $2.91 | about $39.85 |
+
+## After the cap: what costs nothing, and what the rest would cost (2026-12-03)
+
+Brian asked for both lists on 2026-12-02. Nothing below is approved or started. The estimates are mine; none has
+been run, and I expect them to be right within a factor of two.
+
+### What costs nothing
+
+From what is already on disk, on the workstation's CPU, no model loaded:
+
+- **Routing at full size.** The experts chosen at every position, layer and pass of all 2,467 prompts are stored.
+  Switch rates by layer, by token type and by position in the prompt have only been reported pooled.
+- **The pass counter's probe at full size.** The stored states are 2,467 prompts (one position in ten); the
+  pilot's probe was fitted on 29. Only the probe: the replay needs the model.
+- **Where a fourth pass hurts.** Loss and entropy per position are stored for the four-pass run (220 prompts).
+  By category and token type this has not been looked at.
+- **A linear map fitted to the stored states** from pass to pass (about 31,000 positions, 4,608 dimensions, so
+  with regularisation), and its spectrum next to the local Jacobians: how much of a pass is one linear map for
+  all positions. Thin data for that many dimensions; a first look only.
+- **Geometry from the checkpoint's small tensors** (reader queries, gate weights), read from the file without
+  loading the model: how the reader directions, the gate directions, coordinate 2027 and the principal directions
+  of the states lie to each other.
+- **Intervals and breakdowns** for numbers the Phase 3 note gives pooled, and the figures of the deliverable.
+- **Huginn:** the 1,827 per-prompt records of Phase 2 are on disk and the arrays are in the runs repository.
+
+Toy models (the workstation's 4 GB GPU or its CPU):
+
+- **The message-passing toys trained at a fixed pass count** (`*-msg-fixed-*`, already trained): one pass more
+  than they were trained with, as on Inkling. Does a toy grow a marker of the last pass, and does an extra pass
+  undo it? The toys trained with a sampled count are the comparison, as the research model is for Inkling.
+- **The new "where found" test on a toy with a known latch.** What the test returns when a register exists is
+  not yet known from ground truth.
+- **Phase 5 on toys** (protected register, randomised count, explicit carry). The brief asks for the toys first;
+  Phase 5 has its own ASK, but it costs nothing.
+
+Real models without spending:
+
+- **Huginn on the workstation's CPU** in float32 fits in memory (14 GB) and is slow. The earlier local run was
+  stopped for low memory, so only on Brian's word. On Hugging Face's `cpu-upgrade` machine (8 vCPU, 32 GB) the
+  same costs $0.03 an hour: ten hours for $0.30.
+- **Inkling on the workstation** through the on-demand loader runs one short prompt at a time and was stopped
+  twice for memory. Not recommended.
+- **Other small looped models** named in `prior_art.md` (Ouro, HRM, TRM) would be an addition to the brief's
+  scope. I have not checked their sizes or licences.
+
+Code and writing:
+
+- The draft of the two-page deliverable from what exists.
+- The remaining runners that assume the CPU (pass counter, content, transplant) moved to the GPU and batched as
+  the subspace runner now is. Each later job gets cheaper.
+- The repaired answer measure, as code. Scoring with it needs the model: only the first answer token's
+  probability was stored.
+
+### What the rest would cost
+
+Prices: Hugging Face Jobs, from `hf jobs hardware` on 2026-12-02. One H200 is $5.00 an hour; it is the only
+single GPU there that holds Inkling in float32 (106 GB). A job spends 3 to 4 minutes (about $0.30) before the
+model is ready. Timings are from this project's own jobs: about 8 ms per layer applied to a prompt of average
+length (a three-pass forward is 48 of them); one whole-sequence Arnoldi run 2 to 3 minutes.
+
+| | Item | Basis | Estimate |
+|---|---|---|---|
+| 1 | **Phase 3 at full size on Inkling** | | **about $13** |
+| 1a | pass counter: probe and replay on 220 prompts (pilot: 7) | about 15 minutes | $1.50 |
+| 1b | transplant with the repaired answer measure, about 300 pairs, more positions | about 20 minutes | $2 |
+| 1c | capture of every position of the 942 probing prompts; the probes are then fitted for nothing | about 10 minutes | $1.20 |
+| 1d | plan section 4a, prediction 2: the marker coordinate set in what the output layers read | about 10 minutes | $1 |
+| 1e | spectra on 20 more prompts, both operating points | 40 Arnoldi runs | $7.50 |
+| 2 | **The research model as trained** (new ASK) | | **about $11, or $23 with the sweep on every prompt** |
+| 2a | harness check, then the full capture with the necessity, routing and depth tests | as for Inkling: $0.48 + $4.85 | $5.50 |
+| 2b | 1 to 32 passes on 220 prompts: one run to 32 gives every state on the way, read out at 12 counts | 462 layer applications a prompt | $1.50 ($13 on all 2,467 prompts) |
+| 2c | spectra at six operating points along the way, 3 prompts | 18 Arnoldi runs | $4 |
+| 3 | **Phase 4 on Inkling 2 Mini** (extrapolation; new ASK) | | **about $5.50, or $17** |
+| 3a | 1 to 32 passes on 220 prompts | as 2b | $1.50 ($13 on all prompts) |
+| 3b | spectra along the way | as 2c | $4 |
+| 4 | **Huginn:** spectra at every position of about ten prompts; the optional GSM8k replication | L40S at $1.80 an hour; the full Phase 2 run was 5.3 hours | $8 to $15 |
+| 5 | **Phase 5 on the real models** (its own ASK, and fine-tuning is an ASK) | not timed: no backward pass has been run on either model here | Huginn $20 to $90; Inkling with LoRA $75 to $150 or more |
+
+- **Phases 3 and 4 complete, sweeps on 220 prompts:** about $30 more. With a third on top for reruns, a cap of
+  about **$90** in all.
+- **With the sweeps on every prompt:** about $53 more; a cap of about **$120**.
+- **Phase 5 on the real models** is a different size: $100 to $250 more, and the estimate is weak. One timing job
+  of ten minutes (about $1) would replace the guess.
+
+Two ways to pay less, neither tried:
+
+- The brief allows the forward pass in bf16 if the states are analysed in float32. In bf16 the model is 53 GB and
+  fits an A100 at $2.50 an hour. Whether the bf16 forward gives the float32 numbers on Inkling has not been
+  checked (one comparison job, about $1.30), the A100 is slower, and the Jacobian products must stay in float32.
+- Other providers list an H200 at about $3.30 to $5.30 an hour (third-party price trackers from October and
+  November 2026, which disagree with each other). At most a third off, for a new job wrapper and a new approval.
