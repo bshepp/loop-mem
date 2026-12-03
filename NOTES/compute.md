@@ -444,3 +444,4 @@ here the running total is counted against that $32.
 |---|---|---|---|---|---|
 | `6b119cce9a452457e185f180` | Inkling 2 Mini at six passes (extrapolation), 220 prompts, capture only (`configs/phase4_inkling_gpu_pass6.yaml`), done | h200 | 8 | about $0.69 | about $0.69 |
 | `6b119e159a452457e185f3be` | The research model at six passes, 220 prompts, capture only (`configs/phase4_research_gpu_pass6.yaml`), done | h200 | 7 | about $0.62 | about $1.31 |
+| `6b119ff8eac0109646ac6cda` | Inkling 2 Mini at nine passes (extrapolation), 220 prompts, capture only (`configs/phase4_inkling_gpu_pass9.yaml`), done | h200 | 11 | about $0.90 | about $2.21 |

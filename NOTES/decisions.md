@@ -1742,3 +1742,32 @@ stored states, on prompts the replay does not use.
 | H5 | coordinate 2027 alone does not: under 50% read as a third pass | 60% |
 | H6 | with the counter content of state 1, the state pass 4 writes is taken for a second pass at 60% of positions or more | 60% |
 | H7 | after the hold edit and one more unedited pass, the output is nearer the unedited four-pass output than the unedited five-pass output (the run is one pass behind) | 55% |
+
+**D91. Inkling at nine passes: a third round (mine).** EXTRAPOLATION. Job `6b119ff8eac0109646ac6cda`, one H200,
+float32, 11 minutes, about $0.90: the same 220 prompts, capture only. Tables:
+`results/phase4/inkling_pass9_v1/d88_scores.md` and `extra_pass.md`. All six predictions of D88 held.
+
+| | Predicted | Found | |
+|---|---|---|---|
+| Y1 | driver exact; passes 1 to 6 repeat the six-pass run | exactly 0 on 220 prompts; loss with 6 passes 2.407 | held |
+| Y2 (65%) | the probe puts the state of pass 7 mostly at pass 1 | 73% | held |
+| Y3 | and the states of passes 8 and 9 mostly at passes 2 and 3 | 91% and 99.8% | held |
+| Y4 | the loss with 9 passes is below the loss with 7 and with 8 | 2.426 against 2.622 and 2.568 | held |
+| Y5 (60%) | the copy gets worse: the loss with 9 passes is above the loss with 6 | 2.426 against 2.407 | held |
+| Y6 (60%) | the marker is cleared after pass 9 at fewer positions than after pass 6 | 62% against 68% | held |
+
+| After pass | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 |
+|---|---|---|---|---|---|---|---|---|---|
+| Next-token loss with that many passes | 2.94 | 2.76 | 2.37 | 2.60 | 2.59 | 2.41 | 2.62 | 2.57 | 2.43 |
+| Coordinate 2027 of block 3 | +33.4 | +30.2 | -5.8 | +25.1 | +27.7 | -2.5 | +25.6 | +26.2 | -1.2 |
+| Pass the probe takes the state for | 1 | 2 | 3 | 1 (72%) | 2 (98%) | 3 (99.9%) | 1 (73%) | 2 (91%) | 3 (99.8%) |
+| Entropy of the output | 2.78 | 2.67 | 2.28 | 2.74 | 2.50 | 2.31 | 2.72 | 2.49 | 2.30 |
+| Relative step from the pass before | | 0.48 | 1.00 | 0.88 | 0.59 | 0.85 | 0.83 | 0.55 | 0.81 |
+
+- **Three rounds, each a slightly worse copy of the one before.** At the sharp phase the loss is 2.370, 2.407
+  and 2.426, and the marker is cleared at 87%, 68% and 62% of positions. The third round is closer to the second
+  than the second was to the first: the loss rises by 0.037 and then by 0.019.
+- **The off phases do not drift.** The loss with 4 and with 7 passes is 2.604 and 2.622; with 5 and with 8, 2.585
+  and 2.568.
+- So the answer to the brief's first question holds over nine passes: a cycle of period 3 whose sharp phase is
+  the trained count and its multiples, slowly losing sharpness.
