@@ -471,9 +471,15 @@ def test_held_out_prompts_are_chosen_in_rounds_by_category_within_the_token_limi
     assert len(subspaces.choose_held_out(ids, by_id, None, 10, seed=1)) == 9  # three per category fit the limit
 
 
-def test_the_whole_run_from_a_config(model, run, tmp_path, monkeypatch):
-    """``main`` on the tiny model: a source run, a Jacobian run, the local tests, the held-out prompts, the tables."""
+@pytest.mark.parametrize("device", ["cpu", pytest.param("cuda", marks=pytest.mark.skipif(not torch.cuda.is_available(), reason="needs a CUDA device"))])
+def test_the_whole_run_from_a_config(model, run, tmp_path, monkeypatch, device):
+    """``main`` on the tiny model: a source run, a Jacobian run, the local tests, the held-out prompts, the tables.
+    On a GPU too: the stored states and the candidates stay on the CPU and only the model's work is on the device."""
+    import copy
+
     import yaml
+
+    placed = model if device == "cpu" else copy.deepcopy(model).to(device)
 
     class Numbers:
         def encode(self, text, add_special_tokens=True):
@@ -509,14 +515,14 @@ def test_the_whole_run_from_a_config(model, run, tmp_path, monkeypatch):
         ),
         encoding="utf-8",
     )  # fmt: skip
-    monkeypatch.setattr(subspaces, "load_model", lambda cfg: (model, Numbers(), "tiny"))
+    monkeypatch.setattr(subspaces, "load_model", lambda cfg: (placed, Numbers(), "tiny"))
     subspaces.main(str(config))
     fit = json.loads((out / "fit.json").read_text(encoding="utf-8"))
     assert len(fit["tested"]) == 2 and set(fit["tested"]) <= set(fit["test_prompts"]) and not set(fit["test_prompts"]) & set(fit["fit_prompts"])
     assert {"coordinate_5", "reader_weights", "gate_inputs", "principal_directions", "input_principal_directions"} <= set(fit["subspaces"])
     assert fit["direction_sets"] and all(s["prompt"] == "home-1" and s["run"] == "spectra" for s in fit["direction_sets"])
     manifest = json.loads((out / "manifest.json").read_text(encoding="utf-8"))
-    assert manifest["jacobian_runs"] == [{"folder": str(jacobian), "run_id": "spectra", "git_commit": "1" * 40}] and manifest["host"]["device"] == "cpu"
+    assert manifest["jacobian_runs"] == [{"folder": str(jacobian), "run_id": "spectra", "git_commit": "1" * 40}] and manifest["host"]["device"].startswith(device)
     assert manifest["controls_per_subspace"] == 3 and manifest["frozen"]["jacobian_near_unit_circle"] == 0.05
     assert sorted(p.stem for p in (out / "prompts").glob("*.json")) == sorted(fit["tested"]) and (out / "local" / "home-1.json").exists()
     first = json.loads((out / "prompts" / f"{fit['tested'][0]}.json").read_text(encoding="utf-8"))

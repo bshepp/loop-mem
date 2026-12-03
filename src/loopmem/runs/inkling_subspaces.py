@@ -189,7 +189,7 @@ def build_candidates(c: dict, model, pop: dict, hidden: int) -> tuple[dict, dict
         centred = pop["input"].double() - pop["input"].double().mean(0)
         out["input_principal_directions"] = torch.linalg.svd(centred, full_matrices=False)[2][: c["input_principal"]].float()
         notes["input_principal_directions"] = "reference: fails condition 1 by construction"
-    return {name: orthonormalise(basis.float()) for name, basis in out.items()}, notes
+    return {name: orthonormalise(basis.float().cpu()) for name, basis in out.items()}, notes  # on the CPU, like the stored states
 
 
 def fit(views: dict, fit_ids: list[str], candidates: dict, n_controls: int, seed: int, pop: dict | None = None, first_index: int = 0) -> dict:
