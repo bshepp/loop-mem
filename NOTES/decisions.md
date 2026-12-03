@@ -1909,3 +1909,21 @@ so a pass is not a continuous map: a small difference can flip a choice. That is
 | T5 | Research model: the classifier calls fewer than 5% of positions chaotic at 32 passes | 60% |
 | T6 | Both checkpoints, at the shipped 3 passes: the KL between the two outputs is below 1e-5 nats | 75% |
 | T7 | With the twin, fewer than 10% of Inkling's positions are cyclic at 32 passes and fewer than 10% of the research model's are converged (the sweep's classes repeat on ten times the positions) | 75% |
+
+**D97. Holding the counter at every pass beyond three: predictions (mine).** About 15 minutes on one H200,
+about $1.30 (`configs/phase4_hold_gpu.yaml`; `held_run` in `loopmem.interventions.counter_swap`, tested on the
+small model). EXTRAPOLATION. The hold test (D94) moved the phase of the round once. If the same edit is made at
+every pass from the fourth to the twelfth, each of them acts as a last pass. The question is what a last pass
+does when it is applied again and again: the research model reaches a plateau by training; can Inkling be
+held on one by two directions of its state? Same 35 prompts and the same fit as D94; candidates: the two
+class-mean directions and the single direction from pass 2 to pass 3; three controls each. Written while the
+twin runs of D96 are in progress and before any of their results.
+
+| | Prediction | My probability |
+|---|---|---|
+| P1 | under the hold the probe takes every written state (passes 4 to 12) for a third pass at 90% of positions or more | 80% |
+| P2 | the output does not stay at the three-pass level: the loss with 12 held passes is more than 0.10 nats above the three-pass loss (2.832 on these prompts; one held pass: 2.912) | 65% |
+| P3 | the held run settles more than the unedited one: its median step into pass 12 is below 0.30 of the state (unedited: 0.50 to 0.75) | 55% |
+| P4 | the held run at 12 passes has a lower loss than the unedited run averaged over its last round (passes 10, 11 and 12) | 70% |
+| P5 | and a lower loss than the unedited run at 12 passes, which is itself a sharp phase | 40% |
+| P6 | with random directions held instead, the loss at 12 passes stays within 0.02 nats of the unedited loss, for all three controls of both candidates | 85% |

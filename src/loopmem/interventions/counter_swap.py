@@ -156,3 +156,52 @@ def partial_replay(
         out["probe_share_by_pass"] = _probe_share(probe, edited_view)
         out["clean"]["probe_share_by_pass"] = _probe_share(probe, clean_view)
     return out
+
+
+@torch.no_grad()
+def held_run(
+    loop,
+    states: torch.Tensor,
+    log_probs: list[torch.Tensor],
+    basis: torch.Tensor,
+    source: int = 2,
+    start: int = 3,
+    passes: int = 12,
+    probe=None,
+    coordinates: list[int] | tuple = (),
+    input_ids: torch.Tensor | None = None,
+) -> dict:
+    """From the state of pass ``start`` on, every pass reads its state with the ``basis`` component (reader's view)
+    taken from the unedited state of pass ``source``, up to ``passes`` passes: the counter content is held.
+
+    ``states`` and ``log_probs`` are those of the unedited run of one prompt, to at least ``start`` passes. One entry
+    per held pass (``start + 1`` to ``passes``): the output's KL from the unedited output with ``start`` passes and,
+    where the unedited run goes that far, from the unedited output with the same number of passes; the median
+    relative step from the state before; with ``input_ids`` the next-token loss; with ``probe`` the share of
+    positions it puts at each trained pass; the given coordinates of the written state. First positions left out.
+    """
+    hidden, coordinates = loop.hidden, list(coordinates)
+    edit = view_edit(basis, states[source - 1], hidden)
+    state, reference = states[start - 1], log_probs[start - 1]
+    out: dict = {"dimension": int(basis.shape[0]), "pass": [], "kl_from_the_output_at_the_start": [], "kl_from_the_unedited_output": [], "relative_step": [], "coordinate": []}
+    if input_ids is not None:
+        out["next_token_loss"] = []
+    if probe is not None:
+        out["probe_share_by_pass"] = []
+    for k in range(start + 1, passes + 1):
+        new = loop.step(edit(state))
+        log_p = torch.log_softmax(loop.readout(new)[0].double(), dim=-1)
+        view = reader_view(new, hidden)[0, 1:]
+        out["pass"].append(k)
+        out["kl_from_the_output_at_the_start"].append(float((reference.exp() * (reference - log_p)).sum(-1)[1:].mean()))
+        same = log_probs[k - 1] if k <= len(log_probs) else None
+        out["kl_from_the_unedited_output"].append(None if same is None else float((same.exp() * (same - log_p)).sum(-1)[1:].mean()))
+        step = torch.linalg.vector_norm((new - state)[0, 1:].double(), dim=-1) / torch.linalg.vector_norm(state[0, 1:].double(), dim=-1)
+        out["relative_step"].append(float(step.median()))
+        out["coordinate"].append(_coordinates(view, hidden, coordinates))
+        if input_ids is not None:
+            out["next_token_loss"].append(float(-log_p[1:-1].gather(-1, input_ids[2:, None]).mean()))
+        if probe is not None:
+            out["probe_share_by_pass"].append(_probe_share(probe, view))
+        state = new
+    return out

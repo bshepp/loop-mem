@@ -25,6 +25,11 @@ Two steps.
    experts shared with each, the marker coordinate, and the output: its distance from the unedited output and
    from the reference (what the model gives with ``passes - (k - source)`` passes) and its next-token loss.
 
+An optional section ``holds`` repeats the edit: from the state of pass ``start`` on, every pass reads its state with
+the candidate's content taken from the unedited state of pass ``source``, to ``passes`` passes (D97): is the output
+then held where it was at ``start`` passes? Per held pass: the loss, the output's distance from the output at
+``start`` passes, the step, and the pass the probe takes the written state for; next to a few of the controls.
+
 Anything at a pass count other than the shipped one is EXTRAPOLATION for this checkpoint and is labelled so.
 Outputs: ``fit.json``, ``fit.npz``, ``prompts/<id>.json`` (resumable), ``summary.json``, ``tables.md``,
 ``manifest.json``.
@@ -43,7 +48,7 @@ import yaml
 
 from loopmem.hooks import inkling_loop
 from loopmem.hooks.inkling_capture import run_recorded
-from loopmem.interventions.counter_swap import partial_replay, reader_view
+from loopmem.interventions.counter_swap import held_run, partial_replay, reader_view
 from loopmem.interventions.subspace import matched_random_subspaces, orthonormalise, principal_coordinates
 from loopmem.probes.linear import LinearProbe, fit_probe
 from loopmem.probes.pass_counter import class_mean_directions, split_by_prompt
@@ -51,6 +56,10 @@ from loopmem.runs.common import file_sha256, git_commit, log
 from loopmem.runs.inkling_phase3 import device_of, load_model, select_prompts, to_jsonable
 from loopmem.runs.inkling_subspaces import choose_held_out
 from loopmem.runs.toy_summary import fmt, table
+
+
+def hold_name(hold: dict) -> str:
+    return f"from_pass{hold['start']}_on_every_pass_reads_the_counter_of_state{hold['source']}_to_{hold['passes']}_passes"
 
 
 def edit_name(edit: dict) -> str:
@@ -143,7 +152,8 @@ def replay_prompt(model, prompt: dict, fitted: dict, cfg: dict) -> dict:
     device = device_of(model)
     ids = torch.tensor(prompt["input_ids"], device=device)
     loop = inkling_loop.bind(model, ids[None])
-    longest = max(edit["passes"] for edit in cfg["edits"])
+    holds = cfg.get("holds") or []
+    longest = max([edit["passes"] for edit in cfg["edits"]] + [hold["passes"] for hold in holds])
     states, records = run_recorded(loop, longest)
     log_probs = [torch.log_softmax(loop.readout(state)[0].double(), dim=-1) for state in states]
     p = fitted["probe"]
@@ -155,7 +165,9 @@ def replay_prompt(model, prompt: dict, fitted: dict, cfg: dict) -> dict:
         "category": prompt["category"],
         "n_tokens": len(prompt["input_ids"]),
         "next_token_loss_by_pass_count": [loss(x) for x in log_probs],
+        "median_relative_step_by_pass": [None, *((torch.linalg.vector_norm((states[1:] - states[:-1])[:, 0, 1:].double(), dim=-1) / torch.linalg.vector_norm(states[:-1, 0, 1:].double(), dim=-1)).median(dim=-1).values.tolist())],
         "edits": {},
+        "holds": {},
     }
     for edit in cfg["edits"]:
         n, k, source = edit["passes"], edit["k"], edit["source"]
@@ -166,8 +178,92 @@ def replay_prompt(model, prompt: dict, fitted: dict, cfg: dict) -> dict:
         found = {name: {"candidate": replay(basis), "controls": [replay(c) for c in fitted["controls"][f"state{k}"][name]]} for name, basis in fitted["candidates"].items()}
         found["whole_state"] = {"candidate": replay(torch.eye(2 * loop.hidden)), "controls": []}
         out["edits"][edit_name(edit)] = {"k": k, "source": source, "passes": n, "replayed_pass": source + 1, "subspaces": found}
+    for hold in holds:
+
+        def held(basis: torch.Tensor) -> dict:
+            return held_run(loop, states, log_probs, basis.to(device), source=hold["source"], start=hold["start"], passes=hold["passes"], probe=probe, coordinates=coordinates, input_ids=ids)
+
+        wanted = hold.get("candidates") or list(fitted["candidates"])
+        out["holds"][hold_name(hold)] = {
+            **{key: hold[key] for key in ("source", "start", "passes")},
+            "subspaces": {name: {"candidate": held(fitted["candidates"][name]), "controls": [held(c) for c in fitted["controls"][f"state{hold['start']}"][name][: hold.get("controls", 3)]]} for name in wanted},
+        }
     out["seconds"] = round(time.time() - t0, 1)
     return out
+
+
+HELD = ("next_token_loss", "kl_from_the_output_at_the_start", "kl_from_the_unedited_output", "relative_step", "read_as_the_held_pass", "coordinate_b3")
+
+
+def summarise_holds(records: list[dict]) -> dict:
+    """For every hold and candidate, per held pass: each measure as a mean over prompts, next to the range over the
+    controls (each control first averaged over the same prompts); and the unedited run's loss and step by pass."""
+    out: dict = {}
+    if not records or not records[0].get("holds"):
+        return out
+    for name, first in records[0]["holds"].items():
+        target = first["source"]  # the probe's class j is pass j + 1: a pass reading the counter of state ``source`` acts as pass ``source + 1``
+
+        def value(result: dict, measure: str, i: int):
+            if measure == "read_as_the_held_pass":
+                return result["probe_share_by_pass"][i][target]
+            if measure == "coordinate_b3":
+                return result["coordinate"][i]["b3"][0] if result["coordinate"][i]["b3"] else None
+            return result[measure][i]
+
+        passes = first["subspaces"][next(iter(first["subspaces"]))]["candidate"]["pass"]
+        entry: dict = {
+            **{key: first[key] for key in ("source", "start", "passes")},
+            "pass": passes,
+            "unedited": {
+                "next_token_loss_by_pass_count": [float(np.mean([r["next_token_loss_by_pass_count"][k - 1] for r in records])) for k in range(1, first["passes"] + 1)],
+                "median_relative_step_by_pass": [None, *(float(np.mean([r["median_relative_step_by_pass"][k - 1] for r in records])) for k in range(2, first["passes"] + 1))],
+            },
+            "subspaces": {},
+        }
+        for candidate, found in first["subspaces"].items():
+            n_controls = len(found["controls"])
+            rows = {}
+            for measure in HELD:
+
+                def mean(pick, i: int):
+                    values = [value(pick(r), measure, i) for r in records]
+                    return None if any(v is None for v in values) else float(np.mean(values))
+
+                mine = [mean(lambda r: r["holds"][name]["subspaces"][candidate]["candidate"], i) for i in range(len(passes))]
+                others = [[mean(lambda r, c=c: r["holds"][name]["subspaces"][candidate]["controls"][c], i) for i in range(len(passes))] for c in range(n_controls)]
+                rows[measure] = {
+                    "candidate": mine,
+                    "controls_min": [None if not others or others[0][i] is None else min(o[i] for o in others) for i in range(len(passes))],
+                    "controls_max": [None if not others or others[0][i] is None else max(o[i] for o in others) for i in range(len(passes))],
+                }
+            entry["subspaces"][candidate] = {"dim": found["candidate"]["dimension"], "controls": n_controls, **rows}
+        out[name] = entry
+    return out
+
+
+def hold_tables(holds: dict) -> str:
+    text = ""
+    for e in holds.values():
+        u = e["unedited"]
+        text += (
+            f"\n## From pass {e['start']} on, every pass reads its state with the candidate's content taken from the state of pass {e['source']} "
+            f"(to {e['passes']} passes)\n\nIf the candidate carries the count, every held pass acts as pass {e['source'] + 1}. In brackets: the range over the "
+            "matched random subspaces. The last two columns are the unedited run.\n"
+        )
+        for candidate, s in e["subspaces"].items():
+            cell = lambda m, i, digits=3: fmt(s[m]["candidate"][i], digits) + ("" if s[m]["controls_min"][i] is None else f" ({fmt(s[m]['controls_min'][i], digits)} to {fmt(s[m]['controls_max'][i], digits)})")  # noqa: E731
+            text += f"\n{candidate} ({s['dim']} dimensions, {s['controls']} controls):\n\n"
+            text += table(
+                ["after pass", "next-token loss", f"KL from the output with {e['start']} passes", "median relative step", f"share of positions read as pass {e['source'] + 1}",
+                 "marker coordinate", "unedited: next-token loss", "unedited: median relative step"],
+                [
+                    [k, cell("next_token_loss", i), cell("kl_from_the_output_at_the_start", i), cell("relative_step", i), cell("read_as_the_held_pass", i),
+                     "" if s["coordinate_b3"]["candidate"][i] is None else fmt(s["coordinate_b3"]["candidate"][i], 1), fmt(u["next_token_loss_by_pass_count"][k - 1], 3), fmt(u["median_relative_step_by_pass"][k - 1], 3)]
+                    for i, k in enumerate(e["pass"])
+                ],
+            )  # fmt: skip
+    return text
 
 
 MEASURES = ("kl_from_clean", "kl_from_replay_reference", "next_token_loss", "state_likeness", "experts_shared_with_clean_pass", "experts_shared_with_replayed_pass")
@@ -283,6 +379,7 @@ def main(config_path: str, mode: str = "replay") -> None:
         "model": source_cfg["model"],
         "loaded_as": loaded_as,
         "edits": cfg["edits"],
+        "holds": cfg.get("holds") or [],
         "extrapolation": f"the checkpoint was trained at {shipped} passes; every quantity at another pass count is out of distribution",
         "controls_per_candidate": n_controls,
         "frozen_controls_per_subspace": frozen["random_controls_per_subspace"],
@@ -299,8 +396,9 @@ def main(config_path: str, mode: str = "replay") -> None:
             log(f"[{index + 1}/{len(chosen)}] {prompt_id} ({record['n_tokens']} tokens): {record['seconds']:.0f}s")
     records = [json.loads((out_dir / "prompts" / f"{i}.json").read_text(encoding="utf-8")) for i in chosen]
     summary = summarise(records)
+    summary["holds"] = summarise_holds(records)
     (out_dir / "summary.json").write_text(json.dumps(to_jsonable(summary), indent=1), encoding="utf-8", newline="\n")
-    (out_dir / "tables.md").write_text(tables(summary, shipped), encoding="utf-8", newline="\n")
+    (out_dir / "tables.md").write_text(tables(summary, shipped) + hold_tables(summary["holds"]), encoding="utf-8", newline="\n")
     log("done")
 
 

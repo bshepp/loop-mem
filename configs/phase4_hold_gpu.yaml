@@ -1,0 +1,34 @@
+# Phase 4: hold the counter at every pass beyond three (NOTES/decisions.md D97). One H200, float32.
+#
+# EXTRAPOLATION: Inkling 2 Mini was trained at 3 passes, and every pass here beyond the third is out of distribution.
+#
+# The hold test (D94) handed pass 4 the counter content of the second state: it acted as a last pass, and the run
+# then went on one pass behind. Here the same edit is made at every pass from the fourth on, to 12 passes: each pass
+# reads the state before it with the counter content of the (unedited) second state. Does the output then stay
+# where it was at three passes, the way the research model's does on its own? Or does a last pass applied again and
+# again take the state somewhere else?
+#
+# The same 35 held-out prompts and the same fit as the hold test (copied from results/phase4/reset_v1: probe,
+# candidates, controls matched within pass 3), two candidates, three controls each.
+#
+#     hf jobs uv run --flavor h200 --timeout 30m --secrets HF_TOKEN -d cloud/job.py '<json>'
+run_id: phase4_hold_gpu_v1
+source_run: results/phase3/gpu_v1
+output_dir: results/phase4/hold_v1
+threads: 8
+fit:                             # as in configs/phase4_reset_gpu.yaml; the stored fit is used, not made again
+  test_share: 0.1
+  seed: 0
+  l2: 1.0e-3
+  max_prompts: 700
+  probe_test_prompts: 120
+candidates:
+  mean_differences: [[2, 3]]
+  coordinates: [2027]
+edits: []
+holds:
+- {source: 2, start: 3, passes: 12, controls: 3, candidates: [class_means, mean_of_pass3_minus_pass2]}
+replay:
+  prompts: 35                    # the hold test's prompts
+  max_tokens: 128
+  seed: 0

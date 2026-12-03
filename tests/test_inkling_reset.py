@@ -159,3 +159,53 @@ def test_the_whole_run_from_a_config(model, run, tmp_path, monkeypatch, device):
     assert hold["subspaces"]["class_means"]["next_token_loss"]["controls_max"] >= hold["subspaces"]["class_means"]["next_token_loss"]["controls_min"]
     text = (out / "tables.md").read_text(encoding="utf-8")
     assert "EXTRAPOLATION" in text and "## Pass 4 reads the state of pass 3 with the candidate's content taken from the state of pass 2" in text and "nan" not in text.lower()
+
+
+def test_a_hold_of_the_whole_state_repeats_one_pass_and_a_hold_of_nothing_is_the_unedited_run(model, run, fitted):
+    from loopmem.hooks.inkling_capture import run_recorded
+    from loopmem.interventions.counter_swap import held_run
+
+    _, prompts = run
+    ids = torch.tensor(prompts[0]["input_ids"])
+    with torch.no_grad():
+        loop = inkling_loop.bind(model, ids[None])
+        states, _ = run_recorded(loop, 6)
+        log_probs = [torch.log_softmax(loop.readout(state)[0].double(), dim=-1) for state in states]
+    loss = lambda log_p: float(-log_p[1:-1].gather(-1, ids[2:, None]).mean())  # noqa: E731
+    # every pass reads the whole state of pass 2: it writes the state of pass 3 again, and nothing moves
+    whole = held_run(loop, states, log_probs, torch.eye(2 * HIDDEN), source=2, start=3, passes=6, probe=fitted["probe"], coordinates=[5], input_ids=ids)
+    assert whole["pass"] == [4, 5, 6] and whole["dimension"] == 2 * HIDDEN
+    assert max(whole["kl_from_the_output_at_the_start"]) < 1e-8 and max(whole["relative_step"]) < 1e-4
+    assert whole["next_token_loss"] == pytest.approx([loss(log_probs[2])] * 3, rel=1e-5) and len(whole["probe_share_by_pass"][0]) == 3
+    assert whole["coordinate"][0]["b3"] == pytest.approx(whole["coordinate"][2]["b3"], abs=1e-4)
+    # nothing held: the unedited run
+    nothing = held_run(loop, states, log_probs, torch.zeros(0, 2 * HIDDEN), source=2, start=3, passes=6, input_ids=ids)
+    assert max(nothing["kl_from_the_unedited_output"]) < 1e-8 and nothing["next_token_loss"] == pytest.approx([loss(x) for x in log_probs[3:]], rel=1e-5)
+    assert "probe_share_by_pass" not in nothing and min(nothing["relative_step"]) > 1e-3
+    # past the unedited run there is no unedited output to compare with
+    short = held_run(loop, states[:4], log_probs[:4], torch.eye(2 * HIDDEN), source=2, start=3, passes=6)
+    assert short["kl_from_the_unedited_output"][0] is not None and short["kl_from_the_unedited_output"][1:] == [None, None] and "next_token_loss" not in short
+
+
+def test_holds_from_a_config_are_summarised_next_to_their_controls(model, run, fitted):
+    _, prompts = run
+    cfg = dict(CFG, edits=[], holds=[{"source": 2, "start": 3, "passes": 6, "controls": 2, "candidates": ["class_means"]}])
+    held_out = [p for p in prompts if p["id"] in fitted["report"]["held_out_prompts"]][:2]
+    records = [json.loads(json.dumps(phase3.to_jsonable(reset.replay_prompt(model, p, fitted, cfg)))) for p in held_out]
+    name = reset.hold_name(cfg["holds"][0])
+    assert records[0]["edits"] == {} and set(records[0]["holds"]) == {name} and len(records[0]["next_token_loss_by_pass_count"]) == 6
+    assert records[0]["median_relative_step_by_pass"][0] is None and len(records[0]["median_relative_step_by_pass"]) == 6
+    found = records[0]["holds"][name]["subspaces"]
+    assert set(found) == {"class_means"} and len(found["class_means"]["controls"]) == 2 and found["class_means"]["candidate"]["pass"] == [4, 5, 6]
+    summary = reset.summarise_holds(records)[name]
+    assert summary["pass"] == [4, 5, 6] and len(summary["unedited"]["next_token_loss_by_pass_count"]) == 6 and summary["unedited"]["median_relative_step_by_pass"][0] is None
+    s = summary["subspaces"]["class_means"]
+    assert s["dim"] == 2 and s["controls"] == 2
+    for measure in reset.HELD:
+        assert len(s[measure]["candidate"]) == 3 and all(lo <= hi for lo, hi in zip(s[measure]["controls_min"], s[measure]["controls_max"]))
+    assert s["next_token_loss"]["candidate"][0] == pytest.approx(np.mean([r["holds"][name]["subspaces"]["class_means"]["candidate"]["next_token_loss"][0] for r in records]))
+    assert all(0 <= x <= 1 for x in s["read_as_the_held_pass"]["candidate"])
+    text = reset.hold_tables({name: summary})
+    assert "## From pass 3 on, every pass reads its state with the candidate's content taken from the state of pass 2 (to 6 passes)" in text
+    assert "share of positions read as pass 3" in text and "nan" not in text.lower()
+    assert reset.summarise_holds([{"edits": {}}]) == {} and reset.hold_tables({}) == ""
