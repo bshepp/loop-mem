@@ -87,11 +87,22 @@ variance were not matched in the size of the edit. What they show is in
   mostly said that the pilot would repeat at scale; the last 31 could go either way, and all ten misses are
   among them.
 
-Not done: the research model and other pass counts; the pass counter's replay and the transplant beyond pilot
-size; the toy models' scratch-subspace test with controls of the right size.
+Three checks on the trained toy models followed on 2026-12-03, at no cost (D81, D82; the addition at the end of
+[`results/phase1/SUMMARY.md`](results/phase1/SUMMARY.md)):
 
-Cloud spend: about $42.62 of the $50 cap; nothing is running. What costs nothing from here, and what the rest of
-the plan would cost, is at the end of `NOTES/compute.md`.
+- The toys' scratch-subspace table stands when its controls are given the right size.
+- A message-passing toy trained at a fixed pass count on a task of distinct steps is right at that count and
+  at no other, and cycles with period 2 beyond it. The same toy trained with a sampled count holds its answer.
+  Inkling's fourth pass behaved like the first of these; its fifth and sixth have not been run.
+- On toys with known answers, the test used on Inkling's Jacobian directions reads the eigenvalue faithfully,
+  returns zero where the output cannot read a direction, and cannot see content that is held robustly.
+
+Not done: the research model and other pass counts; the pass counter's replay and the transplant beyond pilot
+size.
+
+Cloud spend: about $42.62; nothing is running. Brian set a new cap of $30 on 2026-12-03, which I read as $30
+from here until he says otherwise (D81). What costs nothing, and what the rest of the plan would cost, is at
+the end of `NOTES/compute.md`.
 
 Start here:
 

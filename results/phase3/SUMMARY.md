@@ -2,8 +2,8 @@
 
 What the runs on the real model show for each prediction of section 2 of the brief, and what they do not show.
 Written 2026-12-01 after the pilots, rewritten the same day after the runs on a GPU, and extended on 2026-12-03
-with the spectra on eight prompts and the subspace tests on a GPU. Every claim is tagged `[measured]`,
-`[replicated]` (reproduces a published result) or `[inferred]`.
+with the spectra on eight prompts, the subspace tests on a GPU, and what three checks on the toy models say
+about them. Every claim is tagged `[measured]`, `[replicated]` (reproduces a published result) or `[inferred]`.
 
 **What is at full size and what is not.** The capture, the harness checks, the step sizes, message necessity,
 routing and the position tests rest on the full prompt set or a large part of it. The Jacobian spectra are
@@ -360,6 +360,14 @@ marker, sharpening the output) belongs to a pass that reads a state marked as th
 reads the cleared state behaves like an earlier pass. The model has no count beyond what the state says.
 `[inferred]`
 
+A toy of the same loop shape does the same, and its twin does not (Phase 1 note, addition of 2026-12-03). Two
+message-passing toys trained at exactly 4 passes on a task of distinct steps are right at 4 passes and at no
+other count; the state of their fifth pass goes back to where the third was, and the sixth to where the fourth
+was, without the right answer. The same toys trained with a sampled count hold their answer at 5 and 6 passes.
+Toys whose task is solved by settling do not break at all. `[measured]` For Inkling that is one worked case of
+how a count fixed in training can make the trained count a peak and one phase of a cycle. It says what to look
+for at five and six passes; it does not say that Inkling does it. `[inferred]`
+
 ## Routing (step 5, prediction 2)
 
 Over 344,862 positions. `[measured]`
@@ -565,6 +573,15 @@ candidate's own values are the same in both runs, and the comparison with its co
   (2 would be chance). `[measured]`
 - **Per unit of change they matter more than random directions, by a factor of 2 to 4,** to the next pass and
   to the output layers alike. `[measured]`
+- **What the same test returns on toys whose answer is known** (Phase 1 note, addition of 2026-12-03; 1,617
+  direction sets on eight toys). The share still missing follows the eigenvalue (rank correlation 0.97) even
+  for edits far outside the linear region, and stays low where the eigenvalue is small. Where the output layers
+  cannot read a direction by construction, the test returns zero next to controls of up to 4.7 nats: the
+  finding here that the output layers do read these directions is not the test always saying so. And in toys
+  that must carry a count, the count lies along the leading directions (0.44 to 0.54 inside its subspace, where
+  chance is under 0.07) although their eigenvalues are 0.46 and 0.66, not near 1. `[measured]` So the leading
+  directions are the right place to look for what a loop carries, and an eigenvalue near +1 was the wrong
+  thing to wait for: a value held against small errors is held by a contracting map. `[inferred]`
 - **The lead of the earlier version** was the real eigenvalue of 1.001 at the state pass 2 reads, at the second
   token of `arith-0197`. Its content is held: 0.93 of what was removed is missing in the next state and 0.79
   in the state after (controls: under 0.02). But the output layers read it (0.0044 nats against 0.0015 to
@@ -715,9 +732,13 @@ directions that are in plain view of the input and the output. What that content
   the picture changes at later positions of a long prompt.
 - **Controls.** Controls matched in variance pooled over the passes are smaller in edit than their candidates.
   The rerun rescales the controls' edits, which for them is not mean ablation, and for coordinate 2027 leaves
-  the controls moving the view 16% further than the candidate. The scratch-subspace test on the toy models,
-  from which the frozen ratio of condition 4 was fitted, pooled the variance in the same way and has not been
-  re-examined.
+  the controls moving the view 16% further than the candidate. The scratch-subspace test on the toy models
+  pooled the variance in the same way; re-run with controls of the right size, its table stands (Phase 1 note,
+  addition of 2026-12-03). The frozen ratio of condition 4 was fitted on the candidates' own effects and has no
+  control in it; an earlier version of this note said it rested on them.
+- **What the test cannot see.** On toys where the count of passes must be carried, clearing its direction does
+  not change the output measurably: the value survives the loss of one or two directions. A null in output
+  effect from the "where found" test does not show that a direction carries nothing.
 - **One checkpoint.** Nothing was run on the research model. The only run away from three passes is the one
   at four, on 220 prompts, and it is extrapolation for this checkpoint.
 - **Spectra are of short prompts.** The whole-sequence map is affordable only there. Whether its leading
@@ -735,10 +756,11 @@ directions that are in plain view of the input and the output. What that content
 
 ## Open
 
-1. The toy models' scratch-subspace test with controls matched within a pass, or in the size of the edit. It
-   costs nothing, and the frozen ratio of condition 4 rests on it.
-2. What the content carried along the leading directions is, and whether it is what a multi-step prompt needs
+1. What the content carried along the leading directions is, and whether it is what a multi-step prompt needs
    (prediction 3). The directions are in hand; the probes for them are not written.
+2. Passes 5 and 6 on Inkling. A toy of the same loop shape, trained at a fixed count on a task of distinct
+   steps, cycles with period 2 beyond its count (Phase 1 note, addition of 2026-12-03). Whether Inkling's fifth
+   pass clears the marker again is one cheap run. Extrapolation.
 3. The pass counter's replay and the transplant at more than pilot size. Their runners still assume the CPU.
 4. An answer measure that scores the first token carrying content, then the transplant again, and at positions
    other than the last.

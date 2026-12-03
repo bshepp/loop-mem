@@ -251,3 +251,68 @@ All `[inferred]`:
   by the modulo-5 counter instead.
 - The verdict rule of the scratch test (D35) and one of its calibration cases (D34) were written after toy results
   had been seen. Neither used any data from Huginn or Inkling.
+
+## Added 2026-12-03: three re-checks on the trained toys
+
+Run after Phase 3, on the workstation, with the models of Phase 1 as they are. Nothing was retrained and no
+threshold was touched. Predictions were written first (`NOTES/decisions.md`, D81) and are scored in D82: eight of
+sixteen held.
+
+**The scratch-subspace test with controls of the right size** (`scratch_controls_v1/`). On Inkling, controls
+matched in variance pooled over the passes turned out to be 1.4 to 3.5 times smaller in edit than their
+candidates. The same construction was used here. Run again on the eight pointer-task models with those controls,
+with controls matched in variance within a pass, and with every control's edit rescaled to the candidate's size:
+
+- On the toys the mismatch is small: a candidate's edit is 0.99 times its median control's at the median (0.40 to
+  2.92 over 56 candidates and the states edited). `[measured]`
+- The table above stands. With any of the three kinds of control the test accepts the subspace that is scratch by
+  construction in one model of four, and none of the other 52 candidates. Of 112 verdicts on conditions 3 and 4,
+  8 change with edits of matched size and 4 with controls matched within a pass. `[measured]`
+- The controls are not reproducible to the last bit: in this re-run with the original seeds, one of 56 verdicts
+  differs from the stored one because the 20 controls of one model came out as other subspaces. `[measured]` The
+  construction completes a basis with an SVD whose null-space vectors are arbitrary. `[inferred]` A candidate
+  that beats 19 or 20 of 20 controls can therefore flip between runs.
+- The frozen `scratch_much_less_ratio` does not depend on any of this: it was fitted on each candidate's own
+  two effects, with no control in it.
+
+**One pass more than trained** (`extra_pass_v1/`): the twelve message-passing toys of the pointer, parity and
+addition tasks, run to two passes beyond the count n the fixed-count toys were trained with.
+
+| Toy | Trained at | Accuracy with n-1, n, n+1, n+2 passes | State of pass n+1 is most like | How far it goes back along the last pass's signature |
+|---|---|---|---|---|
+| pointer, seed 0 | 4 | 0.32, 1.00, 0.26, 0.32 | pass 3 | 0.86 |
+| pointer, seed 1 | 4 | 0.50, 1.00, 0.43, 0.50 | pass 3 | 0.74 |
+| pointer, seed 0 | 1 to 6 | 0.96, 1.00, 1.00, 1.00 | pass 4 | -0.26 |
+| pointer, seed 1 | 1 to 6 | 0.86, 1.00, 1.00, 1.00 | pass 4 | -0.16 |
+| parity, both seeds | 6 | 0.93 to 0.94, 1.00, 1.00, 1.00 | pass 6 | -0.18 |
+| addition, both seeds | 6 | 1.00 throughout | pass 6 | (the signature is under 0.01 of the state) |
+
+`[measured]`
+
+- **A pointer toy trained at a fixed count is right at that count and at no other.** After the last trained pass
+  it cycles with period 2 in what marks the pass: the state of pass 5 is put at pass 3 by a pass-index probe
+  (78% and 68% of positions) and that of pass 6 at pass 4 (89% and 73%), without the right answer. `[measured]`
+- **The same toy trained with a sampled count holds its answer** and its state moves on in the same direction.
+  `[measured]`
+- **The parity and addition toys converge**, fixed count or sampled: by pass n the state has stopped moving and
+  further passes change nothing. `[measured]`
+- So what an extra pass does depends on whether the task is solved by settling or by a sequence of different
+  steps. Where it is a sequence and the count is fixed in training, the trained count is a peak and one phase of
+  a cycle, which is one of the three answers the brief's first question allows for Inkling. `[inferred]`
+
+**The "where found" test on toys with known answers** (`where_found_v1/`): the test Phase 3 ran on Inkling's
+Jacobian directions, on eight message-passing toys (1,617 direction sets from dense Jacobians).
+
+- **Persistence reads the eigenvalue.** The share of a cleared direction still missing in the next state follows
+  the modulus (rank correlation 0.97 in raw coordinates, 0.94 in the reader's view), for edits of 19% of the
+  state at the median. Of the sets with modulus below 0.5, 97% stay below 0.6. `[measured]`
+- **The test returns zero where the output cannot read.** The antisymmetric part of a direction, which the output
+  layers cannot read by construction, changes the output by at most 7.5e-9 nats in 1,617 cases; its controls by
+  up to 4.7 nats. `[measured]`
+- **Content known to be carried lies along the leading directions, without an eigenvalue near 1.** In the counter
+  toys the leading directions lie 0.44 to 0.54 inside the subspace that separates the counts (mid-spectrum
+  directions 0.09 to 0.19; chance 0.03 to 0.07), and the direction most inside it has an eigenvalue of 0.46 and
+  0.66 at the median. `[measured]` A value held against small errors is held by a contracting map. `[inferred]`
+- **The test is blind to content held robustly.** Clearing the count's direction changes the counter toys' output
+  by less than 1e-6 nats, the rounding of float32. `[measured]` A null in output effect from this test does not
+  show that a direction carries nothing. `[inferred]`

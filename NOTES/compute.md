@@ -332,6 +332,12 @@ Brian approved spending the remainder on the subspace tests of the Jacobian dire
 
 Nothing is running. About $7.38 of the $50 cap is left, and it is left unspent: the test Brian approved is done (`decisions.md`, D80).
 
+### 2026-12-03, later
+
+Brian: "the cap is $30". $42.62 was spent by then, so this is a new allowance, read as $30 from here (a total of
+$72.62) until he says whether he meant $30 on top of the $50 (`decisions.md`, D81). The three toy checks that
+followed ran on the workstation and cost nothing. No job was started.
+
 ## After the cap: what costs nothing, and what the rest would cost (2026-12-03)
 
 Brian asked for both lists on 2026-12-02. Nothing below is approved or started. The estimates are mine; none has
@@ -358,14 +364,14 @@ From what is already on disk, on the workstation's CPU, no model loaded:
 
 Toy models (the workstation's 4 GB GPU or its CPU):
 
-- **The message-passing toys trained at a fixed pass count** (`*-msg-fixed-*`, already trained): one pass more
+- **Done 2026-12-03 (D82).** **The message-passing toys trained at a fixed pass count** (`*-msg-fixed-*`, already trained): one pass more
   than they were trained with, as on Inkling. Does a toy grow a marker of the last pass, and does an extra pass
   undo it? The toys trained with a sampled count are the comparison, as the research model is for Inkling.
-- **The new "where found" test on a toy with a known latch.** What the test returns when a register exists is
+- **Done 2026-12-03 (D82).** **The new "where found" test on a toy with a known latch.** What the test returns when a register exists is
   not yet known from ground truth.
 - **Phase 5 on toys** (protected register, randomised count, explicit carry). The brief asks for the toys first;
   Phase 5 has its own ASK, but it costs nothing.
-- **The toys' scratch-subspace test again with controls matched within a pass** (added 2026-12-03). The test
+- **Done 2026-12-03 (D82): the table stands, and the frozen ratio never depended on the controls.** **The toys' scratch-subspace test again with controls matched within a pass** (added 2026-12-03). The test
   matched its controls on variance pooled over the passes, which on Inkling made the candidates' edits 1.4 to
   3.5 times as large as the controls' (`decisions.md`, D79). Whether the toys' verdicts, and the frozen
   `scratch_much_less_ratio` that was fitted on them, survive controls of the right size is not known.
