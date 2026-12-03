@@ -57,3 +57,12 @@ def test_a_later_pass_that_goes_back_is_found_to_go_back(folders, capsys):
     assert along[1] == pytest.approx(0.0, abs=1e-9) and along[2] == pytest.approx(1.0) and later["along_the_signature"] == along[3]
     text = (long_run / "extra_pass.md").read_text(encoding="utf-8")
     assert "EXTRAPOLATION" in text and "| 4 |" in text and "nan" not in text.lower()
+
+
+def test_without_a_second_capture_the_fit_is_on_every_other_prompt(folders):
+    long_run, _ = folders
+    extra.main(str(long_run))
+    result = json.loads((long_run / "extra_pass.json").read_text(encoding="utf-8"))
+    assert result["prompts"] == 2 and result["fit_prompts"] == 2 and result["positions"] == 10
+    assert result["later_passes"]["4"]["placed_by_the_probe"][1] > 0.9 and result["probe_accuracy_on_trained_passes"] == 1.0
+    assert "run at 4 passes" in (long_run / "extra_pass.md").read_text(encoding="utf-8")

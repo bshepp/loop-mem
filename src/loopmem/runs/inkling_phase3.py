@@ -553,7 +553,9 @@ def main(config_path: str) -> None:
         "loaded_as": loaded_as,
         "prompt_file_sha256": file_sha256(Path(cfg["prompts"]["file"])),
         "prompts": [{"id": p["id"], "category": p["category"], "n_tokens": len(p["input_ids"])} for p in prompts],
-        "extrapolation": f"the checkpoint was trained at {shipped} passes; every quantity at another pass count is out of distribution",
+        # a checkpoint that saw several pass counts in training says so in its config (``model.training_note``)
+        "extrapolation": cfg["model"].get("training_note")
+        or f"the checkpoint was trained at {shipped} passes; every quantity at another pass count is out of distribution",
         "versions": {"python": sys.version.split()[0], "torch": torch.__version__, "transformers": __import__("transformers").__version__},
         "host": {
             "platform": platform.platform(),

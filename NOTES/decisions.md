@@ -1600,3 +1600,25 @@ here, until about 21:00 his time. I plan to stay under $30 of it. He had the lis
 as the go for that list, cheapest and sharpest first, and report after each run. The six-pass run of D84 starts
 now. He reads this session on his phone and cannot open the notes there; results go into the messages
 themselves and onto one private page.
+
+**D86. The research model at six passes: why now, and predictions (mine, inside the limit of D85).** 2026-12-03.
+First run of `thinkingmachines/TML-d24-varloop-research` in this project. The model code is the code already read
+for Inkling: the same class of transformers 5.24.1, and the library does not read `is_varloop`
+(`NOTES/architecture_inkling.md`, section 7); the revision is the one pinned in Phase 0. The driver is checked
+against the library's forward on every prompt.
+
+Why this before anything else on the list: it is the twin the toys pointed at. A toy trained at a fixed count
+goes back after its last trained pass and loses its answer; the same toy trained with a sampled count holds.
+Inkling 2 Mini saw 3 passes only. The research model saw 1 to 5 and was then post-trained at 3. Same prompts
+(the 220 of Inkling's four- and six-pass runs), capture only, about 10 minutes, about $0.85
+(`configs/phase4_research_gpu_pass6.yaml`). Passes 1 to 5 are inside its training; pass 6 is extrapolation.
+
+| | Prediction | My probability |
+|---|---|---|
+| R1 | the driver is within 1e-3 of the library's forward at 6 passes on every prompt | 85% |
+| R2 | the loss with 4 passes is at most 0.05 nats above the loss with 3 (Inkling: 0.23 above) | 70% |
+| R3 | the loss with 6 passes, which it never saw, is within 0.10 nats of the loss with 3 | 55% |
+| R4 | the KL from the 3-pass output to the 4-pass output is below 0.15 nats (Inkling: 0.264) | 65% |
+| R5 | a pass probe fitted on its own passes 1 to 3 puts the state of pass 4 mostly at pass 3: it stays, where Inkling's went back to pass 1 | 60% |
+| R6 | the median step from pass 3 to pass 4 is below 0.6 of the state (Inkling: 0.875) | 55% |
+| R7 | it has a marker of its own: some coordinate of block 3 whose mean changes by more than 20 between two consecutive passes among the first three (Inkling's 2027 goes from +30 to -6) | 40% |

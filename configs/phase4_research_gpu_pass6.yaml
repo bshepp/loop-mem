@@ -1,0 +1,47 @@
+# Phase 4, a first step on the research model: TML-d24-varloop-research at six passes (NOTES/decisions.md D86).
+#
+# The research model is Inkling's twin for one question. Same architecture and size; trained with 1 to 5 passes
+# through the loop (sampled 1:2:6:2:1) and then post-trained at 3. Inkling 2 Mini saw 3 passes only, and its fourth
+# pass puts the loop back near its start and costs 0.23 nats (extrapolation). The toy models say that this is what a
+# count fixed in training does on a task of distinct steps, and that the same model trained with a sampled count
+# holds (results/phase1/SUMMARY.md, addition of 2026-12-03). Here: does the research model hold at 4 and 5 passes,
+# where Inkling does not? Passes 1 to 5 are inside what it was trained on; pass 6 is EXTRAPOLATION.
+#
+# The capture runner at 6 passes on the 220 prompts of Inkling's four- and six-pass runs (same file, seed and
+# limit; the tokenizer is the same), capture only. The driver is checked against the library's own forward at 6
+# passes on every prompt: this is the first run of this checkpoint in this project. The same class of transformers
+# 5.24.1 loads it (`is_varloop` is not read by the library; NOTES/architecture_inkling.md, section 7).
+#
+#     hf jobs uv run --flavor h200 --timeout 25m --secrets HF_TOKEN -d cloud/job.py '<json>'
+#
+# Afterwards, with no model:
+#
+#     uv run python -m loopmem.runs.inkling_gpu_scores results/phase4/research_pass6_v1 d86_scores
+#     uv run python -m loopmem.runs.inkling_extra_pass results/phase4/research_pass6_v1
+#
+# Precision: the official checkpoint, weights and arithmetic float32, on one H200; no re-quantised build, no bf16.
+run_id: phase4_research_gpu_pass6_v1
+output_dir: results/phase4/research_pass6_v1
+threads: 8
+model:
+  repo: thinkingmachines/TML-d24-varloop-research
+  revision: 91a57fe2b779bbd12c0f74d1f518cbd5b84e8d0d
+  loader: stock
+  dtype: float32
+  device: cuda
+  shipped_passes: 3              # the count it was post-trained at, and the config's default
+  training_note: "the checkpoint saw 1 to 5 passes in training (sampled 1:2:6:2:1) and was post-trained at 3; passes above 5 are OUT OF DISTRIBUTION"
+prompts:
+  file: data/prompts_v2.jsonl
+  per_category: 20
+  seed: 0
+  max_tokens: 1024
+capture:
+  passes: 6                      # 1 to 5 seen in training; 6 is extrapolation
+  coordinates: [2027]            # Inkling's marker coordinate; whether this checkpoint has one is part of the question
+  state_sample_rate: 0.05
+  seed: 0
+necessity:
+  mean_from_prompts: 11          # the runner computes mean messages before it starts; none is used here
+  prompts_per_category: 0        # no necessity, routing or depth tests
+verify: true
