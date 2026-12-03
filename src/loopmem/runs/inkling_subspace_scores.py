@@ -1,7 +1,7 @@
 """The numbers the predictions of NOTES/decisions.md D77 are scored on: the subspace tests of the Jacobian
 directions, where they were found and as subspaces of every position.
 
-    uv run python -m loopmem.runs.inkling_subspace_scores results/phase3/subspaces_gpu_v1
+    uv run python -m loopmem.runs.inkling_subspace_scores results/phase3/subspaces_gpu_v1 [name of the output, default d77_scores]
 
 No model is loaded. Reads ``summary.json``, ``local_summary.json`` and the per-prompt records of a finished run of
 ``inkling_subspaces``; writes ``d77_scores.json`` and ``d77_scores.md`` into the directory.
@@ -26,6 +26,19 @@ def share(rows: list[dict], measure: str) -> dict:
         "median": float(np.median([m["candidate"] for m in have])) if have else None,
         "median_of_control_medians": float(np.median([m["controls_median"] for m in have])) if have else None,
     }
+
+
+def held_out_edit_sizes(directory: Path) -> dict:
+    """For every candidate: what its edit removes over what its median control's removes, per held-out prompt and
+    edited pass; the median and the range over those. 1 means the controls' edits are as large as the candidate's."""
+    ratios: dict = {}
+    for path in sorted((directory / "prompts").glob("*.json")):
+        for name, entry in json.loads(path.read_text(encoding="utf-8"))["subspaces"].items():
+            for k, value in entry["candidate"].get("removed_share", {}).items():
+                others = [c["removed_share"][k] for c in entry["controls"]]
+                if others:
+                    ratios.setdefault(name, []).append(value / float(np.median(others)))
+    return {name: {"median": float(np.median(v)), "min": min(v), "max": max(v)} for name, v in ratios.items()}
 
 
 def scores(directory: Path) -> dict:
@@ -64,11 +77,27 @@ def scores(directory: Path) -> dict:
                "qualify_among_the_rest": sum(bool(r["verdict"] and r["verdict"]["qualifies"]) for r in rest)},  # fmt: skip
         "effect_last": {"near_or_above_1": share(near, "effect_last"), "rest": share(rest, "effect_last")},
         "swap": {"near_or_above_1": share(near, "donor_likeness_next"), "rest": share(rest, "donor_likeness_next")},
+        "edit_size": {
+            "sets": len(tested),
+            "larger_than_every_control": sum(r["edit_share"]["controls_below"] == r["edit_share"]["controls"] for r in tested),
+            "median_ratio_to_the_median_control": float(np.median([r["edit_share"]["candidate"] / r["edit_share"]["controls_median"] for r in tested])) if tested else None,
+        },
+        "matched_size": {
+            measure: {"near_or_above_1": share(near, f"{measure}_matched"), "rest": share(rest, f"{measure}_matched")}
+            for measure in ("effect_next", "effect_last", "persistence_next", "persistence_after")
+            if any(r.get(f"{measure}_matched") for r in tested)
+        },
         "held_out_prompts": held_out["prompts"],
         "G1_G2": {name: verdict(name) for name in pooled},
         "G3": verdict("reader_weights"),
         "G4": verdict("gate_inputs"),
         "G5": {"candidates": len(candidates), "qualify": sorted(name for name, c in candidates.items() if c["verdict"] and c["verdict"]["qualifies"])},
+        "held_out_edit_size": held_out_edit_sizes(directory),
+        "held_out_effects": {
+            name: {key: {field: c["measurements"][key][field] for field in ("candidate", "controls_min", "controls_median", "controls_max")}
+                   for key in ("effect_between/1", "effect_between/2", "effect_last") if key in c["measurements"]}
+            for name, c in candidates.items()
+        },
         "G6": {"checked": len(checks), "largest_difference": max((c["largest_difference"] for c in checks), default=None),
                "largest_value": max((c["largest_value"] for c in checks), default=None)},  # fmt: skip
     }
@@ -91,7 +120,18 @@ def tables(s: dict) -> str:
     for group, title in (("near_or_above_1_at_S1", f"modulus {s['least']:g} or more, found at the state pass 2 reads"), ("rest_at_S1", "below, found at the state pass 2 reads")):
         m = s["L6"][group]
         rows.append(["persistence two passes on (state of pass 3)", title, m["sets"], m["above_every_control"], m["above_the_median_control"], fmt(m["median"], 4), fmt(m["median_of_control_medians"], 4)])
+    titles = {"effect_next": "output effect when the next pass reads it replaced", "effect_last": "output effect when the output layers read it replaced",
+              "persistence_next": "persistence in the next state", "persistence_after": "persistence two passes on (state of pass 3)"}  # fmt: skip
+    for measure, groups in s["matched_size"].items():
+        for group, title in (("near_or_above_1", f"modulus {s['least']:g} or more"), ("rest", "below")):
+            m = groups[group]
+            rows.append([f"{titles[measure]}, controls of matched size", title, m["sets"], m["above_every_control"], m["above_the_median_control"], fmt(m["median"], 4), fmt(m["median_of_control_medians"], 4)])
     text += table(["measure", "sets", "measured", "above every control", "above the median control", "median, direction", "median, controls"], rows)
+    e = s["edit_size"]
+    text += (
+        f"\nSize of the edit: what mean ablation removes along a direction is larger than along every one of its controls for {e['larger_than_every_control']} of "
+        f"{e['sets']} sets; the median ratio to the median control is {fmt(e['median_ratio_to_the_median_control'], 1)}.\n"
+    )
     text += "\n## Against the predictions\n\n"
     verdicts = lambda v: "–" if v is None else ", ".join(f"{key.split('_')[0]}: {'yes' if flag else 'no'}" for key, flag in v.items() if key != "qualifies") + f"; qualifies: {'yes' if v['qualifies'] else 'no'}"  # noqa: E731
     text += table(
@@ -111,18 +151,27 @@ def tables(s: dict) -> str:
             ["G6: largest difference between batched and one-at-a-time effects, nats", f"{fmt(s['G6']['largest_difference'], 6)} over {s['G6']['checked']} checks (largest effect {fmt(s['G6']['largest_value'], 4)})"],
         ],
     )  # fmt: skip
+    if s["held_out_edit_size"]:
+        text += "\n## Held-out prompts: size of the edit, and the effects\n\nThe candidate's edit over its median control's (what is removed, as a share of the view), and the output effects in nats.\n\n"
+        rows = []
+        for name, e in s["held_out_edit_size"].items():
+            effects = s["held_out_effects"].get(name, {})
+            cell = lambda key: "–" if key not in effects else f"{fmt(effects[key]['candidate'], 4)} ({fmt(effects[key]['controls_min'], 4)} to {fmt(effects[key]['controls_max'], 4)})"  # noqa: E731
+            rows.append([name, f"{fmt(e['median'], 2)} ({fmt(e['min'], 2)} to {fmt(e['max'], 2)})", cell("effect_between/1"), cell("effect_between/2"), cell("effect_last")])
+        text += table(["candidate", "edit size over the median control's: median (range)", "effect, state of pass 1 replaced (controls)", "effect, state of pass 2 replaced (controls)",
+                       "effect, last state replaced for the output layers (controls)"], rows)  # fmt: skip
     return text
 
 
-def main(directory: str) -> None:
+def main(directory: str, name: str = "d77_scores") -> None:
     d = Path(directory)
     result = scores(d)
-    (d / "d77_scores.json").write_text(json.dumps(result, indent=1), encoding="utf-8", newline="\n")
+    (d / f"{name}.json").write_text(json.dumps(result, indent=1), encoding="utf-8", newline="\n")
     text = tables(result)
-    (d / "d77_scores.md").write_text(text, encoding="utf-8", newline="\n")
+    (d / f"{name}.md").write_text(text, encoding="utf-8", newline="\n")
     print(text)
 
 
 if __name__ == "__main__":
     sys.stdout.reconfigure(encoding="utf-8")
-    main(sys.argv[1])
+    main(*sys.argv[1:3])

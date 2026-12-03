@@ -418,3 +418,4 @@ Two ways to pay less, neither tried:
   checked (one comparison job, about $1.30), the A100 is slower, and the Jacobian products must stay in float32.
 - Other providers list an H200 at about $3.30 to $5.30 an hour (third-party price trackers from October and
   November 2026, which disagree with each other). At most a third off, for a new job wrapper and a new approval.
+| `6b10b2872568543f63de2bfa` | Inkling subspace tests on the GPU (`configs/phase3_subspaces_gpu.yaml`): 86 direction sets where found, 12 candidates on 42 held-out prompts, 20 controls each | h200 | 19 | about $1.56 | about $41.41 |

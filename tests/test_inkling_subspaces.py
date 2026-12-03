@@ -385,6 +385,23 @@ def test_jacobian_directions_are_carried_into_the_view_and_tested_where_they_wer
             assert set(row["linear"]) == {"edit_over_state", "gain_predicted", "gain_found", "cosine", "relative_error"}
             assert row["candidate"]["effect_between"]["1"] >= 0 and set(row["candidate"]["persistence"][str(row["k"])]) == {f"pass{j}" for j in range(row["k"] + 1, 4)}
     assert subspaces.local_tests(model, sets + others, prompts, pop, cfg, 3, 3, tmp_path, {}) == records  # nothing is run again
+    # a second comparison: the same control subspaces, each edit rescaled to the size of the direction's own
+    again = subspaces.local_tests(model, sets + others, prompts, pop, dict(cfg, matched_too=True), 3, 3, tmp_path / "matched", {})
+    for a, b in zip(records, again):
+        for row, other in zip(a["sets"], b["sets"]):
+            if "skipped" in row:
+                continue
+            assert other["candidate"]["effect_between"] == row["candidate"]["effect_between"] and len(other["controls_of_matched_size"]) == 3
+            k = str(row["k"])
+            for control in other["controls_of_matched_size"]:  # every control now removes as much as the direction does
+                # (to the second order: the view is normalised again after the edit, more visibly so in 64 dimensions)
+                assert control["removed_share"][k] == pytest.approx(row["candidate"]["removed_share"][k], rel=5e-2)
+                assert control["swap"] == {}
+    both = subspaces.local_summary(again, much_less=0.05, least=0.95)
+    resized = [row for row in both["sets"] if "skipped" not in row]
+    assert all(row["edit_share_matched"]["controls_max"] == pytest.approx(row["edit_share"]["candidate"], rel=5e-2) for row in resized)
+    assert all("effect_next_matched" in g for g in both["groups"].values())
+    assert "controls of matched size" in subspaces.local_tables(json.loads(json.dumps(phase3.to_jsonable(both))))
     summary = subspaces.local_summary(records, much_less=0.05, least=0.95)
     tested = [row for row in summary["sets"] if "skipped" not in row]
     assert len(summary["sets"]) == len(sets) + len(others) and tested
@@ -541,6 +558,20 @@ def test_the_whole_run_from_a_config(model, run, tmp_path, monkeypatch, device):
     assert scored["G6"]["checked"] >= 1 and scored["G6"]["largest_difference"] < 1e-4 and scored["G5"]["candidates"] == len(fit["subspaces"])
     assert scored["L3"]["sets"] == scored["sets"]["tested"] and set(scored["G3"]) == {"1_low_variance_in_input", "2_variance_appears_in_loop", "3_read_by_next_pass", "4_output_reads_much_less", "qualifies"}
     assert "## Against the predictions" in (out / "d77_scores.md").read_text(encoding="utf-8")
+    assert set(scored["held_out_edit_size"]) == set(fit["subspaces"]) and "effect_last" in scored["held_out_effects"]["coordinate_5"]
+    # the same run with every control's edit rescaled to the size of its candidate's
+    settings = yaml.safe_load(config.read_text(encoding="utf-8"))
+    settings.update(run_id="tiny_matched", output_dir=str(tmp_path / "matched"))
+    settings["tests"].update(match_edit_size=True, swap=False)
+    second = tmp_path / "matched.yaml"
+    second.write_text(yaml.safe_dump(settings), encoding="utf-8")
+    subspaces.main(str(second))
+    assert json.loads((tmp_path / "matched" / "manifest.json").read_text(encoding="utf-8"))["control_edits"].startswith("rescaled")
+    assert manifest["control_edits"].startswith("mean ablation") and "**Controls of matched size.**" in (tmp_path / "matched" / "tables.md").read_text(encoding="utf-8")
+    assert "**Controls of matched size.**" not in text
+    inkling_subspace_scores.main(str(tmp_path / "matched"), "other_name")
+    resized = json.loads((tmp_path / "matched" / "other_name.json").read_text(encoding="utf-8"))["held_out_edit_size"]
+    assert all(e["median"] == pytest.approx(1.0, abs=0.06) for name, e in resized.items()) and not (tmp_path / "matched" / "d77_scores.json").exists()
     before = (out / "prompts" / f"{fit['tested'][0]}.json").stat().st_mtime_ns
     subspaces.main(str(config), only_finish=True)
     subspaces.main(str(config))  # nothing finished is run again

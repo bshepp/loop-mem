@@ -1,0 +1,51 @@
+{
+ "run_id": "phase3_subspaces_gpu_v1",
+ "config": "configs/phase3_subspaces_gpu.yaml",
+ "config_sha256": "a583df748b39c01ccd8e2938c6eff4299602ac7660ce0e936c6ec9f3f8d29638",
+ "git_commit": "d708e6af5fe07caf99d050f8eb98a108d1e00ae0",
+ "started": "2026-12-03 00:13:32",
+ "source_run": {
+  "folder": "results/phase3/gpu_v1",
+  "run_id": "phase3_inkling_gpu_v1",
+  "git_commit": "82d0ce106dd94ecbcad514e22fd4bf04e040ee12"
+ },
+ "jacobian_runs": [
+  {
+   "folder": "results/phase3/jacobian_whole_gpu_v1",
+   "run_id": "phase3_jacobian_whole_gpu_v1",
+   "git_commit": "5d11b4bea8da77664256871ea7008a7bb4682f25"
+  },
+  {
+   "folder": "results/phase3/jacobian_positions_gpu_v1",
+   "run_id": "phase3_jacobian_positions_gpu_v1",
+   "git_commit": "c0aedd55a3f76ab8560216ddac5530bf6cfff185"
+  }
+ ],
+ "model": {
+  "repo": "thinkingmachines/Inkling-2-Mini",
+  "revision": "c9d028302cd0f035fdf8e7e91f089a4ce94d2195",
+  "loader": "stock",
+  "dtype": "float32",
+  "device": "cuda",
+  "shipped_passes": 3
+ },
+ "loaded_as": "stock transformers, weights cast to float32",
+ "controls_per_subspace": 20,
+ "frozen": {
+  "random_controls_per_subspace": 20,
+  "scratch_much_less_ratio": 0.05,
+  "jacobian_near_unit_circle": 0.05
+ },
+ "thresholds_yaml_sha256": "0aea6cbcc1564ecf6691ee92e5ba1d52ff014969851f3f6bc9a3121456e984be",
+ "versions": {
+  "python": "3.12.12",
+  "torch": "2.11.0+cu128",
+  "transformers": "5.24.1"
+ },
+ "host": {
+  "platform": "Linux-6.12.115-140.210.amzn2023.x86_64-x86_64-with-glibc2.36",
+  "torch_threads": 16,
+  "device": "cuda:0",
+  "gpu": "NVIDIA H200"
+ }
+}

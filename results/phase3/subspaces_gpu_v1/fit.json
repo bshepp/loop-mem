@@ -1,0 +1,6501 @@
+{
+ "fit_prompts": [
+  "arith-0001",
+  "arith-0002",
+  "arith-0003",
+  "arith-0005",
+  "arith-0007",
+  "arith-0008",
+  "arith-0010",
+  "arith-0011",
+  "arith-0012",
+  "arith-0014",
+  "arith-0015",
+  "arith-0016",
+  "arith-0017",
+  "arith-0018",
+  "arith-0019",
+  "arith-0020",
+  "arith-0021",
+  "arith-0022",
+  "arith-0023",
+  "arith-0024",
+  "arith-0025",
+  "arith-0026",
+  "arith-0027",
+  "arith-0028",
+  "arith-0029",
+  "arith-0030",
+  "arith-0031",
+  "arith-0032",
+  "arith-0033",
+  "arith-0034",
+  "arith-0035",
+  "arith-0036",
+  "arith-0037",
+  "arith-0038",
+  "arith-0039",
+  "arith-0040",
+  "arith-0041",
+  "arith-0042",
+  "arith-0043",
+  "arith-0044",
+  "arith-0045",
+  "arith-0046",
+  "arith-0047",
+  "arith-0048",
+  "arith-0049",
+  "arith-0051",
+  "arith-0052",
+  "arith-0053",
+  "arith-0055",
+  "arith-0056",
+  "arith-0059",
+  "arith-0061",
+  "arith-0062",
+  "arith-0063",
+  "arith-0064",
+  "arith-0065",
+  "arith-0067",
+  "arith-0069",
+  "arith-0070",
+  "arith-0071",
+  "arith-0072",
+  "arith-0073",
+  "arith-0074",
+  "arith-0075",
+  "arith-0076",
+  "arith-0077",
+  "arith-0078",
+  "arith-0079",
+  "arith-0080",
+  "arith-0081",
+  "arith-0082",
+  "arith-0083",
+  "arith-0084",
+  "arith-0085",
+  "arith-0086",
+  "arith-0087",
+  "arith-0088",
+  "arith-0090",
+  "arith-0091",
+  "arith-0092",
+  "arith-0093",
+  "arith-0095",
+  "arith-0096",
+  "arith-0097",
+  "arith-0098",
+  "arith-0099",
+  "arith-0100",
+  "arith-0101",
+  "arith-0102",
+  "arith-0103",
+  "arith-0104",
+  "arith-0105",
+  "arith-0106",
+  "arith-0107",
+  "arith-0108",
+  "arith-0109",
+  "arith-0111",
+  "arith-0112",
+  "arith-0113",
+  "arith-0114",
+  "arith-0115",
+  "arith-0116",
+  "arith-0117",
+  "arith-0118",
+  "arith-0119",
+  "arith-0120",
+  "arith-0121",
+  "arith-0122",
+  "arith-0123",
+  "arith-0124",
+  "arith-0125",
+  "arith-0126",
+  "arith-0127",
+  "arith-0128",
+  "arith-0129",
+  "arith-0131",
+  "arith-0132",
+  "arith-0133",
+  "arith-0134",
+  "arith-0135",
+  "arith-0137",
+  "arith-0138",
+  "arith-0139",
+  "arith-0140",
+  "arith-0141",
+  "arith-0142",
+  "arith-0143",
+  "arith-0144",
+  "arith-0145",
+  "arith-0146",
+  "arith-0147",
+  "arith-0148",
+  "arith-0149",
+  "arith-0151",
+  "arith-0152",
+  "arith-0153",
+  "arith-0154",
+  "arith-0155",
+  "arith-0156",
+  "arith-0157",
+  "arith-0158",
+  "arith-0161",
+  "arith-0163",
+  "arith-0164",
+  "arith-0165",
+  "arith-0167",
+  "arith-0168",
+  "arith-0169",
+  "arith-0170",
+  "arith-0171",
+  "arith-0172",
+  "arith-0173",
+  "arith-0174",
+  "arith-0175",
+  "arith-0176",
+  "arith-0177",
+  "arith-0178",
+  "arith-0179",
+  "arith-0180",
+  "arith-0181",
+  "arith-0182",
+  "arith-0183",
+  "arith-0184",
+  "arith-0185",
+  "arith-0187",
+  "arith-0189",
+  "arith-0190",
+  "arith-0191",
+  "arith-0193",
+  "arith-0194",
+  "arith-0195",
+  "arith-0196",
+  "arith-0198",
+  "arith-0199",
+  "arith-0200",
+  "arith-0201",
+  "arith-0202",
+  "arith-0203",
+  "arith-0204",
+  "arith-0205",
+  "arith-0207",
+  "arith-0208",
+  "arith-0209",
+  "arith-0210",
+  "arith-0211",
+  "arith-0212",
+  "arith-0213",
+  "arith-0214",
+  "arith-0215",
+  "arith-0216",
+  "arith-0217",
+  "arith-0218",
+  "arith-0219",
+  "arith-0220",
+  "arith-0221",
+  "arith-0222",
+  "arith-0223",
+  "arith-0224",
+  "arith-0225",
+  "arith-0226",
+  "arith-0227",
+  "arith-0228",
+  "arith-0229",
+  "arith-0230",
+  "arith-0231",
+  "arith-0232",
+  "arith-0233",
+  "arith-0234",
+  "arith-0235",
+  "arith-0236",
+  "arith-0237",
+  "arith-0238",
+  "arith-0240",
+  "arith-0241",
+  "arith-0242",
+  "arith-0243",
+  "arith-0244",
+  "arith-0245",
+  "arith-0246",
+  "arith-0247",
+  "arith-0248",
+  "arith-0249",
+  "arith-0250",
+  "arith-0251",
+  "arith-0253",
+  "arith-0254",
+  "arith-0255",
+  "arith-0258",
+  "arith-0260",
+  "arith-0261",
+  "arith-0262",
+  "arith-0264",
+  "arith-0265",
+  "arith-0266",
+  "arith-0267",
+  "arith-0268",
+  "arith-0269",
+  "arith-0270",
+  "arith-0271",
+  "arith-0272",
+  "arith-0273",
+  "arith-0274",
+  "arith-0275",
+  "arith-0276",
+  "arith-0277",
+  "arith-0278",
+  "arith-0279",
+  "arith-0280",
+  "arith-0281",
+  "arith-0282",
+  "arith-0283",
+  "arith-0285",
+  "arith-0286",
+  "arith-0287",
+  "arith-0289",
+  "arith-0290",
+  "arith-0291",
+  "arith-0292",
+  "arith-0293",
+  "arith-0294",
+  "arith-0295",
+  "arith-0297",
+  "arith-0298",
+  "arith-0299",
+  "code-0000",
+  "code-0001",
+  "code-0002",
+  "code-0003",
+  "code-0006",
+  "code-0007",
+  "code-0008",
+  "code-0009",
+  "code-0010",
+  "code-0011",
+  "code-0012",
+  "code-0013",
+  "code-0014",
+  "code-0015",
+  "code-0016",
+  "code-0017",
+  "code-0018",
+  "code-0019",
+  "code-0020",
+  "code-0021",
+  "code-0022",
+  "code-0023",
+  "code-0024",
+  "code-0026",
+  "code-0027",
+  "code-0028",
+  "code-0029",
+  "code-0033",
+  "code-0034",
+  "code-0035",
+  "code-0036",
+  "code-0037",
+  "code-0038",
+  "code-0040",
+  "code-0041",
+  "code-0042",
+  "code-0044",
+  "code-0045",
+  "code-0046",
+  "code-0047",
+  "code-0048",
+  "code-0049",
+  "code-0050",
+  "code-0051",
+  "code-0052",
+  "code-0053",
+  "code-0054",
+  "code-0055",
+  "code-0056",
+  "code-0057",
+  "code-0058",
+  "code-0059",
+  "code-0060",
+  "code-0061",
+  "code-0062",
+  "code-0063",
+  "code-0064",
+  "code-0065",
+  "code-0066",
+  "code-0067",
+  "code-0068",
+  "code-0070",
+  "code-0071",
+  "code-0072",
+  "code-0073",
+  "code-0074",
+  "code-0078",
+  "code-0079",
+  "code-0080",
+  "code-0081",
+  "code-0082",
+  "code-0083",
+  "code-0085",
+  "code-0086",
+  "code-0087",
+  "code-0088",
+  "code-0089",
+  "code-0091",
+  "code-0092",
+  "code-0093",
+  "code-0094",
+  "code-0095",
+  "code-0096",
+  "code-0097",
+  "code-0098",
+  "code-0099",
+  "code-0100",
+  "code-0101",
+  "code-0102",
+  "code-0103",
+  "code-0104",
+  "code-0105",
+  "code-0107",
+  "code-0108",
+  "code-0109",
+  "code-0110",
+  "code-0111",
+  "code-0112",
+  "code-0113",
+  "code-0116",
+  "code-0118",
+  "code-0119",
+  "code-0120",
+  "code-0121",
+  "code-0122",
+  "code-0123",
+  "code-0124",
+  "code-0125",
+  "code-0126",
+  "code-0127",
+  "code-0128",
+  "code-0129",
+  "code-0130",
+  "code-0131",
+  "code-0132",
+  "code-0133",
+  "code-0134",
+  "code-0135",
+  "code-0136",
+  "code-0137",
+  "code-0138",
+  "code-0139",
+  "code-0140",
+  "code-0141",
+  "code-0142",
+  "code-0143",
+  "code-0144",
+  "code-0145",
+  "code-0146",
+  "code-0147",
+  "code-0149",
+  "code-0150",
+  "code-0151",
+  "code-0152",
+  "code-0153",
+  "code-0154",
+  "code-0155",
+  "code-0156",
+  "code-0157",
+  "code-0158",
+  "code-0159",
+  "code-0160",
+  "code-0161",
+  "code-0162",
+  "code-0163",
+  "code-0164",
+  "code-0165",
+  "code-0166",
+  "code-0167",
+  "code-0168",
+  "code-0169",
+  "code-0170",
+  "code-0171",
+  "code-0172",
+  "code-0173",
+  "code-0175",
+  "code-0176",
+  "code-0178",
+  "code-0179",
+  "code-0180",
+  "code-0183",
+  "code-0184",
+  "code-0185",
+  "code-0186",
+  "code-0187",
+  "code-0188",
+  "code-0189",
+  "code-0190",
+  "code-0191",
+  "code-0193",
+  "code-0194",
+  "code-0195",
+  "code-0196",
+  "code-0197",
+  "code-0198",
+  "code-0200",
+  "code-0201",
+  "code-0202",
+  "code-0203",
+  "code-0204",
+  "code-0205",
+  "code-0206",
+  "code-0207",
+  "code-0208",
+  "code-0209",
+  "code-0211",
+  "code-0213",
+  "code-0215",
+  "code-0216",
+  "code-0217",
+  "code-0218",
+  "code-0219",
+  "code-0220",
+  "code-0221",
+  "code-0222",
+  "code-0223",
+  "code-0224",
+  "code-0225",
+  "code-0226",
+  "code-0227",
+  "code-0228",
+  "code-0229",
+  "code-0230",
+  "code-0231",
+  "code-0232",
+  "code-0233",
+  "code-0234",
+  "code-0235",
+  "code-0238",
+  "code-0239",
+  "code-0240",
+  "code-0241",
+  "code-0242",
+  "code-0243",
+  "code-0244",
+  "code-0246",
+  "code-0247",
+  "code-0248",
+  "code-0249",
+  "code-0250",
+  "code-0251",
+  "code-0252",
+  "code-0253",
+  "code-0254",
+  "code-0256",
+  "code-0257",
+  "code-0258",
+  "code-0259",
+  "code-0260",
+  "code-0261",
+  "code-0262",
+  "code-0263",
+  "code-0264",
+  "code-0265",
+  "code-0266",
+  "code-0267",
+  "code-0268",
+  "code-0269",
+  "code-0270",
+  "code-0271",
+  "code-0272",
+  "code-0274",
+  "code-0276",
+  "code-0277",
+  "code-0278",
+  "code-0279",
+  "code-0280",
+  "code-0281",
+  "code-0282",
+  "code-0283",
+  "code-0284",
+  "codelong-0000",
+  "codelong-0002",
+  "codelong-0003",
+  "codelong-0004",
+  "codelong-0005",
+  "codelong-0006",
+  "codelong-0007",
+  "codelong-0008",
+  "codelong-0009",
+  "codelong-0010",
+  "codelong-0011",
+  "codelong-0012",
+  "codelong-0013",
+  "codelong-0014",
+  "codelong-0015",
+  "codelong-0016",
+  "codelong-0018",
+  "codelong-0020",
+  "codelong-0021",
+  "codelong-0022",
+  "codelong-0023",
+  "codelong-0024",
+  "codelong-0025",
+  "codelong-0026",
+  "codelong-0027",
+  "codelong-0028",
+  "codelong-0029",
+  "codelong-0031",
+  "codelong-0032",
+  "codelong-0033",
+  "codelong-0034",
+  "codelong-0035",
+  "codelong-0036",
+  "codelong-0037",
+  "codelong-0038",
+  "codelong-0039",
+  "codelong-0040",
+  "codelong-0041",
+  "codelong-0042",
+  "codelong-0043",
+  "codelong-0044",
+  "codelong-0045",
+  "codelong-0047",
+  "codelong-0048",
+  "codelong-0049",
+  "codelong-0050",
+  "codelong-0051",
+  "codelong-0052",
+  "codelong-0053",
+  "codelong-0054",
+  "codelong-0055",
+  "codelong-0056",
+  "codelong-0057",
+  "codelong-0058",
+  "codelong-0059",
+  "codelong-0060",
+  "codelong-0061",
+  "codelong-0062",
+  "codelong-0064",
+  "codelong-0065",
+  "codelong-0067",
+  "codelong-0068",
+  "codelong-0069",
+  "codelong-0070",
+  "codelong-0071",
+  "codelong-0072",
+  "codelong-0074",
+  "codelong-0075",
+  "codelong-0076",
+  "codelong-0077",
+  "codelong-0078",
+  "codelong-0079",
+  "codelong-0080",
+  "codelong-0082",
+  "codelong-0083",
+  "codelong-0084",
+  "codelong-0085",
+  "codelong-0086",
+  "codelong-0087",
+  "codelong-0088",
+  "codelong-0089",
+  "codelong-0090",
+  "codelong-0091",
+  "codelong-0092",
+  "codelong-0093",
+  "codelong-0094",
+  "codelong-0095",
+  "codelong-0097",
+  "codelong-0098",
+  "codelong-0099",
+  "codelong-0100",
+  "codelong-0101",
+  "codelong-0102",
+  "codelong-0103",
+  "codelong-0104",
+  "codelong-0105",
+  "codelong-0106",
+  "codelong-0107",
+  "codelong-0108",
+  "codelong-0109",
+  "codelong-0110",
+  "codelong-0112",
+  "codelong-0113",
+  "codelong-0114",
+  "codelong-0115",
+  "codelong-0117",
+  "codelong-0118",
+  "codelong-0119",
+  "codelong-0120",
+  "codelong-0121",
+  "codelong-0122",
+  "codelong-0123",
+  "codelong-0124",
+  "codelong-0125",
+  "codelong-0126",
+  "codelong-0127",
+  "codelong-0128",
+  "codelong-0129",
+  "codelong-0130",
+  "codelong-0131",
+  "codelong-0132",
+  "codelong-0133",
+  "codelong-0135",
+  "codelong-0136",
+  "codelong-0137",
+  "codelong-0138",
+  "codelong-0139",
+  "codelong-0140",
+  "codelong-0141",
+  "codelong-0142",
+  "codelong-0143",
+  "codelong-0144",
+  "codelong-0145",
+  "codelong-0146",
+  "codelong-0147",
+  "codelong-0148",
+  "codelong-0149",
+  "codelong-0150",
+  "codelong-0151",
+  "codelong-0152",
+  "codelong-0153",
+  "codelong-0154",
+  "codelong-0155",
+  "codelong-0157",
+  "codelong-0158",
+  "codelong-0159",
+  "codelong-0160",
+  "codelong-0161",
+  "codelong-0162",
+  "codelong-0163",
+  "codelong-0164",
+  "codelong-0165",
+  "codelong-0166",
+  "codelong-0167",
+  "codelong-0168",
+  "codelong-0169",
+  "codelong-0170",
+  "codelong-0172",
+  "codelong-0173",
+  "codelong-0174",
+  "codelong-0176",
+  "codelong-0177",
+  "codelong-0178",
+  "codelong-0179",
+  "codelong-0180",
+  "codelong-0181",
+  "codelong-0183",
+  "codelong-0184",
+  "codelong-0185",
+  "codelong-0186",
+  "codelong-0187",
+  "codelong-0189",
+  "codelong-0191",
+  "codelong-0192",
+  "codelong-0194",
+  "codelong-0195",
+  "codelong-0196",
+  "codelong-0198",
+  "codelong-0199",
+  "pointer-0001",
+  "pointer-0002",
+  "pointer-0003",
+  "pointer-0004",
+  "pointer-0006",
+  "pointer-0007",
+  "pointer-0008",
+  "pointer-0009",
+  "pointer-0010",
+  "pointer-0011",
+  "pointer-0012",
+  "pointer-0013",
+  "pointer-0014",
+  "pointer-0016",
+  "pointer-0017",
+  "pointer-0018",
+  "pointer-0019",
+  "pointer-0020",
+  "pointer-0021",
+  "pointer-0022",
+  "pointer-0023",
+  "pointer-0024",
+  "pointer-0025",
+  "pointer-0026",
+  "pointer-0027",
+  "pointer-0028",
+  "pointer-0029",
+  "pointer-0030",
+  "pointer-0031",
+  "pointer-0033",
+  "pointer-0034",
+  "pointer-0036",
+  "pointer-0037",
+  "pointer-0038",
+  "pointer-0039",
+  "pointer-0040",
+  "pointer-0041",
+  "pointer-0042",
+  "pointer-0043",
+  "pointer-0044",
+  "pointer-0045",
+  "pointer-0046",
+  "pointer-0047",
+  "pointer-0048",
+  "pointer-0049",
+  "pointer-0050",
+  "pointer-0053",
+  "pointer-0054",
+  "pointer-0055",
+  "pointer-0057",
+  "pointer-0058",
+  "pointer-0059",
+  "pointer-0060",
+  "pointer-0061",
+  "pointer-0062",
+  "pointer-0063",
+  "pointer-0064",
+  "pointer-0065",
+  "pointer-0066",
+  "pointer-0067",
+  "pointer-0068",
+  "pointer-0069",
+  "pointer-0070",
+  "pointer-0071",
+  "pointer-0072",
+  "pointer-0073",
+  "pointer-0074",
+  "pointer-0075",
+  "pointer-0076",
+  "pointer-0077",
+  "pointer-0078",
+  "pointer-0079",
+  "pointer-0080",
+  "pointer-0082",
+  "pointer-0083",
+  "pointer-0084",
+  "pointer-0085",
+  "pointer-0086",
+  "pointer-0087",
+  "pointer-0088",
+  "pointer-0089",
+  "pointer-0090",
+  "pointer-0091",
+  "pointer-0092",
+  "pointer-0094",
+  "pointer-0095",
+  "pointer-0096",
+  "pointer-0097",
+  "pointer-0098",
+  "pointer-0099",
+  "pointer-0101",
+  "pointer-0102",
+  "pointer-0103",
+  "pointer-0104",
+  "pointer-0105",
+  "pointer-0106",
+  "pointer-0107",
+  "pointer-0108",
+  "pointer-0109",
+  "pointer-0110",
+  "pointer-0111",
+  "pointer-0112",
+  "pointer-0114",
+  "pointer-0116",
+  "pointer-0117",
+  "pointer-0118",
+  "pointer-0119",
+  "pointer-0120",
+  "pointer-0121",
+  "pointer-0124",
+  "pointer-0125",
+  "pointer-0126",
+  "pointer-0128",
+  "pointer-0129",
+  "pointer-0130",
+  "pointer-0131",
+  "pointer-0133",
+  "pointer-0134",
+  "pointer-0135",
+  "pointer-0136",
+  "pointer-0137",
+  "pointer-0138",
+  "pointer-0139",
+  "pointer-0140",
+  "pointer-0141",
+  "pointer-0142",
+  "pointer-0143",
+  "pointer-0144",
+  "pointer-0145",
+  "pointer-0146",
+  "pointer-0147",
+  "pointer-0148",
+  "pointer-0149",
+  "pointer-0150",
+  "pointer-0151",
+  "pointer-0152",
+  "pointer-0153",
+  "pointer-0154",
+  "pointer-0155",
+  "pointer-0156",
+  "pointer-0157",
+  "pointer-0158",
+  "pointer-0159",
+  "pointer-0160",
+  "pointer-0161",
+  "pointer-0162",
+  "pointer-0163",
+  "pointer-0164",
+  "pointer-0165",
+  "pointer-0166",
+  "pointer-0167",
+  "pointer-0168",
+  "pointer-0169",
+  "pointer-0170",
+  "pointer-0171",
+  "pointer-0172",
+  "pointer-0173",
+  "pointer-0174",
+  "pointer-0175",
+  "pointer-0176",
+  "pointer-0177",
+  "pointer-0178",
+  "pointer-0179",
+  "pointer-0180",
+  "pointer-0181",
+  "pointer-0182",
+  "pointer-0184",
+  "pointer-0185",
+  "pointer-0186",
+  "pointer-0187",
+  "pointer-0188",
+  "pointer-0189",
+  "pointer-0190",
+  "pointer-0191",
+  "pointer-0192",
+  "pointer-0193",
+  "pointer-0194",
+  "pointer-0195",
+  "pointer-0197",
+  "pointer-0198",
+  "pointer-0200",
+  "pointer-0201",
+  "pointer-0203",
+  "pointer-0204",
+  "pointer-0205",
+  "pointer-0206",
+  "pointer-0207",
+  "pointer-0208",
+  "pointer-0209",
+  "pointer-0211",
+  "pointer-0212",
+  "pointer-0213",
+  "pointer-0215",
+  "pointer-0216",
+  "pointer-0217",
+  "pointer-0219",
+  "pointer-0220",
+  "pointer-0221",
+  "pointer-0222",
+  "pointer-0223",
+  "pointer-0224",
+  "pointer-0225",
+  "pointer-0226",
+  "pointer-0227",
+  "pointer-0228",
+  "pointer-0229",
+  "pointer-0230",
+  "pointer-0231",
+  "pointer-0232",
+  "pointer-0233",
+  "pointer-0234",
+  "pointer-0235",
+  "pointer-0236",
+  "pointer-0237",
+  "pointer-0238",
+  "pointer-0239",
+  "pointer-0240",
+  "pointer-0241",
+  "pointer-0242",
+  "pointer-0243",
+  "pointer-0244",
+  "pointer-0247",
+  "pointer-0248",
+  "pointer-0249",
+  "pointer-0250",
+  "pointer-0251",
+  "pointer-0252",
+  "pointer-0253",
+  "pointer-0254",
+  "pointer-0255",
+  "pointer-0256",
+  "pointer-0257",
+  "pointer-0258",
+  "pointer-0259",
+  "pointer-0260",
+  "pointer-0261",
+  "pointer-0262",
+  "pointer-0263",
+  "pointer-0264",
+  "pointer-0265",
+  "pointer-0266",
+  "pointer-0267",
+  "pointer-0268",
+  "pointer-0269",
+  "pointer-0270",
+  "pointer-0271",
+  "pointer-0272",
+  "pointer-0273",
+  "pointer-0274",
+  "pointer-0275",
+  "pointer-0276",
+  "pointer-0277",
+  "pointer-0278",
+  "pointer-0281",
+  "pointer-0282",
+  "pointer-0286",
+  "pointer-0287",
+  "pointer-0288",
+  "pointer-0289",
+  "pointer-0290",
+  "pointer-0291",
+  "pointer-0292",
+  "pointer-0293",
+  "pointer-0294",
+  "pointer-0295",
+  "pointer-0296",
+  "pointer-0297",
+  "pointer-0298",
+  "pointer-0299",
+  "prose-0000",
+  "prose-0001",
+  "prose-0002",
+  "prose-0003",
+  "prose-0004",
+  "prose-0005",
+  "prose-0006",
+  "prose-0007",
+  "prose-0008",
+  "prose-0009",
+  "prose-0010",
+  "prose-0011",
+  "prose-0012",
+  "prose-0013",
+  "prose-0014",
+  "prose-0015",
+  "prose-0016",
+  "prose-0017",
+  "prose-0018",
+  "prose-0019",
+  "prose-0020",
+  "prose-0021",
+  "prose-0022",
+  "prose-0023",
+  "prose-0024",
+  "prose-0025",
+  "prose-0026",
+  "prose-0027",
+  "prose-0028",
+  "prose-0030",
+  "prose-0031",
+  "prose-0032",
+  "prose-0033",
+  "prose-0034",
+  "prose-0035",
+  "prose-0036",
+  "prose-0037",
+  "prose-0038",
+  "prose-0039",
+  "prose-0040",
+  "prose-0041",
+  "prose-0042",
+  "prose-0043",
+  "prose-0044",
+  "prose-0045",
+  "prose-0048",
+  "prose-0049",
+  "prose-0050",
+  "prose-0051",
+  "prose-0052",
+  "prose-0053",
+  "prose-0054",
+  "prose-0055",
+  "prose-0056",
+  "prose-0057",
+  "prose-0058",
+  "prose-0059",
+  "prose-0060",
+  "prose-0061",
+  "prose-0062",
+  "prose-0063",
+  "prose-0064",
+  "prose-0065",
+  "prose-0066",
+  "prose-0067",
+  "prose-0068",
+  "prose-0070",
+  "prose-0071",
+  "prose-0072",
+  "prose-0074",
+  "prose-0075",
+  "prose-0076",
+  "prose-0077",
+  "prose-0078",
+  "prose-0079",
+  "prose-0080",
+  "prose-0081",
+  "prose-0082",
+  "prose-0083",
+  "prose-0084",
+  "prose-0085",
+  "prose-0086",
+  "prose-0087",
+  "prose-0088",
+  "prose-0089",
+  "prose-0090",
+  "prose-0091",
+  "prose-0092",
+  "prose-0093",
+  "prose-0094",
+  "prose-0095",
+  "prose-0096",
+  "prose-0099",
+  "prose-0100",
+  "prose-0101",
+  "prose-0102",
+  "prose-0103",
+  "prose-0104",
+  "prose-0105",
+  "prose-0106",
+  "prose-0107",
+  "prose-0109",
+  "prose-0110",
+  "prose-0112",
+  "prose-0113",
+  "prose-0114",
+  "prose-0115",
+  "prose-0116",
+  "prose-0117",
+  "prose-0118",
+  "prose-0119",
+  "prose-0120",
+  "prose-0121",
+  "prose-0122",
+  "prose-0123",
+  "prose-0124",
+  "prose-0125",
+  "prose-0126",
+  "prose-0127",
+  "prose-0128",
+  "prose-0129",
+  "prose-0130",
+  "prose-0131",
+  "prose-0132",
+  "prose-0133",
+  "prose-0134",
+  "prose-0135",
+  "prose-0136",
+  "prose-0137",
+  "prose-0138",
+  "prose-0139",
+  "prose-0140",
+  "prose-0141",
+  "prose-0142",
+  "prose-0143",
+  "prose-0144",
+  "prose-0145",
+  "prose-0146",
+  "prose-0147",
+  "prose-0148",
+  "prose-0149",
+  "prose-0150",
+  "prose-0151",
+  "prose-0154",
+  "prose-0155",
+  "prose-0156",
+  "prose-0157",
+  "prose-0158",
+  "prose-0159",
+  "prose-0160",
+  "prose-0162",
+  "prose-0163",
+  "prose-0164",
+  "prose-0165",
+  "prose-0166",
+  "prose-0167",
+  "prose-0168",
+  "prose-0169",
+  "prose-0170",
+  "prose-0171",
+  "prose-0172",
+  "prose-0173",
+  "prose-0174",
+  "prose-0175",
+  "prose-0176",
+  "prose-0177",
+  "prose-0178",
+  "prose-0179",
+  "prose-0180",
+  "prose-0181",
+  "prose-0182",
+  "prose-0183",
+  "prose-0184",
+  "prose-0185",
+  "prose-0186",
+  "prose-0187",
+  "prose-0188",
+  "prose-0190",
+  "prose-0191",
+  "prose-0192",
+  "prose-0193",
+  "prose-0195",
+  "prose-0196",
+  "prose-0199",
+  "prose-0200",
+  "prose-0201",
+  "prose-0202",
+  "prose-0203",
+  "prose-0204",
+  "prose-0205",
+  "prose-0206",
+  "prose-0207",
+  "prose-0208",
+  "prose-0209",
+  "prose-0210",
+  "prose-0211",
+  "prose-0212",
+  "prose-0213",
+  "prose-0214",
+  "prose-0216",
+  "prose-0217",
+  "prose-0219",
+  "prose-0220",
+  "prose-0221",
+  "prose-0222",
+  "prose-0223",
+  "prose-0224",
+  "prose-0225",
+  "prose-0226",
+  "prose-0227",
+  "prose-0228",
+  "prose-0229",
+  "prose-0231",
+  "prose-0232",
+  "prose-0233",
+  "prose-0234",
+  "prose-0235",
+  "prose-0236",
+  "prose-0237",
+  "prose-0238",
+  "prose-0239",
+  "prose-0240",
+  "prose-0241",
+  "prose-0242",
+  "prose-0243",
+  "prose-0244",
+  "prose-0245",
+  "prose-0246",
+  "prose-0247",
+  "prose-0249",
+  "prose-0250",
+  "prose-0251",
+  "prose-0253",
+  "prose-0254",
+  "prose-0256",
+  "prose-0257",
+  "prose-0258",
+  "prose-0259",
+  "prose-0260",
+  "prose-0261",
+  "prose-0262",
+  "prose-0263",
+  "prose-0264",
+  "prose-0265",
+  "prose-0266",
+  "prose-0267",
+  "prose-0268",
+  "prose-0269",
+  "prose-0270",
+  "prose-0271",
+  "prose-0273",
+  "prose-0274",
+  "prose-0275",
+  "prose-0276",
+  "prose-0277",
+  "prose-0278",
+  "prose-0279",
+  "prose-0280",
+  "prose-0281",
+  "prose-0283",
+  "prose-0285",
+  "prose-0286",
+  "prose-0287",
+  "prose-0288",
+  "prose-0290",
+  "prose-0291",
+  "prose-0292",
+  "prose-0294",
+  "prose-0296",
+  "prose-0297",
+  "prose-0298",
+  "prose-0299",
+  "proselong-0000",
+  "proselong-0001",
+  "proselong-0002",
+  "proselong-0003",
+  "proselong-0004",
+  "proselong-0005",
+  "proselong-0006",
+  "proselong-0007",
+  "proselong-0008",
+  "proselong-0009",
+  "proselong-0010",
+  "proselong-0011",
+  "proselong-0012",
+  "proselong-0013",
+  "proselong-0014",
+  "proselong-0015",
+  "proselong-0016",
+  "proselong-0017",
+  "proselong-0018",
+  "proselong-0019",
+  "proselong-0020",
+  "proselong-0021",
+  "proselong-0023",
+  "proselong-0024",
+  "proselong-0025",
+  "proselong-0026",
+  "proselong-0027",
+  "proselong-0028",
+  "proselong-0029",
+  "proselong-0030",
+  "proselong-0031",
+  "proselong-0032",
+  "proselong-0033",
+  "proselong-0034",
+  "proselong-0035",
+  "proselong-0036",
+  "proselong-0037",
+  "proselong-0038",
+  "proselong-0039",
+  "proselong-0040",
+  "proselong-0041",
+  "proselong-0042",
+  "proselong-0043",
+  "proselong-0044",
+  "proselong-0045",
+  "proselong-0046",
+  "proselong-0047",
+  "proselong-0048",
+  "proselong-0049",
+  "proselong-0050",
+  "proselong-0051",
+  "proselong-0052",
+  "proselong-0053",
+  "proselong-0055",
+  "proselong-0056",
+  "proselong-0057",
+  "proselong-0058",
+  "proselong-0059",
+  "proselong-0060",
+  "proselong-0061",
+  "proselong-0063",
+  "proselong-0064",
+  "proselong-0065",
+  "proselong-0066",
+  "proselong-0067",
+  "proselong-0068",
+  "proselong-0070",
+  "proselong-0071",
+  "proselong-0072",
+  "proselong-0073",
+  "proselong-0074",
+  "proselong-0075",
+  "proselong-0076",
+  "proselong-0077",
+  "proselong-0078",
+  "proselong-0079",
+  "proselong-0080",
+  "proselong-0081",
+  "proselong-0084",
+  "proselong-0085",
+  "proselong-0087",
+  "proselong-0089",
+  "proselong-0090",
+  "proselong-0092",
+  "proselong-0093",
+  "proselong-0094",
+  "proselong-0095",
+  "proselong-0096",
+  "proselong-0097",
+  "proselong-0098",
+  "proselong-0099",
+  "proselong-0100",
+  "proselong-0101",
+  "proselong-0102",
+  "proselong-0103",
+  "proselong-0104",
+  "proselong-0105",
+  "proselong-0106",
+  "proselong-0107",
+  "proselong-0108",
+  "proselong-0109",
+  "proselong-0110",
+  "proselong-0111",
+  "proselong-0112",
+  "proselong-0113",
+  "proselong-0114",
+  "proselong-0115",
+  "proselong-0116",
+  "proselong-0117",
+  "proselong-0118",
+  "proselong-0119",
+  "proselong-0120",
+  "proselong-0121",
+  "proselong-0122",
+  "proselong-0123",
+  "proselong-0124",
+  "proselong-0125",
+  "proselong-0126",
+  "proselong-0127",
+  "proselong-0128",
+  "proselong-0129",
+  "proselong-0130",
+  "proselong-0131",
+  "proselong-0132",
+  "proselong-0133",
+  "proselong-0134",
+  "proselong-0135",
+  "proselong-0137",
+  "proselong-0138",
+  "proselong-0139",
+  "proselong-0140",
+  "proselong-0141",
+  "proselong-0142",
+  "proselong-0144",
+  "proselong-0145",
+  "proselong-0146",
+  "proselong-0147",
+  "proselong-0148",
+  "proselong-0149",
+  "proselong-0150",
+  "proselong-0151",
+  "proselong-0152",
+  "proselong-0153",
+  "proselong-0154",
+  "proselong-0155",
+  "proselong-0156",
+  "proselong-0157",
+  "proselong-0158",
+  "proselong-0159",
+  "proselong-0160",
+  "proselong-0161",
+  "proselong-0162",
+  "proselong-0163",
+  "proselong-0164",
+  "proselong-0165",
+  "proselong-0166",
+  "proselong-0167",
+  "proselong-0168",
+  "proselong-0169",
+  "proselong-0171",
+  "proselong-0172",
+  "proselong-0173",
+  "proselong-0174",
+  "proselong-0175",
+  "proselong-0176",
+  "proselong-0177",
+  "proselong-0178",
+  "proselong-0179",
+  "proselong-0180",
+  "proselong-0181",
+  "proselong-0182",
+  "proselong-0183",
+  "proselong-0184",
+  "proselong-0185",
+  "proselong-0186",
+  "proselong-0187",
+  "proselong-0188",
+  "proselong-0189",
+  "proselong-0190",
+  "proselong-0191",
+  "proselong-0192",
+  "proselong-0193",
+  "proselong-0194",
+  "proselong-0195",
+  "proselong-0198",
+  "proselong-0199",
+  "proselong-0200",
+  "proselong-0201",
+  "proselong-0202",
+  "proselong-0203",
+  "proselong-0204",
+  "proselong-0205",
+  "proselong-0206",
+  "proselong-0207",
+  "proselong-0208",
+  "proselong-0210",
+  "proselong-0212",
+  "proselong-0213",
+  "proselong-0214",
+  "proselong-0215",
+  "proselong-0216",
+  "proselong-0217",
+  "proselong-0218",
+  "proselong-0219",
+  "proselong-0220",
+  "proselong-0221",
+  "proselong-0223",
+  "proselong-0224",
+  "proselong-0225",
+  "proselong-0226",
+  "proselong-0227",
+  "proselong-0228",
+  "proselong-0229",
+  "proselong-0230",
+  "proselong-0231",
+  "proselong-0232",
+  "proselong-0233",
+  "proselong-0234",
+  "proselong-0235",
+  "proselong-0236",
+  "proselong-0237",
+  "proselong-0238",
+  "proselong-0239",
+  "proselong-0240",
+  "proselong-0241",
+  "proselong-0242",
+  "proselong-0243",
+  "proselong-0244",
+  "proselong-0245",
+  "proselong-0246",
+  "proselong-0247",
+  "proselong-0248",
+  "proselong-0249",
+  "proselong-0250",
+  "proselong-0251",
+  "proselong-0252",
+  "proselong-0254",
+  "proselong-0255",
+  "proselong-0256",
+  "proselong-0257",
+  "proselong-0258",
+  "proselong-0259",
+  "proselong-0260",
+  "proselong-0261",
+  "proselong-0262",
+  "proselong-0263",
+  "proselong-0264",
+  "proselong-0266",
+  "proselong-0268",
+  "proselong-0269",
+  "proselong-0270",
+  "proselong-0271",
+  "proselong-0272",
+  "proselong-0273",
+  "proselong-0274",
+  "proselong-0275",
+  "proselong-0276",
+  "proselong-0277",
+  "proselong-0279",
+  "proselong-0280",
+  "proselong-0281",
+  "proselong-0282",
+  "proselong-0283",
+  "proselong-0284",
+  "proselong-0285",
+  "proselong-0286",
+  "proselong-0287",
+  "proselong-0288",
+  "proselong-0289",
+  "proselong-0290",
+  "proselong-0291",
+  "proselong-0292",
+  "proselong-0293",
+  "proselong-0294",
+  "proselong-0295",
+  "proselong-0296",
+  "proselong-0297",
+  "proselong-0299",
+  "repeat-0000",
+  "repeat-0001",
+  "repeat-0002",
+  "repeat-0003",
+  "repeat-0004",
+  "repeat-0005",
+  "repeat-0006",
+  "repeat-0008",
+  "repeat-0009",
+  "repeat-0010",
+  "repeat-0011",
+  "repeat-0012",
+  "repeat-0013",
+  "repeat-0014",
+  "repeat-0015",
+  "repeat-0016",
+  "repeat-0017",
+  "repeat-0019",
+  "repeat-0020",
+  "repeat-0022",
+  "repeat-0023",
+  "repeat-0024",
+  "repeat-0025",
+  "repeat-0026",
+  "repeat-0027",
+  "repeat-0028",
+  "repeat-0029",
+  "repeat-0030",
+  "repeat-0032",
+  "repeat-0033",
+  "repeat-0035",
+  "repeat-0036",
+  "repeat-0037",
+  "repeat-0039",
+  "repeat-0040",
+  "repeat-0041",
+  "repeat-0042",
+  "repeat-0044",
+  "repeat-0045",
+  "repeat-0046",
+  "repeat-0047",
+  "repeat-0048",
+  "repeat-0049",
+  "repeat-0050",
+  "repeat-0051",
+  "repeat-0052",
+  "repeat-0053",
+  "repeat-0054",
+  "repeat-0055",
+  "repeat-0056",
+  "repeat-0057",
+  "repeat-0058",
+  "repeat-0059",
+  "repeat-0060",
+  "repeat-0061",
+  "repeat-0062",
+  "repeat-0063",
+  "repeat-0065",
+  "repeat-0067",
+  "repeat-0068",
+  "repeat-0069",
+  "repeat-0070",
+  "repeat-0071",
+  "repeat-0072",
+  "repeat-0073",
+  "repeat-0074",
+  "repeat-0075",
+  "repeat-0076",
+  "repeat-0077",
+  "repeat-0078",
+  "repeat-0079",
+  "repeat-0080",
+  "repeat-0081",
+  "repeat-0082",
+  "repeat-0083",
+  "repeat-0084",
+  "repeat-0085",
+  "repeat-0086",
+  "repeat-0087",
+  "repeat-0088",
+  "repeat-0089",
+  "repeat-0090",
+  "repeat-0091",
+  "repeat-0092",
+  "repeat-0093",
+  "repeat-0094",
+  "repeat-0095",
+  "repeat-0096",
+  "repeat-0097",
+  "repeat-0098",
+  "repeat-0100",
+  "repeat-0101",
+  "repeat-0102",
+  "repeat-0103",
+  "repeat-0104",
+  "repeat-0105",
+  "repeat-0106",
+  "repeat-0108",
+  "repeat-0109",
+  "repeat-0110",
+  "repeat-0111",
+  "repeat-0112",
+  "repeat-0113",
+  "repeat-0114",
+  "repeat-0115",
+  "repeat-0116",
+  "repeat-0117",
+  "repeat-0118",
+  "repeat-0119",
+  "repeat-0120",
+  "repeat-0121",
+  "repeat-0122",
+  "repeat-0123",
+  "repeat-0124",
+  "repeat-0125",
+  "repeat-0126",
+  "repeat-0127",
+  "repeat-0128",
+  "repeat-0129",
+  "repeat-0130",
+  "repeat-0131",
+  "repeat-0133",
+  "repeat-0135",
+  "repeat-0136",
+  "repeat-0137",
+  "repeat-0138",
+  "repeat-0139",
+  "repeat-0140",
+  "repeat-0141",
+  "repeat-0142",
+  "repeat-0144",
+  "repeat-0146",
+  "repeat-0147",
+  "repeat-0148",
+  "repeatlong-0000",
+  "repeatlong-0001",
+  "repeatlong-0002",
+  "repeatlong-0003",
+  "repeatlong-0004",
+  "repeatlong-0007",
+  "repeatlong-0008",
+  "repeatlong-0009",
+  "repeatlong-0010",
+  "repeatlong-0011",
+  "repeatlong-0012",
+  "repeatlong-0013",
+  "repeatlong-0014",
+  "repeatlong-0015",
+  "repeatlong-0017",
+  "repeatlong-0018",
+  "repeatlong-0019",
+  "repeatlong-0020",
+  "repeatlong-0021",
+  "repeatlong-0022",
+  "repeatlong-0023",
+  "repeatlong-0024",
+  "repeatlong-0025",
+  "repeatlong-0026",
+  "repeatlong-0027",
+  "repeatlong-0028",
+  "repeatlong-0029",
+  "repeatlong-0030",
+  "repeatlong-0031",
+  "repeatlong-0032",
+  "repeatlong-0033",
+  "repeatlong-0034",
+  "repeatlong-0035",
+  "repeatlong-0036",
+  "repeatlong-0037",
+  "repeatlong-0038",
+  "repeatlong-0039",
+  "shuffle-0000",
+  "shuffle-0001",
+  "shuffle-0002",
+  "shuffle-0003",
+  "shuffle-0004",
+  "shuffle-0005",
+  "shuffle-0007",
+  "shuffle-0008",
+  "shuffle-0009",
+  "shuffle-0010",
+  "shuffle-0011",
+  "shuffle-0012",
+  "shuffle-0013",
+  "shuffle-0014",
+  "shuffle-0015",
+  "shuffle-0016",
+  "shuffle-0017",
+  "shuffle-0018",
+  "shuffle-0019",
+  "shuffle-0020",
+  "shuffle-0021",
+  "shuffle-0022",
+  "shuffle-0023",
+  "shuffle-0024",
+  "shuffle-0025",
+  "shuffle-0026",
+  "shuffle-0027",
+  "shuffle-0028",
+  "shuffle-0029",
+  "shuffle-0030",
+  "shuffle-0031",
+  "shuffle-0032",
+  "shuffle-0033",
+  "shuffle-0034",
+  "shuffle-0035",
+  "shuffle-0036",
+  "shuffle-0037",
+  "shuffle-0038",
+  "shuffle-0039",
+  "shuffle-0040",
+  "shuffle-0041",
+  "shuffle-0042",
+  "shuffle-0045",
+  "shuffle-0046",
+  "shuffle-0047",
+  "shuffle-0048",
+  "shuffle-0049",
+  "shuffle-0050",
+  "shuffle-0051",
+  "shuffle-0052",
+  "shuffle-0053",
+  "shuffle-0054",
+  "shuffle-0055",
+  "shuffle-0056",
+  "shuffle-0058",
+  "shuffle-0059",
+  "shuffle-0060",
+  "shuffle-0061",
+  "shuffle-0063",
+  "shuffle-0065",
+  "shuffle-0066",
+  "shuffle-0067",
+  "shuffle-0068",
+  "shuffle-0069",
+  "shuffle-0070",
+  "shuffle-0071",
+  "shuffle-0072",
+  "shuffle-0073",
+  "shuffle-0074",
+  "shuffle-0075",
+  "shuffle-0076",
+  "shuffle-0077",
+  "shuffle-0078",
+  "shuffle-0079",
+  "shuffle-0080",
+  "shuffle-0081",
+  "shuffle-0085",
+  "shuffle-0086",
+  "shuffle-0087",
+  "shuffle-0088",
+  "shuffle-0089",
+  "shuffle-0090",
+  "shuffle-0091",
+  "shuffle-0092",
+  "shuffle-0094",
+  "shuffle-0095",
+  "shuffle-0096",
+  "shuffle-0097",
+  "shuffle-0098",
+  "shuffle-0099",
+  "shuffle-0100",
+  "shuffle-0101",
+  "shuffle-0102",
+  "shuffle-0103",
+  "shuffle-0105",
+  "shuffle-0106",
+  "shuffle-0107",
+  "shuffle-0108",
+  "shuffle-0109",
+  "shuffle-0110",
+  "shuffle-0111",
+  "shuffle-0112",
+  "shuffle-0113",
+  "shuffle-0114",
+  "shuffle-0115",
+  "shuffle-0116",
+  "shuffle-0117",
+  "shuffle-0118",
+  "shuffle-0119",
+  "shuffle-0120",
+  "shuffle-0122",
+  "shuffle-0124",
+  "shuffle-0125",
+  "shuffle-0127",
+  "shuffle-0128",
+  "shuffle-0129",
+  "shuffle-0130",
+  "shuffle-0131",
+  "shuffle-0132",
+  "shuffle-0133",
+  "shuffle-0134",
+  "shuffle-0136",
+  "shuffle-0137",
+  "shuffle-0138",
+  "shuffle-0139",
+  "shuffle-0140",
+  "shuffle-0141",
+  "shuffle-0142",
+  "shuffle-0143",
+  "shuffle-0144",
+  "shuffle-0145",
+  "shuffle-0146",
+  "shuffle-0147",
+  "shuffle-0149",
+  "shufflelong-0000",
+  "shufflelong-0001",
+  "shufflelong-0003",
+  "shufflelong-0004",
+  "shufflelong-0005",
+  "shufflelong-0007",
+  "shufflelong-0008",
+  "shufflelong-0009",
+  "shufflelong-0010",
+  "shufflelong-0011",
+  "shufflelong-0012",
+  "shufflelong-0013",
+  "shufflelong-0014",
+  "shufflelong-0015",
+  "shufflelong-0016",
+  "shufflelong-0017",
+  "shufflelong-0018",
+  "shufflelong-0019",
+  "shufflelong-0020",
+  "shufflelong-0021",
+  "shufflelong-0022",
+  "shufflelong-0023",
+  "shufflelong-0024",
+  "shufflelong-0025",
+  "shufflelong-0026",
+  "shufflelong-0027",
+  "shufflelong-0028",
+  "shufflelong-0029",
+  "shufflelong-0030",
+  "shufflelong-0031",
+  "shufflelong-0032",
+  "shufflelong-0033",
+  "shufflelong-0034",
+  "shufflelong-0035",
+  "shufflelong-0036",
+  "shufflelong-0037",
+  "shufflelong-0038",
+  "shufflelong-0039",
+  "shufflelong-0040",
+  "shufflelong-0041",
+  "shufflelong-0042",
+  "shufflelong-0044",
+  "shufflelong-0045",
+  "shufflelong-0046",
+  "shufflelong-0047",
+  "shufflelong-0049",
+  "shufflelong-0050",
+  "shufflelong-0051",
+  "shufflelong-0052",
+  "shufflelong-0053",
+  "shufflelong-0054",
+  "shufflelong-0055",
+  "shufflelong-0056",
+  "shufflelong-0057",
+  "shufflelong-0058",
+  "shufflelong-0059",
+  "shufflelong-0060",
+  "shufflelong-0062",
+  "shufflelong-0063",
+  "shufflelong-0065",
+  "shufflelong-0066",
+  "shufflelong-0067",
+  "shufflelong-0068",
+  "shufflelong-0069",
+  "shufflelong-0070",
+  "shufflelong-0071",
+  "shufflelong-0072",
+  "shufflelong-0073",
+  "shufflelong-0074",
+  "shufflelong-0076",
+  "shufflelong-0077",
+  "shufflelong-0078",
+  "shufflelong-0079",
+  "shufflelong-0080",
+  "shufflelong-0081",
+  "shufflelong-0082",
+  "shufflelong-0083",
+  "shufflelong-0084",
+  "shufflelong-0085",
+  "shufflelong-0086",
+  "shufflelong-0087",
+  "shufflelong-0088",
+  "shufflelong-0089",
+  "shufflelong-0090",
+  "shufflelong-0091",
+  "shufflelong-0092",
+  "shufflelong-0093",
+  "shufflelong-0094",
+  "shufflelong-0095",
+  "shufflelong-0096",
+  "shufflelong-0097",
+  "shufflelong-0098",
+  "shufflelong-0099",
+  "twohop-0000",
+  "twohop-0001",
+  "twohop-0002",
+  "twohop-0003",
+  "twohop-0004",
+  "twohop-0005",
+  "twohop-0006",
+  "twohop-0007",
+  "twohop-0008",
+  "twohop-0009",
+  "twohop-0010",
+  "twohop-0011",
+  "twohop-0012",
+  "twohop-0013",
+  "twohop-0014",
+  "twohop-0015",
+  "twohop-0017",
+  "twohop-0019",
+  "twohop-0020",
+  "twohop-0021",
+  "twohop-0022",
+  "twohop-0023",
+  "twohop-0024",
+  "twohop-0025",
+  "twohop-0026",
+  "twohop-0027",
+  "twohop-0028",
+  "twohop-0030",
+  "twohop-0031",
+  "twohop-0033",
+  "twohop-0034",
+  "twohop-0035",
+  "twohop-0036",
+  "twohop-0037",
+  "twohop-0038",
+  "twohop-0039",
+  "twohop-0040",
+  "twohop-0041",
+  "twohop-0043",
+  "twohop-0044",
+  "twohop-0045",
+  "twohop-0047",
+  "twohop-0048",
+  "twohop-0049",
+  "twohop-0051",
+  "twohop-0052",
+  "twohop-0053",
+  "twohop-0054",
+  "twohop-0055",
+  "twohop-0056",
+  "twohop-0057",
+  "twohop-0058",
+  "twohop-0059",
+  "twohop-0060",
+  "twohop-0061",
+  "twohop-0062",
+  "twohop-0064",
+  "twohop-0065",
+  "twohop-0066",
+  "twohop-0067",
+  "twohop-0068",
+  "twohop-0069",
+  "twohop-0071",
+  "twohop-0072",
+  "twohop-0073",
+  "twohop-0074",
+  "twohop-0075",
+  "twohop-0076",
+  "twohop-0077",
+  "twohop-0078",
+  "twohop-0079",
+  "twohop-0080",
+  "twohop-0081",
+  "twohop-0082",
+  "twohop-0083",
+  "twohop-0084",
+  "twohop-0085",
+  "twohop-0086",
+  "twohop-0087",
+  "twohop-0088",
+  "twohop-0089",
+  "twohop-0090",
+  "twohop-0091",
+  "twohop-0092",
+  "twohop-0093",
+  "twohop-0094",
+  "twohop-0097",
+  "twohop-0098",
+  "twohop-0099",
+  "twohop-0100",
+  "twohop-0101",
+  "twohop-0102",
+  "twohop-0103",
+  "twohop-0104",
+  "twohop-0105",
+  "twohop-0107",
+  "twohop-0108",
+  "twohop-0109",
+  "twohop-0110",
+  "twohop-0112",
+  "twohop-0113",
+  "twohop-0114",
+  "twohop-0115",
+  "twohop-0116",
+  "twohop-0117",
+  "twohop-0118",
+  "twohop-0119",
+  "twohop-0120",
+  "twohop-0121",
+  "twohop-0122",
+  "twohop-0125",
+  "twohop-0126",
+  "twohop-0127",
+  "twohop-0130",
+  "twohop-0131",
+  "twohop-0132",
+  "twohop-0133",
+  "twohop-0134",
+  "twohop-0135",
+  "twohop-0136",
+  "twohop-0137",
+  "twohop-0138",
+  "twohop-0140",
+  "twohop-0141",
+  "twohop-0142",
+  "twohop-0143",
+  "twohop-0144",
+  "twohop-0146",
+  "twohop-0147",
+  "twohop-0148",
+  "twohop-0149",
+  "twohop-0150",
+  "twohop-0151",
+  "twohop-0152",
+  "twohop-0153",
+  "twohop-0154",
+  "twohop-0155",
+  "twohop-0156",
+  "twohop-0157",
+  "twohop-0158",
+  "twohop-0159",
+  "twohop-0160",
+  "twohop-0161",
+  "twohop-0162",
+  "twohop-0163",
+  "twohop-0164",
+  "twohop-0165",
+  "twohop-0166",
+  "twohop-0167",
+  "twohop-0168",
+  "twohop-0169",
+  "twohop-0170",
+  "twohop-0171",
+  "twohop-0172",
+  "twohop-0173",
+  "twohop-0175",
+  "twohop-0176",
+  "twohop-0177",
+  "twohop-0179",
+  "twohop-0180",
+  "twohop-0182",
+  "twohop-0183",
+  "twohop-0184",
+  "twohop-0185",
+  "twohop-0186",
+  "twohop-0187",
+  "twohop-0188",
+  "twohop-0189",
+  "twohop-0190",
+  "twohop-0191",
+  "twohop-0192",
+  "twohop-0193",
+  "twohop-0194",
+  "twohop-0195",
+  "twohop-0196",
+  "twohop-0197",
+  "twohop-0198",
+  "twohop-0199",
+  "twohop-0200",
+  "twohop-0201",
+  "twohop-0202",
+  "twohop-0203",
+  "twohop-0204",
+  "twohop-0205",
+  "twohop-0207",
+  "twohop-0208",
+  "twohop-0210",
+  "twohop-0211",
+  "twohop-0212",
+  "twohop-0214",
+  "twohop-0217",
+  "twohop-0218",
+  "twohop-0219",
+  "twohop-0220",
+  "twohop-0221",
+  "twohop-0222",
+  "twohop-0223",
+  "twohop-0224",
+  "twohop-0225",
+  "twohop-0226",
+  "twohop-0227",
+  "twohop-0228",
+  "twohop-0229",
+  "twohop-0230",
+  "twohop-0231",
+  "twohop-0232",
+  "twohop-0234",
+  "twohop-0235",
+  "twohop-0236",
+  "twohop-0237",
+  "twohop-0238",
+  "twohop-0239",
+  "twohop-0241",
+  "twohop-0243",
+  "twohop-0244",
+  "twohop-0245",
+  "twohop-0246",
+  "twohop-0247",
+  "twohop-0248",
+  "twohop-0249",
+  "twohop-0250",
+  "twohop-0251",
+  "twohop-0252",
+  "twohop-0253",
+  "twohop-0254",
+  "twohop-0255",
+  "twohop-0256",
+  "twohop-0258",
+  "twohop-0259",
+  "twohop-0260",
+  "twohop-0261",
+  "twohop-0262",
+  "twohop-0263",
+  "twohop-0264",
+  "twohop-0265",
+  "twohop-0266",
+  "twohop-0267",
+  "twohop-0268",
+  "twohop-0269",
+  "twohop-0270",
+  "twohop-0271",
+  "twohop-0273",
+  "twohop-0274",
+  "twohop-0275",
+  "twohop-0276",
+  "twohop-0277",
+  "twohop-0278",
+  "twohop-0279",
+  "twohop-0280",
+  "twohop-0281",
+  "twohop-0282",
+  "twohop-0283",
+  "twohop-0284",
+  "twohop-0285",
+  "twohop-0286",
+  "twohop-0288",
+  "twohop-0290",
+  "twohop-0291",
+  "twohop-0292",
+  "twohop-0293",
+  "twohop-0294",
+  "twohop-0295",
+  "twohop-0296",
+  "twohop-0297",
+  "twohop-0299",
+  "twohop-0301",
+  "twohop-0302",
+  "twohop-0303",
+  "twohop-0304",
+  "twohop-0305",
+  "twohop-0306",
+  "twohop-0307",
+  "twohop-0308",
+  "twohop-0309",
+  "twohop-0310",
+  "twohop-0311",
+  "twohop-0312",
+  "twohop-0313",
+  "twohop-0314",
+  "twohop-0315",
+  "twohop-0316",
+  "twohop-0317",
+  "twohop-0319",
+  "twohop-0320",
+  "twohop-0321",
+  "twohop-0322",
+  "twohop-0323",
+  "twohop-0324",
+  "twohop-0328",
+  "twohop-0329",
+  "twohop-0330",
+  "twohop-0331",
+  "twohop-0332",
+  "twohop-0333",
+  "twohop-0334",
+  "twohop-0335",
+  "twohop-0336",
+  "twohop-0337",
+  "twohop-0338",
+  "twohop-0339",
+  "twohop-0340",
+  "twohop-0341"
+ ],
+ "test_prompts": [
+  "arith-0000",
+  "arith-0004",
+  "arith-0006",
+  "arith-0009",
+  "arith-0013",
+  "arith-0050",
+  "arith-0054",
+  "arith-0057",
+  "arith-0058",
+  "arith-0060",
+  "arith-0066",
+  "arith-0089",
+  "arith-0094",
+  "arith-0110",
+  "arith-0130",
+  "arith-0136",
+  "arith-0150",
+  "arith-0159",
+  "arith-0160",
+  "arith-0162",
+  "arith-0166",
+  "arith-0186",
+  "arith-0188",
+  "arith-0192",
+  "arith-0206",
+  "arith-0239",
+  "arith-0252",
+  "arith-0256",
+  "arith-0257",
+  "arith-0259",
+  "arith-0263",
+  "arith-0284",
+  "arith-0288",
+  "arith-0296",
+  "code-0004",
+  "code-0005",
+  "code-0025",
+  "code-0030",
+  "code-0031",
+  "code-0032",
+  "code-0039",
+  "code-0043",
+  "code-0069",
+  "code-0075",
+  "code-0076",
+  "code-0077",
+  "code-0084",
+  "code-0090",
+  "code-0106",
+  "code-0114",
+  "code-0115",
+  "code-0117",
+  "code-0148",
+  "code-0174",
+  "code-0177",
+  "code-0181",
+  "code-0182",
+  "code-0192",
+  "code-0210",
+  "code-0212",
+  "code-0214",
+  "code-0236",
+  "code-0237",
+  "code-0245",
+  "code-0255",
+  "code-0273",
+  "code-0275",
+  "codelong-0001",
+  "codelong-0017",
+  "codelong-0019",
+  "codelong-0030",
+  "codelong-0046",
+  "codelong-0063",
+  "codelong-0066",
+  "codelong-0073",
+  "codelong-0081",
+  "codelong-0096",
+  "codelong-0111",
+  "codelong-0116",
+  "codelong-0134",
+  "codelong-0156",
+  "codelong-0171",
+  "codelong-0175",
+  "codelong-0182",
+  "codelong-0188",
+  "codelong-0190",
+  "codelong-0193",
+  "codelong-0197",
+  "pointer-0000",
+  "pointer-0005",
+  "pointer-0015",
+  "pointer-0035",
+  "pointer-0051",
+  "pointer-0052",
+  "pointer-0056",
+  "pointer-0081",
+  "pointer-0093",
+  "pointer-0100",
+  "pointer-0113",
+  "pointer-0115",
+  "pointer-0122",
+  "pointer-0123",
+  "pointer-0127",
+  "pointer-0132",
+  "pointer-0183",
+  "pointer-0196",
+  "pointer-0199",
+  "pointer-0202",
+  "pointer-0210",
+  "pointer-0214",
+  "pointer-0218",
+  "pointer-0245",
+  "pointer-0246",
+  "pointer-0279",
+  "pointer-0280",
+  "pointer-0283",
+  "pointer-0284",
+  "pointer-0285",
+  "prose-0029",
+  "prose-0046",
+  "prose-0047",
+  "prose-0069",
+  "prose-0073",
+  "prose-0097",
+  "prose-0098",
+  "prose-0108",
+  "prose-0111",
+  "prose-0152",
+  "prose-0153",
+  "prose-0161",
+  "prose-0189",
+  "prose-0194",
+  "prose-0197",
+  "prose-0215",
+  "prose-0218",
+  "prose-0230",
+  "prose-0248",
+  "prose-0252",
+  "prose-0255",
+  "prose-0272",
+  "prose-0282",
+  "prose-0284",
+  "prose-0289",
+  "prose-0293",
+  "prose-0295",
+  "proselong-0022",
+  "proselong-0054",
+  "proselong-0062",
+  "proselong-0069",
+  "proselong-0082",
+  "proselong-0083",
+  "proselong-0086",
+  "proselong-0088",
+  "proselong-0091",
+  "proselong-0136",
+  "proselong-0143",
+  "proselong-0170",
+  "proselong-0196",
+  "proselong-0197",
+  "proselong-0209",
+  "proselong-0211",
+  "proselong-0222",
+  "proselong-0253",
+  "proselong-0265",
+  "proselong-0267",
+  "proselong-0278",
+  "proselong-0298",
+  "repeat-0018",
+  "repeat-0021",
+  "repeat-0031",
+  "repeat-0034",
+  "repeat-0038",
+  "repeat-0043",
+  "repeat-0064",
+  "repeat-0066",
+  "repeat-0099",
+  "repeat-0107",
+  "repeat-0132",
+  "repeat-0134",
+  "repeat-0143",
+  "repeat-0145",
+  "repeat-0149",
+  "repeatlong-0005",
+  "repeatlong-0006",
+  "repeatlong-0016",
+  "shuffle-0006",
+  "shuffle-0043",
+  "shuffle-0044",
+  "shuffle-0057",
+  "shuffle-0062",
+  "shuffle-0064",
+  "shuffle-0082",
+  "shuffle-0083",
+  "shuffle-0084",
+  "shuffle-0093",
+  "shuffle-0104",
+  "shuffle-0121",
+  "shuffle-0123",
+  "shuffle-0126",
+  "shuffle-0135",
+  "shuffle-0148",
+  "shufflelong-0002",
+  "shufflelong-0006",
+  "shufflelong-0043",
+  "shufflelong-0048",
+  "shufflelong-0061",
+  "shufflelong-0064",
+  "shufflelong-0075",
+  "twohop-0016",
+  "twohop-0018",
+  "twohop-0029",
+  "twohop-0042",
+  "twohop-0046",
+  "twohop-0050",
+  "twohop-0063",
+  "twohop-0070",
+  "twohop-0095",
+  "twohop-0096",
+  "twohop-0106",
+  "twohop-0111",
+  "twohop-0123",
+  "twohop-0124",
+  "twohop-0128",
+  "twohop-0129",
+  "twohop-0139",
+  "twohop-0145",
+  "twohop-0174",
+  "twohop-0178",
+  "twohop-0181",
+  "twohop-0206",
+  "twohop-0209",
+  "twohop-0213",
+  "twohop-0216",
+  "twohop-0233",
+  "twohop-0240",
+  "twohop-0242",
+  "twohop-0257",
+  "twohop-0272",
+  "twohop-0287",
+  "twohop-0289",
+  "twohop-0298",
+  "twohop-0300",
+  "twohop-0318",
+  "twohop-0325",
+  "twohop-0326",
+  "twohop-0327"
+ ],
+ "tested": [
+  "arith-0057",
+  "code-0236",
+  "pointer-0005",
+  "prose-0194",
+  "repeat-0064",
+  "shuffle-0062",
+  "twohop-0318",
+  "arith-0000",
+  "code-0032",
+  "pointer-0056",
+  "prose-0295",
+  "repeat-0099",
+  "shuffle-0123",
+  "twohop-0029",
+  "arith-0256",
+  "code-0030",
+  "pointer-0123",
+  "prose-0230",
+  "repeat-0018",
+  "shuffle-0104",
+  "twohop-0095",
+  "arith-0166",
+  "code-0077",
+  "pointer-0218",
+  "prose-0069",
+  "repeat-0145",
+  "shuffle-0148",
+  "twohop-0111",
+  "arith-0066",
+  "code-0192",
+  "pointer-0115",
+  "prose-0284",
+  "repeat-0031",
+  "shuffle-0093",
+  "twohop-0096",
+  "arith-0050",
+  "code-0237",
+  "pointer-0214",
+  "prose-0189",
+  "repeat-0038",
+  "shuffle-0135",
+  "twohop-0174"
+ ],
+ "positions": 31541,
+ "notes": {
+  "gate_inputs": {
+   "singular_values_of_the_stacked_rows": [
+    5.78894,
+    4.04308,
+    3.69649,
+    3.42672,
+    3.36409,
+    3.32651,
+    3.15798,
+    3.12706,
+    3.00936,
+    2.9787,
+    2.94807,
+    2.91774,
+    2.89078,
+    2.83687,
+    2.79404,
+    2.76466,
+    2.74735,
+    2.69486,
+    2.65923,
+    2.64772,
+    2.63219,
+    2.61295,
+    2.56541,
+    2.54469,
+    2.51471,
+    2.50573,
+    2.4627,
+    2.45371,
+    2.42719,
+    2.41916,
+    2.41587,
+    2.40112
+   ],
+   "rows": 2304
+  },
+  "principal_directions": "reference: the output layers read these",
+  "input_principal_directions": "reference: fails condition 1 by construction"
+ },
+ "subspaces": {
+  "coordinate_2027": {
+   "dim": 2,
+   "variance_share": 0.138261,
+   "input_variance": 12.7197,
+   "state_variance": [
+    7.50017,
+    9.21012,
+    28.6607
+   ],
+   "controls": [
+    {
+     "dim": 2,
+     "variance_share": 0.138261,
+     "input_variance": 3.69147,
+     "state_variance": [
+      0.77509,
+      1.10622,
+      12.8659
+     ]
+    },
+    {
+     "dim": 2,
+     "variance_share": 0.138261,
+     "input_variance": 3.20244,
+     "state_variance": [
+      0.787398,
+      1.09454,
+      12.82
+     ]
+    },
+    {
+     "dim": 2,
+     "variance_share": 0.138261,
+     "input_variance": 3.32907,
+     "state_variance": [
+      0.734729,
+      0.992016,
+      12.8188
+     ]
+    },
+    {
+     "dim": 2,
+     "variance_share": 0.138261,
+     "input_variance": 2.7792,
+     "state_variance": [
+      0.759927,
+      1.10643,
+      12.6456
+     ]
+    },
+    {
+     "dim": 2,
+     "variance_share": 0.138261,
+     "input_variance": 3.3488,
+     "state_variance": [
+      0.706964,
+      1.11276,
+      12.9307
+     ]
+    },
+    {
+     "dim": 2,
+     "variance_share": 0.138261,
+     "input_variance": 3.31647,
+     "state_variance": [
+      0.718407,
+      1.01129,
+      12.9026
+     ]
+    },
+    {
+     "dim": 2,
+     "variance_share": 0.138261,
+     "input_variance": 3.27315,
+     "state_variance": [
+      0.754639,
+      1.10781,
+      12.7378
+     ]
+    },
+    {
+     "dim": 2,
+     "variance_share": 0.138261,
+     "input_variance": 3.59227,
+     "state_variance": [
+      0.716119,
+      0.991462,
+      12.2054
+     ]
+    },
+    {
+     "dim": 2,
+     "variance_share": 0.138261,
+     "input_variance": 3.18486,
+     "state_variance": [
+      0.787941,
+      1.12708,
+      12.1957
+     ]
+    },
+    {
+     "dim": 2,
+     "variance_share": 0.138261,
+     "input_variance": 3.3794,
+     "state_variance": [
+      0.774589,
+      1.08511,
+      12.7667
+     ]
+    },
+    {
+     "dim": 2,
+     "variance_share": 0.138261,
+     "input_variance": 3.35322,
+     "state_variance": [
+      0.753318,
+      1.11553,
+      12.9383
+     ]
+    },
+    {
+     "dim": 2,
+     "variance_share": 0.138261,
+     "input_variance": 3.81732,
+     "state_variance": [
+      0.81419,
+      1.14528,
+      12.523
+     ]
+    },
+    {
+     "dim": 2,
+     "variance_share": 0.138261,
+     "input_variance": 3.46027,
+     "state_variance": [
+      0.76098,
+      1.04522,
+      12.7524
+     ]
+    },
+    {
+     "dim": 2,
+     "variance_share": 0.138261,
+     "input_variance": 3.54537,
+     "state_variance": [
+      0.799345,
+      1.09257,
+      12.1231
+     ]
+    },
+    {
+     "dim": 2,
+     "variance_share": 0.138261,
+     "input_variance": 3.19441,
+     "state_variance": [
+      0.784447,
+      1.01728,
+      11.9736
+     ]
+    },
+    {
+     "dim": 2,
+     "variance_share": 0.138261,
+     "input_variance": 3.4369,
+     "state_variance": [
+      0.724288,
+      1.04698,
+      12.0955
+     ]
+    },
+    {
+     "dim": 2,
+     "variance_share": 0.138261,
+     "input_variance": 3.43081,
+     "state_variance": [
+      0.741932,
+      1.05731,
+      12.6842
+     ]
+    },
+    {
+     "dim": 2,
+     "variance_share": 0.138261,
+     "input_variance": 3.25116,
+     "state_variance": [
+      0.724093,
+      0.984219,
+      12.8275
+     ]
+    },
+    {
+     "dim": 2,
+     "variance_share": 0.138261,
+     "input_variance": 3.64169,
+     "state_variance": [
+      0.738002,
+      1.06231,
+      13.1686
+     ]
+    },
+    {
+     "dim": 2,
+     "variance_share": 0.138261,
+     "input_variance": 3.17784,
+     "state_variance": [
+      0.70987,
+      1.09786,
+      13.0092
+     ]
+    }
+   ],
+   "mean_overlap_of_controls_with_candidate": 0.116713,
+   "chance_overlap": 0.000434028
+  },
+  "reader_weights": {
+   "dim": 48,
+   "variance_share": 0.054114,
+   "input_variance": 8.58656e-13,
+   "state_variance": [
+    17.8477,
+    21.7633,
+    37.2949
+   ],
+   "controls": [
+    {
+     "dim": 48,
+     "variance_share": 0.054114,
+     "input_variance": 16.8574,
+     "state_variance": [
+      8.94637,
+      9.25902,
+      21.0565
+     ]
+    },
+    {
+     "dim": 48,
+     "variance_share": 0.054114,
+     "input_variance": 17.0309,
+     "state_variance": [
+      9.04369,
+      9.22876,
+      20.4594
+     ]
+    },
+    {
+     "dim": 48,
+     "variance_share": 0.054114,
+     "input_variance": 17.1163,
+     "state_variance": [
+      9.08786,
+      9.34883,
+      21.5137
+     ]
+    },
+    {
+     "dim": 48,
+     "variance_share": 0.054114,
+     "input_variance": 17.7806,
+     "state_variance": [
+      9.08332,
+      9.35101,
+      20.4582
+     ]
+    },
+    {
+     "dim": 48,
+     "variance_share": 0.054114,
+     "input_variance": 17.2774,
+     "state_variance": [
+      8.78711,
+      9.05978,
+      20.1517
+     ]
+    },
+    {
+     "dim": 48,
+     "variance_share": 0.054114,
+     "input_variance": 17.3913,
+     "state_variance": [
+      9.06031,
+      9.46469,
+      20.9889
+     ]
+    },
+    {
+     "dim": 48,
+     "variance_share": 0.054114,
+     "input_variance": 17.8055,
+     "state_variance": [
+      9.44138,
+      9.7419,
+      20.9724
+     ]
+    },
+    {
+     "dim": 48,
+     "variance_share": 0.054114,
+     "input_variance": 17.1721,
+     "state_variance": [
+      9.49698,
+      9.73893,
+      21.3818
+     ]
+    },
+    {
+     "dim": 48,
+     "variance_share": 0.054114,
+     "input_variance": 17.4859,
+     "state_variance": [
+      8.84463,
+      9.21619,
+      20.4276
+     ]
+    },
+    {
+     "dim": 48,
+     "variance_share": 0.054114,
+     "input_variance": 17.6033,
+     "state_variance": [
+      9.10424,
+      9.40917,
+      21.0733
+     ]
+    },
+    {
+     "dim": 48,
+     "variance_share": 0.054114,
+     "input_variance": 17.134,
+     "state_variance": [
+      9.3449,
+      9.56935,
+      21.4455
+     ]
+    },
+    {
+     "dim": 48,
+     "variance_share": 0.054114,
+     "input_variance": 17.6158,
+     "state_variance": [
+      9.26346,
+      9.47573,
+      21.0637
+     ]
+    },
+    {
+     "dim": 48,
+     "variance_share": 0.054114,
+     "input_variance": 17.2251,
+     "state_variance": [
+      9.21172,
+      9.53593,
+      20.725
+     ]
+    },
+    {
+     "dim": 48,
+     "variance_share": 0.054114,
+     "input_variance": 17.3599,
+     "state_variance": [
+      9.53699,
+      9.87471,
+      21.5916
+     ]
+    },
+    {
+     "dim": 48,
+     "variance_share": 0.054114,
+     "input_variance": 16.7208,
+     "state_variance": [
+      9.05773,
+      9.23985,
+      20.819
+     ]
+    },
+    {
+     "dim": 48,
+     "variance_share": 0.054114,
+     "input_variance": 17.3079,
+     "state_variance": [
+      9.02858,
+      9.47909,
+      20.548
+     ]
+    },
+    {
+     "dim": 48,
+     "variance_share": 0.054114,
+     "input_variance": 17.365,
+     "state_variance": [
+      9.44973,
+      9.61336,
+      21.0901
+     ]
+    },
+    {
+     "dim": 48,
+     "variance_share": 0.054114,
+     "input_variance": 16.7918,
+     "state_variance": [
+      8.84129,
+      9.02618,
+      20.466
+     ]
+    },
+    {
+     "dim": 48,
+     "variance_share": 0.054114,
+     "input_variance": 17.3783,
+     "state_variance": [
+      9.18229,
+      9.34685,
+      21.4332
+     ]
+    },
+    {
+     "dim": 48,
+     "variance_share": 0.054114,
+     "input_variance": 17.9289,
+     "state_variance": [
+      9.43793,
+      9.63288,
+      21.3898
+     ]
+    }
+   ],
+   "mean_overlap_of_controls_with_candidate": 0.0217569,
+   "chance_overlap": 0.0104167
+  },
+  "gate_inputs": {
+   "dim": 8,
+   "variance_share": 0.0233547,
+   "input_variance": 10.1259,
+   "state_variance": [
+    10.9491,
+    11.856,
+    17.3953
+   ],
+   "controls": [
+    {
+     "dim": 8,
+     "variance_share": 0.0233547,
+     "input_variance": 3.74004,
+     "state_variance": [
+      2.10956,
+      2.18305,
+      5.7135
+     ]
+    },
+    {
+     "dim": 8,
+     "variance_share": 0.0233547,
+     "input_variance": 3.81069,
+     "state_variance": [
+      2.25155,
+      2.32572,
+      5.35239
+     ]
+    },
+    {
+     "dim": 8,
+     "variance_share": 0.0233547,
+     "input_variance": 4.2596,
+     "state_variance": [
+      2.26738,
+      2.28429,
+      6.24219
+     ]
+    },
+    {
+     "dim": 8,
+     "variance_share": 0.0233547,
+     "input_variance": 3.70616,
+     "state_variance": [
+      2.24727,
+      2.40304,
+      6.03384
+     ]
+    },
+    {
+     "dim": 8,
+     "variance_share": 0.0233547,
+     "input_variance": 4.14234,
+     "state_variance": [
+      2.242,
+      2.35115,
+      5.77068
+     ]
+    },
+    {
+     "dim": 8,
+     "variance_share": 0.0233547,
+     "input_variance": 3.64268,
+     "state_variance": [
+      2.27407,
+      2.28894,
+      6.31416
+     ]
+    },
+    {
+     "dim": 8,
+     "variance_share": 0.0233547,
+     "input_variance": 3.97413,
+     "state_variance": [
+      2.22559,
+      2.34853,
+      6.24788
+     ]
+    },
+    {
+     "dim": 8,
+     "variance_share": 0.0233547,
+     "input_variance": 3.74823,
+     "state_variance": [
+      2.15584,
+      2.191,
+      5.83999
+     ]
+    },
+    {
+     "dim": 8,
+     "variance_share": 0.0233547,
+     "input_variance": 3.74283,
+     "state_variance": [
+      2.30352,
+      2.35797,
+      5.57903
+     ]
+    },
+    {
+     "dim": 8,
+     "variance_share": 0.0233547,
+     "input_variance": 3.4438,
+     "state_variance": [
+      2.31503,
+      2.37524,
+      6.17364
+     ]
+    },
+    {
+     "dim": 8,
+     "variance_share": 0.0233547,
+     "input_variance": 3.67946,
+     "state_variance": [
+      2.2762,
+      2.43421,
+      6.38843
+     ]
+    },
+    {
+     "dim": 8,
+     "variance_share": 0.0233547,
+     "input_variance": 3.99196,
+     "state_variance": [
+      2.17318,
+      2.24052,
+      6.26671
+     ]
+    },
+    {
+     "dim": 8,
+     "variance_share": 0.0233547,
+     "input_variance": 3.73093,
+     "state_variance": [
+      2.17556,
+      2.22929,
+      5.75067
+     ]
+    },
+    {
+     "dim": 8,
+     "variance_share": 0.0233547,
+     "input_variance": 3.63574,
+     "state_variance": [
+      2.38476,
+      2.47962,
+      6.15947
+     ]
+    },
+    {
+     "dim": 8,
+     "variance_share": 0.0233547,
+     "input_variance": 4.22678,
+     "state_variance": [
+      2.38966,
+      2.41777,
+      6.47828
+     ]
+    },
+    {
+     "dim": 8,
+     "variance_share": 0.0233547,
+     "input_variance": 3.78711,
+     "state_variance": [
+      2.31649,
+      2.3857,
+      6.11566
+     ]
+    },
+    {
+     "dim": 8,
+     "variance_share": 0.0233547,
+     "input_variance": 3.7065,
+     "state_variance": [
+      2.37734,
+      2.4942,
+      6.00747
+     ]
+    },
+    {
+     "dim": 8,
+     "variance_share": 0.0233547,
+     "input_variance": 3.76057,
+     "state_variance": [
+      2.22791,
+      2.33705,
+      6.06563
+     ]
+    },
+    {
+     "dim": 8,
+     "variance_share": 0.0233547,
+     "input_variance": 3.91116,
+     "state_variance": [
+      2.28748,
+      2.33154,
+      5.91332
+     ]
+    },
+    {
+     "dim": 8,
+     "variance_share": 0.0233547,
+     "input_variance": 3.86416,
+     "state_variance": [
+      2.28432,
+      2.27236,
+      6.26329
+     ]
+    }
+   ],
+   "mean_overlap_of_controls_with_candidate": 0.00235997,
+   "chance_overlap": 0.00173611
+  },
+  "principal_directions": {
+   "dim": 2,
+   "variance_share": 0.307359,
+   "input_variance": 12.5247,
+   "state_variance": [
+    22.0622,
+    31.0212,
+    168.085
+   ],
+   "controls": [
+    {
+     "dim": 2,
+     "variance_share": 0.307359,
+     "input_variance": 12.5247,
+     "state_variance": [
+      22.0622,
+      31.0212,
+      168.085
+     ]
+    },
+    {
+     "dim": 2,
+     "variance_share": 0.307359,
+     "input_variance": 12.5247,
+     "state_variance": [
+      22.0622,
+      31.0212,
+      168.085
+     ]
+    },
+    {
+     "dim": 2,
+     "variance_share": 0.307359,
+     "input_variance": 12.5247,
+     "state_variance": [
+      22.0622,
+      31.0212,
+      168.085
+     ]
+    },
+    {
+     "dim": 2,
+     "variance_share": 0.307359,
+     "input_variance": 12.5247,
+     "state_variance": [
+      22.0622,
+      31.0212,
+      168.085
+     ]
+    },
+    {
+     "dim": 2,
+     "variance_share": 0.307359,
+     "input_variance": 12.5247,
+     "state_variance": [
+      22.0622,
+      31.0212,
+      168.085
+     ]
+    },
+    {
+     "dim": 2,
+     "variance_share": 0.307359,
+     "input_variance": 12.5247,
+     "state_variance": [
+      22.0622,
+      31.0212,
+      168.085
+     ]
+    },
+    {
+     "dim": 2,
+     "variance_share": 0.307359,
+     "input_variance": 12.5247,
+     "state_variance": [
+      22.0622,
+      31.0212,
+      168.085
+     ]
+    },
+    {
+     "dim": 2,
+     "variance_share": 0.307359,
+     "input_variance": 12.5247,
+     "state_variance": [
+      22.0622,
+      31.0212,
+      168.085
+     ]
+    },
+    {
+     "dim": 2,
+     "variance_share": 0.307359,
+     "input_variance": 12.5247,
+     "state_variance": [
+      22.0622,
+      31.0212,
+      168.085
+     ]
+    },
+    {
+     "dim": 2,
+     "variance_share": 0.307359,
+     "input_variance": 12.5247,
+     "state_variance": [
+      22.0622,
+      31.0212,
+      168.085
+     ]
+    },
+    {
+     "dim": 2,
+     "variance_share": 0.307359,
+     "input_variance": 12.5247,
+     "state_variance": [
+      22.0622,
+      31.0212,
+      168.085
+     ]
+    },
+    {
+     "dim": 2,
+     "variance_share": 0.307359,
+     "input_variance": 12.5247,
+     "state_variance": [
+      22.0622,
+      31.0212,
+      168.085
+     ]
+    },
+    {
+     "dim": 2,
+     "variance_share": 0.307359,
+     "input_variance": 12.5247,
+     "state_variance": [
+      22.0622,
+      31.0212,
+      168.085
+     ]
+    },
+    {
+     "dim": 2,
+     "variance_share": 0.307359,
+     "input_variance": 12.5247,
+     "state_variance": [
+      22.0622,
+      31.0212,
+      168.085
+     ]
+    },
+    {
+     "dim": 2,
+     "variance_share": 0.307359,
+     "input_variance": 12.5247,
+     "state_variance": [
+      22.0622,
+      31.0212,
+      168.085
+     ]
+    },
+    {
+     "dim": 2,
+     "variance_share": 0.307359,
+     "input_variance": 12.5247,
+     "state_variance": [
+      22.0622,
+      31.0212,
+      168.085
+     ]
+    },
+    {
+     "dim": 2,
+     "variance_share": 0.307359,
+     "input_variance": 12.5247,
+     "state_variance": [
+      22.0622,
+      31.0212,
+      168.085
+     ]
+    },
+    {
+     "dim": 2,
+     "variance_share": 0.307359,
+     "input_variance": 12.5247,
+     "state_variance": [
+      22.0622,
+      31.0212,
+      168.085
+     ]
+    },
+    {
+     "dim": 2,
+     "variance_share": 0.307359,
+     "input_variance": 12.5247,
+     "state_variance": [
+      22.0622,
+      31.0212,
+      168.085
+     ]
+    },
+    {
+     "dim": 2,
+     "variance_share": 0.307359,
+     "input_variance": 12.5247,
+     "state_variance": [
+      22.0622,
+      31.0212,
+      168.085
+     ]
+    }
+   ],
+   "mean_overlap_of_controls_with_candidate": 1.0,
+   "chance_overlap": 0.000434028
+  },
+  "input_principal_directions": {
+   "dim": 2,
+   "variance_share": 0.0192378,
+   "input_variance": 130.361,
+   "state_variance": [
+    9.16122,
+    7.78851,
+    19.3989
+   ],
+   "controls": [
+    {
+     "dim": 2,
+     "variance_share": 0.0192378,
+     "input_variance": 1.31442,
+     "state_variance": [
+      0.595023,
+      0.70051,
+      3.03443
+     ]
+    },
+    {
+     "dim": 2,
+     "variance_share": 0.0192378,
+     "input_variance": 1.23859,
+     "state_variance": [
+      0.583245,
+      0.644368,
+      2.29863
+     ]
+    },
+    {
+     "dim": 2,
+     "variance_share": 0.0192378,
+     "input_variance": 1.23554,
+     "state_variance": [
+      0.570701,
+      0.609243,
+      2.49364
+     ]
+    },
+    {
+     "dim": 2,
+     "variance_share": 0.0192378,
+     "input_variance": 1.53874,
+     "state_variance": [
+      0.588387,
+      0.611049,
+      2.56324
+     ]
+    },
+    {
+     "dim": 2,
+     "variance_share": 0.0192378,
+     "input_variance": 1.05591,
+     "state_variance": [
+      0.565364,
+      0.633025,
+      2.68982
+     ]
+    },
+    {
+     "dim": 2,
+     "variance_share": 0.0192378,
+     "input_variance": 1.10901,
+     "state_variance": [
+      0.632189,
+      0.731897,
+      2.89978
+     ]
+    },
+    {
+     "dim": 2,
+     "variance_share": 0.0192378,
+     "input_variance": 1.17103,
+     "state_variance": [
+      0.586554,
+      0.624433,
+      2.75092
+     ]
+    },
+    {
+     "dim": 2,
+     "variance_share": 0.0192378,
+     "input_variance": 1.23332,
+     "state_variance": [
+      0.512117,
+      0.572228,
+      2.41465
+     ]
+    },
+    {
+     "dim": 2,
+     "variance_share": 0.0192378,
+     "input_variance": 1.06323,
+     "state_variance": [
+      0.603184,
+      0.624237,
+      2.98279
+     ]
+    },
+    {
+     "dim": 2,
+     "variance_share": 0.0192378,
+     "input_variance": 1.40772,
+     "state_variance": [
+      0.602609,
+      0.699742,
+      2.31958
+     ]
+    },
+    {
+     "dim": 2,
+     "variance_share": 0.0192378,
+     "input_variance": 1.24084,
+     "state_variance": [
+      0.560636,
+      0.591504,
+      2.73074
+     ]
+    },
+    {
+     "dim": 2,
+     "variance_share": 0.0192378,
+     "input_variance": 1.23678,
+     "state_variance": [
+      0.551563,
+      0.594928,
+      2.73841
+     ]
+    },
+    {
+     "dim": 2,
+     "variance_share": 0.0192378,
+     "input_variance": 1.23531,
+     "state_variance": [
+      0.587943,
+      0.613722,
+      2.78464
+     ]
+    },
+    {
+     "dim": 2,
+     "variance_share": 0.0192378,
+     "input_variance": 1.34839,
+     "state_variance": [
+      0.585568,
+      0.653339,
+      2.67855
+     ]
+    },
+    {
+     "dim": 2,
+     "variance_share": 0.0192378,
+     "input_variance": 1.25115,
+     "state_variance": [
+      0.573225,
+      0.614383,
+      2.88583
+     ]
+    },
+    {
+     "dim": 2,
+     "variance_share": 0.0192378,
+     "input_variance": 1.28352,
+     "state_variance": [
+      0.567532,
+      0.582944,
+      2.95463
+     ]
+    },
+    {
+     "dim": 2,
+     "variance_share": 0.0192378,
+     "input_variance": 1.15654,
+     "state_variance": [
+      0.606723,
+      0.690906,
+      2.80267
+     ]
+    },
+    {
+     "dim": 2,
+     "variance_share": 0.0192378,
+     "input_variance": 1.01456,
+     "state_variance": [
+      0.667448,
+      0.708814,
+      3.22535
+     ]
+    },
+    {
+     "dim": 2,
+     "variance_share": 0.0192378,
+     "input_variance": 1.08515,
+     "state_variance": [
+      0.584428,
+      0.608037,
+      2.87135
+     ]
+    },
+    {
+     "dim": 2,
+     "variance_share": 0.0192378,
+     "input_variance": 1.08041,
+     "state_variance": [
+      0.614124,
+      0.662466,
+      2.62862
+     ]
+    }
+   ],
+   "mean_overlap_of_controls_with_candidate": 0.00203006,
+   "chance_overlap": 0.000434028
+  },
+  "jacobian_all_S1": {
+   "dim": 11,
+   "variance_share": 0.00848594,
+   "input_variance": 8.1511,
+   "state_variance": [
+    14.7241,
+    15.7558,
+    19.9372
+   ],
+   "controls": [
+    {
+     "dim": 11,
+     "variance_share": 0.00848594,
+     "input_variance": 4.68763,
+     "state_variance": [
+      3.1879,
+      3.27769,
+      6.37801
+     ]
+    },
+    {
+     "dim": 11,
+     "variance_share": 0.00848594,
+     "input_variance": 5.00416,
+     "state_variance": [
+      3.06124,
+      3.10809,
+      6.35453
+     ]
+    },
+    {
+     "dim": 11,
+     "variance_share": 0.00848594,
+     "input_variance": 4.89531,
+     "state_variance": [
+      3.15849,
+      3.19617,
+      6.53239
+     ]
+    },
+    {
+     "dim": 11,
+     "variance_share": 0.00848594,
+     "input_variance": 4.85542,
+     "state_variance": [
+      3.20955,
+      3.37991,
+      6.10642
+     ]
+    },
+    {
+     "dim": 11,
+     "variance_share": 0.00848594,
+     "input_variance": 4.72846,
+     "state_variance": [
+      2.97846,
+      3.00836,
+      6.22188
+     ]
+    },
+    {
+     "dim": 11,
+     "variance_share": 0.00848594,
+     "input_variance": 4.69997,
+     "state_variance": [
+      2.97565,
+      3.09141,
+      6.0872
+     ]
+    },
+    {
+     "dim": 11,
+     "variance_share": 0.00848594,
+     "input_variance": 4.74749,
+     "state_variance": [
+      2.9908,
+      3.06254,
+      6.79717
+     ]
+    },
+    {
+     "dim": 11,
+     "variance_share": 0.00848594,
+     "input_variance": 4.99013,
+     "state_variance": [
+      2.91329,
+      2.977,
+      6.83439
+     ]
+    },
+    {
+     "dim": 11,
+     "variance_share": 0.00848594,
+     "input_variance": 4.85674,
+     "state_variance": [
+      3.16749,
+      3.14966,
+      6.35444
+     ]
+    },
+    {
+     "dim": 11,
+     "variance_share": 0.00848594,
+     "input_variance": 4.83476,
+     "state_variance": [
+      3.08542,
+      3.11998,
+      6.15567
+     ]
+    },
+    {
+     "dim": 11,
+     "variance_share": 0.00848594,
+     "input_variance": 4.74993,
+     "state_variance": [
+      3.09162,
+      3.18627,
+      6.28602
+     ]
+    },
+    {
+     "dim": 11,
+     "variance_share": 0.00848594,
+     "input_variance": 4.95548,
+     "state_variance": [
+      3.10203,
+      3.07594,
+      6.19414
+     ]
+    },
+    {
+     "dim": 11,
+     "variance_share": 0.00848594,
+     "input_variance": 4.92247,
+     "state_variance": [
+      3.11485,
+      3.19551,
+      6.24515
+     ]
+    },
+    {
+     "dim": 11,
+     "variance_share": 0.00848594,
+     "input_variance": 4.97772,
+     "state_variance": [
+      3.16892,
+      3.25384,
+      6.2335
+     ]
+    },
+    {
+     "dim": 11,
+     "variance_share": 0.00848594,
+     "input_variance": 4.98419,
+     "state_variance": [
+      3.07628,
+      3.07913,
+      6.08747
+     ]
+    },
+    {
+     "dim": 11,
+     "variance_share": 0.00848594,
+     "input_variance": 4.91442,
+     "state_variance": [
+      3.19771,
+      3.23026,
+      6.51257
+     ]
+    },
+    {
+     "dim": 11,
+     "variance_share": 0.00848594,
+     "input_variance": 4.81033,
+     "state_variance": [
+      2.98975,
+      3.03883,
+      6.50203
+     ]
+    },
+    {
+     "dim": 11,
+     "variance_share": 0.00848594,
+     "input_variance": 5.10681,
+     "state_variance": [
+      3.21622,
+      3.29024,
+      6.65532
+     ]
+    },
+    {
+     "dim": 11,
+     "variance_share": 0.00848594,
+     "input_variance": 4.77962,
+     "state_variance": [
+      3.11594,
+      3.14453,
+      6.76186
+     ]
+    },
+    {
+     "dim": 11,
+     "variance_share": 0.00848594,
+     "input_variance": 4.60574,
+     "state_variance": [
+      2.87321,
+      3.00732,
+      6.58533
+     ]
+    }
+   ],
+   "mean_overlap_of_controls_with_candidate": 0.00235393,
+   "chance_overlap": 0.00238715
+  },
+  "jacobian_all_S2": {
+   "dim": 35,
+   "variance_share": 0.0479606,
+   "input_variance": 26.3208,
+   "state_variance": [
+    24.3538,
+    28.4021,
+    104.799
+   ],
+   "controls": [
+    {
+     "dim": 35,
+     "variance_share": 0.0479606,
+     "input_variance": 15.2871,
+     "state_variance": [
+      9.46621,
+      9.78685,
+      20.2407
+     ]
+    },
+    {
+     "dim": 35,
+     "variance_share": 0.0479606,
+     "input_variance": 14.6163,
+     "state_variance": [
+      9.21052,
+      9.52661,
+      20.4434
+     ]
+    },
+    {
+     "dim": 35,
+     "variance_share": 0.0479606,
+     "input_variance": 15.1205,
+     "state_variance": [
+      9.4112,
+      9.52478,
+      20.3334
+     ]
+    },
+    {
+     "dim": 35,
+     "variance_share": 0.0479606,
+     "input_variance": 15.3472,
+     "state_variance": [
+      9.54631,
+      9.85622,
+      20.8832
+     ]
+    },
+    {
+     "dim": 35,
+     "variance_share": 0.0479606,
+     "input_variance": 14.8089,
+     "state_variance": [
+      9.91939,
+      10.1334,
+      22.1624
+     ]
+    },
+    {
+     "dim": 35,
+     "variance_share": 0.0479606,
+     "input_variance": 15.2649,
+     "state_variance": [
+      9.54103,
+      9.89126,
+      20.6318
+     ]
+    },
+    {
+     "dim": 35,
+     "variance_share": 0.0479606,
+     "input_variance": 14.8189,
+     "state_variance": [
+      9.43957,
+      9.58676,
+      21.0872
+     ]
+    },
+    {
+     "dim": 35,
+     "variance_share": 0.0479606,
+     "input_variance": 15.0016,
+     "state_variance": [
+      9.89076,
+      10.1219,
+      20.5849
+     ]
+    },
+    {
+     "dim": 35,
+     "variance_share": 0.0479606,
+     "input_variance": 15.0578,
+     "state_variance": [
+      9.89904,
+      10.0567,
+      21.6606
+     ]
+    },
+    {
+     "dim": 35,
+     "variance_share": 0.0479606,
+     "input_variance": 15.0155,
+     "state_variance": [
+      9.50356,
+      9.74036,
+      21.1882
+     ]
+    },
+    {
+     "dim": 35,
+     "variance_share": 0.0479606,
+     "input_variance": 14.6789,
+     "state_variance": [
+      9.42449,
+      9.68462,
+      21.2073
+     ]
+    },
+    {
+     "dim": 35,
+     "variance_share": 0.0479606,
+     "input_variance": 15.8577,
+     "state_variance": [
+      10.0021,
+      10.1901,
+      22.076
+     ]
+    },
+    {
+     "dim": 35,
+     "variance_share": 0.0479606,
+     "input_variance": 15.6146,
+     "state_variance": [
+      9.64761,
+      9.96984,
+      21.8123
+     ]
+    },
+    {
+     "dim": 35,
+     "variance_share": 0.0479606,
+     "input_variance": 15.3426,
+     "state_variance": [
+      9.55907,
+      9.84107,
+      22.2936
+     ]
+    },
+    {
+     "dim": 35,
+     "variance_share": 0.0479606,
+     "input_variance": 15.0585,
+     "state_variance": [
+      9.20944,
+      9.42271,
+      21.3618
+     ]
+    },
+    {
+     "dim": 35,
+     "variance_share": 0.0479606,
+     "input_variance": 14.9087,
+     "state_variance": [
+      9.29946,
+      9.68108,
+      21.4864
+     ]
+    },
+    {
+     "dim": 35,
+     "variance_share": 0.0479606,
+     "input_variance": 15.2328,
+     "state_variance": [
+      9.46501,
+      9.66586,
+      19.7735
+     ]
+    },
+    {
+     "dim": 35,
+     "variance_share": 0.0479606,
+     "input_variance": 15.0874,
+     "state_variance": [
+      9.47846,
+      9.63513,
+      21.1308
+     ]
+    },
+    {
+     "dim": 35,
+     "variance_share": 0.0479606,
+     "input_variance": 15.1801,
+     "state_variance": [
+      9.22544,
+      9.4405,
+      20.5851
+     ]
+    },
+    {
+     "dim": 35,
+     "variance_share": 0.0479606,
+     "input_variance": 14.8004,
+     "state_variance": [
+      9.66744,
+      9.82492,
+      21.4652
+     ]
+    }
+   ],
+   "mean_overlap_of_controls_with_candidate": 0.00750722,
+   "chance_overlap": 0.00759549
+  },
+  "jacobian_arith-0197_S1": {
+   "dim": 1,
+   "variance_share": 0.000489879,
+   "input_variance": 1.00652,
+   "state_variance": [
+    0.651828,
+    0.660683,
+    1.36007
+   ],
+   "controls": [
+    {
+     "dim": 1,
+     "variance_share": 0.000489879,
+     "input_variance": 0.400924,
+     "state_variance": [
+      0.290067,
+      0.305968,
+      0.515996
+     ]
+    },
+    {
+     "dim": 1,
+     "variance_share": 0.000489879,
+     "input_variance": 0.390615,
+     "state_variance": [
+      0.335209,
+      0.341431,
+      0.561411
+     ]
+    },
+    {
+     "dim": 1,
+     "variance_share": 0.000489879,
+     "input_variance": 0.392972,
+     "state_variance": [
+      0.275095,
+      0.286163,
+      0.604034
+     ]
+    },
+    {
+     "dim": 1,
+     "variance_share": 0.000489879,
+     "input_variance": 0.386784,
+     "state_variance": [
+      0.281564,
+      0.282581,
+      0.480881
+     ]
+    },
+    {
+     "dim": 1,
+     "variance_share": 0.000489879,
+     "input_variance": 0.373269,
+     "state_variance": [
+      0.267734,
+      0.270834,
+      0.592599
+     ]
+    },
+    {
+     "dim": 1,
+     "variance_share": 0.000489879,
+     "input_variance": 0.414028,
+     "state_variance": [
+      0.252142,
+      0.24166,
+      0.50017
+     ]
+    },
+    {
+     "dim": 1,
+     "variance_share": 0.000489879,
+     "input_variance": 0.370533,
+     "state_variance": [
+      0.280197,
+      0.283884,
+      0.608482
+     ]
+    },
+    {
+     "dim": 1,
+     "variance_share": 0.000489879,
+     "input_variance": 0.44798,
+     "state_variance": [
+      0.283656,
+      0.285291,
+      0.610513
+     ]
+    },
+    {
+     "dim": 1,
+     "variance_share": 0.000489879,
+     "input_variance": 0.383179,
+     "state_variance": [
+      0.225536,
+      0.227769,
+      0.441449
+     ]
+    },
+    {
+     "dim": 1,
+     "variance_share": 0.000489879,
+     "input_variance": 0.473674,
+     "state_variance": [
+      0.273236,
+      0.271212,
+      0.556984
+     ]
+    },
+    {
+     "dim": 1,
+     "variance_share": 0.000489879,
+     "input_variance": 0.43675,
+     "state_variance": [
+      0.359677,
+      0.316271,
+      0.461411
+     ]
+    },
+    {
+     "dim": 1,
+     "variance_share": 0.000489879,
+     "input_variance": 0.420571,
+     "state_variance": [
+      0.300998,
+      0.307223,
+      0.615982
+     ]
+    },
+    {
+     "dim": 1,
+     "variance_share": 0.000489879,
+     "input_variance": 0.47006,
+     "state_variance": [
+      0.256574,
+      0.251959,
+      0.490186
+     ]
+    },
+    {
+     "dim": 1,
+     "variance_share": 0.000489879,
+     "input_variance": 0.440909,
+     "state_variance": [
+      0.285301,
+      0.268179,
+      0.442652
+     ]
+    },
+    {
+     "dim": 1,
+     "variance_share": 0.000489879,
+     "input_variance": 0.447535,
+     "state_variance": [
+      0.246573,
+      0.270089,
+      0.486558
+     ]
+    },
+    {
+     "dim": 1,
+     "variance_share": 0.000489879,
+     "input_variance": 0.452448,
+     "state_variance": [
+      0.28707,
+      0.274056,
+      0.606361
+     ]
+    },
+    {
+     "dim": 1,
+     "variance_share": 0.000489879,
+     "input_variance": 0.415093,
+     "state_variance": [
+      0.278438,
+      0.264089,
+      0.423732
+     ]
+    },
+    {
+     "dim": 1,
+     "variance_share": 0.000489879,
+     "input_variance": 0.392223,
+     "state_variance": [
+      0.298872,
+      0.272293,
+      0.477367
+     ]
+    },
+    {
+     "dim": 1,
+     "variance_share": 0.000489879,
+     "input_variance": 0.378149,
+     "state_variance": [
+      0.2654,
+      0.267533,
+      0.637446
+     ]
+    },
+    {
+     "dim": 1,
+     "variance_share": 0.000489879,
+     "input_variance": 0.468316,
+     "state_variance": [
+      0.263432,
+      0.281654,
+      0.573391
+     ]
+    }
+   ],
+   "mean_overlap_of_controls_with_candidate": 0.000254196,
+   "chance_overlap": 0.000217014
+  },
+  "jacobian_arith-0197_S2": {
+   "dim": 7,
+   "variance_share": 0.00863145,
+   "input_variance": 5.46915,
+   "state_variance": [
+    3.38443,
+    3.86609,
+    20.8393
+   ],
+   "controls": [
+    {
+     "dim": 7,
+     "variance_share": 0.00863145,
+     "input_variance": 3.43798,
+     "state_variance": [
+      2.0079,
+      1.98473,
+      4.14903
+     ]
+    },
+    {
+     "dim": 7,
+     "variance_share": 0.00863145,
+     "input_variance": 3.15707,
+     "state_variance": [
+      1.84552,
+      1.91537,
+      4.19897
+     ]
+    },
+    {
+     "dim": 7,
+     "variance_share": 0.00863145,
+     "input_variance": 3.27925,
+     "state_variance": [
+      1.96418,
+      2.08758,
+      4.59715
+     ]
+    },
+    {
+     "dim": 7,
+     "variance_share": 0.00863145,
+     "input_variance": 2.9165,
+     "state_variance": [
+      1.85546,
+      1.8593,
+      3.89181
+     ]
+    },
+    {
+     "dim": 7,
+     "variance_share": 0.00863145,
+     "input_variance": 3.07361,
+     "state_variance": [
+      1.92823,
+      1.9947,
+      4.18711
+     ]
+    },
+    {
+     "dim": 7,
+     "variance_share": 0.00863145,
+     "input_variance": 3.11022,
+     "state_variance": [
+      2.00244,
+      2.0434,
+      4.63837
+     ]
+    },
+    {
+     "dim": 7,
+     "variance_share": 0.00863145,
+     "input_variance": 3.23374,
+     "state_variance": [
+      2.00549,
+      2.0772,
+      4.34995
+     ]
+    },
+    {
+     "dim": 7,
+     "variance_share": 0.00863145,
+     "input_variance": 3.40914,
+     "state_variance": [
+      2.06877,
+      2.21791,
+      4.51684
+     ]
+    },
+    {
+     "dim": 7,
+     "variance_share": 0.00863145,
+     "input_variance": 3.07334,
+     "state_variance": [
+      1.88236,
+      1.95905,
+      4.07277
+     ]
+    },
+    {
+     "dim": 7,
+     "variance_share": 0.00863145,
+     "input_variance": 3.08027,
+     "state_variance": [
+      2.03821,
+      1.98369,
+      4.25542
+     ]
+    },
+    {
+     "dim": 7,
+     "variance_share": 0.00863145,
+     "input_variance": 2.93593,
+     "state_variance": [
+      1.96518,
+      1.99263,
+      3.99988
+     ]
+    },
+    {
+     "dim": 7,
+     "variance_share": 0.00863145,
+     "input_variance": 3.20464,
+     "state_variance": [
+      1.93901,
+      2.05176,
+      4.15134
+     ]
+    },
+    {
+     "dim": 7,
+     "variance_share": 0.00863145,
+     "input_variance": 3.0322,
+     "state_variance": [
+      2.09161,
+      2.17661,
+      4.70662
+     ]
+    },
+    {
+     "dim": 7,
+     "variance_share": 0.00863145,
+     "input_variance": 3.19551,
+     "state_variance": [
+      1.94757,
+      2.011,
+      4.5453
+     ]
+    },
+    {
+     "dim": 7,
+     "variance_share": 0.00863145,
+     "input_variance": 3.16738,
+     "state_variance": [
+      1.98274,
+      1.97597,
+      4.74613
+     ]
+    },
+    {
+     "dim": 7,
+     "variance_share": 0.00863145,
+     "input_variance": 2.95849,
+     "state_variance": [
+      1.98264,
+      2.02678,
+      4.37143
+     ]
+    },
+    {
+     "dim": 7,
+     "variance_share": 0.00863145,
+     "input_variance": 3.0553,
+     "state_variance": [
+      2.01287,
+      2.05285,
+      4.15188
+     ]
+    },
+    {
+     "dim": 7,
+     "variance_share": 0.00863145,
+     "input_variance": 3.16874,
+     "state_variance": [
+      1.90856,
+      1.87858,
+      3.73594
+     ]
+    },
+    {
+     "dim": 7,
+     "variance_share": 0.00863145,
+     "input_variance": 3.23068,
+     "state_variance": [
+      2.06432,
+      2.09098,
+      4.41793
+     ]
+    },
+    {
+     "dim": 7,
+     "variance_share": 0.00863145,
+     "input_variance": 2.96874,
+     "state_variance": [
+      2.04952,
+      2.07946,
+      4.50673
+     ]
+    }
+   ],
+   "mean_overlap_of_controls_with_candidate": 0.00155836,
+   "chance_overlap": 0.0015191
+  },
+  "jacobian_repeat-0007_S2": {
+   "dim": 4,
+   "variance_share": 0.00817165,
+   "input_variance": 3.17925,
+   "state_variance": [
+    2.80751,
+    2.99106,
+    11.1172
+   ],
+   "controls": [
+    {
+     "dim": 4,
+     "variance_share": 0.00817165,
+     "input_variance": 1.80083,
+     "state_variance": [
+      1.14526,
+      1.17774,
+      2.84156
+     ]
+    },
+    {
+     "dim": 4,
+     "variance_share": 0.00817165,
+     "input_variance": 1.74084,
+     "state_variance": [
+      1.10033,
+      1.15715,
+      2.63442
+     ]
+    },
+    {
+     "dim": 4,
+     "variance_share": 0.00817165,
+     "input_variance": 1.99373,
+     "state_variance": [
+      1.14098,
+      1.17493,
+      2.84728
+     ]
+    },
+    {
+     "dim": 4,
+     "variance_share": 0.00817165,
+     "input_variance": 1.81651,
+     "state_variance": [
+      1.08557,
+      1.12091,
+      2.60579
+     ]
+    },
+    {
+     "dim": 4,
+     "variance_share": 0.00817165,
+     "input_variance": 1.75616,
+     "state_variance": [
+      1.15139,
+      1.18179,
+      2.66473
+     ]
+    },
+    {
+     "dim": 4,
+     "variance_share": 0.00817165,
+     "input_variance": 1.85899,
+     "state_variance": [
+      1.07612,
+      1.09054,
+      2.57457
+     ]
+    },
+    {
+     "dim": 4,
+     "variance_share": 0.00817165,
+     "input_variance": 2.19196,
+     "state_variance": [
+      1.18749,
+      1.15409,
+      2.6705
+     ]
+    },
+    {
+     "dim": 4,
+     "variance_share": 0.00817165,
+     "input_variance": 1.85738,
+     "state_variance": [
+      1.08745,
+      1.12985,
+      2.54115
+     ]
+    },
+    {
+     "dim": 4,
+     "variance_share": 0.00817165,
+     "input_variance": 1.91552,
+     "state_variance": [
+      1.1803,
+      1.16384,
+      2.54185
+     ]
+    },
+    {
+     "dim": 4,
+     "variance_share": 0.00817165,
+     "input_variance": 1.94801,
+     "state_variance": [
+      1.24,
+      1.28345,
+      2.88119
+     ]
+    },
+    {
+     "dim": 4,
+     "variance_share": 0.00817165,
+     "input_variance": 1.69124,
+     "state_variance": [
+      1.194,
+      1.17269,
+      2.90653
+     ]
+    },
+    {
+     "dim": 4,
+     "variance_share": 0.00817165,
+     "input_variance": 2.21287,
+     "state_variance": [
+      1.14173,
+      1.16003,
+      2.52829
+     ]
+    },
+    {
+     "dim": 4,
+     "variance_share": 0.00817165,
+     "input_variance": 1.85103,
+     "state_variance": [
+      1.13268,
+      1.16642,
+      2.36979
+     ]
+    },
+    {
+     "dim": 4,
+     "variance_share": 0.00817165,
+     "input_variance": 1.76134,
+     "state_variance": [
+      1.13442,
+      1.15287,
+      2.47968
+     ]
+    },
+    {
+     "dim": 4,
+     "variance_share": 0.00817165,
+     "input_variance": 1.7802,
+     "state_variance": [
+      1.08193,
+      1.09754,
+      3.11519
+     ]
+    },
+    {
+     "dim": 4,
+     "variance_share": 0.00817165,
+     "input_variance": 1.77204,
+     "state_variance": [
+      1.09894,
+      1.19388,
+      2.74875
+     ]
+    },
+    {
+     "dim": 4,
+     "variance_share": 0.00817165,
+     "input_variance": 1.78062,
+     "state_variance": [
+      1.22249,
+      1.19167,
+      2.64801
+     ]
+    },
+    {
+     "dim": 4,
+     "variance_share": 0.00817165,
+     "input_variance": 1.79269,
+     "state_variance": [
+      1.10842,
+      1.12902,
+      2.49205
+     ]
+    },
+    {
+     "dim": 4,
+     "variance_share": 0.00817165,
+     "input_variance": 1.87094,
+     "state_variance": [
+      1.15018,
+      1.16295,
+      2.92038
+     ]
+    },
+    {
+     "dim": 4,
+     "variance_share": 0.00817165,
+     "input_variance": 2.03358,
+     "state_variance": [
+      1.14873,
+      1.18869,
+      2.75298
+     ]
+    }
+   ],
+   "mean_overlap_of_controls_with_candidate": 0.00108386,
+   "chance_overlap": 0.000868056
+  },
+  "jacobian_twohop-0215_S1": {
+   "dim": 2,
+   "variance_share": 0.00137114,
+   "input_variance": 0.957057,
+   "state_variance": [
+    2.62181,
+    2.86712,
+    3.33232
+   ],
+   "controls": [
+    {
+     "dim": 2,
+     "variance_share": 0.00137114,
+     "input_variance": 0.912846,
+     "state_variance": [
+      0.648633,
+      0.666459,
+      1.25421
+     ]
+    },
+    {
+     "dim": 2,
+     "variance_share": 0.00137114,
+     "input_variance": 0.918873,
+     "state_variance": [
+      0.654773,
+      0.664874,
+      1.28349
+     ]
+    },
+    {
+     "dim": 2,
+     "variance_share": 0.00137114,
+     "input_variance": 0.893599,
+     "state_variance": [
+      0.608491,
+      0.58501,
+      1.27235
+     ]
+    },
+    {
+     "dim": 2,
+     "variance_share": 0.00137114,
+     "input_variance": 0.872053,
+     "state_variance": [
+      0.553334,
+      0.593097,
+      1.3242
+     ]
+    },
+    {
+     "dim": 2,
+     "variance_share": 0.00137114,
+     "input_variance": 0.830788,
+     "state_variance": [
+      0.5529,
+      0.544732,
+      1.15416
+     ]
+    },
+    {
+     "dim": 2,
+     "variance_share": 0.00137114,
+     "input_variance": 0.822452,
+     "state_variance": [
+      0.525167,
+      0.561798,
+      1.20612
+     ]
+    },
+    {
+     "dim": 2,
+     "variance_share": 0.00137114,
+     "input_variance": 0.901174,
+     "state_variance": [
+      0.572822,
+      0.581543,
+      1.1172
+     ]
+    },
+    {
+     "dim": 2,
+     "variance_share": 0.00137114,
+     "input_variance": 0.928451,
+     "state_variance": [
+      0.5865,
+      0.558918,
+      1.06801
+     ]
+    },
+    {
+     "dim": 2,
+     "variance_share": 0.00137114,
+     "input_variance": 0.829598,
+     "state_variance": [
+      0.543176,
+      0.579472,
+      1.0648
+     ]
+    },
+    {
+     "dim": 2,
+     "variance_share": 0.00137114,
+     "input_variance": 0.856088,
+     "state_variance": [
+      0.53413,
+      0.537233,
+      1.05612
+     ]
+    },
+    {
+     "dim": 2,
+     "variance_share": 0.00137114,
+     "input_variance": 0.80755,
+     "state_variance": [
+      0.553995,
+      0.561466,
+      1.18828
+     ]
+    },
+    {
+     "dim": 2,
+     "variance_share": 0.00137114,
+     "input_variance": 0.809522,
+     "state_variance": [
+      0.542056,
+      0.561685,
+      1.0837
+     ]
+    },
+    {
+     "dim": 2,
+     "variance_share": 0.00137114,
+     "input_variance": 0.890676,
+     "state_variance": [
+      0.532648,
+      0.532078,
+      1.0273
+     ]
+    },
+    {
+     "dim": 2,
+     "variance_share": 0.00137114,
+     "input_variance": 0.908675,
+     "state_variance": [
+      0.493654,
+      0.487721,
+      0.980247
+     ]
+    },
+    {
+     "dim": 2,
+     "variance_share": 0.00137114,
+     "input_variance": 0.975146,
+     "state_variance": [
+      0.541746,
+      0.543723,
+      1.03605
+     ]
+    },
+    {
+     "dim": 2,
+     "variance_share": 0.00137114,
+     "input_variance": 0.91732,
+     "state_variance": [
+      0.622625,
+      0.624565,
+      1.1145
+     ]
+    },
+    {
+     "dim": 2,
+     "variance_share": 0.00137114,
+     "input_variance": 0.869267,
+     "state_variance": [
+      0.52533,
+      0.544551,
+      1.19164
+     ]
+    },
+    {
+     "dim": 2,
+     "variance_share": 0.00137114,
+     "input_variance": 0.876574,
+     "state_variance": [
+      0.616474,
+      0.62224,
+      1.32317
+     ]
+    },
+    {
+     "dim": 2,
+     "variance_share": 0.00137114,
+     "input_variance": 0.80028,
+     "state_variance": [
+      0.559775,
+      0.613308,
+      1.21797
+     ]
+    },
+    {
+     "dim": 2,
+     "variance_share": 0.00137114,
+     "input_variance": 0.967386,
+     "state_variance": [
+      0.575185,
+      0.579411,
+      1.10568
+     ]
+    }
+   ],
+   "mean_overlap_of_controls_with_candidate": 0.000396132,
+   "chance_overlap": 0.000434028
+  },
+  "jacobian_twohop-0215_S2": {
+   "dim": 6,
+   "variance_share": 0.00823453,
+   "input_variance": 5.15806,
+   "state_variance": [
+    3.79889,
+    4.4418,
+    23.8972
+   ],
+   "controls": [
+    {
+     "dim": 6,
+     "variance_share": 0.00823453,
+     "input_variance": 2.84845,
+     "state_variance": [
+      1.77591,
+      1.75347,
+      3.78577
+     ]
+    },
+    {
+     "dim": 6,
+     "variance_share": 0.00823453,
+     "input_variance": 2.57333,
+     "state_variance": [
+      1.76589,
+      1.74366,
+      4.01642
+     ]
+    },
+    {
+     "dim": 6,
+     "variance_share": 0.00823453,
+     "input_variance": 2.58097,
+     "state_variance": [
+      1.64167,
+      1.68596,
+      3.73697
+     ]
+    },
+    {
+     "dim": 6,
+     "variance_share": 0.00823453,
+     "input_variance": 2.82261,
+     "state_variance": [
+      1.63007,
+      1.69333,
+      3.55224
+     ]
+    },
+    {
+     "dim": 6,
+     "variance_share": 0.00823453,
+     "input_variance": 2.56105,
+     "state_variance": [
+      1.60725,
+      1.67791,
+      4.04002
+     ]
+    },
+    {
+     "dim": 6,
+     "variance_share": 0.00823453,
+     "input_variance": 2.80106,
+     "state_variance": [
+      1.74682,
+      1.78215,
+      4.07955
+     ]
+    },
+    {
+     "dim": 6,
+     "variance_share": 0.00823453,
+     "input_variance": 2.67395,
+     "state_variance": [
+      1.71528,
+      1.75586,
+      3.94132
+     ]
+    },
+    {
+     "dim": 6,
+     "variance_share": 0.00823453,
+     "input_variance": 2.4598,
+     "state_variance": [
+      1.56362,
+      1.61204,
+      3.48937
+     ]
+    },
+    {
+     "dim": 6,
+     "variance_share": 0.00823453,
+     "input_variance": 2.94396,
+     "state_variance": [
+      1.81116,
+      1.82057,
+      3.67554
+     ]
+    },
+    {
+     "dim": 6,
+     "variance_share": 0.00823453,
+     "input_variance": 2.62835,
+     "state_variance": [
+      1.76579,
+      1.83901,
+      3.93767
+     ]
+    },
+    {
+     "dim": 6,
+     "variance_share": 0.00823453,
+     "input_variance": 2.708,
+     "state_variance": [
+      1.66489,
+      1.69732,
+      3.91974
+     ]
+    },
+    {
+     "dim": 6,
+     "variance_share": 0.00823453,
+     "input_variance": 2.82171,
+     "state_variance": [
+      1.85368,
+      1.86087,
+      3.74047
+     ]
+    },
+    {
+     "dim": 6,
+     "variance_share": 0.00823453,
+     "input_variance": 2.59694,
+     "state_variance": [
+      1.69558,
+      1.74131,
+      3.75483
+     ]
+    },
+    {
+     "dim": 6,
+     "variance_share": 0.00823453,
+     "input_variance": 2.51785,
+     "state_variance": [
+      1.68973,
+      1.70107,
+      3.8142
+     ]
+    },
+    {
+     "dim": 6,
+     "variance_share": 0.00823453,
+     "input_variance": 2.46301,
+     "state_variance": [
+      1.69439,
+      1.75853,
+      3.45702
+     ]
+    },
+    {
+     "dim": 6,
+     "variance_share": 0.00823453,
+     "input_variance": 2.52662,
+     "state_variance": [
+      1.71348,
+      1.79857,
+      3.53558
+     ]
+    },
+    {
+     "dim": 6,
+     "variance_share": 0.00823453,
+     "input_variance": 2.53101,
+     "state_variance": [
+      1.82161,
+      1.85003,
+      3.86094
+     ]
+    },
+    {
+     "dim": 6,
+     "variance_share": 0.00823453,
+     "input_variance": 2.98893,
+     "state_variance": [
+      1.80035,
+      1.93144,
+      4.19602
+     ]
+    },
+    {
+     "dim": 6,
+     "variance_share": 0.00823453,
+     "input_variance": 2.87677,
+     "state_variance": [
+      1.74404,
+      1.78862,
+      4.06947
+     ]
+    },
+    {
+     "dim": 6,
+     "variance_share": 0.00823453,
+     "input_variance": 2.74769,
+     "state_variance": [
+      1.79312,
+      1.74201,
+      3.79217
+     ]
+    }
+   ],
+   "mean_overlap_of_controls_with_candidate": 0.0012304,
+   "chance_overlap": 0.00130208
+  }
+ },
+ "direction_sets": [
+  {
+   "name": "arith-0068/S1/position2/0",
+   "run": "phase3_jacobian_whole_gpu_v1",
+   "prompt": "arith-0068",
+   "point": "S1",
+   "k": 1,
+   "position": 2,
+   "eigenvalue": [
+    0.658772,
+    0.199204
+   ],
+   "modulus": 0.688232,
+   "real": false,
+   "dim": 2
+  },
+  {
+   "name": "arith-0068/S1/position2/1",
+   "run": "phase3_jacobian_whole_gpu_v1",
+   "prompt": "arith-0068",
+   "point": "S1",
+   "k": 1,
+   "position": 2,
+   "eigenvalue": [
+    -0.582908,
+    0.120377
+   ],
+   "modulus": 0.595208,
+   "real": false,
+   "dim": 2
+  },
+  {
+   "name": "arith-0068/S1/position4/0",
+   "run": "phase3_jacobian_whole_gpu_v1",
+   "prompt": "arith-0068",
+   "point": "S1",
+   "k": 1,
+   "position": 4,
+   "eigenvalue": [
+    -0.0341183,
+    0.59096
+   ],
+   "modulus": 0.591944,
+   "real": false,
+   "dim": 2
+  },
+  {
+   "name": "arith-0068/S1/position5/0",
+   "run": "phase3_jacobian_whole_gpu_v1",
+   "prompt": "arith-0068",
+   "point": "S1",
+   "k": 1,
+   "position": 5,
+   "eigenvalue": [
+    -0.635557,
+    0.0
+   ],
+   "modulus": 0.635557,
+   "real": true,
+   "dim": 1
+  },
+  {
+   "name": "arith-0068/S2/position2/0",
+   "run": "phase3_jacobian_whole_gpu_v1",
+   "prompt": "arith-0068",
+   "point": "S2",
+   "k": 2,
+   "position": 2,
+   "eigenvalue": [
+    0.885884,
+    0.132808
+   ],
+   "modulus": 0.895784,
+   "real": false,
+   "dim": 2
+  },
+  {
+   "name": "arith-0068/S2/position4/0",
+   "run": "phase3_jacobian_whole_gpu_v1",
+   "prompt": "arith-0068",
+   "point": "S2",
+   "k": 2,
+   "position": 4,
+   "eigenvalue": [
+    0.91838,
+    0.0
+   ],
+   "modulus": 0.91838,
+   "real": true,
+   "dim": 1
+  },
+  {
+   "name": "arith-0068/S2/position5/0",
+   "run": "phase3_jacobian_whole_gpu_v1",
+   "prompt": "arith-0068",
+   "point": "S2",
+   "k": 2,
+   "position": 5,
+   "eigenvalue": [
+    1.01777,
+    0.0
+   ],
+   "modulus": 1.01777,
+   "real": true,
+   "dim": 1
+  },
+  {
+   "name": "arith-0068/S2/position6/0",
+   "run": "phase3_jacobian_whole_gpu_v1",
+   "prompt": "arith-0068",
+   "point": "S2",
+   "k": 2,
+   "position": 6,
+   "eigenvalue": [
+    0.974469,
+    0.0
+   ],
+   "modulus": 0.974469,
+   "real": true,
+   "dim": 1
+  },
+  {
+   "name": "arith-0197/S1/position1/0",
+   "run": "phase3_jacobian_whole_gpu_v1",
+   "prompt": "arith-0197",
+   "point": "S1",
+   "k": 1,
+   "position": 1,
+   "eigenvalue": [
+    1.00134,
+    0.0
+   ],
+   "modulus": 1.00134,
+   "real": true,
+   "dim": 1
+  },
+  {
+   "name": "arith-0197/S1/position1/1",
+   "run": "phase3_jacobian_whole_gpu_v1",
+   "prompt": "arith-0197",
+   "point": "S1",
+   "k": 1,
+   "position": 1,
+   "eigenvalue": [
+    0.621693,
+    0.0
+   ],
+   "modulus": 0.621693,
+   "real": true,
+   "dim": 1
+  },
+  {
+   "name": "arith-0197/S1/position2/0",
+   "run": "phase3_jacobian_whole_gpu_v1",
+   "prompt": "arith-0197",
+   "point": "S1",
+   "k": 1,
+   "position": 2,
+   "eigenvalue": [
+    0.788618,
+    0.0
+   ],
+   "modulus": 0.788618,
+   "real": true,
+   "dim": 1
+  },
+  {
+   "name": "arith-0197/S1/position2/1",
+   "run": "phase3_jacobian_whole_gpu_v1",
+   "prompt": "arith-0197",
+   "point": "S1",
+   "k": 1,
+   "position": 2,
+   "eigenvalue": [
+    0.533939,
+    0.145864
+   ],
+   "modulus": 0.553504,
+   "real": false,
+   "dim": 2
+  },
+  {
+   "name": "arith-0197/S1/position2/2",
+   "run": "phase3_jacobian_whole_gpu_v1",
+   "prompt": "arith-0197",
+   "point": "S1",
+   "k": 1,
+   "position": 2,
+   "eigenvalue": [
+    0.532186,
+    0.146478
+   ],
+   "modulus": 0.551976,
+   "real": false,
+   "dim": 2
+  },
+  {
+   "name": "arith-0197/S2/position1/0",
+   "run": "phase3_jacobian_whole_gpu_v1",
+   "prompt": "arith-0197",
+   "point": "S2",
+   "k": 2,
+   "position": 1,
+   "eigenvalue": [
+    1.63388,
+    0.0
+   ],
+   "modulus": 1.63388,
+   "real": true,
+   "dim": 1
+  },
+  {
+   "name": "arith-0197/S2/position1/1",
+   "run": "phase3_jacobian_whole_gpu_v1",
+   "prompt": "arith-0197",
+   "point": "S2",
+   "k": 2,
+   "position": 1,
+   "eigenvalue": [
+    1.04565,
+    0.201897
+   ],
+   "modulus": 1.06496,
+   "real": false,
+   "dim": 2
+  },
+  {
+   "name": "arith-0197/S2/position1/2",
+   "run": "phase3_jacobian_whole_gpu_v1",
+   "prompt": "arith-0197",
+   "point": "S2",
+   "k": 2,
+   "position": 1,
+   "eigenvalue": [
+    0.932248,
+    0.464648
+   ],
+   "modulus": 1.04163,
+   "real": false,
+   "dim": 2
+  },
+  {
+   "name": "arith-0197/S2/position2/0",
+   "run": "phase3_jacobian_whole_gpu_v1",
+   "prompt": "arith-0197",
+   "point": "S2",
+   "k": 2,
+   "position": 2,
+   "eigenvalue": [
+    1.0012,
+    0.0926579
+   ],
+   "modulus": 1.00548,
+   "real": false,
+   "dim": 2
+  },
+  {
+   "name": "code-0199@12/S1/position2/0",
+   "run": "phase3_jacobian_whole_gpu_v1",
+   "prompt": "code-0199@12",
+   "point": "S1",
+   "k": 1,
+   "position": 2,
+   "eigenvalue": [
+    -0.656486,
+    0.0
+   ],
+   "modulus": 0.656486,
+   "real": true,
+   "dim": 1
+  },
+  {
+   "name": "code-0199@12/S1/position5/0",
+   "run": "phase3_jacobian_whole_gpu_v1",
+   "prompt": "code-0199@12",
+   "point": "S1",
+   "k": 1,
+   "position": 5,
+   "eigenvalue": [
+    0.745836,
+    0.0
+   ],
+   "modulus": 0.745836,
+   "real": true,
+   "dim": 1
+  },
+  {
+   "name": "code-0199@12/S1/position5/1",
+   "run": "phase3_jacobian_whole_gpu_v1",
+   "prompt": "code-0199@12",
+   "point": "S1",
+   "k": 1,
+   "position": 5,
+   "eigenvalue": [
+    0.638666,
+    0.0
+   ],
+   "modulus": 0.638666,
+   "real": true,
+   "dim": 1
+  },
+  {
+   "name": "code-0199@12/S1/position8/0",
+   "run": "phase3_jacobian_whole_gpu_v1",
+   "prompt": "code-0199@12",
+   "point": "S1",
+   "k": 1,
+   "position": 8,
+   "eigenvalue": [
+    -0.73054,
+    0.0
+   ],
+   "modulus": 0.73054,
+   "real": true,
+   "dim": 1
+  },
+  {
+   "name": "code-0199@12/S1/position8/1",
+   "run": "phase3_jacobian_whole_gpu_v1",
+   "prompt": "code-0199@12",
+   "point": "S1",
+   "k": 1,
+   "position": 8,
+   "eigenvalue": [
+    0.693604,
+    0.0
+   ],
+   "modulus": 0.693604,
+   "real": true,
+   "dim": 1
+  },
+  {
+   "name": "code-0199@12/S1/position9/0",
+   "run": "phase3_jacobian_whole_gpu_v1",
+   "prompt": "code-0199@12",
+   "point": "S1",
+   "k": 1,
+   "position": 9,
+   "eigenvalue": [
+    1.20619,
+    0.0
+   ],
+   "modulus": 1.20619,
+   "real": true,
+   "dim": 1
+  },
+  {
+   "name": "code-0199@12/S2/position2/0",
+   "run": "phase3_jacobian_whole_gpu_v1",
+   "prompt": "code-0199@12",
+   "point": "S2",
+   "k": 2,
+   "position": 2,
+   "eigenvalue": [
+    1.6163,
+    0.0
+   ],
+   "modulus": 1.6163,
+   "real": true,
+   "dim": 1
+  },
+  {
+   "name": "code-0199@12/S2/position2/1",
+   "run": "phase3_jacobian_whole_gpu_v1",
+   "prompt": "code-0199@12",
+   "point": "S2",
+   "k": 2,
+   "position": 2,
+   "eigenvalue": [
+    0.929875,
+    0.0
+   ],
+   "modulus": 0.929875,
+   "real": true,
+   "dim": 1
+  },
+  {
+   "name": "code-0199@12/S2/position2/2",
+   "run": "phase3_jacobian_whole_gpu_v1",
+   "prompt": "code-0199@12",
+   "point": "S2",
+   "k": 2,
+   "position": 2,
+   "eigenvalue": [
+    0.929596,
+    0.0
+   ],
+   "modulus": 0.929596,
+   "real": true,
+   "dim": 1
+  },
+  {
+   "name": "code-0199@12/S2/position7/0",
+   "run": "phase3_jacobian_whole_gpu_v1",
+   "prompt": "code-0199@12",
+   "point": "S2",
+   "k": 2,
+   "position": 7,
+   "eigenvalue": [
+    1.02829,
+    0.0
+   ],
+   "modulus": 1.02829,
+   "real": true,
+   "dim": 1
+  },
+  {
+   "name": "code-0199@12/S2/position8/0",
+   "run": "phase3_jacobian_whole_gpu_v1",
+   "prompt": "code-0199@12",
+   "point": "S2",
+   "k": 2,
+   "position": 8,
+   "eigenvalue": [
+    0.868157,
+    0.0
+   ],
+   "modulus": 0.868157,
+   "real": true,
+   "dim": 1
+  },
+  {
+   "name": "code-0199@12/S2/position10/0",
+   "run": "phase3_jacobian_whole_gpu_v1",
+   "prompt": "code-0199@12",
+   "point": "S2",
+   "k": 2,
+   "position": 10,
+   "eigenvalue": [
+    0.861893,
+    0.0
+   ],
+   "modulus": 0.861893,
+   "real": true,
+   "dim": 1
+  },
+  {
+   "name": "pointer-0032@12/S1/position1/0",
+   "run": "phase3_jacobian_whole_gpu_v1",
+   "prompt": "pointer-0032@12",
+   "point": "S1",
+   "k": 1,
+   "position": 1,
+   "eigenvalue": [
+    1.4429,
+    0.0
+   ],
+   "modulus": 1.4429,
+   "real": true,
+   "dim": 1
+  },
+  {
+   "name": "pointer-0032@12/S1/position2/0",
+   "run": "phase3_jacobian_whole_gpu_v1",
+   "prompt": "pointer-0032@12",
+   "point": "S1",
+   "k": 1,
+   "position": 2,
+   "eigenvalue": [
+    1.14371,
+    0.0
+   ],
+   "modulus": 1.14371,
+   "real": true,
+   "dim": 1
+  },
+  {
+   "name": "pointer-0032@12/S1/position3/0",
+   "run": "phase3_jacobian_whole_gpu_v1",
+   "prompt": "pointer-0032@12",
+   "point": "S1",
+   "k": 1,
+   "position": 3,
+   "eigenvalue": [
+    0.848654,
+    0.214033
+   ],
+   "modulus": 0.875228,
+   "real": false,
+   "dim": 2
+  },
+  {
+   "name": "pointer-0032@12/S1/position6/0",
+   "run": "phase3_jacobian_whole_gpu_v1",
+   "prompt": "pointer-0032@12",
+   "point": "S1",
+   "k": 1,
+   "position": 6,
+   "eigenvalue": [
+    0.803348,
+    0.0
+   ],
+   "modulus": 0.803348,
+   "real": true,
+   "dim": 1
+  },
+  {
+   "name": "pointer-0032@12/S1/position10/0",
+   "run": "phase3_jacobian_whole_gpu_v1",
+   "prompt": "pointer-0032@12",
+   "point": "S1",
+   "k": 1,
+   "position": 10,
+   "eigenvalue": [
+    0.737872,
+    0.0
+   ],
+   "modulus": 0.737872,
+   "real": true,
+   "dim": 1
+  },
+  {
+   "name": "pointer-0032@12/S2/position1/0",
+   "run": "phase3_jacobian_whole_gpu_v1",
+   "prompt": "pointer-0032@12",
+   "point": "S2",
+   "k": 2,
+   "position": 1,
+   "eigenvalue": [
+    1.49243,
+    0.0
+   ],
+   "modulus": 1.49243,
+   "real": true,
+   "dim": 1
+  },
+  {
+   "name": "pointer-0032@12/S2/position1/1",
+   "run": "phase3_jacobian_whole_gpu_v1",
+   "prompt": "pointer-0032@12",
+   "point": "S2",
+   "k": 2,
+   "position": 1,
+   "eigenvalue": [
+    1.22378,
+    0.0
+   ],
+   "modulus": 1.22378,
+   "real": true,
+   "dim": 1
+  },
+  {
+   "name": "pointer-0032@12/S2/position2/0",
+   "run": "phase3_jacobian_whole_gpu_v1",
+   "prompt": "pointer-0032@12",
+   "point": "S2",
+   "k": 2,
+   "position": 2,
+   "eigenvalue": [
+    1.13179,
+    0.0
+   ],
+   "modulus": 1.13179,
+   "real": true,
+   "dim": 1
+  },
+  {
+   "name": "pointer-0032@12/S2/position6/0",
+   "run": "phase3_jacobian_whole_gpu_v1",
+   "prompt": "pointer-0032@12",
+   "point": "S2",
+   "k": 2,
+   "position": 6,
+   "eigenvalue": [
+    0.927758,
+    0.0
+   ],
+   "modulus": 0.927758,
+   "real": true,
+   "dim": 1
+  },
+  {
+   "name": "pointer-0032@12/S2/position10/0",
+   "run": "phase3_jacobian_whole_gpu_v1",
+   "prompt": "pointer-0032@12",
+   "point": "S2",
+   "k": 2,
+   "position": 10,
+   "eigenvalue": [
+    1.81557,
+    0.0
+   ],
+   "modulus": 1.81557,
+   "real": true,
+   "dim": 1
+  },
+  {
+   "name": "pointer-0032@12/S2/position11/0",
+   "run": "phase3_jacobian_whole_gpu_v1",
+   "prompt": "pointer-0032@12",
+   "point": "S2",
+   "k": 2,
+   "position": 11,
+   "eigenvalue": [
+    2.44073,
+    0.0
+   ],
+   "modulus": 2.44073,
+   "real": true,
+   "dim": 1
+  },
+  {
+   "name": "prose-0198@12/S1/position2/0",
+   "run": "phase3_jacobian_whole_gpu_v1",
+   "prompt": "prose-0198@12",
+   "point": "S1",
+   "k": 1,
+   "position": 2,
+   "eigenvalue": [
+    0.907199,
+    0.0
+   ],
+   "modulus": 0.907199,
+   "real": true,
+   "dim": 1
+  },
+  {
+   "name": "prose-0198@12/S1/position3/0",
+   "run": "phase3_jacobian_whole_gpu_v1",
+   "prompt": "prose-0198@12",
+   "point": "S1",
+   "k": 1,
+   "position": 3,
+   "eigenvalue": [
+    0.75569,
+    0.0
+   ],
+   "modulus": 0.75569,
+   "real": true,
+   "dim": 1
+  },
+  {
+   "name": "prose-0198@12/S1/position7/0",
+   "run": "phase3_jacobian_whole_gpu_v1",
+   "prompt": "prose-0198@12",
+   "point": "S1",
+   "k": 1,
+   "position": 7,
+   "eigenvalue": [
+    1.08864,
+    0.0
+   ],
+   "modulus": 1.08864,
+   "real": true,
+   "dim": 1
+  },
+  {
+   "name": "prose-0198@12/S1/position7/1",
+   "run": "phase3_jacobian_whole_gpu_v1",
+   "prompt": "prose-0198@12",
+   "point": "S1",
+   "k": 1,
+   "position": 7,
+   "eigenvalue": [
+    1.08673,
+    0.0
+   ],
+   "modulus": 1.08673,
+   "real": true,
+   "dim": 1
+  },
+  {
+   "name": "prose-0198@12/S1/position8/0",
+   "run": "phase3_jacobian_whole_gpu_v1",
+   "prompt": "prose-0198@12",
+   "point": "S1",
+   "k": 1,
+   "position": 8,
+   "eigenvalue": [
+    0.976866,
+    0.0
+   ],
+   "modulus": 0.976866,
+   "real": true,
+   "dim": 1
+  },
+  {
+   "name": "prose-0198@12/S2/position1/0",
+   "run": "phase3_jacobian_whole_gpu_v1",
+   "prompt": "prose-0198@12",
+   "point": "S2",
+   "k": 2,
+   "position": 1,
+   "eigenvalue": [
+    1.95798,
+    0.0
+   ],
+   "modulus": 1.95798,
+   "real": true,
+   "dim": 1
+  },
+  {
+   "name": "prose-0198@12/S2/position2/0",
+   "run": "phase3_jacobian_whole_gpu_v1",
+   "prompt": "prose-0198@12",
+   "point": "S2",
+   "k": 2,
+   "position": 2,
+   "eigenvalue": [
+    1.02016,
+    0.0
+   ],
+   "modulus": 1.02016,
+   "real": true,
+   "dim": 1
+  },
+  {
+   "name": "prose-0198@12/S2/position3/0",
+   "run": "phase3_jacobian_whole_gpu_v1",
+   "prompt": "prose-0198@12",
+   "point": "S2",
+   "k": 2,
+   "position": 3,
+   "eigenvalue": [
+    1.11499,
+    0.0
+   ],
+   "modulus": 1.11499,
+   "real": true,
+   "dim": 1
+  },
+  {
+   "name": "prose-0198@12/S2/position4/0",
+   "run": "phase3_jacobian_whole_gpu_v1",
+   "prompt": "prose-0198@12",
+   "point": "S2",
+   "k": 2,
+   "position": 4,
+   "eigenvalue": [
+    1.54742,
+    0.0
+   ],
+   "modulus": 1.54742,
+   "real": true,
+   "dim": 1
+  },
+  {
+   "name": "prose-0198@12/S2/position4/1",
+   "run": "phase3_jacobian_whole_gpu_v1",
+   "prompt": "prose-0198@12",
+   "point": "S2",
+   "k": 2,
+   "position": 4,
+   "eigenvalue": [
+    0.983669,
+    0.0
+   ],
+   "modulus": 0.983669,
+   "real": true,
+   "dim": 1
+  },
+  {
+   "name": "prose-0198@12/S2/position7/0",
+   "run": "phase3_jacobian_whole_gpu_v1",
+   "prompt": "prose-0198@12",
+   "point": "S2",
+   "k": 2,
+   "position": 7,
+   "eigenvalue": [
+    0.934195,
+    0.0
+   ],
+   "modulus": 0.934195,
+   "real": true,
+   "dim": 1
+  },
+  {
+   "name": "repeat-0007/S1/position1/0",
+   "run": "phase3_jacobian_whole_gpu_v1",
+   "prompt": "repeat-0007",
+   "point": "S1",
+   "k": 1,
+   "position": 1,
+   "eigenvalue": [
+    0.870704,
+    0.0
+   ],
+   "modulus": 0.870704,
+   "real": true,
+   "dim": 1
+  },
+  {
+   "name": "repeat-0007/S1/position2/0",
+   "run": "phase3_jacobian_whole_gpu_v1",
+   "prompt": "repeat-0007",
+   "point": "S1",
+   "k": 1,
+   "position": 2,
+   "eigenvalue": [
+    -0.709907,
+    0.0
+   ],
+   "modulus": 0.709907,
+   "real": true,
+   "dim": 1
+  },
+  {
+   "name": "repeat-0007/S1/position2/1",
+   "run": "phase3_jacobian_whole_gpu_v1",
+   "prompt": "repeat-0007",
+   "point": "S1",
+   "k": 1,
+   "position": 2,
+   "eigenvalue": [
+    0.686289,
+    0.0
+   ],
+   "modulus": 0.686289,
+   "real": true,
+   "dim": 1
+  },
+  {
+   "name": "repeat-0007/S1/position3/0",
+   "run": "phase3_jacobian_whole_gpu_v1",
+   "prompt": "repeat-0007",
+   "point": "S1",
+   "k": 1,
+   "position": 3,
+   "eigenvalue": [
+    0.649341,
+    0.0
+   ],
+   "modulus": 0.649341,
+   "real": true,
+   "dim": 1
+  },
+  {
+   "name": "repeat-0007/S1/position5/0",
+   "run": "phase3_jacobian_whole_gpu_v1",
+   "prompt": "repeat-0007",
+   "point": "S1",
+   "k": 1,
+   "position": 5,
+   "eigenvalue": [
+    0.627987,
+    0.0
+   ],
+   "modulus": 0.627987,
+   "real": true,
+   "dim": 1
+  },
+  {
+   "name": "repeat-0007/S2/position1/0",
+   "run": "phase3_jacobian_whole_gpu_v1",
+   "prompt": "repeat-0007",
+   "point": "S2",
+   "k": 2,
+   "position": 1,
+   "eigenvalue": [
+    1.32916,
+    0.0
+   ],
+   "modulus": 1.32916,
+   "real": true,
+   "dim": 1
+  },
+  {
+   "name": "repeat-0007/S2/position1/1",
+   "run": "phase3_jacobian_whole_gpu_v1",
+   "prompt": "repeat-0007",
+   "point": "S2",
+   "k": 2,
+   "position": 1,
+   "eigenvalue": [
+    1.17347,
+    0.0
+   ],
+   "modulus": 1.17347,
+   "real": true,
+   "dim": 1
+  },
+  {
+   "name": "repeat-0007/S2/position2/0",
+   "run": "phase3_jacobian_whole_gpu_v1",
+   "prompt": "repeat-0007",
+   "point": "S2",
+   "k": 2,
+   "position": 2,
+   "eigenvalue": [
+    1.10709,
+    0.0
+   ],
+   "modulus": 1.10709,
+   "real": true,
+   "dim": 1
+  },
+  {
+   "name": "repeat-0007/S2/position2/1",
+   "run": "phase3_jacobian_whole_gpu_v1",
+   "prompt": "repeat-0007",
+   "point": "S2",
+   "k": 2,
+   "position": 2,
+   "eigenvalue": [
+    0.913714,
+    0.0869795
+   ],
+   "modulus": 0.917845,
+   "real": false,
+   "dim": 2
+  },
+  {
+   "name": "repeat-0007/S2/position3/0",
+   "run": "phase3_jacobian_whole_gpu_v1",
+   "prompt": "repeat-0007",
+   "point": "S2",
+   "k": 2,
+   "position": 3,
+   "eigenvalue": [
+    1.12846,
+    0.0
+   ],
+   "modulus": 1.12846,
+   "real": true,
+   "dim": 1
+  },
+  {
+   "name": "twohop-0032/S1/position2/0",
+   "run": "phase3_jacobian_whole_gpu_v1",
+   "prompt": "twohop-0032",
+   "point": "S1",
+   "k": 1,
+   "position": 2,
+   "eigenvalue": [
+    0.75991,
+    0.0
+   ],
+   "modulus": 0.75991,
+   "real": true,
+   "dim": 1
+  },
+  {
+   "name": "twohop-0032/S1/position6/0",
+   "run": "phase3_jacobian_whole_gpu_v1",
+   "prompt": "twohop-0032",
+   "point": "S1",
+   "k": 1,
+   "position": 6,
+   "eigenvalue": [
+    0.697878,
+    0.232608
+   ],
+   "modulus": 0.735622,
+   "real": false,
+   "dim": 2
+  },
+  {
+   "name": "twohop-0032/S1/position8/0",
+   "run": "phase3_jacobian_whole_gpu_v1",
+   "prompt": "twohop-0032",
+   "point": "S1",
+   "k": 1,
+   "position": 8,
+   "eigenvalue": [
+    0.558259,
+    0.841026
+   ],
+   "modulus": 1.00944,
+   "real": false,
+   "dim": 2
+  },
+  {
+   "name": "twohop-0032/S1/position9/0",
+   "run": "phase3_jacobian_whole_gpu_v1",
+   "prompt": "twohop-0032",
+   "point": "S1",
+   "k": 1,
+   "position": 9,
+   "eigenvalue": [
+    0.803961,
+    0.0
+   ],
+   "modulus": 0.803961,
+   "real": true,
+   "dim": 1
+  },
+  {
+   "name": "twohop-0032/S2/position6/0",
+   "run": "phase3_jacobian_whole_gpu_v1",
+   "prompt": "twohop-0032",
+   "point": "S2",
+   "k": 2,
+   "position": 6,
+   "eigenvalue": [
+    1.26581,
+    0.0
+   ],
+   "modulus": 1.26581,
+   "real": true,
+   "dim": 1
+  },
+  {
+   "name": "twohop-0032/S2/position7/0",
+   "run": "phase3_jacobian_whole_gpu_v1",
+   "prompt": "twohop-0032",
+   "point": "S2",
+   "k": 2,
+   "position": 7,
+   "eigenvalue": [
+    1.11263,
+    0.0
+   ],
+   "modulus": 1.11263,
+   "real": true,
+   "dim": 1
+  },
+  {
+   "name": "twohop-0032/S2/position9/0",
+   "run": "phase3_jacobian_whole_gpu_v1",
+   "prompt": "twohop-0032",
+   "point": "S2",
+   "k": 2,
+   "position": 9,
+   "eigenvalue": [
+    1.45255,
+    0.0
+   ],
+   "modulus": 1.45255,
+   "real": true,
+   "dim": 1
+  },
+  {
+   "name": "twohop-0032/S2/position9/1",
+   "run": "phase3_jacobian_whole_gpu_v1",
+   "prompt": "twohop-0032",
+   "point": "S2",
+   "k": 2,
+   "position": 9,
+   "eigenvalue": [
+    1.05603,
+    0.0
+   ],
+   "modulus": 1.05603,
+   "real": true,
+   "dim": 1
+  },
+  {
+   "name": "twohop-0215/S1/position4/0",
+   "run": "phase3_jacobian_whole_gpu_v1",
+   "prompt": "twohop-0215",
+   "point": "S1",
+   "k": 1,
+   "position": 4,
+   "eigenvalue": [
+    0.788424,
+    0.32231
+   ],
+   "modulus": 0.851761,
+   "real": false,
+   "dim": 2
+  },
+  {
+   "name": "twohop-0215/S1/position6/0",
+   "run": "phase3_jacobian_whole_gpu_v1",
+   "prompt": "twohop-0215",
+   "point": "S1",
+   "k": 1,
+   "position": 6,
+   "eigenvalue": [
+    1.38418,
+    0.0
+   ],
+   "modulus": 1.38418,
+   "real": true,
+   "dim": 1
+  },
+  {
+   "name": "twohop-0215/S1/position8/0",
+   "run": "phase3_jacobian_whole_gpu_v1",
+   "prompt": "twohop-0215",
+   "point": "S1",
+   "k": 1,
+   "position": 8,
+   "eigenvalue": [
+    1.012,
+    0.0
+   ],
+   "modulus": 1.012,
+   "real": true,
+   "dim": 1
+  },
+  {
+   "name": "twohop-0215/S1/position13/0",
+   "run": "phase3_jacobian_whole_gpu_v1",
+   "prompt": "twohop-0215",
+   "point": "S1",
+   "k": 1,
+   "position": 13,
+   "eigenvalue": [
+    -0.0787037,
+    0.9082
+   ],
+   "modulus": 0.911604,
+   "real": false,
+   "dim": 2
+  },
+  {
+   "name": "twohop-0215/S2/position7/0",
+   "run": "phase3_jacobian_whole_gpu_v1",
+   "prompt": "twohop-0215",
+   "point": "S2",
+   "k": 2,
+   "position": 7,
+   "eigenvalue": [
+    1.64216,
+    0.0
+   ],
+   "modulus": 1.64216,
+   "real": true,
+   "dim": 1
+  },
+  {
+   "name": "twohop-0215/S2/position9/0",
+   "run": "phase3_jacobian_whole_gpu_v1",
+   "prompt": "twohop-0215",
+   "point": "S2",
+   "k": 2,
+   "position": 9,
+   "eigenvalue": [
+    1.3939,
+    0.0
+   ],
+   "modulus": 1.3939,
+   "real": true,
+   "dim": 1
+  },
+  {
+   "name": "twohop-0215/S2/position9/1",
+   "run": "phase3_jacobian_whole_gpu_v1",
+   "prompt": "twohop-0215",
+   "point": "S2",
+   "k": 2,
+   "position": 9,
+   "eigenvalue": [
+    1.24492,
+    0.0
+   ],
+   "modulus": 1.24492,
+   "real": true,
+   "dim": 1
+  },
+  {
+   "name": "twohop-0215/S2/position11/0",
+   "run": "phase3_jacobian_whole_gpu_v1",
+   "prompt": "twohop-0215",
+   "point": "S2",
+   "k": 2,
+   "position": 11,
+   "eigenvalue": [
+    1.36715,
+    0.144332
+   ],
+   "modulus": 1.37475,
+   "real": false,
+   "dim": 2
+  },
+  {
+   "name": "twohop-0215/S2/position11/1",
+   "run": "phase3_jacobian_whole_gpu_v1",
+   "prompt": "twohop-0215",
+   "point": "S2",
+   "k": 2,
+   "position": 11,
+   "eigenvalue": [
+    1.3396,
+    0.0
+   ],
+   "modulus": 1.3396,
+   "real": true,
+   "dim": 1
+  },
+  {
+   "name": "arith-0197/S1/position0/0",
+   "run": "phase3_jacobian_positions_gpu_v1",
+   "prompt": "arith-0197",
+   "point": "S1",
+   "k": 1,
+   "position": 0,
+   "eigenvalue": [
+    0.229465,
+    0.0
+   ],
+   "modulus": 0.229465,
+   "real": true,
+   "dim": 1
+  },
+  {
+   "name": "arith-0197/S1/position3/0",
+   "run": "phase3_jacobian_positions_gpu_v1",
+   "prompt": "arith-0197",
+   "point": "S1",
+   "k": 1,
+   "position": 3,
+   "eigenvalue": [
+    0.496698,
+    0.0880787
+   ],
+   "modulus": 0.504447,
+   "real": false,
+   "dim": 2
+  },
+  {
+   "name": "arith-0197/S1/position4/0",
+   "run": "phase3_jacobian_positions_gpu_v1",
+   "prompt": "arith-0197",
+   "point": "S1",
+   "k": 1,
+   "position": 4,
+   "eigenvalue": [
+    0.399365,
+    0.197801
+   ],
+   "modulus": 0.445665,
+   "real": false,
+   "dim": 2
+  },
+  {
+   "name": "arith-0197/S1/position5/0",
+   "run": "phase3_jacobian_positions_gpu_v1",
+   "prompt": "arith-0197",
+   "point": "S1",
+   "k": 1,
+   "position": 5,
+   "eigenvalue": [
+    0.518465,
+    0.0
+   ],
+   "modulus": 0.518465,
+   "real": true,
+   "dim": 1
+  },
+  {
+   "name": "arith-0197/S1/position6/0",
+   "run": "phase3_jacobian_positions_gpu_v1",
+   "prompt": "arith-0197",
+   "point": "S1",
+   "k": 1,
+   "position": 6,
+   "eigenvalue": [
+    0.494844,
+    0.0
+   ],
+   "modulus": 0.494844,
+   "real": true,
+   "dim": 1
+  },
+  {
+   "name": "arith-0197/S2/position0/0",
+   "run": "phase3_jacobian_positions_gpu_v1",
+   "prompt": "arith-0197",
+   "point": "S2",
+   "k": 2,
+   "position": 0,
+   "eigenvalue": [
+    0.656662,
+    0.0
+   ],
+   "modulus": 0.656662,
+   "real": true,
+   "dim": 1
+  },
+  {
+   "name": "arith-0197/S2/position3/0",
+   "run": "phase3_jacobian_positions_gpu_v1",
+   "prompt": "arith-0197",
+   "point": "S2",
+   "k": 2,
+   "position": 3,
+   "eigenvalue": [
+    0.814425,
+    0.0
+   ],
+   "modulus": 0.814425,
+   "real": true,
+   "dim": 1
+  },
+  {
+   "name": "arith-0197/S2/position4/0",
+   "run": "phase3_jacobian_positions_gpu_v1",
+   "prompt": "arith-0197",
+   "point": "S2",
+   "k": 2,
+   "position": 4,
+   "eigenvalue": [
+    0.806528,
+    0.0
+   ],
+   "modulus": 0.806528,
+   "real": true,
+   "dim": 1
+  },
+  {
+   "name": "arith-0197/S2/position5/0",
+   "run": "phase3_jacobian_positions_gpu_v1",
+   "prompt": "arith-0197",
+   "point": "S2",
+   "k": 2,
+   "position": 5,
+   "eigenvalue": [
+    0.874664,
+    0.0
+   ],
+   "modulus": 0.874664,
+   "real": true,
+   "dim": 1
+  },
+  {
+   "name": "arith-0197/S2/position6/0",
+   "run": "phase3_jacobian_positions_gpu_v1",
+   "prompt": "arith-0197",
+   "point": "S2",
+   "k": 2,
+   "position": 6,
+   "eigenvalue": [
+    0.819931,
+    -0.165675
+   ],
+   "modulus": 0.836502,
+   "real": false,
+   "dim": 2
+  }
+ ],
+ "overlaps": {
+  "jacobian_all_S1": {
+   "coordinate_2027": 0.00563018,
+   "reader_weights": 0.0143038,
+   "gate_inputs": 0.00510328,
+   "principal_directions": 0.00200271,
+   "input_principal_directions": 0.00178327
+  },
+  "jacobian_all_S2": {
+   "coordinate_2027": 0.00515849,
+   "reader_weights": 0.0117011,
+   "gate_inputs": 0.00261631,
+   "principal_directions": 0.0056322,
+   "input_principal_directions": 0.00173599
+  },
+  "jacobian_arith-0197_S1": {
+   "coordinate_2027": 0.0102756,
+   "reader_weights": 0.00825234,
+   "gate_inputs": 0.00151771,
+   "principal_directions": 0.00046564,
+   "input_principal_directions": 0.00254052
+  },
+  "jacobian_arith-0197_S2": {
+   "coordinate_2027": 0.0070582,
+   "reader_weights": 0.011746,
+   "gate_inputs": 0.00200952,
+   "principal_directions": 0.00576752,
+   "input_principal_directions": 0.00215209
+  },
+  "jacobian_repeat-0007_S2": {
+   "coordinate_2027": 0.00508135,
+   "reader_weights": 0.014004,
+   "gate_inputs": 0.00169048,
+   "principal_directions": 0.00603869,
+   "input_principal_directions": 0.00250505
+  },
+  "jacobian_twohop-0215_S1": {
+   "coordinate_2027": 0.00177615,
+   "reader_weights": 0.00808963,
+   "gate_inputs": 0.00383115,
+   "principal_directions": 0.00117391,
+   "input_principal_directions": 0.000222829
+  },
+  "jacobian_twohop-0215_S2": {
+   "coordinate_2027": 0.00293193,
+   "reader_weights": 0.0121389,
+   "gate_inputs": 0.00413137,
+   "principal_directions": 0.00381983,
+   "input_principal_directions": 0.00159751
+  }
+ },
+ "chance_overlap": {
+  "coordinate_2027": 0.000434028,
+  "reader_weights": 0.0104167,
+  "gate_inputs": 0.00173611,
+  "principal_directions": 0.000434028,
+  "input_principal_directions": 0.000434028
+ }
+}

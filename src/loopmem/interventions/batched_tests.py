@@ -17,11 +17,21 @@ def project_rows(x: torch.Tensor, bases: torch.Tensor) -> torch.Tensor:
     return torch.einsum("rtk,rkd->rtd", torch.einsum("rtd,rkd->rtk", x, bases), bases)
 
 
-def edit_rows(state: torch.Tensor, bases: torch.Tensor, donor_view: torch.Tensor, hidden: int, positions: list[int]) -> torch.Tensor:
+def edit_rows(state: torch.Tensor, bases: torch.Tensor, donor_view: torch.Tensor, hidden: int, positions: list[int], match_first: bool = False) -> torch.Tensor:
     """``counter_swap.edit_in_view`` with a subspace per row: in the reader's view, row r's component inside subspace
-    r is replaced by the donor's, at ``positions``; each block sum keeps its length."""
+    r is replaced by the donor's, at ``positions``; each block sum keeps its length.
+
+    With ``match_first`` every row's change is rescaled to the size of the first row's (root-sum-square over the
+    edited positions): the other rows then move the view as far as the first does, each inside its own subspace
+    and in the direction of its own replacement. That is no longer a replacement by the donor for those rows; it
+    is the comparison for a first row whose content is unusually far from the donor's.
+    """
     view = reader_view(state, hidden)
-    new = view + project_rows(donor_view.to(view.dtype).expand_as(view) - view, bases)
+    change = project_rows(donor_view.to(view.dtype).expand_as(view) - view, bases)
+    if match_first:
+        size = _rss(change[:, positions])
+        change = change * (size[0] / size.clamp_min(1e-30))[:, None, None]
+    new = view + change
     scales = [
         torch.linalg.vector_norm(block.float(), dim=-1, keepdim=True) / torch.linalg.vector_norm(seen, dim=-1, keepdim=True)
         for block, seen in ((state[..., :hidden], view[..., :hidden]), (state[..., hidden:], view[..., hidden:]))
@@ -85,6 +95,7 @@ def measure_rows(
     scored: torch.Tensor,
     donor_states: torch.Tensor | None = None,
     donor_logits: torch.Tensor | None = None,
+    match_first: bool = False,
 ) -> tuple[list[dict], dict]:
     """Every measurement of the subspace tests on one prompt, for R subspaces.
 
@@ -93,6 +104,8 @@ def measure_rows(
     with a batch of one; ``ks`` the passes whose state is edited as the next pass reads it; ``positions`` the
     positions edited and measured; ``scored`` a mask ``[positions]`` of the positions whose output is compared;
     ``donor_states`` and ``donor_logits`` another prompt's unedited run laid over the same positions, for the swap.
+    With ``match_first`` the clearing edits of the other rows are rescaled to the size of the first row's (see
+    ``edit_rows``); the swap is left as it is.
 
     Returns one dictionary per row, laid out as ``inkling_subspaces.test_prompt`` lays out a subspace, and for the
     first row the edit and what the next state then differed by, both in raw state coordinates:
@@ -118,7 +131,7 @@ def measure_rows(
 
     for k in ks:
         at_k = wide[k - loop.first_pass]
-        cleared = edit_rows(at_k, bases, means[k - loop.first_pass], hidden, positions)
+        cleared = edit_rows(at_k, bases, means[k - loop.first_pass], hidden, positions, match_first)
         after = run_on(cleared, k)
         kl, changed = output_rows(clean_logits, loop.readout(after[-1]), scored)
         view_at, view_cleared = view(at_k), view(cleared)
@@ -157,7 +170,7 @@ def measure_rows(
             }
             if swapped is not None:
                 entry["swap"][k] = {"donor_likeness": {f"pass{j}": float(v[r]) for j, v in zip(later, likeness)}, **swapped[r]}
-    last = edit_rows(wide[-1], bases, means[passes - loop.first_pass], hidden, positions)
+    last = edit_rows(wide[-1], bases, means[passes - loop.first_pass], hidden, positions, match_first)
     kl, changed = output_rows(clean_logits, loop.readout(last), scored)
     for r in range(rows):
         out[r]["effect_last"], out[r]["top1_changed_last"] = kl[r], changed[r]

@@ -1,0 +1,39 @@
+# Phase 3, subspace tests on Inkling with controls of matched size, on one H200 in float32 (NOTES/decisions.md D79).
+#
+# configs/phase3_subspaces_gpu.yaml again, with one change: every control's edit is rescaled to the size of its
+# candidate's edit, prompt by prompt (`tests.match_edit_size`). The controls there were matched to the candidate in
+# variance pooled over the three passes, and mean ablation, which works within one pass, removed 1.4 to 3.5 times
+# as much along a candidate as along its controls. Output effects grow with the size of an edit, so those
+# comparisons could not be read. The control subspaces are the same (same split, same seeds). The swap is left out:
+# it is a ratio, and the first run has it.
+#
+#     hf jobs uv run --flavor h200 --timeout 35m --secrets HF_TOKEN -d cloud/job.py '<json with inputs>'
+#
+# inputs: phase3_inkling_gpu_v1, phase3_jacobian_whole_gpu_v1, phase3_jacobian_positions_gpu_v1.
+run_id: phase3_subspaces_matched_gpu_v1
+source_run: results/phase3/gpu_v1
+output_dir: results/phase3/subspaces_matched_gpu_v1
+threads: 16
+split:
+  test_share: 0.1
+  seed: 0
+candidates:
+  coordinates: [2027]
+  readers: true
+  gates: 8
+  principal: 2
+  input_principal: 2
+  jacobian:
+    runs:
+    - results/phase3/jacobian_whole_gpu_v1
+    - results/phase3/jacobian_positions_gpu_v1
+    per_prompt: [arith-0197, twohop-0215, repeat-0007]
+tests:
+  ks: [1, 2]
+  swap: false
+  batched: true
+  match_edit_size: true          # the one change: controls move the view as far as the candidate's edit does
+  prompts: 42
+  max_tokens: 128
+  seed: 0
+local: true

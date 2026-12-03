@@ -345,7 +345,8 @@ def test_prompt(
     ``positions`` are the positions edited (default: all after the first); the output is scored from the first of
     them on, since the model is causal. With ``batched`` in ``cfg`` a candidate and its controls go through each
     pass as one batch. ``kept``, if given, is filled with what ``measure_rows`` keeps for each candidate (batched
-    only). With ``check`` the first candidate is also measured the other way, one subspace at a time, and the
+    only). With ``match_edit_size`` in ``cfg`` (batched only) the controls' clearing edits are rescaled to the size
+    of the candidate's. With ``check`` the first candidate is also measured the other way, one subspace at a time, and the
     largest difference of an output effect is recorded.
     """
     t0 = time.time()
@@ -365,7 +366,9 @@ def test_prompt(
         bases = torch.stack([candidate, *controls]).to(device)
         if len(bases) not in wide:
             wide[len(bases)] = inkling_loop.bind(model, torch.tensor(prompt["input_ids"], device=device)[None].expand(len(bases), -1))
-        return measure_rows(wide[len(bases)], bases, means, clean, clean_logits, cfg["ks"], passes, positions, scored[0], donor_states, donor_logits)
+        return measure_rows(
+            wide[len(bases)], bases, means, clean, clean_logits, cfg["ks"], passes, positions, scored[0], donor_states, donor_logits, bool(cfg.get("match_edit_size"))
+        )
 
     def measure(basis: torch.Tensor) -> dict:
         basis = basis.to(device)
@@ -564,7 +567,8 @@ def local_tests(model, sets: list[dict], prompts: dict, pop: dict, cfg: dict, n_
     position, next to matched random subspaces edited there too, and the pass's answer to the edit against the
     Jacobian's. One json per prompt under ``local/``; a prompt whose json exists is not run again. ``references``
     are subspaces each set's overlap is recorded with. Sets at the first position are not tested, as everywhere:
-    its state depends on the first token alone."""
+    its state depends on the first token alone. With ``matched_too`` in ``cfg`` every set is measured a second
+    time against the same control subspaces with their edits rescaled to the size of the set's own edit."""
     (out_dir / "local").mkdir(parents=True, exist_ok=True)
     ids = list(prompts)
     swapping = cfg.get("swap", True) and len(ids) > 1
@@ -597,6 +601,9 @@ def local_tests(model, sets: list[dict], prompts: dict, pop: dict, cfg: dict, n_
             kept: dict = {}
             record, own = test_prompt(model, prompt, donor if swapping else None, fitted, cfg, passes, positions=[position], kept=kept, check=checked is None)
             checked = checked or record.get("batched_against_one_at_a_time")
+            matched = None
+            if cfg.get("matched_too"):  # the same again with every control's edit as large as the candidate's
+                matched, _ = test_prompt(model, prompt, None, fitted, {**cfg, "match_edit_size": True, "swap": False}, passes, positions=[position])
             for item in usable:
                 first = kept.get(item["name"], {}).get(item["k"])
                 rows.append(
@@ -607,6 +614,7 @@ def local_tests(model, sets: list[dict], prompts: dict, pop: dict, cfg: dict, n_
                         "overlaps": {name: overlap(item["basis"], basis) for name, basis in references.items()},
                         "linear": linear_answer(model, loop, clean, item["k"], position, first["edit"][0], first["next_difference"][0]) if first else None,
                         **record["subspaces"][item["name"]],
+                        **({"controls_of_matched_size": matched["subspaces"][item["name"]]["controls"]} if matched else {}),
                     }
                 )
         out = {
@@ -639,6 +647,9 @@ LOCAL_MEASURES = {
 }
 
 
+MATCHED_MEASURES = ("edit_share", "effect_next", "effect_last", "persistence_next", "persistence_after")
+
+
 def local_summary(records: list[dict], much_less: float, least: float) -> dict:
     """Every direction set next to its controls, at the operating point it was found at (the state of pass k, as
     pass k+1 reads it), and counts by group: eigenvalue of modulus ``least`` or more against the rest, by operating
@@ -650,9 +661,10 @@ def local_summary(records: list[dict], much_less: float, least: float) -> dict:
                 rows.append({key: s[key] for key in (*SET_FIELDS, "skipped")})
                 continue
             candidate, controls = flat(s["candidate"]), [flat(c) for c in s["controls"]]
+            resized = [flat(c) for c in s.get("controls_of_matched_size", [])]
             k = s["k"]
 
-            def against(pattern: str) -> dict | None:
+            def against(pattern: str, controls: list[dict] = controls) -> dict | None:
                 key = pattern.format(k=k, next=k + 1, after=k + 2)
                 if key not in candidate:
                     return None
@@ -683,6 +695,7 @@ def local_summary(records: list[dict], much_less: float, least: float) -> dict:
                     "overlaps": s["overlaps"],
                     "linear": s["linear"],
                     **{name: against(pattern) for name, pattern in LOCAL_MEASURES.items()},
+                    **({f"{name}_matched": against(LOCAL_MEASURES[name], resized) for name in MATCHED_MEASURES} if resized else {}),
                     "verdict": scratch_verdict(for_verdict(candidate, s["report"]), [for_verdict(c, d) for c, d in zip(controls, s["report"]["controls"])], much_less) if controls else None,
                 }
             )  # fmt: skip
@@ -692,8 +705,8 @@ def local_summary(records: list[dict], much_less: float, least: float) -> dict:
         for label, chosen in ((f"modulus {least:g} or more", lambda r: r["modulus"] >= least), (f"modulus below {least:g}", lambda r: r["modulus"] < least)):
             members = [r for r in tested if r["point"] == point and chosen(r)]
             entry: dict = {"sets": len(members), "prompts": len({r["prompt"] for r in members}), "qualify": sum(bool(r["verdict"] and r["verdict"]["qualifies"]) for r in members)}
-            for name in ("effect_next", "effect_last", "persistence_next", "persistence_after", "donor_likeness_next"):
-                have = [r[name] for r in members if r[name] is not None and r[name]["controls"]]
+            for name in ("effect_next", "effect_last", "persistence_next", "persistence_after", "donor_likeness_next", *(f"{m}_matched" for m in MATCHED_MEASURES)):
+                have = [r[name] for r in members if r.get(name) is not None and r[name]["controls"]]
                 entry[name] = {
                     "sets": len(have),
                     "above_every_control": sum(m["controls_below"] == m["controls"] for m in have),
@@ -708,21 +721,25 @@ def local_summary(records: list[dict], much_less: float, least: float) -> dict:
 def local_tables(summary: dict) -> str:
     """The local tests as tables: every direction set next to its controls, then the counts by group."""
     one = lambda m, digits=4: "–" if m is None else f"{fmt(m['candidate'], digits)} ({fmt(m['controls_min'], digits)} to {fmt(m['controls_max'], digits)}; {m['controls_below']} of {m['controls']} below)"  # noqa: E731
-    sets, skipped = [], []
+    sets, skipped, resized = [], [], []
     for r in summary["sets"]:
         if "skipped" in r:
             skipped.append([r["prompt"], r["point"], r["position"], fmt(r["modulus"], 3), r["skipped"]])
             continue
         linear, verdict = r["linear"] or {}, r["verdict"] or {}
+        share = r["edit_share"]
+        label = [r["prompt"], f"{r['point']}, read by pass {r['k'] + 1}", r["position"], f"{fmt(r['modulus'], 3)} ({'real' if r['real'] else 'pair'})"]
         sets.append(
             [
-                r["prompt"], f"{r['point']}, read by pass {r['k'] + 1}", r["position"], f"{fmt(r['modulus'], 3)} ({'real' if r['real'] else 'pair'})", r["dim"],
-                fmt(100 * linear["edit_over_state"], 2) if linear else "–",
+                *label, r["dim"], fmt(100 * linear["edit_over_state"], 2) if linear else "–",
                 f"{fmt(linear['gain_predicted'], 2)}, {fmt(linear['gain_found'], 2)}, {fmt(linear['relative_error'], 2)}" if linear else "–",
+                f"{fmt(100 * share['candidate'], 2)} ({fmt(100 * share['controls_min'], 2)} to {fmt(100 * share['controls_max'], 2)})" if share else "–",
                 one(r["effect_next"]), one(r["persistence_next"], 3), one(r["persistence_after"], 3), one(r["effect_last"]), one(r["donor_likeness_next"], 3),
                 "–" if not verdict else "yes" if verdict["qualifies"] else "no",
             ]
         )  # fmt: skip
+        if r.get("effect_next_matched"):
+            resized.append([*label, one(r["effect_next_matched"]), one(r["persistence_next_matched"], 3), one(r.get("persistence_after_matched"), 3), one(r["effect_last_matched"])])
     text = (
         "\n## Jacobian directions where they were found\n\nEach row is the direction of one eigenvalue (two directions for a complex pair), carried "
         "into the reader's view at its own state and edited at its own position only. In brackets: the range over the matched random "
@@ -732,16 +749,29 @@ def local_tables(summary: dict) -> str:
     )
     text += table(
         ["prompt", "operating point", "position", "eigenvalue modulus", "dimensions", "edit, % of the state's length", "gain: Jacobian's, found, relative error",
+         "what was removed, % of the view there",
          "effect when the next pass reads it replaced", "persistence in the next state", "persistence in the state after", "effect when the output layers read it replaced",
          "swap: donor-likeness in the next state", "qualifies"],
         sets,
     )  # fmt: skip
+    measures = [("effect_next", "effect when the next pass reads it replaced"), ("persistence_next", "persistence in the next state"),
+                ("persistence_after", "persistence in the state after"), ("effect_last", "effect when the output layers read it replaced"),
+                ("donor_likeness_next", "swap: donor-likeness in the next state")]  # fmt: skip
+    if resized:
+        text += (
+            "\nThe same directions against the same control subspaces with each control's edit rescaled to the size of the direction's own "
+            "(the view is moved as far, inside the control subspace):\n\n"
+        )
+        text += table(
+            ["prompt", "operating point", "position", "eigenvalue modulus", "effect when the next pass reads it replaced", "persistence in the next state",
+             "persistence in the state after", "effect when the output layers read it replaced"],
+            resized,
+        )  # fmt: skip
+        measures += [(f"{name}_matched", f"{title}, controls of matched size") for name, title in measures[:4]]
     text += "\nBy group. Counts are of direction sets; medians are over sets, of the direction and of the median of its controls.\n\n"
     rows = []
     for label, g in summary["groups"].items():
-        for name, title in (("effect_next", "effect when the next pass reads it replaced"), ("persistence_next", "persistence in the next state"),
-                            ("persistence_after", "persistence in the state after"), ("effect_last", "effect when the output layers read it replaced"),
-                            ("donor_likeness_next", "swap: donor-likeness in the next state")):  # fmt: skip
+        for name, title in measures:
             m = g[name]
             rows.append([label, g["sets"], g["prompts"], title, m["sets"], m["above_every_control"], m["above_the_median_control"], fmt(m["median_candidate"], 4), fmt(m["median_of_control_medians"], 4), g["qualify"]])
     text += table(
@@ -787,6 +817,15 @@ def finish(out_dir: Path, frozen: dict) -> None:
         found = local_summary(local, frozen["scratch_much_less_ratio"], 1 - frozen["jacobian_near_unit_circle"])
         (out_dir / "local_summary.json").write_text(json.dumps(to_jsonable(found), indent=1), encoding="utf-8", newline="\n")
         text += local_tables(found)
+    manifest = json.loads((out_dir / "manifest.json").read_text(encoding="utf-8")) if (out_dir / "manifest.json").exists() else {}
+    if manifest.get("control_edits", "").startswith("rescaled"):
+        text = text.replace(
+            "\n",
+            "\n\n**Controls of matched size.** In this run every control's edit is rescaled to the size of its candidate's edit: the view is moved as far, "
+            "inside the control subspace. Matching the variance, as the controls are, does not match the size of what mean ablation removes. "
+            "Every range of controls below, and conditions 3 and 4, are against these controls.\n",
+            1,
+        )
     (out_dir / "tables.md").write_text(text, encoding="utf-8", newline="\n")
 
 
@@ -870,6 +909,7 @@ def main(config_path: str, only_finish: bool = False) -> None:
         "model": source_cfg["model"],
         "loaded_as": loaded_as,
         "controls_per_subspace": n_controls,
+        "control_edits": "rescaled to the size of the candidate's edit" if tests.get("match_edit_size") else "mean ablation, as for the candidate",
         "frozen": {key: frozen[key] for key in ("random_controls_per_subspace", "scratch_much_less_ratio", "jacobian_near_unit_circle")},
         "thresholds_yaml_sha256": file_sha256(Path("thresholds.yaml")),
         "versions": {"python": sys.version.split()[0], "torch": torch.__version__, "transformers": __import__("transformers").__version__},

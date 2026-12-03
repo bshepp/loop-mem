@@ -1266,3 +1266,70 @@ and confirmed there. Tables: `results/phase3/jacobian_whole_gpu_v1/tables.md` an
   direction of `arith-0197` this run finds 1.63, 1.62, 1.67, 1.61 at 0.1% to 10% where the run by position found
   1.635, 1.645, 1.664, 1.714. I had reported the earlier four as "the pass enlarges a change of finite size"
   without saying that.
+
+**D79. The subspace run of D77 scored; a flaw in the controls; one more run and its predictions (mine).**
+2026-12-03. Job `6b10b2872568543f63de2bfa`, one H200, float32, 19 minutes, about $1.56: 86 direction sets tested
+where they were found (41 with modulus 0.95 or more, 45 below; 2 at position 0 not tested), then 12 candidates
+on 42 held-out prompts. Tables: `results/phase3/subspaces_gpu_v1/tables.md` and `d77_scores.md`.
+
+| | Predicted | Found | |
+|---|---|---|---|
+| L1 | persistence in the next state above all 20 controls for at least 70% of the sets near or above 1 | 41 of 41 | held |
+| L2 | median persistence higher for the sets near or above 1 than for the rest | 1.20 against 0.76 (controls: 0.01) | held |
+| L3 | the edit is 0.3% to 3% of the state's length for at least 80% of sets | 50 of 86; median 2.2%, and 36 are larger | **missed** |
+| L4 | the pass answers the edit within 20% of the Jacobian's answer for 30% to 70% of sets | 25 of 86 (29%); median relative error 1.05 | **missed** |
+| L5 (60%) | fewer than 30% of the sets near or above 1 exceed all controls in output effect | 27 of 41 (66%) exceed them | **missed**, and see below |
+| L6 (45%) | at least half of the sets near or above 1 found at the state pass 2 reads are still missing more in the state of pass 3 than every control | 9 of 10 | held |
+| L7 | no set near or above 1 meets all four conditions | 0 of 41 (and 0 of the other 45) | held |
+| G1 | neither pooled span meets all four conditions | neither | held |
+| G2 (45%) | at least one pooled span passes condition 3 | both | held, and see below |
+| G3 | reader-weight directions pass conditions 1 to 3 and fail 4 | yes, yes, yes, no | held, and see below |
+| G4 | gate directions pass condition 3 and fail 4 | yes; no | held, and see below |
+| G5 | no candidate qualifies on the held-out prompts | 0 of 12 | held |
+| G6 | batched and one-at-a-time effects differ by less than 1e-4 nats | 8e-6 over 9 checks | held |
+
+Ten of thirteen held. What holds without qualification:
+
+- **What is cleared along an eigenvalue's direction stays cleared.** At its own position, 85 of 86 sets are
+  still missing more in the next state than every control: a median of 1.20 of what was removed for the sets
+  near or above 1 and 0.76 for the rest, against 0.01 for the controls. Persistence is a ratio, so it does not
+  depend on how large the edit was. Two passes on, 9 of 10 and 25 of 32 still exceed every control (medians 0.61
+  and 0.28 against 0.005).
+- **Mean ablation of one direction is not a small edit.** Its median is 2.2% of the state's length, and the
+  pass answers it as the Jacobian says (within 20%) in only 29% of sets. I expected it inside the linear region
+  more often than that.
+- **No scratch register.** None of the 86 sets and none of the 12 candidates meets the four conditions.
+
+**The flaw.** Every comparison of an *output effect* with the controls is confounded by the size of the edit.
+The controls are matched to the candidate in dimension and in variance, as the brief asks. I matched the
+variance pooled over the three passes. Mean ablation removes the deviation from the mean of one pass. For a
+random direction, much of the pooled variance is the difference between the passes' means, which mean ablation
+never removes. Measured from `fit.json`: within a pass the candidates hold 2 to 16 times the variance of their
+median control, and on the held-out prompts their edits are 1.4 to 3.4 times as large (reader weights 1.5,
+gates 2.2, pooled spans 2.0 and 2.4, coordinate 2027 2.9). Where found it is worse, because a direction is
+taken from the very state it is tested on: its edit is larger than every control's for 53 of 86 sets, by a
+median factor of 3.5. An output effect grows with the size of the edit, roughly with its square while it is
+small. So L5, G2, G3 and G4, and condition 3 in general, held or missed for a reason that may be size alone.
+
+This reaches back. The pilot's subspace table (`subspaces_cpu_v1`), where the reader-weight directions "pass
+condition 3", used the same controls, and so did the frozen `scratch_much_less_ratio` fit on the toys. I have
+not re-examined the toys or the controls of the pass-counter replay and the transplant. Persistence, the latch
+ratios and the swap's donor-likeness are ratios and are not affected.
+
+**One more run** (`configs/phase3_subspaces_matched_gpu.yaml`, one H200, about 20 minutes): the same sets, the
+same candidates, the same control subspaces, with every control's edit rescaled to the size of its candidate's
+edit, prompt by prompt (the view is moved as far, inside the control subspace). That is no longer mean ablation
+for the controls; it is the comparison per unit of change. Mean ablation stays the candidate's intervention. The
+swap is left out.
+
+| | Prediction | My probability |
+|---|---|---|
+| M1 | where found, persistence in the next state exceeds every control of matched size for at least 90% of the 86 sets | 92% |
+| M2 | fewer than 30% of the sets near or above 1 exceed every control of matched size in output effect when the next pass reads the edit | 75% |
+| M3 | the same for the effect when the output layers read the edit | 50% |
+| M4 | over the sets near or above 1, the median ratio of the direction's output effect to its median control's is between 0.3 and 3 | 65% |
+| M5 | held-out prompts: the reader-weight directions no longer pass condition 3 | 65% |
+| M6 | the gate directions still pass condition 3 | 55% |
+| M7 | the pooled span from the state pass 3 reads still passes condition 3, and the one from the state pass 2 reads does not | 50% |
+| M8 | no candidate qualifies | 92% |
+| M9 | on the held-out prompts, every candidate's edit is within 5% of its median control's after rescaling | 90% |
