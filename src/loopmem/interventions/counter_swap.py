@@ -101,6 +101,7 @@ def partial_replay(
     source: int = 1,
     probe=None,
     coordinates: list[int] | tuple = (),
+    input_ids: torch.Tensor | None = None,
 ) -> dict:
     """Pass k+1 reads the state of pass k with its ``basis`` component (reader's view) taken from pass ``source``.
 
@@ -108,7 +109,9 @@ def partial_replay(
     output at each pass count). ``probe``, if given, is a pass-index probe on reader views (class j is pass j + 1).
     Returns the output's KL from the unedited model and from the model that a replay of the whole state would give
     (``n - (k - source)`` passes), and how like pass ``source + 1`` the edited pass is, with the unedited values
-    for comparison under ``clean``.
+    for comparison under ``clean``. With ``input_ids`` (the prompt's tokens, ``[positions]``) the next-token loss of
+    the edited output is given too, next to that of the unedited output and of the replay reference, over the same
+    positions (the first left out).
     """
     n, hidden, coordinates = states.shape[0], loop.hidden, list(coordinates)
     written, record = step_recorded(loop, view_edit(basis, states[source - 1], hidden)(states[k - 1]), k)
@@ -145,6 +148,10 @@ def partial_replay(
             "coordinate": {"clean_pass": _coordinates(clean_view, hidden, coordinates), "replayed_pass": _coordinates(replayed_view, hidden, coordinates)},
         },
     }
+    if input_ids is not None:
+        loss = lambda log_p: float(-log_p[1:-1].gather(-1, input_ids[2:, None]).mean())  # noqa: E731
+        out["next_token_loss"] = loss(edited)
+        out["clean"]["next_token_loss"] = {"clean": loss(log_probs[n - 1]), "replay_reference": loss(log_probs[n - (k - source) - 1])}
     if probe is not None:
         out["probe_share_by_pass"] = _probe_share(probe, edited_view)
         out["clean"]["probe_share_by_pass"] = _probe_share(probe, clean_view)

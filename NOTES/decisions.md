@@ -1720,3 +1720,25 @@ extrapolation), written before it runs and before Inkling's nine-pass run has re
 | Z2 | the loss with 7, 8 and 9 passes is each within 0.01 of the loss with 3 | 75% |
 | Z3 | the step from pass 8 to 9 is smaller than the step from 5 to 6 (0.117) | 80% |
 | Z4 | its pass probe puts the states of passes 7, 8 and 9 at pass 3 for more than 90% of positions each | 85% |
+
+**D90. Does the marker drive the cycle? The hold test, and predictions (mine).** 2026-12-03. Inside the limit of
+D85; about 20 minutes on one H200, about $1.80 (`configs/phase4_reset_gpu.yaml`, a new runner,
+`loopmem.runs.inkling_reset`, tested on the small model on both devices). EXTRAPOLATION wherever a run passes 3.
+
+The six-pass run says what the loop does past its count and not why. The pilot's partial replay (7 prompts) said
+that the counter content of the state tells a pass which pass it is. If so, the cycle can be steered: hand pass 4
+the counter content of the second state, and it should act as a last pass again. Candidates, in the reader's
+view: the two class-mean directions of the three passes; the single direction from the mean state of pass 2 to
+that of pass 3; coordinate 2027 in both block sums. Controls: 20 random subspaces matched in dimension and in
+variance within the edited pass (not pooled: D79). The fit is made on the workstation from the full capture's
+stored states, on prompts the replay does not use.
+
+| | Prediction | My probability |
+|---|---|---|
+| H1 | the pilot's edit at scale: with the class-mean directions taken from state 1, the probe takes the state pass 3 writes for a second pass at 80% of positions or more; every control stays under 10% | 75% |
+| H2 | the hold test: with the class-mean directions taken from state 2, the probe takes the state pass 4 writes for a third pass at 60% of positions or more (unedited: 18%); every control stays under 30% | 60% |
+| H3 | and the output stays sharp: the loss of that edited four-pass run is below the midpoint of the three-pass and four-pass losses on the same prompts | 50% |
+| H4 | the single direction (pass 3 minus pass 2) does about as much as the two class-mean directions in the hold test (share read as a third pass within 0.15) | 55% |
+| H5 | coordinate 2027 alone does not: under 50% read as a third pass | 60% |
+| H6 | with the counter content of state 1, the state pass 4 writes is taken for a second pass at 60% of positions or more | 60% |
+| H7 | after the hold edit and one more unedited pass, the output is nearer the unedited four-pass output than the unedited five-pass output (the run is one pass behind) | 55% |

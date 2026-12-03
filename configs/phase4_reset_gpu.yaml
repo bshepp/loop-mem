@@ -1,0 +1,42 @@
+# Phase 4: does the pass marker drive Inkling's cycle? (NOTES/decisions.md D90.) One H200, float32.
+#
+# EXTRAPOLATION wherever a run goes past 3 passes: Inkling 2 Mini was trained at 3.
+#
+# Past its trained count the loop goes round again: pass 4 acts as a first pass, pass 5 as a second, pass 6 as a
+# last (results/phase4/inkling_pass6_v1). The pilot of Phase 3 showed on seven prompts that pass 3, handed the
+# counter content of the first state, acts as pass 2. Here, on 35 held-out prompts and next to 20 controls matched
+# within the edited pass:
+#
+#   1. the pilot's edit again, at more than pilot size;
+#   2. the hold test: pass 4 reads the third state with the counter content of the *second*. If the counter content
+#      is what tells a pass which pass it is, pass 4 then acts as a last pass and the output stays sharp;
+#   3. the same with the counter content of the first state: pass 4 should act as a second pass;
+#   4. edit 2 followed by one unedited pass: the run should then be the unedited run one pass behind.
+#
+# The fit (probe, candidates, controls) needs no model and was made on the workstation from the stored states of the
+# full capture (`python -m loopmem.runs.inkling_reset configs/phase4_reset_gpu.yaml fit`), then put next to the
+# run's other outputs in the runs repository, where the job finds it.
+#
+#     hf jobs uv run --flavor h200 --timeout 35m --secrets HF_TOKEN -d cloud/job.py '<json>'
+run_id: phase4_reset_gpu_v1
+source_run: results/phase3/gpu_v1
+output_dir: results/phase4/reset_v1
+threads: 8
+fit:
+  test_share: 0.1                # of the capture's prompts, held out from the probe, the candidates and the controls
+  seed: 0
+  l2: 1.0e-3
+  max_prompts: 700               # of the others, a seeded draw: about 9,000 positions per pass
+  probe_test_prompts: 120
+candidates:
+  mean_differences: [[2, 3]]     # the direction from the mean state of pass 2 to that of pass 3: the last pass's signature
+  coordinates: [2027]            # Goodfire's outlier coordinate, in both block sums
+edits:
+- {k: 2, source: 1, passes: 3}   # pass 3 reads state 2 with the counter content of state 1 (the pilot's edit)
+- {k: 3, source: 2, passes: 4}   # the hold test: pass 4 reads state 3 with the counter content of state 2
+- {k: 3, source: 1, passes: 4}   # pass 4 reads state 3 with the counter content of state 1
+- {k: 3, source: 2, passes: 5}   # the hold test, then one unedited pass
+replay:
+  prompts: 35                    # held-out prompts, in rounds of one per category
+  max_tokens: 128
+  seed: 0
