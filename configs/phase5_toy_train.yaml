@@ -1,0 +1,67 @@
+# Phase 5 on the toy models: inducing memory (LOOPMEM.md section 6, Phase 5; NOTES/decisions.md D101).
+#
+# The brief asks for the toy first. The test bed is the Inkling-like toy ("msg") on the pointer task, the one case
+# in Phase 1 where a toy trained at a fixed pass count is right at that count and nowhere else, as Inkling 2 Mini
+# is sharp at 3 passes and at no other count. Baselines already trained in Phase 1 (results/phase1/models):
+# ptr-msg-fixed (4 passes) and ptr-msg-sampled (1 to 6 passes), seeds 0 and 1.
+#
+# Arms, each on seeds 0 and 1:
+#   item 2 of the brief, a randomised pass count, as fine-tuning of the fixed-count toy (what would be done to
+#     Inkling): the whole model, the loop block only, and the loop block with twice the range of counts;
+#   item 1, a protected register of r of the 64 residual coordinates: from scratch at the fixed count (r = 4, 8,
+#     16), from scratch with a sampled count, and added to the trained fixed-count toy with only the loop block
+#     updated (the rehearsal of item 4), at the fixed count and with a sampled count;
+#   item 3, an explicit gated carry between passes: from scratch at the fixed count and with a sampled count, and
+#     added to the trained fixed-count toy.
+#
+#     uv run python -m loopmem.runs.toy_phase5_train configs/phase5_toy_train.yaml
+run_id: phase5_toy_v1
+output_dir: results/phase5
+base_dir: results/phase1         # the Phase 1 checkpoints that fine-tuning starts from
+device: cpu
+workers: 8
+threads_per_worker: 2
+seeds: [0, 1]
+
+defaults:                        # those of the pointer task in configs/phase1_toy_train.yaml
+  task: ptr
+  arch: msg
+  task_args: {n_nodes: 10, max_hops: 4, n_queries: 4}
+  model_args:
+    d_model: 64
+    n_heads: 4
+    outer_attention: false
+    core_attention: last         # one lookup per pass
+  n_fixed: 4
+  n_min: 1
+  n_max: 6
+  steps: 12000
+  batch_size: 128
+  lr: 1.0e-3
+  warmup: 200
+  weight_decay: 0.01
+  grad_clip: 1.0
+
+solved_accuracy: 0.98
+eval:
+  passes: [1, 2, 3, 4, 5, 6, 8, 12, 16, 32, 64]
+  batch_size: 512
+  n_batches: 4
+  seed: 900000
+
+arms:
+  # randomised pass count by fine-tuning (half the steps, a third of the learning rate)
+  ftS-all:        {variant: sampled, init_from: fixed, trainable: all, steps: 6000, lr: 3.0e-4}
+  ftS-loop:       {variant: sampled, init_from: fixed, trainable: loop, steps: 6000, lr: 3.0e-4}
+  ftS12-loop:     {variant: sampled, n_max: 12, init_from: fixed, trainable: loop, steps: 6000, lr: 3.0e-4}
+  # protected register
+  reg4-fixed:     {variant: fixed, model_args: {register: 4}}
+  reg8-fixed:     {variant: fixed, model_args: {register: 8}}
+  reg16-fixed:    {variant: fixed, model_args: {register: 16}}
+  reg8-sampled:   {variant: sampled, model_args: {register: 8}}
+  ftreg8-loop:    {variant: fixed, init_from: fixed, trainable: loop, steps: 6000, lr: 3.0e-4, model_args: {register: 8}}
+  ftreg8S-loop:   {variant: sampled, init_from: fixed, trainable: loop, steps: 6000, lr: 3.0e-4, model_args: {register: 8}}
+  # explicit carry
+  carry-fixed:    {variant: fixed, model_args: {carry: true}}
+  carry-sampled:  {variant: sampled, model_args: {carry: true}}
+  ftcarryS-loop:  {variant: sampled, init_from: fixed, trainable: loop, steps: 6000, lr: 3.0e-4, model_args: {carry: true}}

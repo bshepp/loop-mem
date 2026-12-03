@@ -20,6 +20,19 @@ prelude, a coda and an unembedding. They differ in what happens between prelude 
     the residual stream after the prelude and after each group of ``n_core`` layers.
 
 Attention is written out by hand so that forward-mode differentiation works on every device.
+
+Two optional mechanisms for Phase 5 (inducing memory; NOTES/decisions.md D101), off by default:
+
+``register`` (r > 0)
+    The last r coordinates of the residual space are a protected register: they are set to zero in the prelude's
+    output and again in what the coda reads. The input layers cannot write them and the output layers cannot read
+    them; the core layers can do both, within a pass and, through the state, from one pass to the next.
+
+``carry``
+    An explicit gated residual between passes. The state a pass has computed, ``new``, is merged with the state
+    before it: ``g * old + (1 - g) * new`` with ``g = sigmoid(U P [n(old); n(new)] + c)`` per coordinate (``P`` of
+    low rank, ``U`` zero and ``c`` negative at the start, so the gate begins nearly closed and the same everywhere).
+    In ``msg`` the first pass has no state before it and is not gated.
 """
 
 import math
@@ -47,6 +60,8 @@ class ToyConfig:
     gate_rank: int = 8  # msg only
     init_state_std: float = 1.0  # iter only
     untied_passes: int = 6  # untied only
+    register: int = 0  # protected coordinates (the last ones of the residual space); 0: none
+    carry: bool = False  # an explicit gated residual between passes
 
     def to_dict(self) -> dict:
         return asdict(self)
@@ -128,6 +143,11 @@ class _Base(nn.Module):
         offset = index[:, None] - index[None, :]  # how far back position j lies from position i
         allowed = (offset >= 0) & (offset <= 1) if cfg.local_attention else offset >= 0
         self.register_buffer("mask", allowed, persistent=False)
+        if not 0 <= cfg.register < cfg.d_model:
+            raise ValueError("the register must leave some of the residual space to the input and the output")
+        visible = torch.ones(cfg.d_model)
+        visible[cfg.d_model - cfg.register :] = 0.0
+        self.register_buffer("visible", visible, persistent=False)  # 0 on the protected coordinates
 
     def embed(self, fields: torch.Tensor) -> torch.Tensor:
         x = self.position_embedding.weight[: fields.shape[1]]
@@ -148,6 +168,26 @@ class _Base(nn.Module):
         return self.unembed(self.final_norm(x))
 
 
+class CarryGate(nn.Module):
+    """``g * old + (1 - g) * new``: how much of each coordinate of the previous state is kept. ``blocks`` is the
+    number of equal parts of the state that are normalised separately before the gate looks at them."""
+
+    def __init__(self, dim: int, rank: int, blocks: int = 1, initial: float = -2.0):
+        super().__init__()
+        self.blocks = blocks
+        self.project = nn.Linear(2 * dim, rank, bias=False)
+        self.up = nn.Linear(rank, dim)
+        nn.init.zeros_(self.up.weight)
+        nn.init.constant_(self.up.bias, initial)
+
+    def _normalise(self, x: torch.Tensor) -> torch.Tensor:
+        return torch.cat([rms_normalise(part) for part in x.chunk(self.blocks, dim=-1)], dim=-1)
+
+    def forward(self, old: torch.Tensor, new: torch.Tensor) -> tuple[torch.Tensor, torch.Tensor]:
+        g = torch.sigmoid(self.up(self.project(torch.cat([self._normalise(old), self._normalise(new)], dim=-1))))
+        return g * old + (1 - g) * new, g
+
+
 class IterModel(_Base):
     def __init__(self, cfg: ToyConfig):
         super().__init__(cfg)
@@ -155,10 +195,11 @@ class IterModel(_Base):
         self.core = nn.ModuleList(Layer(cfg, core_layer_attends(cfg, i)) for i in range(cfg.n_core))
         self.coda = nn.ModuleList(Layer(cfg, cfg.outer_attention) for _ in range(cfg.n_coda))
         self.adapter = nn.Linear(2 * cfg.d_model, cfg.d_model, bias=False)
+        self.carry_gate = CarryGate(cfg.d_model, cfg.gate_rank) if cfg.carry else None
 
     def encode(self, fields: torch.Tensor) -> torch.Tensor:
-        """Prelude output ``e``: re-injected at every pass."""
-        return self._run(self.prelude, self.embed(fields))
+        """Prelude output ``e``: re-injected at every pass. The protected register is left empty."""
+        return self._run(self.prelude, self.embed(fields)) * self.visible
 
     def initial_state(self, e: torch.Tensor, seed: int | None = None) -> torch.Tensor:
         """Noise ``x_0``. With a seed it is generated on the CPU, so it is the same on every device."""
@@ -170,11 +211,15 @@ class IterModel(_Base):
 
     def step(self, x: torch.Tensor, e: torch.Tensor) -> torch.Tensor:
         """One pass: ``x_{k-1} -> x_k``."""
-        return rms_normalise(self._run(self.core, self.adapter(torch.cat([x, e], dim=-1))))
+        new = self._run(self.core, self.adapter(torch.cat([x, e], dim=-1)))
+        if self.carry_gate is not None:
+            new = self.carry_gate(x, new)[0]
+        return rms_normalise(new)
 
     def readout(self, x: torch.Tensor, e: torch.Tensor | None = None) -> torch.Tensor:
-        """Coda and unembedding applied to a state (the coda lens; exact for the last state)."""
-        return self._unembed(self._run(self.coda, x))
+        """Coda and unembedding applied to a state (the coda lens; exact for the last state). The coda does not
+        read the protected register."""
+        return self._unembed(self._run(self.coda, x * self.visible))
 
     def forward(self, fields: torch.Tensor, n_passes: int, seed: int | None = None, x0: torch.Tensor | None = None) -> Output:
         e = self.encode(fields)
@@ -209,14 +254,15 @@ class MsgModel(_Base):
         self.coda = nn.ModuleList(Layer(cfg, cfg.outer_attention) for _ in range(cfg.n_coda))
         self.readers = nn.Parameter(torch.randn(cfg.n_core, cfg.d_model))  # one learned query per core layer
         self.gates = nn.ModuleList(MessageGate(cfg.d_model, cfg.gate_rank) for _ in range(cfg.n_core))
+        self.carry_gate = CarryGate(2 * cfg.d_model, cfg.gate_rank, blocks=2) if cfg.carry else None
 
     @property
     def block2_layers(self) -> int:
         return self.cfg.n_core // 2
 
     def encode(self, fields: torch.Tensor) -> torch.Tensor:
-        """Prelude output ``b1``: every pass starts from it."""
-        return self._run(self.prelude, self.embed(fields))
+        """Prelude output ``b1``: every pass starts from it. The protected register is left empty."""
+        return self._run(self.prelude, self.embed(fields)) * self.visible
 
     def split(self, state: torch.Tensor) -> tuple[torch.Tensor, torch.Tensor]:
         d = self.cfg.d_model
@@ -252,12 +298,15 @@ class MsgModel(_Base):
     def step(self, state: torch.Tensor, b1: torch.Tensor, return_info: bool = False):
         """One pass that reads a message: ``S_{k-1} -> S_k`` for k >= 2."""
         new_state, info = self._pass(b1, state)
+        if self.carry_gate is not None:
+            new_state, info["carry"] = self.carry_gate(state, new_state)
         return (new_state, info) if return_info else new_state
 
     def readout(self, state: torch.Tensor, b1: torch.Tensor) -> torch.Tensor:
-        """Coda and unembedding on ``b1 + b2 + b3``. Decoding ``S_k`` is exactly running the model with k passes."""
+        """Coda and unembedding on ``b1 + b2 + b3``. Decoding ``S_k`` is exactly running the model with k passes.
+        The coda does not read the protected register."""
         b2, b3 = self.split(state)
-        return self._unembed(self._run(self.coda, b1 + b2 + b3))
+        return self._unembed(self._run(self.coda, (b1 + b2 + b3) * self.visible))
 
     def forward(self, fields: torch.Tensor, n_passes: int) -> Output:
         b1 = self.encode(fields)
@@ -272,6 +321,8 @@ class MsgModel(_Base):
 class UntiedModel(_Base):
     def __init__(self, cfg: ToyConfig):
         super().__init__(cfg)
+        if cfg.register or cfg.carry:
+            raise ValueError("the untied baseline has no loop: no register and no carry")
         n_layers = cfg.n_prelude + cfg.untied_passes * cfg.n_core + cfg.n_coda
 
 
@@ -296,3 +347,22 @@ class UntiedModel(_Base):
 
 def build_model(cfg: ToyConfig) -> nn.Module:
     return {"iter": IterModel, "msg": MsgModel, "untied": UntiedModel}[cfg.arch](cfg)
+
+
+def register_basis(cfg: ToyConfig) -> torch.Tensor:
+    """The protected register as orthonormal rows in the state space of the loop: ``[r, d]`` for ``iter``,
+    ``[2r, 2d]`` for ``msg`` (the register coordinates of both block sums). Empty when there is no register."""
+    d, r = cfg.d_model, cfg.register
+    copies = 2 if cfg.arch == "msg" else 1
+    basis = torch.zeros(copies * r, copies * d)
+    for c in range(copies):
+        for i in range(r):
+            basis[c * r + i, c * d + d - r + i] = 1.0
+    return basis
+
+
+def loop_parameters(model: nn.Module) -> list[str]:
+    """Names of the parameters of the loop block: the core layers and what carries state between passes. The
+    embeddings, the prelude, the coda and the unembedding are not among them."""
+    prefixes = ("core.", "adapter.", "readers", "gates.", "carry_gate.")
+    return [name for name, _ in model.named_parameters() if name.startswith(prefixes)]

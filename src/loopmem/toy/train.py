@@ -10,6 +10,11 @@ Pass-count variants:
 - ``sampled``: every step draws its pass count uniformly from ``n_min..n_max``; the target is the same at every count
   (except in the counter task, where the count is what the target is about).
 - ``untied``: the untied baseline with ``n_fixed`` pseudo-passes.
+
+Fine-tuning (Phase 5): ``init_from`` names a checkpoint whose weights the model starts from. The new model may have
+a register or a carry gate the old one lacked; only a carry gate may be missing from the old weights. ``trainable``
+is ``all`` or ``loop``: with ``loop`` only the loop block is updated (``loopmem.toy.models.loop_parameters``) and
+the embeddings, the prelude, the coda and the unembedding stay as they were.
 """
 
 import math
@@ -19,7 +24,7 @@ from pathlib import Path
 import torch
 import torch.nn.functional as F
 
-from loopmem.toy.models import ToyConfig, build_model
+from loopmem.toy.models import ToyConfig, build_model, loop_parameters
 from loopmem.toy.tasks import IGNORE, Batch, make_task
 
 
@@ -41,6 +46,8 @@ class TrainSpec:
     warmup: int = 200
     weight_decay: float = 0.01
     grad_clip: float = 1.0
+    init_from: str = ""  # checkpoint to start from; empty: random initialisation
+    trainable: str = "all"  # "all" or "loop"
 
     def task_object(self):
         return make_task(self.task, **self.task_args)
@@ -80,12 +87,36 @@ def learning_rate(spec: TrainSpec, step: int) -> float:
     return spec.lr * (0.1 + 0.9 * 0.5 * (1 + math.cos(math.pi * progress)))
 
 
+def start_from(model, checkpoint: Path) -> None:
+    """Load the weights of an earlier checkpoint into ``model``. Everything the old model had must have a place in
+    the new one; the only thing the new one may add is a carry gate, which keeps its initialisation."""
+    state = torch.load(checkpoint, map_location="cpu", weights_only=True)["state_dict"]
+    missing, unexpected = model.load_state_dict(state, strict=False)
+    if unexpected or any(not name.startswith("carry_gate.") for name in missing):
+        raise ValueError(f"{checkpoint} does not fit this model: missing {missing}, unexpected {unexpected}")
+
+
+def trainable_parameters(model, which: str) -> list:
+    """The parameters that are updated; the others are frozen. ``which``: ``all`` or ``loop``."""
+    if which == "all":
+        return list(model.parameters())
+    if which != "loop":
+        raise ValueError(f"unknown trainable {which!r}")
+    wanted = set(loop_parameters(model))
+    for name, param in model.named_parameters():
+        param.requires_grad_(name in wanted)
+    return [param for name, param in model.named_parameters() if name in wanted]
+
+
 def train(spec: TrainSpec, device: str = "cpu", log_every: int = 500, log=print):
     """Train one model. Returns ``(model, history)``; ``history`` is a list of dicts with step, loss and accuracy."""
     task = spec.task_object()
     torch.manual_seed(spec.seed)
     model = build_model(spec.model_config()).to(device)
-    optimiser = torch.optim.AdamW(model.parameters(), lr=spec.lr, weight_decay=spec.weight_decay, betas=(0.9, 0.95))
+    if spec.init_from:
+        start_from(model, Path(spec.init_from))
+    updated = trainable_parameters(model, spec.trainable)
+    optimiser = torch.optim.AdamW(updated, lr=spec.lr, weight_decay=spec.weight_decay, betas=(0.9, 0.95))
     data = torch.Generator().manual_seed(spec.seed + 10_000)
     passes = torch.Generator().manual_seed(spec.seed + 20_000)
     history = []
@@ -102,7 +133,7 @@ def train(spec: TrainSpec, device: str = "cpu", log_every: int = 500, log=print)
             group["lr"] = learning_rate(spec, step)
         optimiser.zero_grad(set_to_none=True)
         loss.backward()
-        torch.nn.utils.clip_grad_norm_(model.parameters(), spec.grad_clip)
+        torch.nn.utils.clip_grad_norm_(updated, spec.grad_clip)
         optimiser.step()
         if step % log_every == 0 or step == spec.steps - 1:
             scored = targets != IGNORE

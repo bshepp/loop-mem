@@ -2023,3 +2023,52 @@ stored outputs). Neutral third person, for Brian to edit and send; not sent. Cho
 - It does not contain the statement removed in D74, and makes no claim about experience.
 - A copy for reading on a phone is published privately; it is rebuilt from `report/note.md` and is not the
   source.
+
+**D101. Phase 5 is approved; the toy part starts (Brian's decision; the design is mine).** 2026-12-03. Brian:
+"Go ahead with phase 5". The brief: "Do the toy model first; only move to Inkling if the toy result is clear."
+I read the approval as covering the toy part now, which costs nothing (it trains on the workstation's CPU). The
+step on Inkling is a fine-tuning run on a rented GPU: the brief makes any fine-tuning run and any cloud spend a
+separate ASK, my estimate for it is $75 to $150 or more (`NOTES/compute.md`), and today's limit has about $21
+left. So I will bring the toy result and a priced proposal before anything is run on Inkling.
+
+*Test bed.* The Inkling-like toy (`msg`) on the pointer task: the one case in Phase 1 where a toy trained at a
+fixed count (4) is right at that count and nowhere else (0.27 to 0.53 at other counts), as Inkling 2 Mini is
+sharp at 3 passes only. Its twin trained with 1 to 6 passes holds its answer through 6 and then decays (0.61 at
+64 passes), so there is room above it too. The parity and addition toys do not break at any count and the
+Huginn-like toy with a sampled count already holds at 64 passes (0.97 to 0.99): nothing to induce there, so
+they are left out. Two seeds per arm, as in Phase 1.
+
+*The three mechanisms* (`loopmem.toy.models`, off by default, tested):
+
+1. Protected register: the last r of the 64 residual coordinates are zeroed in the prelude's output and in what
+   the coda reads. r = 4, 8, 16 (the brief's 16, 32, 64 are for a width of 2,304).
+2. Randomised pass count: the count is drawn uniformly from 1 to 6 at every step (1 to 12 in one arm).
+3. Explicit carry: `S_k = g * S_(k-1) + (1 - g) * new`, a learned gate per coordinate, nearly closed at the
+   start (g = 0.12). The message gate the toy already has acts inside each layer's input; this one acts on the
+   state itself and can hold it.
+
+*Arms* (`configs/phase5_toy_train.yaml`): from scratch with the Phase 1 budget (12,000 steps), or fine-tuning
+the fixed-count toy of Phase 1 for 6,000 steps at a third of the learning rate, with the whole model or only
+its loop block updated (core layers, readers, gates, carry gate), which is the toy's version of the brief's
+"LoRA on the loop block only". The fine-tuned arms are what would be done to Inkling.
+
+*Measures*, in `loopmem.runs.toy_phase5` (being written while the models train; no result is seen before the
+predictions below are committed): accuracy at 1 to 64 passes; the frozen trajectory classes with twins; for a
+register, its share of the state's variance, the effect of mean-ablating it between passes next to 20 random
+subspaces matched within the pass, and the eigenvalues of the pass map's Jacobian inside it next to the same
+controls; for a carry, how far the gate opens and where.
+
+| | Prediction | My probability |
+|---|---|---|
+| Q1 | fine-tuning the fixed-count toy with a sampled count, whole model: at least 0.98 at 4, 5 and 6 passes, both seeds | 85% |
+| Q2 | the same with only the loop block updated | 70% |
+| Q3 | neither holds at depth: accuracy at 64 passes below 0.9 for both seeds of both arms | 75% |
+| Q4 | with the range doubled (1 to 12), loop only: at least 0.98 at 12 passes, both seeds | 65% |
+| Q5 | and that arm holds at 64 passes (0.9 or more, both seeds): stability does not stop at the trained range | 35% |
+| Q6 | a register does not change what a fixed count does: all six from-scratch register toys at a fixed count are solved at 4 passes and below 0.6 at 5 | 80% |
+| Q7 | the loop does not single the register out: in the r = 8 fixed toys, ablating it between passes hurts no more than the worst of 20 matched random subspaces, in at least one seed | 70% |
+| Q8 | no eigenvalue near 1 inside it: the leading eigenvalue of the register block of the Jacobian is not within 0.2 of 1 in modulus, in at least one seed of the r = 8 fixed toys | 70% |
+| Q9 | a register added to the trained toy with only the loop updated: solved again at 4 passes, both seeds | 60% |
+| Q10 | a carry trained at a fixed count does not hold: accuracy at 8 passes below 0.9, both seeds | 75% |
+| Q11 | a carry trained with a sampled count holds at depth: 0.9 or more at 64 passes, both seeds (the sampled toy without it: 0.61) | 50% |
+| Q12 | a carry added to the trained toy and fine-tuned with a sampled count, loop only, holds at 64 passes, both seeds | 35% |
