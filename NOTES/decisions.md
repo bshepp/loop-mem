@@ -1771,3 +1771,26 @@ float32, 11 minutes, about $0.90: the same 220 prompts, capture only. Tables:
   and 2.568.
 - So the answer to the brief's first question holds over nine passes: a cycle of period 3 whose sharp phase is
   the trained count and its multiples, slowly losing sharpness.
+
+**D92. The research model at nine passes: still settled (mine).** Passes 6 to 9 are EXTRAPOLATION for it. Job
+`6b11a0baeac0109646ac6e0e`, one H200, float32, 12 minutes, about $0.96: the same 220 prompts, capture only.
+Tables: `results/phase4/research_pass9_v1/d89_scores.md` and `extra_pass.md`. All four predictions of D89 held.
+
+| | Predicted | Found | |
+|---|---|---|---|
+| Z1 | driver exact; passes 1 to 6 repeat the six-pass run | exactly 0 on 220 prompts; loss with 6 passes 2.369 | held |
+| Z2 | the loss with 7, 8 and 9 passes each within 0.01 of the loss with 3 | 0.003, 0.004 and 0.005 above | held |
+| Z3 | the step from pass 8 to 9 smaller than from 5 to 6 | 0.080 against 0.117 | held |
+| Z4 | the probe puts the states of passes 7, 8 and 9 at pass 3 for more than 90% of positions | 99.0%, 98.6%, 98.9% | held |
+
+| With this many passes | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 |
+|---|---|---|---|---|---|---|---|---|---|
+| Research model: next-token loss | 2.410 | 2.391 | 2.368 | 2.367 | 2.368 | 2.369 | 2.371 | 2.372 | 2.374 |
+| Inkling 2 Mini: next-token loss | 2.941 | 2.758 | 2.370 | 2.604 | 2.585 | 2.407 | 2.622 | 2.568 | 2.426 |
+| Research model: relative step from the pass before | | 0.42 | 0.44 | 0.22 | 0.16 | 0.12 | 0.10 | 0.09 | 0.08 |
+| Inkling 2 Mini: relative step from the pass before | | 0.48 | 1.00 | 0.88 | 0.59 | 0.85 | 0.83 | 0.55 | 0.81 |
+
+- The research model's loss is lowest at 4 passes and creeps up by about 0.0015 nats a pass after that; the
+  steps keep shrinking, slowly (0.08 of the state at pass 9, where the frozen threshold for "converged" is 0.01).
+  It is settling and has not settled.
+- Inkling at 9 passes is 0.05 nats worse than the research model at 9 and equal to it at 3.
