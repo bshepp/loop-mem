@@ -1543,3 +1543,18 @@ exactly, and in the reader's view as on Inkling).
 - Over all toys, with controls of matched size, a leading direction exceeds all 20 controls in 16% of sets when
   the next pass reads the edit and in 35% when the output layers do (mid-spectrum directions: 1% and 10%). On
   Inkling the figures were 41% and 61% near or above 1, and 27% and 47% below.
+
+**D83. Inkling's fourth pass through the toy's lens, from stored states: predictions (mine).** 2026-12-03. No
+model and no spend: the four-pass run of D73 stored the state of every pass at one position in twenty (1,879
+positions on 220 prompts), and the full capture stored three-pass states on 2,247 other prompts. The pointer toys
+of D82 went back, at the pass after the last trained one, to where the pass before the last had been. The same
+three measurements on Inkling, in the reader's view: a probe for the pass index fitted on passes 1 to 3 of the
+other prompts and applied to the state of pass 4; where pass 4 lies along the direction from the mean state of
+pass 2 to that of pass 3; and which earlier state it is nearest. EXTRAPOLATION for this checkpoint, as every
+statement about its fourth pass is.
+
+| | Prediction | My probability |
+|---|---|---|
+| I1 | the probe puts the state of pass 4 at pass 2 for most positions (and not at pass 1 or pass 3) | 60% |
+| I2 | along the last pass's signature, the state of pass 4 lies nearer that of pass 2 than that of pass 3 | 70% |
+| I3 | of the three earlier states, the state of pass 4 is nearest that of pass 2 (median distance) | 55% |
