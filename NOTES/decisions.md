@@ -2072,3 +2072,42 @@ controls; for a carry, how far the gate opens and where.
 | Q10 | a carry trained at a fixed count does not hold: accuracy at 8 passes below 0.9, both seeds | 75% |
 | Q11 | a carry trained with a sampled count holds at depth: 0.9 or more at 64 passes, both seeds (the sampled toy without it: 0.61) | 50% |
 | Q12 | a carry added to the trained toy and fine-tuned with a sampled count, loop only, holds at 64 passes, both seeds | 35% |
+
+**D102. Phase 5 on the toys, scored: a randomised count is what works, and it works by fine-tuning the loop
+(mine).** 2026-12-03. 24 toy models trained on the workstation's CPU in 3 hours 45 minutes (26 CPU-hours over
+8 workers), at no cost; `results/phase5/train_manifest.json`. Analysis of those and the four Phase 1 baselines:
+`results/phase5/analysis/tables.md`; the note: `results/phase5/SUMMARY.md`. Nine of the twelve predictions of
+D101 held.
+
+| | Predicted | Found (seed 0, seed 1) | |
+|---|---|---|---|
+| Q1 (85%) | the fixed-count toy fine-tuned with 1 to 6 passes, whole model: 0.98 or more at 4, 5 and 6 | 1.00, 1.00, 0.999 and 1.00, 1.00, 1.00 | held |
+| Q2 (70%) | the same with the loop block only | 1.00, 1.00, 1.00 and 0.999, 1.00, 1.00 | held |
+| Q3 (75%) | neither holds at depth: below 0.9 at 64 passes | 0.57, 0.53 and 0.58, 0.66 | held |
+| Q4 (65%) | range 1 to 12, loop only: 0.98 or more at 12 passes | 1.00, 1.00 | held |
+| Q5 (35%) | and 0.9 or more at 64 passes, both seeds | 0.86, 1.00 | missed, by one seed |
+| Q6 (80%) | all six register toys at a fixed count: solved at 4 passes, below 0.6 at 5 | 0.998 to 1.00 at 4; 0.28 to 0.48 at 5 | held |
+| Q7 (70%) | r = 8 fixed: clearing the register hurts no more than the worst of 20 controls, in at least one seed | in both: 0.015 and 0.059 against 0.14 and 0.12 | held |
+| Q8 (70%) | r = 8 fixed: the register block's leading eigenvalue is not within 0.2 of 1, in at least one seed | 0.17 and 0.20 | held |
+| Q9 (60%) | a register added to the trained toy, loop only: solved again at 4 passes | 1.00, 1.00 | held |
+| Q10 (75%) | a carry at a fixed count does not hold: below 0.9 at 8 passes | 0.49, 0.50 | held |
+| Q11 (50%) | a carry with a sampled count: 0.9 or more at 64 passes, both seeds | 1.00, 0.75 | missed, by one seed |
+| Q12 (35%) | a carry added to the trained toy, sampled count, loop only: 0.9 or more at 64 passes | 0.50, 0.56 | missed, as the probability leaned |
+
+- **Item 2 of the brief works and is the only one that works by fine-tuning.** The loop block of the
+  fixed-count toy, fine-tuned with a randomised count, is right at every count in the range; the horizon
+  follows the range (1 to 12: perfect through 12, and 0.86 and 1.00 at 64).
+- **Items 1 and 3 need the randomised count and need training from scratch.** At a fixed count the register
+  and the carry change nothing. With a randomised count from scratch the carry latches (0.99 or more through
+  16 passes; 1.00 and 0.75 at 64, against 0.61 without it) and the register meets all four conditions of the
+  brief's scratch-subspace test in both seeds: the first time anything in this project has. Added to the
+  trained toy by fine-tuning the loop, neither is taken up.
+- **No eigenvalue moves towards 1**: 0.15 to 0.42 inside the register, in every arm.
+- What I did not expect: one fine-tuned toy (range 1 to 12, seed 1) holds a perfect answer at 64 passes while
+  half its trajectories are cyclic with a step of 0.44 of the state. An answer can survive a state that does
+  not settle, which is what Inkling's round of three also shows at its sharp phase.
+- *What follows for the step on Inkling* (the brief: "only move to Inkling if the toy result is clear"): the toy
+  result is clear for the randomised count and it says the register hook and an added carry would not be taken
+  up by fine-tuning. So the arm worth its cost is LoRA on the loop block with a randomised pass count, and the
+  register hook of item 4 is at best a second arm. That step is a fine-tuning run on a rented GPU: a separate
+  ASK, put to Brian with a price.

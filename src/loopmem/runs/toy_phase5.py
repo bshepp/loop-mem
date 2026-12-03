@@ -1,6 +1,6 @@
 """What the toy models of Phase 5 do with a register, a carry and a randomised pass count (NOTES/decisions.md D101).
 
-    uv run python -m loopmem.runs.toy_phase5 configs/phase5_toy_train.yaml
+    uv run python -m loopmem.runs.toy_phase5 configs/phase5_toy_train.yaml [worker processes]
 
 For every model the training config lists whose checkpoint exists, and for the two Phase 1 baselines of the same
 task and architecture (trained at a fixed count, and with a sampled count), on fresh prompts of the pointer task:
@@ -29,6 +29,8 @@ import dataclasses
 import json
 import sys
 import time
+from concurrent.futures import ProcessPoolExecutor, as_completed
+from multiprocessing import get_context
 from pathlib import Path
 
 import numpy as np
@@ -334,7 +336,18 @@ def tables(summary: dict) -> str:
     return text
 
 
-def main(config_path: str) -> None:
+def analyse_one(model_id: str, checkpoint: str, target: str, threads: int) -> tuple[str, float]:
+    """Worker: the report of one model, written to ``target``. Reads the frozen values itself."""
+    torch.set_num_threads(threads)
+    frozen = yaml.safe_load(Path("thresholds.yaml").read_text(encoding="utf-8"))["other_frozen_values"]
+    started = time.time()
+    report = rounded(model_report(load(Path(checkpoint)), load_thresholds(Path("thresholds.yaml")), frozen["scratch_much_less_ratio"], frozen["random_controls_per_subspace"]), 8)
+    report.update(checkpoint_sha256=file_sha256(Path(checkpoint)), git_commit=git_commit(), seconds=round(time.time() - started, 1))
+    Path(target).write_text(json.dumps(report, indent=1), encoding="utf-8", newline="\n")
+    return model_id, report["seconds"]
+
+
+def main(config_path: str, workers: str = "1") -> None:
     cfg = yaml.safe_load(Path(config_path).read_text(encoding="utf-8"))
     out_dir = Path(cfg["output_dir"]) / "analysis"
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -349,19 +362,16 @@ def main(config_path: str) -> None:
         manifest = Path(folder) / "train_manifest.json"
         if manifest.exists():
             accuracy.update({k: v["accuracy_by_passes"] for k, v in json.loads(manifest.read_text(encoding="utf-8"))["models"].items()})
-    reports = {}
-    for model_id, checkpoint in checkpoints.items():
-        if not checkpoint.exists():
-            log(f"{model_id}: no checkpoint yet")
-            continue
-        target = out_dir / f"{model_id}.json"
-        if not target.exists():
-            started = time.time()
-            report = rounded(model_report(load(checkpoint), thresholds, frozen["scratch_much_less_ratio"], frozen["random_controls_per_subspace"]), 8)
-            report.update(checkpoint_sha256=file_sha256(checkpoint), git_commit=git_commit(), seconds=round(time.time() - started, 1))
-            target.write_text(json.dumps(report, indent=1), encoding="utf-8", newline="\n")
-            log(f"{model_id}: {report['seconds']:.0f}s")
-        reports[model_id] = json.loads(target.read_text(encoding="utf-8"))
+    ready = {model_id: checkpoint for model_id, checkpoint in checkpoints.items() if checkpoint.exists()}
+    log(f"{len(ready)} of {len(checkpoints)} models have a checkpoint; missing: {', '.join(sorted(set(checkpoints) - set(ready))) or 'none'}")
+    todo = [model_id for model_id in ready if not (out_dir / f"{model_id}.json").exists()]
+    if todo:
+        with ProcessPoolExecutor(max_workers=int(workers), mp_context=get_context("spawn")) as pool:
+            jobs = [pool.submit(analyse_one, model_id, str(ready[model_id]), str(out_dir / f"{model_id}.json"), cfg.get("threads_per_worker", 2)) for model_id in todo]
+            for job in as_completed(jobs):
+                model_id, seconds = job.result()
+                log(f"{model_id}: {seconds:.0f}s")
+    reports = {model_id: json.loads((out_dir / f"{model_id}.json").read_text(encoding="utf-8")) for model_id in ready}
     summary = json.loads(json.dumps(rounded(summarise(reports, accuracy), 8)))
     summary.update(settings={k: list(v) if isinstance(v, tuple) else v for k, v in SETTINGS.items()}, thresholds=dataclasses.asdict(thresholds), frozen=frozen)
     (out_dir / "summary.json").write_text(json.dumps(summary, indent=1), encoding="utf-8", newline="\n")
@@ -371,4 +381,4 @@ def main(config_path: str) -> None:
 
 if __name__ == "__main__":
     sys.stdout.reconfigure(encoding="utf-8")
-    main(sys.argv[1])
+    main(*sys.argv[1:3])

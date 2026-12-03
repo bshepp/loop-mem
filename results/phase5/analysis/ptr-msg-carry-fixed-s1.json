@@ -1,0 +1,275 @@
+{
+ "id": "ptr-msg-carry-fixed-s1",
+ "variant": "fixed",
+ "trained_passes": [
+  4
+ ],
+ "init_from": "",
+ "trainable": "all",
+ "register": 0,
+ "carry": true,
+ "depth": {
+  "trajectories": 1024,
+  "passes": [
+   2,
+   4,
+   6,
+   8,
+   16,
+   32,
+   64
+  ],
+  "median_relative_step": [
+   1.3383594,
+   0.97935021,
+   0.76233128,
+   0.63975665,
+   0.34565569,
+   0.18095536,
+   0.1193299
+  ],
+  "median_twin_distance": [
+   6.9439175e-05,
+   3.6016419e-05,
+   3.1001013e-05,
+   2.5740094e-05,
+   1.4917e-05,
+   1.3294562e-05,
+   1.7236985e-05
+  ],
+  "share_of_twins_nearer_than_at_the_start": 0.69042969,
+  "classes": {
+   "8": {
+    "converged": 0.091796875,
+    "cyclic": 0.0,
+    "chaotic": 0.010742188,
+    "drifting": 0.0,
+    "unclassified": 0.89746094
+   },
+   "16": {
+    "converged": 0.11914062,
+    "cyclic": 0.044921875,
+    "chaotic": 0.026367188,
+    "drifting": 0.0,
+    "unclassified": 0.80957031
+   },
+   "32": {
+    "converged": 0.20117188,
+    "cyclic": 0.11035156,
+    "chaotic": 0.028320312,
+    "drifting": 0.0,
+    "unclassified": 0.66015625
+   },
+   "64": {
+    "converged": 0.25488281,
+    "cyclic": 0.13671875,
+    "chaotic": 0.022460938,
+    "drifting": 0.0,
+    "unclassified": 0.5859375
+   }
+  }
+ },
+ "clock": {
+  "passes": [
+   5,
+   6,
+   7,
+   8
+  ],
+  "chance": 0.25,
+  "held_out_accuracy": 0.45532227,
+  "held_out_accuracy_odd_from_even": 0.68774414
+ },
+ "register_test": {
+  "protected": false,
+  "coordinates_per_block": 8,
+  "equal_share": 0.125,
+  "passes": 4,
+  "variance_share_by_pass": [
+   0.12402285,
+   0.12266755,
+   0.12948837,
+   0.1308544
+  ],
+  "input_variance": 10.216979,
+  "effect_between": [
+   3.4809666e-09,
+   1.3390245e-07,
+   2.04713e-06
+  ],
+  "effect_between_max": 2.04713e-06,
+  "effect_last": 1.7397042e-07,
+  "accuracy": {
+   "clean": 1.0,
+   "register_cleared_in_the_state_of_pass_1": 1.0,
+   "register_cleared_in_the_state_of_pass_2": 1.0,
+   "register_cleared_in_the_state_of_pass_3": 1.0
+  },
+  "controls": {
+   "within": {
+    "effect_between_max": {
+     "min": 6.5057247e-06,
+     "median": 0.028237205,
+     "max": 0.34848461
+    },
+    "effect_last_max": 9.3965849e-05,
+    "edit_size_ratio": [
+     0.95696245,
+     0.98808265,
+     1.0112226,
+     1.1443772
+    ],
+    "register_exceeds_every_control_between_passes": false,
+    "verdict": {
+     "1_low_variance_in_input": false,
+     "2_variance_appears_in_loop": true,
+     "3_read_by_next_pass": false,
+     "4_output_reads_much_less": false,
+     "qualifies": false
+    }
+   },
+   "resized": {
+    "effect_between_max": {
+     "min": 0.0005064797,
+     "median": 0.045198733,
+     "max": 0.32240048
+    },
+    "effect_last_max": 0.00094280508,
+    "edit_size_ratio": [
+     0.95696245,
+     0.98808265,
+     1.0112226,
+     1.1443772
+    ],
+    "register_exceeds_every_control_between_passes": false,
+    "verdict": {
+     "1_low_variance_in_input": false,
+     "2_variance_appears_in_loop": true,
+     "3_read_by_next_pass": false,
+     "4_output_reads_much_less": false,
+     "qualifies": false
+    }
+   }
+  },
+  "jacobian": {
+   "1": {
+    "operating_points": 32,
+    "register_block_leading_modulus": 0.95817272,
+    "register_block_share_of_eigenvalues_within_0.2_of_1": 0.0390625,
+    "control_blocks_leading_modulus": {
+     "min": 0.51459788,
+     "median": 0.57709718,
+     "max": 0.67311863
+    },
+    "whole_jacobian_leading_modulus": 0.9915054,
+    "share_of_the_leading_eigenvectors_inside_the_register": 0.17863614
+   },
+   "2": {
+    "operating_points": 32,
+    "register_block_leading_modulus": 0.4870424,
+    "register_block_share_of_eigenvalues_within_0.2_of_1": 0.00390625,
+    "control_blocks_leading_modulus": {
+     "min": 0.26536181,
+     "median": 0.29442488,
+     "max": 0.31762377
+    },
+    "whole_jacobian_leading_modulus": 0.56709677,
+    "share_of_the_leading_eigenvectors_inside_the_register": 0.19220743
+   },
+   "3": {
+    "operating_points": 32,
+    "register_block_leading_modulus": 0.51543018,
+    "register_block_share_of_eigenvalues_within_0.2_of_1": 0.0234375,
+    "control_blocks_leading_modulus": {
+     "min": 0.2089272,
+     "median": 0.23629,
+     "max": 0.26130075
+    },
+    "whole_jacobian_leading_modulus": 0.61789658,
+    "share_of_the_leading_eigenvectors_inside_the_register": 0.13248783
+   }
+  }
+ },
+ "carry_gate": {
+  "by_pass": {
+   "2": {
+    "mean": 0.11559,
+    "share_above_0.9": 0.027477264,
+    "share_below_0.1": 0.76251221
+   },
+   "3": {
+    "mean": 0.080620751,
+    "share_above_0.9": 0.00011444092,
+    "share_below_0.1": 0.7499733
+   },
+   "4": {
+    "mean": 0.098566815,
+    "share_above_0.9": 0.01606369,
+    "share_below_0.1": 0.76916122
+   },
+   "5": {
+    "mean": 0.092888176,
+    "share_above_0.9": 0.010440826,
+    "share_below_0.1": 0.7660141
+   },
+   "6": {
+    "mean": 0.093436718,
+    "share_above_0.9": 0.014011383,
+    "share_below_0.1": 0.77752304
+   },
+   "7": {
+    "mean": 0.091521367,
+    "share_above_0.9": 0.012233734,
+    "share_below_0.1": 0.77610016
+   },
+   "8": {
+    "mean": 0.092552081,
+    "share_above_0.9": 0.013286591,
+    "share_below_0.1": 0.77702332
+   },
+   "9": {
+    "mean": 0.091476202,
+    "share_above_0.9": 0.01240921,
+    "share_below_0.1": 0.7779007
+   },
+   "10": {
+    "mean": 0.092133075,
+    "share_above_0.9": 0.012916565,
+    "share_below_0.1": 0.77866364
+   },
+   "11": {
+    "mean": 0.091661103,
+    "share_above_0.9": 0.012233734,
+    "share_below_0.1": 0.77709961
+   },
+   "12": {
+    "mean": 0.091866031,
+    "share_above_0.9": 0.012496948,
+    "share_below_0.1": 0.77843094
+   },
+   "13": {
+    "mean": 0.091707855,
+    "share_above_0.9": 0.012546539,
+    "share_below_0.1": 0.77828217
+   },
+   "14": {
+    "mean": 0.091840461,
+    "share_above_0.9": 0.012386322,
+    "share_below_0.1": 0.7779541
+   },
+   "15": {
+    "mean": 0.091345191,
+    "share_above_0.9": 0.01197052,
+    "share_below_0.1": 0.77832794
+   },
+   "16": {
+    "mean": 0.091796845,
+    "share_above_0.9": 0.012226105,
+    "share_below_0.1": 0.77831268
+   }
+  }
+ },
+ "checkpoint_sha256": "2f7d3769faebce129407ae765c81e49f09b0a855b9665b034495459e5ad4ce7b",
+ "git_commit": "cded7749bb56b951d1e931886eb91a7a9abaab83+dirty",
+ "seconds": 173.3
+}

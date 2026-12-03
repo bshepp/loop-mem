@@ -1,0 +1,197 @@
+{
+ "id": "ptr-msg-ftS-all-s1",
+ "variant": "sampled",
+ "trained_passes": [
+  1,
+  6
+ ],
+ "init_from": "results/phase1/models/ptr-msg-fixed-s1.pt",
+ "trainable": "all",
+ "register": 0,
+ "carry": false,
+ "depth": {
+  "trajectories": 1024,
+  "passes": [
+   2,
+   4,
+   6,
+   8,
+   16,
+   32,
+   64
+  ],
+  "median_relative_step": [
+   0.98222017,
+   0.38495354,
+   0.25546339,
+   0.25748412,
+   0.014976015,
+   0.0011143995,
+   1.36443e-05
+  ],
+  "median_twin_distance": [
+   7.7282835e-05,
+   3.7280251e-05,
+   1.9983015e-05,
+   1.1851262e-05,
+   1.639292e-06,
+   5.9478518e-07,
+   5.4351645e-07
+  ],
+  "share_of_twins_nearer_than_at_the_start": 0.9375,
+  "classes": {
+   "8": {
+    "converged": 0.15332031,
+    "cyclic": 0.0009765625,
+    "chaotic": 0.026367188,
+    "drifting": 0.0,
+    "unclassified": 0.81933594
+   },
+   "16": {
+    "converged": 0.46289062,
+    "cyclic": 0.01171875,
+    "chaotic": 0.0078125,
+    "drifting": 0.0,
+    "unclassified": 0.51757812
+   },
+   "32": {
+    "converged": 0.67675781,
+    "cyclic": 0.087890625,
+    "chaotic": 0.0078125,
+    "drifting": 0.001953125,
+    "unclassified": 0.22558594
+   },
+   "64": {
+    "converged": 0.79492188,
+    "cyclic": 0.083007812,
+    "chaotic": 0.0087890625,
+    "drifting": 0.0009765625,
+    "unclassified": 0.11230469
+   }
+  }
+ },
+ "clock": {
+  "passes": [
+   5,
+   6,
+   7,
+   8
+  ],
+  "chance": 0.25,
+  "held_out_accuracy": 0.41088867,
+  "held_out_accuracy_odd_from_even": 0.58642578
+ },
+ "register_test": {
+  "protected": false,
+  "coordinates_per_block": 8,
+  "equal_share": 0.125,
+  "passes": 4,
+  "variance_share_by_pass": [
+   0.13463294,
+   0.13688794,
+   0.11568366,
+   0.10973414
+  ],
+  "input_variance": 10.68593,
+  "effect_between": [
+   0.034650929,
+   0.03247726,
+   0.14928462
+  ],
+  "effect_between_max": 0.14928462,
+  "effect_last": 0.0043827477,
+  "accuracy": {
+   "clean": 0.99951172,
+   "register_cleared_in_the_state_of_pass_1": 0.99267578,
+   "register_cleared_in_the_state_of_pass_2": 0.9921875,
+   "register_cleared_in_the_state_of_pass_3": 0.96386719
+  },
+  "controls": {
+   "within": {
+    "effect_between_max": {
+     "min": 0.16617689,
+     "median": 0.33917151,
+     "max": 1.2504085
+    },
+    "effect_last_max": 0.029438742,
+    "edit_size_ratio": [
+     1.0400401,
+     0.99266743,
+     0.95839216,
+     0.9336818
+    ],
+    "register_exceeds_every_control_between_passes": false,
+    "verdict": {
+     "1_low_variance_in_input": false,
+     "2_variance_appears_in_loop": true,
+     "3_read_by_next_pass": false,
+     "4_output_reads_much_less": false,
+     "qualifies": false
+    }
+   },
+   "resized": {
+    "effect_between_max": {
+     "min": 0.22362073,
+     "median": 0.39176071,
+     "max": 1.2964321
+    },
+    "effect_last_max": 0.014996257,
+    "edit_size_ratio": [
+     1.0400401,
+     0.99266743,
+     0.95839216,
+     0.9336818
+    ],
+    "register_exceeds_every_control_between_passes": false,
+    "verdict": {
+     "1_low_variance_in_input": false,
+     "2_variance_appears_in_loop": true,
+     "3_read_by_next_pass": false,
+     "4_output_reads_much_less": false,
+     "qualifies": false
+    }
+   }
+  },
+  "jacobian": {
+   "1": {
+    "operating_points": 32,
+    "register_block_leading_modulus": 0.14907282,
+    "register_block_share_of_eigenvalues_within_0.2_of_1": 0.0,
+    "control_blocks_leading_modulus": {
+     "min": 0.11594551,
+     "median": 0.14623993,
+     "max": 0.19078619
+    },
+    "whole_jacobian_leading_modulus": 0.41162249,
+    "share_of_the_leading_eigenvectors_inside_the_register": 0.1171238
+   },
+   "2": {
+    "operating_points": 32,
+    "register_block_leading_modulus": 0.19336473,
+    "register_block_share_of_eigenvalues_within_0.2_of_1": 0.0,
+    "control_blocks_leading_modulus": {
+     "min": 0.15717005,
+     "median": 0.20441295,
+     "max": 0.26581858
+    },
+    "whole_jacobian_leading_modulus": 0.70156121,
+    "share_of_the_leading_eigenvectors_inside_the_register": 0.11946841
+   },
+   "3": {
+    "operating_points": 32,
+    "register_block_leading_modulus": 0.22259381,
+    "register_block_share_of_eigenvalues_within_0.2_of_1": 0.0,
+    "control_blocks_leading_modulus": {
+     "min": 0.22723647,
+     "median": 0.26247064,
+     "max": 0.39865343
+    },
+    "whole_jacobian_leading_modulus": 0.79812426,
+    "share_of_the_leading_eigenvectors_inside_the_register": 0.11507755
+   }
+  }
+ },
+ "checkpoint_sha256": "08266f44932b7f6d5c837f59a8def5d4663e3af6dc28ca86f0f845846db15d3b",
+ "git_commit": "cded7749bb56b951d1e931886eb91a7a9abaab83+dirty",
+ "seconds": 180.3
+}
