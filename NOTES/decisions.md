@@ -1673,3 +1673,50 @@ six-pass run still going and before any of its results.
 | Y4 | the loss with 9 passes is below the loss with 7 and with 8 | 70% |
 | Y5 | the copy gets worse: the loss with 9 passes is above the loss with 6 (2.407) | 60% |
 | Y6 | the marker is cleared after pass 9 at fewer positions than after pass 6 (68%) | 60% |
+
+**D89. The research model at six passes: it settles (mine); and predictions for nine.** Job
+`6b119e159a452457e185f3be`, one H200, float32, 7 minutes, about $0.62: the same 220 prompts, 36,189 positions,
+capture only. Passes 1 to 5 are inside its training; pass 6 is EXTRAPOLATION. Tables:
+`results/phase4/research_pass6_v1/d86_scores.md` and `extra_pass.md`.
+
+| | Predicted | Found | |
+|---|---|---|---|
+| R1 | driver within 1e-3 of the library's forward at 6 passes | exactly 0 on all 220 prompts | held |
+| R2 | loss with 4 passes at most 0.05 above the loss with 3 | 2.367 against 2.368 | held |
+| R3 (55%) | loss with 6 passes within 0.10 of the loss with 3 | 2.369 | held |
+| R4 | KL from the 3-pass to the 4-pass output below 0.15 | 0.009 | held |
+| R5 (60%) | its own pass probe puts the state of pass 4 mostly at pass 3 | 96%; passes 5 and 6: 99% and 98% | held |
+| R6 (55%) | median step from pass 3 to 4 below 0.6 | 0.22 | held |
+| R7 (40%) | it has a marker coordinate of its own | none: no block-3 coordinate's mean moves by more than 2.6 from one pass to the next (Inkling's 2027: 36) | **missed** |
+
+| With this many passes | 1 | 2 | 3 | 4 | 5 | 6 |
+|---|---|---|---|---|---|---|
+| Research model: next-token loss, nats | 2.410 | 2.391 | 2.368 | 2.367 | 2.368 | 2.369 |
+| Inkling 2 Mini: next-token loss, nats | 2.941 | 2.758 | 2.370 | 2.604 | 2.585 | 2.407 |
+| Research model: relative step from the pass before | | 0.42 | 0.44 | 0.22 | 0.16 | 0.12 |
+| Inkling 2 Mini: relative step from the pass before | | 0.48 | 1.00 | 0.88 | 0.59 | 0.85 |
+| Research model: experts shared with the pass before | | 0.72 | 0.72 | 0.81 | 0.87 | 0.90 |
+| Inkling 2 Mini: experts shared with the pass before | | 0.64 | 0.61 | 0.52 | 0.59 | 0.65 |
+
+- **The research model settles.** From three passes on its loss is flat to 0.002 nats, each step is smaller than
+  the one before, the output with one more pass differs by 0.009, 0.005 and 0.003 nats, and the state stays
+  where the third pass left it. It has no marker of the pass: coordinate 2027 is between +4.8 and +7.4
+  throughout.
+- **The two checkpoints reach the same loss at three passes** (2.368 and 2.370 on these prompts) **in opposite
+  ways.** The research model is 0.04 nats from there after one pass and creeps down. Inkling is 0.57 nats away
+  after one pass and gets there in three distinct steps, which it then repeats.
+- **This is the toys' contrast on the real pair.** Trained at one count on a programme of distinct steps: a
+  cycle, with the trained count at its sharp phase. Trained with the count sampled: settling, and a plateau.
+  Thinking Machines warn against comparing the two checkpoints directly, because their later training
+  differs; the count seen in training is the difference this reading leans on, and it is not the only one.
+- Six of seven predictions held.
+
+Predictions for the research model at nine passes (`configs/phase4_research_gpu_pass9.yaml`; passes 6 to 9 are
+extrapolation), written before it runs and before Inkling's nine-pass run has reported:
+
+| | Prediction | My probability |
+|---|---|---|
+| Z1 | the driver is exact and passes 1 to 6 repeat the six-pass run | 90% |
+| Z2 | the loss with 7, 8 and 9 passes is each within 0.01 of the loss with 3 | 75% |
+| Z3 | the step from pass 8 to 9 is smaller than the step from 5 to 6 (0.117) | 80% |
+| Z4 | its pass probe puts the states of passes 7, 8 and 9 at pass 3 for more than 90% of positions each | 85% |

@@ -1,0 +1,44 @@
+# Phase 4: the research model at nine passes (NOTES/decisions.md D89).
+#
+# TML-d24-varloop-research saw 1 to 5 passes in training and was post-trained at 3. Passes 1 to 5 are inside what it
+# was trained on; passes 6 to 9 are EXTRAPOLATION and are labelled so.
+#
+# At six passes it settles where Inkling 2 Mini cycles: the loss is flat from three passes on (2.368, 2.367, 2.368,
+# 2.369), each step is smaller than the one before, and its state stays where the third pass left it
+# (configs/phase4_research_gpu_pass6.yaml, D89). This run takes it to nine, next to Inkling's nine
+# (configs/phase4_inkling_gpu_pass9.yaml): does it stay settled beyond anything it was trained on?
+#
+# The capture runner at 9 passes on the same 220 prompts, capture only. Afterwards, with no model:
+#
+#     uv run python -m loopmem.runs.inkling_gpu_scores results/phase4/research_pass9_v1 d89_scores
+#     uv run python -m loopmem.runs.inkling_extra_pass results/phase4/research_pass9_v1
+#
+#     hf jobs uv run --flavor h200 --timeout 30m --secrets HF_TOKEN -d cloud/job.py '<json>'
+#
+# Expected: about 10 minutes, about $0.85. Precision: the official checkpoint, weights and arithmetic float32, on
+# one H200; no re-quantised build, no bf16.
+run_id: phase4_research_gpu_pass9_v1
+output_dir: results/phase4/research_pass9_v1
+threads: 8
+model:
+  repo: thinkingmachines/TML-d24-varloop-research
+  revision: 91a57fe2b779bbd12c0f74d1f518cbd5b84e8d0d
+  loader: stock
+  dtype: float32
+  device: cuda
+  shipped_passes: 3              # the count it was post-trained at, and the config's default
+  training_note: "the checkpoint saw 1 to 5 passes in training (sampled 1:2:6:2:1) and was post-trained at 3; passes above 5 are OUT OF DISTRIBUTION"
+prompts:
+  file: data/prompts_v2.jsonl
+  per_category: 20
+  seed: 0
+  max_tokens: 1024
+capture:
+  passes: 9                      # 1 to 5 seen in training; 6 to 9 are extrapolation
+  coordinates: [2027]            # Inkling's marker coordinate; whether this checkpoint has one is part of the question
+  state_sample_rate: 0.05
+  seed: 0
+necessity:
+  mean_from_prompts: 11          # the runner computes mean messages before it starts; none is used here
+  prompts_per_category: 0        # no necessity, routing or depth tests
+verify: true

@@ -1,0 +1,26 @@
+{
+ "arguments": {
+  "repo": "bshepp/loop-mem-runs",
+  "commit": "10d5c87290be2723f659e8d5b4fdaabf8915754f",
+  "code_sha256": "cde737de1454a38fbf2fd171d52c5fe8e1987cecc1fdc1724a2ea7d11b31f68c",
+  "group": "inkling",
+  "module": "loopmem.runs.inkling_phase3",
+  "config": "configs/phase4_research_gpu_pass6.yaml",
+  "models": [
+   [
+    "thinkingmachines/TML-d24-varloop-research",
+    "91a57fe2b779bbd12c0f74d1f518cbd5b84e8d0d",
+    [
+     "*.json",
+     "*.jinja",
+     "model-00001-of-00001.safetensors",
+     "tiktoken/*"
+    ]
+   ]
+  ],
+  "upload_every": 240
+ },
+ "exit_code": 0,
+ "seconds": 445,
+ "ended": "2026-12-03 16:59:02 UTC"
+}

@@ -1,0 +1,2729 @@
+{
+ "prompts": 220,
+ "positions": 36189,
+ "by_category": {
+  "arithmetic": {
+   "prompts": 20,
+   "positions": 120
+  },
+  "code": {
+   "prompts": 20,
+   "positions": 1586
+  },
+  "code_long": {
+   "prompts": 20,
+   "positions": 10224
+  },
+  "pointer": {
+   "prompts": 20,
+   "positions": 769
+  },
+  "prose": {
+   "prompts": 20,
+   "positions": 1023
+  },
+  "prose_long": {
+   "prompts": 20,
+   "positions": 8220
+  },
+  "control_repeat": {
+   "prompts": 20,
+   "positions": 434
+  },
+  "control_repeat_long": {
+   "prompts": 20,
+   "positions": 5187
+  },
+  "control_shuffle": {
+   "prompts": 20,
+   "positions": 1004
+  },
+  "control_shuffle_long": {
+   "prompts": 20,
+   "positions": 7399
+  },
+  "two_hop": {
+   "prompts": 20,
+   "positions": 223
+  }
+ },
+ "C1": {
+  "prompts_checked": 220,
+  "largest": 0.0,
+  "prompts_above_1e-3": 0
+ },
+ "C2": {
+  "weight_on_block3": {
+   "all": {
+    "read_by_pass2": {
+     "query": {
+      "mean": 0.7919644501083546,
+      "low": 0.7888863422074673,
+      "high": 0.7953216372166814,
+      "prompts": 220
+     },
+     "key": {
+      "mean": 0.694830923475131,
+      "low": 0.6895551036540369,
+      "high": 0.700544203059175,
+      "prompts": 220
+     },
+     "value": {
+      "mean": 0.677187102925014,
+      "low": 0.6722308124223816,
+      "high": 0.6818990967047232,
+      "prompts": 220
+     },
+     "mlp": {
+      "mean": 0.7850045938692382,
+      "low": 0.7782482365265928,
+      "high": 0.7921553110484739,
+      "prompts": 220
+     }
+    },
+    "read_by_pass3": {
+     "query": {
+      "mean": 0.8051307137529506,
+      "low": 0.803660912065186,
+      "high": 0.8064661327040602,
+      "prompts": 220
+     },
+     "key": {
+      "mean": 0.667366409003342,
+      "low": 0.661672482868512,
+      "high": 0.6732397398767538,
+      "prompts": 220
+     },
+     "value": {
+      "mean": 0.6402405295556219,
+      "low": 0.6339522685504531,
+      "high": 0.6462739023964184,
+      "prompts": 220
+     },
+     "mlp": {
+      "mean": 0.8029685208650079,
+      "low": 0.799004606046222,
+      "high": 0.807135228692842,
+      "prompts": 220
+     }
+    },
+    "read_by_pass4": {
+     "query": {
+      "mean": 0.7666779427855985,
+      "low": 0.7643399025567741,
+      "high": 0.7690578682714903,
+      "prompts": 220
+     },
+     "key": {
+      "mean": 0.6084870943488977,
+      "low": 0.6036339289386786,
+      "high": 0.6133086665516947,
+      "prompts": 220
+     },
+     "value": {
+      "mean": 0.5723868590310779,
+      "low": 0.568138358369001,
+      "high": 0.5763541433876394,
+      "prompts": 220
+     },
+     "mlp": {
+      "mean": 0.7307406911547843,
+      "low": 0.7232458506583508,
+      "high": 0.7388575515965227,
+      "prompts": 220
+     }
+    },
+    "read_by_pass5": {
+     "query": {
+      "mean": 0.7678896535764046,
+      "low": 0.7660470030566464,
+      "high": 0.7697493385310463,
+      "prompts": 220
+     },
+     "key": {
+      "mean": 0.6071347539926,
+      "low": 0.601674482741727,
+      "high": 0.6127186272681638,
+      "prompts": 220
+     },
+     "value": {
+      "mean": 0.5721801909866634,
+      "low": 0.5675723041146704,
+      "high": 0.5763109761351514,
+      "prompts": 220
+     },
+     "mlp": {
+      "mean": 0.7352300266471318,
+      "low": 0.7292263207955143,
+      "high": 0.7418930984757433,
+      "prompts": 220
+     }
+    },
+    "read_by_pass6": {
+     "query": {
+      "mean": 0.762426550098415,
+      "low": 0.7602385197674403,
+      "high": 0.7646537181135237,
+      "prompts": 220
+     },
+     "key": {
+      "mean": 0.6014459073028318,
+      "low": 0.5959699432102307,
+      "high": 0.606919158027884,
+      "prompts": 220
+     },
+     "value": {
+      "mean": 0.565709903472414,
+      "low": 0.5614150467026733,
+      "high": 0.5696229693112198,
+      "prompts": 220
+     },
+     "mlp": {
+      "mean": 0.7229001057074991,
+      "low": 0.7160513550202666,
+      "high": 0.7305419798544164,
+      "prompts": 220
+     }
+    }
+   },
+   "categories of the pilot": {
+    "read_by_pass2": {
+     "query": {
+      "mean": 0.7866752957995604,
+      "low": 0.7840077955688184,
+      "high": 0.7892564738697687,
+      "prompts": 140
+     },
+     "key": {
+      "mean": 0.6822447400594751,
+      "low": 0.6778693743839945,
+      "high": 0.6867364443942118,
+      "prompts": 140
+     },
+     "value": {
+      "mean": 0.6581810978946061,
+      "low": 0.6526582115333438,
+      "high": 0.6632766999413251,
+      "prompts": 140
+     },
+     "mlp": {
+      "mean": 0.7746106765465917,
+      "low": 0.7683421599893367,
+      "high": 0.7814601584829485,
+      "prompts": 140
+     }
+    },
+    "read_by_pass3": {
+     "query": {
+      "mean": 0.8039896303258652,
+      "low": 0.8018182151869527,
+      "high": 0.8061728292940686,
+      "prompts": 140
+     },
+     "key": {
+      "mean": 0.6432687483673535,
+      "low": 0.6381720372847918,
+      "high": 0.6483094702793301,
+      "prompts": 140
+     },
+     "value": {
+      "mean": 0.6121889398120592,
+      "low": 0.6059579149254938,
+      "high": 0.6182670028284549,
+      "prompts": 140
+     },
+     "mlp": {
+      "mean": 0.7957172054018631,
+      "low": 0.7909267132589253,
+      "high": 0.8012257158917596,
+      "prompts": 140
+     }
+    },
+    "read_by_pass4": {
+     "query": {
+      "mean": 0.761682309433428,
+      "low": 0.7592989370670775,
+      "high": 0.7640039677336043,
+      "prompts": 140
+     },
+     "key": {
+      "mean": 0.5917999840130234,
+      "low": 0.5868554871684439,
+      "high": 0.5969729694085546,
+      "prompts": 140
+     },
+     "value": {
+      "mean": 0.5546828597457325,
+      "low": 0.5490822801104706,
+      "high": 0.5600681893991022,
+      "prompts": 140
+     },
+     "mlp": {
+      "mean": 0.7153650228241434,
+      "low": 0.7089799996198437,
+      "high": 0.7221900920465713,
+      "prompts": 140
+     }
+    },
+    "read_by_pass5": {
+     "query": {
+      "mean": 0.7671180013084609,
+      "low": 0.7649162288860123,
+      "high": 0.7693787120064772,
+      "prompts": 140
+     },
+     "key": {
+      "mean": 0.5912680372456423,
+      "low": 0.5863198304901515,
+      "high": 0.5963894920529209,
+      "prompts": 140
+     },
+     "value": {
+      "mean": 0.5544151566408352,
+      "low": 0.548731222573089,
+      "high": 0.5599671820707477,
+      "prompts": 140
+     },
+     "mlp": {
+      "mean": 0.7278861264477546,
+      "low": 0.7224036399283446,
+      "high": 0.7339282396254513,
+      "prompts": 140
+     }
+    },
+    "read_by_pass6": {
+     "query": {
+      "mean": 0.7611774978230742,
+      "low": 0.7588827167479147,
+      "high": 0.7635167160840418,
+      "prompts": 140
+     },
+     "key": {
+      "mean": 0.5866515474995591,
+      "low": 0.5818607059522038,
+      "high": 0.591678036769627,
+      "prompts": 140
+     },
+     "value": {
+      "mean": 0.5491296749197607,
+      "low": 0.5436759339206879,
+      "high": 0.5542830573744285,
+      "prompts": 140
+     },
+     "mlp": {
+      "mean": 0.7136867780561769,
+      "low": 0.7078524384843207,
+      "high": 0.7200486657186693,
+      "prompts": 140
+     }
+    }
+   },
+   "long categories": {
+    "read_by_pass2": {
+     "query": {
+      "mean": 0.792843816756085,
+      "low": 0.7891482075303387,
+      "high": 0.7967026363198281,
+      "prompts": 80
+     },
+     "key": {
+      "mean": 0.6969234829414978,
+      "low": 0.6908950207004096,
+      "high": 0.7031899524307686,
+      "prompts": 80
+     },
+     "value": {
+      "mean": 0.6803470120436694,
+      "low": 0.6749532992763292,
+      "high": 0.6858471217929989,
+      "prompts": 80
+     },
+     "mlp": {
+      "mean": 0.7867326705520461,
+      "low": 0.7792755619008139,
+      "high": 0.7946912693964692,
+      "prompts": 80
+     }
+    },
+    "read_by_pass3": {
+     "query": {
+      "mean": 0.8053204285257619,
+      "low": 0.8035690927506998,
+      "high": 0.8069276089875399,
+      "prompts": 80
+     },
+     "key": {
+      "mean": 0.6713728489395672,
+      "low": 0.6649096519092655,
+      "high": 0.678220838788685,
+      "prompts": 80
+     },
+     "value": {
+      "mean": 0.644904343654463,
+      "low": 0.6380897602372199,
+      "high": 0.6520952988829171,
+      "prompts": 80
+     },
+     "mlp": {
+      "mean": 0.8041741134036595,
+      "low": 0.7995627892296194,
+      "high": 0.8087418206440901,
+      "prompts": 80
+     }
+    },
+    "read_by_pass4": {
+     "query": {
+      "mean": 0.7675085090912334,
+      "low": 0.7648148327982665,
+      "high": 0.7703960693203009,
+      "prompts": 80
+     },
+     "key": {
+      "mean": 0.6112614676077689,
+      "low": 0.6056300140427496,
+      "high": 0.6173308365958963,
+      "prompts": 80
+     },
+     "value": {
+      "mean": 0.5753302986802269,
+      "low": 0.5705401703065682,
+      "high": 0.5801492618567096,
+      "prompts": 80
+     },
+     "mlp": {
+      "mean": 0.7332970260860694,
+      "low": 0.7246155450730523,
+      "high": 0.7422758392833171,
+      "prompts": 80
+     }
+    },
+    "read_by_pass5": {
+     "query": {
+      "mean": 0.7680179472937851,
+      "low": 0.7660139618912605,
+      "high": 0.7702974905374435,
+      "prompts": 80
+     },
+     "key": {
+      "mean": 0.6097727298771489,
+      "low": 0.6034346261882059,
+      "high": 0.6166459812325842,
+      "prompts": 80
+     },
+     "value": {
+      "mean": 0.5751337782309475,
+      "low": 0.5698824303208075,
+      "high": 0.5804067692864266,
+      "prompts": 80
+     },
+     "mlp": {
+      "mean": 0.7364510121814078,
+      "low": 0.7296366739072346,
+      "high": 0.7439438475003519,
+      "prompts": 80
+     }
+    },
+    "read_by_pass6": {
+     "query": {
+      "mean": 0.7626342156056172,
+      "low": 0.7602479996512888,
+      "high": 0.7654500240628667,
+      "prompts": 80
+     },
+     "key": {
+      "mean": 0.6039055947738302,
+      "low": 0.5974809846951936,
+      "high": 0.6106402960043866,
+      "prompts": 80
+     },
+     "value": {
+      "mean": 0.5684665067306524,
+      "low": 0.563733554314235,
+      "high": 0.5734132278834321,
+      "prompts": 80
+     },
+     "mlp": {
+      "mean": 0.7244318993701858,
+      "low": 0.7165126865901653,
+      "high": 0.7328064793451257,
+      "prompts": 80
+     }
+    }
+   }
+  },
+  "weight_on_block3_by_layer": {
+   "read_by_pass2": [
+    [
+     0.6009810001231204,
+     0.6995150315968763,
+     0.9075334750548425,
+     0.6900192748262856
+    ],
+    [
+     0.6107453430686178,
+     0.627901444474665,
+     0.6409129575224313,
+     0.5868025124488906
+    ],
+    [
+     0.561884091820061,
+     0.5284206486052334,
+     0.4563622412675914,
+     0.46590439418336504
+    ],
+    [
+     0.5812963492209572,
+     0.4694557945416979,
+     0.28620253384118255,
+     0.536895038683921
+    ],
+    [
+     0.5673850937484097,
+     0.624049993892509,
+     0.6646809406555276,
+     0.7611852252624849
+    ],
+    [
+     0.9082630119396135,
+     0.733642671869029,
+     0.8883585998146492,
+     0.9600448601662054
+    ],
+    [
+     0.9993628242803189,
+     0.9513750997185625,
+     0.9980808852235348,
+     0.9846431673987072
+    ],
+    [
+     0.9984420873087825,
+     0.8543107143913037,
+     0.8080948285598218,
+     0.9550341384793103
+    ],
+    [
+     0.9851313666348801,
+     0.6970981356895962,
+     0.43999842359259805,
+     0.8779802844136275
+    ],
+    [
+     0.9768052156591011,
+     0.7608610351733806,
+     0.685639383031847,
+     0.8496216228239251
+    ],
+    [
+     0.8259566348075814,
+     0.7099156308177098,
+     0.7912065732370062,
+     0.9101164048788425
+    ],
+    [
+     0.8873203826888116,
+     0.6814248809310064,
+     0.5591743932991372,
+     0.8418082028652925
+    ]
+   ],
+   "read_by_pass3": [
+    [
+     0.6480257069358131,
+     0.7727937103557206,
+     0.9227423526369536,
+     0.76209424534297
+    ],
+    [
+     0.4740787718165375,
+     0.5734747376008521,
+     0.558814405445853,
+     0.5398870910769277
+    ],
+    [
+     0.5990383008433158,
+     0.46695428234404973,
+     0.37504155337387435,
+     0.5180147692543444
+    ],
+    [
+     0.6410253605737114,
+     0.3992037024211961,
+     0.18760632724659101,
+     0.5898578735150535
+    ],
+    [
+     0.552953793521005,
+     0.5695862847940153,
+     0.5702160062836759,
+     0.7742933599521938
+    ],
+    [
+     0.9238876745167789,
+     0.6933867555308159,
+     0.7766390851958971,
+     0.9338165980770502
+    ],
+    [
+     0.9991956708914749,
+     0.9528181355139508,
+     0.9975966139831106,
+     0.9839845755447841
+    ],
+    [
+     0.9982043577711673,
+     0.8846357625730626,
+     0.8797455607546479,
+     0.9646668064811348
+    ],
+    [
+     0.9932257114099993,
+     0.708219866815179,
+     0.5658914322108825,
+     0.9188533281149441
+    ],
+    [
+     0.9853544208135723,
+     0.6615589681807226,
+     0.5637898838719918,
+     0.8575536257588737
+    ],
+    [
+     0.9128513671320857,
+     0.7036013140096409,
+     0.7806594941357737,
+     0.8838147640313917
+    ],
+    [
+     0.933727428809946,
+     0.6221633879008991,
+     0.504143639528211,
+     0.9087852132304263
+    ]
+   ],
+   "read_by_pass4": [
+    [
+     0.5884782341059134,
+     0.6914766077668165,
+     0.8355612161639117,
+     0.7002853015236732
+    ],
+    [
+     0.42689795037059586,
+     0.5108585951394258,
+     0.4677372452326319,
+     0.46187989932959145
+    ],
+    [
+     0.5070016990522835,
+     0.4035856164811711,
+     0.2824569334524337,
+     0.38175353103337983
+    ],
+    [
+     0.5379755602986219,
+     0.31164718591850915,
+     0.11059936204773543,
+     0.44447662056856563
+    ],
+    [
+     0.48048794527446687,
+     0.47695958286115353,
+     0.46539135830418565,
+     0.6717860646814148
+    ],
+    [
+     0.9002650965162349,
+     0.6369818394524028,
+     0.6982621604227689,
+     0.8533651026102669
+    ],
+    [
+     0.9972851035831389,
+     0.9347262257534227,
+     0.9902068477232783,
+     0.9648082867495744
+    ],
+    [
+     0.9947655192879532,
+     0.8291158333575986,
+     0.8182035357304783,
+     0.8994082067409986
+    ],
+    [
+     0.9877285869606967,
+     0.6337121192208078,
+     0.4841437675761921,
+     0.8322179624193948
+    ],
+    [
+     0.9754198990963379,
+     0.5809936828709749,
+     0.482037093848284,
+     0.7763669769097686
+    ],
+    [
+     0.8805490704687464,
+     0.6766278690075175,
+     0.7751987915239145,
+     0.8786472219253945
+    ],
+    [
+     0.9232806484121929,
+     0.6151599743569717,
+     0.45884399634712014,
+     0.9038931193653879
+    ]
+   ],
+   "read_by_pass5": [
+    [
+     0.5852762550566873,
+     0.6961545598401846,
+     0.8449938635532082,
+     0.7047838195159892
+    ],
+    [
+     0.42210880749384855,
+     0.5092705710977089,
+     0.46655338265323154,
+     0.458046078542977
+    ],
+    [
+     0.5125065651544964,
+     0.40845012360525307,
+     0.28929534594154527,
+     0.38408780466686826
+    ],
+    [
+     0.5469175851749575,
+     0.31862399488234167,
+     0.11550476251780743,
+     0.45200773954715534
+    ],
+    [
+     0.4759051782093221,
+     0.47044833932271524,
+     0.45883803949212554,
+     0.6799359103975274
+    ],
+    [
+     0.904574925624648,
+     0.6286982934530911,
+     0.6903719535093001,
+     0.8565684449920083
+    ],
+    [
+     0.9977155178954146,
+     0.9337326811631237,
+     0.991225740451634,
+     0.9694758260521688
+    ],
+    [
+     0.9953673398930527,
+     0.8336976950848638,
+     0.823747202792932,
+     0.9143737882854182
+    ],
+    [
+     0.9891875448166713,
+     0.6409782322990967,
+     0.4937436703732846,
+     0.8428001249267053
+    ],
+    [
+     0.977879691257043,
+     0.5807286614510501,
+     0.47914996699411594,
+     0.783404375020914
+    ],
+    [
+     0.8814583248423932,
+     0.67233238514804,
+     0.7773609401193867,
+     0.871326157209632
+    ],
+    [
+     0.9257781074983199,
+     0.5925015105637292,
+     0.43537742344139047,
+     0.9059502506082177
+    ]
+   ],
+   "read_by_pass6": [
+    [
+     0.5775735042804991,
+     0.6835496424706321,
+     0.8303613703234793,
+     0.6961912917682849
+    ],
+    [
+     0.4202513238019061,
+     0.5048344190359303,
+     0.46198844736255495,
+     0.45097155741876394
+    ],
+    [
+     0.5009664589873055,
+     0.4038246177160986,
+     0.2834914209395618,
+     0.36687034690557196
+    ],
+    [
+     0.5319448997678324,
+     0.31219548583963336,
+     0.11237699575347838,
+     0.43067878625959427
+    ],
+    [
+     0.467712839078836,
+     0.4618864670091561,
+     0.4506715018433039,
+     0.6633230637868189
+    ],
+    [
+     0.8994839607906703,
+     0.6265739634542066,
+     0.6874450192982828,
+     0.8381106177359691
+    ],
+    [
+     0.9972549012677806,
+     0.9306305727947084,
+     0.9894319172704529,
+     0.965130677988238
+    ],
+    [
+     0.9945244441911533,
+     0.82456745372837,
+     0.8108802950159224,
+     0.8981657586210473
+    ],
+    [
+     0.9872192568407289,
+     0.628456541106359,
+     0.4778066701665568,
+     0.8241905168449497
+    ],
+    [
+     0.9749058767267497,
+     0.5724666112085146,
+     0.47172903060232035,
+     0.7662543142707242
+    ],
+    [
+     0.8754762359812331,
+     0.6700592347883441,
+     0.7753673191078989,
+     0.8715634544772802
+    ],
+    [
+     0.9218048994662852,
+     0.5983058784820279,
+     0.436968853985155,
+     0.9033508824127456
+    ]
+   ]
+  },
+  "coordinate": {
+   "all": {
+    "after_pass1": {
+     "mean": 5.761817555895818,
+     "low": 5.419909257392332,
+     "high": 6.098509738027468,
+     "prompts": 220,
+     "share_positive": 0.9856586255492
+    },
+    "after_pass2": {
+     "mean": 7.439316557542591,
+     "low": 7.112976325898136,
+     "high": 7.773729183311934,
+     "prompts": 220,
+     "share_positive": 0.9977617508082567
+    },
+    "after_pass3": {
+     "mean": 4.7938393482786035,
+     "low": 4.516979164180229,
+     "high": 5.081747206276728,
+     "prompts": 220,
+     "share_positive": 0.9720909668683855
+    },
+    "after_pass4": {
+     "mean": 4.99617129136948,
+     "low": 4.709900243121915,
+     "high": 5.288541661083306,
+     "prompts": 220,
+     "share_positive": 0.97863991820719
+    },
+    "after_pass5": {
+     "mean": 4.796510777022816,
+     "low": 4.514329016226347,
+     "high": 5.091723790672818,
+     "prompts": 220,
+     "share_positive": 0.9725330901655199
+    },
+    "after_pass6": {
+     "mean": 4.868997958104166,
+     "low": 4.582403508347365,
+     "high": 5.168793924521197,
+     "prompts": 220,
+     "share_positive": 0.9753516261847522
+    }
+   },
+   "categories of the pilot": {
+    "after_pass1": {
+     "mean": 6.0488510293079845,
+     "low": 5.805581442319625,
+     "high": 6.300416290331724,
+     "prompts": 140,
+     "share_positive": 0.9912773793370808
+    },
+    "after_pass2": {
+     "mean": 7.277883533394875,
+     "low": 7.036370674519568,
+     "high": 7.510354566927916,
+     "prompts": 140,
+     "share_positive": 0.9980616398526846
+    },
+    "after_pass3": {
+     "mean": 4.833642378914289,
+     "low": 4.597063193693403,
+     "high": 5.0727068201057826,
+     "prompts": 140,
+     "share_positive": 0.9763520062027524
+    },
+    "after_pass4": {
+     "mean": 5.096260691186358,
+     "low": 4.866626923485907,
+     "high": 5.332555590008513,
+     "prompts": 140,
+     "share_positive": 0.9827485946888932
+    },
+    "after_pass5": {
+     "mean": 4.926436131369585,
+     "low": 4.69260861162974,
+     "high": 5.1558604398762675,
+     "prompts": 140,
+     "share_positive": 0.9788718743942625
+    },
+    "after_pass6": {
+     "mean": 4.991558883639784,
+     "low": 4.7542787392575026,
+     "high": 5.223063413004379,
+     "prompts": 140,
+     "share_positive": 0.981585578600504
+    }
+   },
+   "long categories": {
+    "after_pass1": {
+     "mean": 5.714095812765513,
+     "low": 5.3142820223874665,
+     "high": 6.131315750764464,
+     "prompts": 80,
+     "share_positive": 0.9847244601998066
+    },
+    "after_pass2": {
+     "mean": 7.466156163458739,
+     "low": 7.0742021136796795,
+     "high": 7.872777903214655,
+     "prompts": 80,
+     "share_positive": 0.9977118917176926
+    },
+    "after_pass3": {
+     "mean": 4.787221757719483,
+     "low": 4.454796975434896,
+     "high": 5.115543213405442,
+     "prompts": 80,
+     "share_positive": 0.9713825330325492
+    },
+    "after_pass4": {
+     "mean": 4.979530581938115,
+     "low": 4.644416747263944,
+     "high": 5.31116139950226,
+     "prompts": 80,
+     "share_positive": 0.9779568159845311
+    },
+    "after_pass5": {
+     "mean": 4.774909587751949,
+     "low": 4.4400143282830555,
+     "high": 5.110376795868104,
+     "prompts": 80,
+     "share_positive": 0.971479213664196
+    },
+    "after_pass6": {
+     "mean": 4.848621167422946,
+     "low": 4.508328375425022,
+     "high": 5.188268886289941,
+     "prompts": 80,
+     "share_positive": 0.9743151788591685
+    }
+   }
+  }
+ },
+ "C3": {
+  "overall": {
+   "all": {
+    "pass1_to_2": {
+     "median": 0.41622563873784946,
+     "low": 0.40813791080442746,
+     "high": 0.4256013372723654
+    },
+    "pass2_to_3": {
+     "median": 0.44122480097353245,
+     "low": 0.4275942773122584,
+     "high": 0.4545478826865655
+    },
+    "pass3_to_4": {
+     "median": 0.22449447033418166,
+     "low": 0.21530474109605138,
+     "high": 0.23530417950872376
+    },
+    "pass4_to_5": {
+     "median": 0.15750198321110628,
+     "low": 0.1491302264361282,
+     "high": 0.16682921134304576
+    },
+    "pass5_to_6": {
+     "median": 0.11730505519829042,
+     "low": 0.11009591962106537,
+     "high": 0.12646767128924088
+    }
+   },
+   "categories of the pilot": {
+    "pass1_to_2": {
+     "median": 0.4078545940251485,
+     "low": 0.4029047393780223,
+     "high": 0.4126990392764167
+    },
+    "pass2_to_3": {
+     "median": 0.4308828877383401,
+     "low": 0.42170703051115177,
+     "high": 0.438344761467647
+    },
+    "pass3_to_4": {
+     "median": 0.2051411640741488,
+     "low": 0.19999354771114186,
+     "high": 0.20969502902233011
+    },
+    "pass4_to_5": {
+     "median": 0.13806372030480785,
+     "low": 0.133207648278179,
+     "high": 0.14239538114828534
+    },
+    "pass5_to_6": {
+     "median": 0.10103865266757822,
+     "low": 0.09692680477806308,
+     "high": 0.10427098839512547
+    }
+   },
+   "long categories": {
+    "pass1_to_2": {
+     "median": 0.4180392327200263,
+     "low": 0.40621556219518407,
+     "high": 0.4307854905063517
+    },
+    "pass2_to_3": {
+     "median": 0.4434118946904447,
+     "low": 0.4261836605029947,
+     "high": 0.46165126548033647
+    },
+    "pass3_to_4": {
+     "median": 0.2286865307035706,
+     "low": 0.21532009642381064,
+     "high": 0.2423217191230643
+    },
+    "pass4_to_5": {
+     "median": 0.16174523620463144,
+     "low": 0.1493307617066533,
+     "high": 0.17442816321840982
+    },
+    "pass5_to_6": {
+     "median": 0.12141518008015229,
+     "low": 0.11037943035187252,
+     "high": 0.13447365995891813
+    }
+   }
+  },
+  "by_category": {
+   "arithmetic": {
+    "pass1_to_2": 0.287583044526614,
+    "pass2_to_3": 0.2636451555367726,
+    "pass3_to_4": 0.12506376078741044,
+    "pass4_to_5": 0.07616297774297912,
+    "pass5_to_6": 0.0477191518139612
+   },
+   "code": {
+    "pass1_to_2": 0.4132113095967959,
+    "pass2_to_3": 0.4603920513639634,
+    "pass3_to_4": 0.22157695212006476,
+    "pass4_to_5": 0.15360204235330918,
+    "pass5_to_6": 0.11263135202824814
+   },
+   "code_long": {
+    "pass1_to_2": 0.44526006245637784,
+    "pass2_to_3": 0.4988592746970385,
+    "pass3_to_4": 0.26583354281852595,
+    "pass4_to_5": 0.19436313779042874,
+    "pass5_to_6": 0.14988395607302984
+   },
+   "pointer": {
+    "pass1_to_2": 0.42030320666094795,
+    "pass2_to_3": 0.44350343266337794,
+    "pass3_to_4": 0.20930364145301902,
+    "pass4_to_5": 0.13782069314282785,
+    "pass5_to_6": 0.09856123420428008
+   },
+   "prose": {
+    "pass1_to_2": 0.3997857880428661,
+    "pass2_to_3": 0.4519670675597804,
+    "pass3_to_4": 0.2134205777437479,
+    "pass4_to_5": 0.14321830698775667,
+    "pass5_to_6": 0.10568704959230119
+   },
+   "prose_long": {
+    "pass1_to_2": 0.39668384278084057,
+    "pass2_to_3": 0.44528942196047117,
+    "pass3_to_4": 0.2191131978855948,
+    "pass4_to_5": 0.148097513000833,
+    "pass5_to_6": 0.10690214467746889
+   },
+   "control_repeat": {
+    "pass1_to_2": 0.4414692039701697,
+    "pass2_to_3": 0.39685130801126933,
+    "pass3_to_4": 0.19236343489171098,
+    "pass4_to_5": 0.11599258873485399,
+    "pass5_to_6": 0.07875017290031178
+   },
+   "control_repeat_long": {
+    "pass1_to_2": 0.46274272303294073,
+    "pass2_to_3": 0.4724588094720459,
+    "pass3_to_4": 0.26843637039358664,
+    "pass4_to_5": 0.20533351699165456,
+    "pass5_to_6": 0.18286280043906775
+   },
+   "control_shuffle": {
+    "pass1_to_2": 0.396337548248724,
+    "pass2_to_3": 0.40690820702649966,
+    "pass3_to_4": 0.19988307655199955,
+    "pass4_to_5": 0.13920056085368748,
+    "pass5_to_6": 0.10065614090302138
+   },
+   "control_shuffle_long": {
+    "pass1_to_2": 0.3746957827893736,
+    "pass2_to_3": 0.36086361456918464,
+    "pass3_to_4": 0.1719123098582708,
+    "pass4_to_5": 0.11386405192489658,
+    "pass5_to_6": 0.08517532442708446
+   },
+   "two_hop": {
+    "pass1_to_2": 0.366715686062338,
+    "pass2_to_3": 0.3650555691464189,
+    "pass3_to_4": 0.16694486996697613,
+    "pass4_to_5": 0.11590647224017696,
+    "pass5_to_6": 0.07531613913778427
+   }
+  }
+ },
+ "C4": {
+  "prompts_tested": 0,
+  "positions_tested": 0,
+  "necessity": {
+   "all": {
+    "mean_all": {
+     "read_by_pass2": {
+      "mean": null,
+      "low": null,
+      "high": null,
+      "prompts": 0,
+      "top1_same": null
+     },
+     "read_by_pass3": {
+      "mean": null,
+      "low": null,
+      "high": null,
+      "prompts": 0,
+      "top1_same": null
+     },
+     "read_by_pass4": {
+      "mean": null,
+      "low": null,
+      "high": null,
+      "prompts": 0,
+      "top1_same": null
+     },
+     "read_by_pass5": {
+      "mean": null,
+      "low": null,
+      "high": null,
+      "prompts": 0,
+      "top1_same": null
+     },
+     "read_by_pass6": {
+      "mean": null,
+      "low": null,
+      "high": null,
+      "prompts": 0,
+      "top1_same": null
+     }
+    },
+    "mean_query": {
+     "read_by_pass2": {
+      "mean": null,
+      "low": null,
+      "high": null,
+      "prompts": 0,
+      "top1_same": null
+     },
+     "read_by_pass3": {
+      "mean": null,
+      "low": null,
+      "high": null,
+      "prompts": 0,
+      "top1_same": null
+     },
+     "read_by_pass4": {
+      "mean": null,
+      "low": null,
+      "high": null,
+      "prompts": 0,
+      "top1_same": null
+     },
+     "read_by_pass5": {
+      "mean": null,
+      "low": null,
+      "high": null,
+      "prompts": 0,
+      "top1_same": null
+     },
+     "read_by_pass6": {
+      "mean": null,
+      "low": null,
+      "high": null,
+      "prompts": 0,
+      "top1_same": null
+     }
+    },
+    "mean_key": {
+     "read_by_pass2": {
+      "mean": null,
+      "low": null,
+      "high": null,
+      "prompts": 0,
+      "top1_same": null
+     },
+     "read_by_pass3": {
+      "mean": null,
+      "low": null,
+      "high": null,
+      "prompts": 0,
+      "top1_same": null
+     },
+     "read_by_pass4": {
+      "mean": null,
+      "low": null,
+      "high": null,
+      "prompts": 0,
+      "top1_same": null
+     },
+     "read_by_pass5": {
+      "mean": null,
+      "low": null,
+      "high": null,
+      "prompts": 0,
+      "top1_same": null
+     },
+     "read_by_pass6": {
+      "mean": null,
+      "low": null,
+      "high": null,
+      "prompts": 0,
+      "top1_same": null
+     }
+    },
+    "mean_value": {
+     "read_by_pass2": {
+      "mean": null,
+      "low": null,
+      "high": null,
+      "prompts": 0,
+      "top1_same": null
+     },
+     "read_by_pass3": {
+      "mean": null,
+      "low": null,
+      "high": null,
+      "prompts": 0,
+      "top1_same": null
+     },
+     "read_by_pass4": {
+      "mean": null,
+      "low": null,
+      "high": null,
+      "prompts": 0,
+      "top1_same": null
+     },
+     "read_by_pass5": {
+      "mean": null,
+      "low": null,
+      "high": null,
+      "prompts": 0,
+      "top1_same": null
+     },
+     "read_by_pass6": {
+      "mean": null,
+      "low": null,
+      "high": null,
+      "prompts": 0,
+      "top1_same": null
+     }
+    },
+    "mean_mlp": {
+     "read_by_pass2": {
+      "mean": null,
+      "low": null,
+      "high": null,
+      "prompts": 0,
+      "top1_same": null
+     },
+     "read_by_pass3": {
+      "mean": null,
+      "low": null,
+      "high": null,
+      "prompts": 0,
+      "top1_same": null
+     },
+     "read_by_pass4": {
+      "mean": null,
+      "low": null,
+      "high": null,
+      "prompts": 0,
+      "top1_same": null
+     },
+     "read_by_pass5": {
+      "mean": null,
+      "low": null,
+      "high": null,
+      "prompts": 0,
+      "top1_same": null
+     },
+     "read_by_pass6": {
+      "mean": null,
+      "low": null,
+      "high": null,
+      "prompts": 0,
+      "top1_same": null
+     }
+    },
+    "other_prompt": {
+     "read_by_pass2": {
+      "mean": null,
+      "low": null,
+      "high": null,
+      "prompts": 0,
+      "top1_same": null
+     },
+     "read_by_pass3": {
+      "mean": null,
+      "low": null,
+      "high": null,
+      "prompts": 0,
+      "top1_same": null
+     },
+     "read_by_pass4": {
+      "mean": null,
+      "low": null,
+      "high": null,
+      "prompts": 0,
+      "top1_same": null
+     },
+     "read_by_pass5": {
+      "mean": null,
+      "low": null,
+      "high": null,
+      "prompts": 0,
+      "top1_same": null
+     },
+     "read_by_pass6": {
+      "mean": null,
+      "low": null,
+      "high": null,
+      "prompts": 0,
+      "top1_same": null
+     }
+    },
+    "no_message": {
+     "read_by_pass2": {
+      "mean": null,
+      "low": null,
+      "high": null,
+      "prompts": 0,
+      "top1_same": null
+     },
+     "read_by_pass3": {
+      "mean": null,
+      "low": null,
+      "high": null,
+      "prompts": 0,
+      "top1_same": null
+     },
+     "read_by_pass4": {
+      "mean": null,
+      "low": null,
+      "high": null,
+      "prompts": 0,
+      "top1_same": null
+     },
+     "read_by_pass5": {
+      "mean": null,
+      "low": null,
+      "high": null,
+      "prompts": 0,
+      "top1_same": null
+     },
+     "read_by_pass6": {
+      "mean": null,
+      "low": null,
+      "high": null,
+      "prompts": 0,
+      "top1_same": null
+     }
+    }
+   },
+   "categories of the pilot": {
+    "mean_all": {
+     "read_by_pass2": {
+      "mean": null,
+      "low": null,
+      "high": null,
+      "prompts": 0,
+      "top1_same": null
+     },
+     "read_by_pass3": {
+      "mean": null,
+      "low": null,
+      "high": null,
+      "prompts": 0,
+      "top1_same": null
+     },
+     "read_by_pass4": {
+      "mean": null,
+      "low": null,
+      "high": null,
+      "prompts": 0,
+      "top1_same": null
+     },
+     "read_by_pass5": {
+      "mean": null,
+      "low": null,
+      "high": null,
+      "prompts": 0,
+      "top1_same": null
+     },
+     "read_by_pass6": {
+      "mean": null,
+      "low": null,
+      "high": null,
+      "prompts": 0,
+      "top1_same": null
+     }
+    },
+    "mean_query": {
+     "read_by_pass2": {
+      "mean": null,
+      "low": null,
+      "high": null,
+      "prompts": 0,
+      "top1_same": null
+     },
+     "read_by_pass3": {
+      "mean": null,
+      "low": null,
+      "high": null,
+      "prompts": 0,
+      "top1_same": null
+     },
+     "read_by_pass4": {
+      "mean": null,
+      "low": null,
+      "high": null,
+      "prompts": 0,
+      "top1_same": null
+     },
+     "read_by_pass5": {
+      "mean": null,
+      "low": null,
+      "high": null,
+      "prompts": 0,
+      "top1_same": null
+     },
+     "read_by_pass6": {
+      "mean": null,
+      "low": null,
+      "high": null,
+      "prompts": 0,
+      "top1_same": null
+     }
+    },
+    "mean_key": {
+     "read_by_pass2": {
+      "mean": null,
+      "low": null,
+      "high": null,
+      "prompts": 0,
+      "top1_same": null
+     },
+     "read_by_pass3": {
+      "mean": null,
+      "low": null,
+      "high": null,
+      "prompts": 0,
+      "top1_same": null
+     },
+     "read_by_pass4": {
+      "mean": null,
+      "low": null,
+      "high": null,
+      "prompts": 0,
+      "top1_same": null
+     },
+     "read_by_pass5": {
+      "mean": null,
+      "low": null,
+      "high": null,
+      "prompts": 0,
+      "top1_same": null
+     },
+     "read_by_pass6": {
+      "mean": null,
+      "low": null,
+      "high": null,
+      "prompts": 0,
+      "top1_same": null
+     }
+    },
+    "mean_value": {
+     "read_by_pass2": {
+      "mean": null,
+      "low": null,
+      "high": null,
+      "prompts": 0,
+      "top1_same": null
+     },
+     "read_by_pass3": {
+      "mean": null,
+      "low": null,
+      "high": null,
+      "prompts": 0,
+      "top1_same": null
+     },
+     "read_by_pass4": {
+      "mean": null,
+      "low": null,
+      "high": null,
+      "prompts": 0,
+      "top1_same": null
+     },
+     "read_by_pass5": {
+      "mean": null,
+      "low": null,
+      "high": null,
+      "prompts": 0,
+      "top1_same": null
+     },
+     "read_by_pass6": {
+      "mean": null,
+      "low": null,
+      "high": null,
+      "prompts": 0,
+      "top1_same": null
+     }
+    },
+    "mean_mlp": {
+     "read_by_pass2": {
+      "mean": null,
+      "low": null,
+      "high": null,
+      "prompts": 0,
+      "top1_same": null
+     },
+     "read_by_pass3": {
+      "mean": null,
+      "low": null,
+      "high": null,
+      "prompts": 0,
+      "top1_same": null
+     },
+     "read_by_pass4": {
+      "mean": null,
+      "low": null,
+      "high": null,
+      "prompts": 0,
+      "top1_same": null
+     },
+     "read_by_pass5": {
+      "mean": null,
+      "low": null,
+      "high": null,
+      "prompts": 0,
+      "top1_same": null
+     },
+     "read_by_pass6": {
+      "mean": null,
+      "low": null,
+      "high": null,
+      "prompts": 0,
+      "top1_same": null
+     }
+    },
+    "other_prompt": {
+     "read_by_pass2": {
+      "mean": null,
+      "low": null,
+      "high": null,
+      "prompts": 0,
+      "top1_same": null
+     },
+     "read_by_pass3": {
+      "mean": null,
+      "low": null,
+      "high": null,
+      "prompts": 0,
+      "top1_same": null
+     },
+     "read_by_pass4": {
+      "mean": null,
+      "low": null,
+      "high": null,
+      "prompts": 0,
+      "top1_same": null
+     },
+     "read_by_pass5": {
+      "mean": null,
+      "low": null,
+      "high": null,
+      "prompts": 0,
+      "top1_same": null
+     },
+     "read_by_pass6": {
+      "mean": null,
+      "low": null,
+      "high": null,
+      "prompts": 0,
+      "top1_same": null
+     }
+    },
+    "no_message": {
+     "read_by_pass2": {
+      "mean": null,
+      "low": null,
+      "high": null,
+      "prompts": 0,
+      "top1_same": null
+     },
+     "read_by_pass3": {
+      "mean": null,
+      "low": null,
+      "high": null,
+      "prompts": 0,
+      "top1_same": null
+     },
+     "read_by_pass4": {
+      "mean": null,
+      "low": null,
+      "high": null,
+      "prompts": 0,
+      "top1_same": null
+     },
+     "read_by_pass5": {
+      "mean": null,
+      "low": null,
+      "high": null,
+      "prompts": 0,
+      "top1_same": null
+     },
+     "read_by_pass6": {
+      "mean": null,
+      "low": null,
+      "high": null,
+      "prompts": 0,
+      "top1_same": null
+     }
+    }
+   },
+   "long categories": {
+    "mean_all": {
+     "read_by_pass2": {
+      "mean": null,
+      "low": null,
+      "high": null,
+      "prompts": 0,
+      "top1_same": null
+     },
+     "read_by_pass3": {
+      "mean": null,
+      "low": null,
+      "high": null,
+      "prompts": 0,
+      "top1_same": null
+     },
+     "read_by_pass4": {
+      "mean": null,
+      "low": null,
+      "high": null,
+      "prompts": 0,
+      "top1_same": null
+     },
+     "read_by_pass5": {
+      "mean": null,
+      "low": null,
+      "high": null,
+      "prompts": 0,
+      "top1_same": null
+     },
+     "read_by_pass6": {
+      "mean": null,
+      "low": null,
+      "high": null,
+      "prompts": 0,
+      "top1_same": null
+     }
+    },
+    "mean_query": {
+     "read_by_pass2": {
+      "mean": null,
+      "low": null,
+      "high": null,
+      "prompts": 0,
+      "top1_same": null
+     },
+     "read_by_pass3": {
+      "mean": null,
+      "low": null,
+      "high": null,
+      "prompts": 0,
+      "top1_same": null
+     },
+     "read_by_pass4": {
+      "mean": null,
+      "low": null,
+      "high": null,
+      "prompts": 0,
+      "top1_same": null
+     },
+     "read_by_pass5": {
+      "mean": null,
+      "low": null,
+      "high": null,
+      "prompts": 0,
+      "top1_same": null
+     },
+     "read_by_pass6": {
+      "mean": null,
+      "low": null,
+      "high": null,
+      "prompts": 0,
+      "top1_same": null
+     }
+    },
+    "mean_key": {
+     "read_by_pass2": {
+      "mean": null,
+      "low": null,
+      "high": null,
+      "prompts": 0,
+      "top1_same": null
+     },
+     "read_by_pass3": {
+      "mean": null,
+      "low": null,
+      "high": null,
+      "prompts": 0,
+      "top1_same": null
+     },
+     "read_by_pass4": {
+      "mean": null,
+      "low": null,
+      "high": null,
+      "prompts": 0,
+      "top1_same": null
+     },
+     "read_by_pass5": {
+      "mean": null,
+      "low": null,
+      "high": null,
+      "prompts": 0,
+      "top1_same": null
+     },
+     "read_by_pass6": {
+      "mean": null,
+      "low": null,
+      "high": null,
+      "prompts": 0,
+      "top1_same": null
+     }
+    },
+    "mean_value": {
+     "read_by_pass2": {
+      "mean": null,
+      "low": null,
+      "high": null,
+      "prompts": 0,
+      "top1_same": null
+     },
+     "read_by_pass3": {
+      "mean": null,
+      "low": null,
+      "high": null,
+      "prompts": 0,
+      "top1_same": null
+     },
+     "read_by_pass4": {
+      "mean": null,
+      "low": null,
+      "high": null,
+      "prompts": 0,
+      "top1_same": null
+     },
+     "read_by_pass5": {
+      "mean": null,
+      "low": null,
+      "high": null,
+      "prompts": 0,
+      "top1_same": null
+     },
+     "read_by_pass6": {
+      "mean": null,
+      "low": null,
+      "high": null,
+      "prompts": 0,
+      "top1_same": null
+     }
+    },
+    "mean_mlp": {
+     "read_by_pass2": {
+      "mean": null,
+      "low": null,
+      "high": null,
+      "prompts": 0,
+      "top1_same": null
+     },
+     "read_by_pass3": {
+      "mean": null,
+      "low": null,
+      "high": null,
+      "prompts": 0,
+      "top1_same": null
+     },
+     "read_by_pass4": {
+      "mean": null,
+      "low": null,
+      "high": null,
+      "prompts": 0,
+      "top1_same": null
+     },
+     "read_by_pass5": {
+      "mean": null,
+      "low": null,
+      "high": null,
+      "prompts": 0,
+      "top1_same": null
+     },
+     "read_by_pass6": {
+      "mean": null,
+      "low": null,
+      "high": null,
+      "prompts": 0,
+      "top1_same": null
+     }
+    },
+    "other_prompt": {
+     "read_by_pass2": {
+      "mean": null,
+      "low": null,
+      "high": null,
+      "prompts": 0,
+      "top1_same": null
+     },
+     "read_by_pass3": {
+      "mean": null,
+      "low": null,
+      "high": null,
+      "prompts": 0,
+      "top1_same": null
+     },
+     "read_by_pass4": {
+      "mean": null,
+      "low": null,
+      "high": null,
+      "prompts": 0,
+      "top1_same": null
+     },
+     "read_by_pass5": {
+      "mean": null,
+      "low": null,
+      "high": null,
+      "prompts": 0,
+      "top1_same": null
+     },
+     "read_by_pass6": {
+      "mean": null,
+      "low": null,
+      "high": null,
+      "prompts": 0,
+      "top1_same": null
+     }
+    },
+    "no_message": {
+     "read_by_pass2": {
+      "mean": null,
+      "low": null,
+      "high": null,
+      "prompts": 0,
+      "top1_same": null
+     },
+     "read_by_pass3": {
+      "mean": null,
+      "low": null,
+      "high": null,
+      "prompts": 0,
+      "top1_same": null
+     },
+     "read_by_pass4": {
+      "mean": null,
+      "low": null,
+      "high": null,
+      "prompts": 0,
+      "top1_same": null
+     },
+     "read_by_pass5": {
+      "mean": null,
+      "low": null,
+      "high": null,
+      "prompts": 0,
+      "top1_same": null
+     },
+     "read_by_pass6": {
+      "mean": null,
+      "low": null,
+      "high": null,
+      "prompts": 0,
+      "top1_same": null
+     }
+    }
+   }
+  },
+  "necessity_mean_all_by_category": {
+   "arithmetic": {
+    "read_by_pass2": {
+     "mean": null,
+     "low": null,
+     "high": null,
+     "prompts": 0,
+     "top1_same": null
+    },
+    "read_by_pass3": {
+     "mean": null,
+     "low": null,
+     "high": null,
+     "prompts": 0,
+     "top1_same": null
+    },
+    "read_by_pass4": {
+     "mean": null,
+     "low": null,
+     "high": null,
+     "prompts": 0,
+     "top1_same": null
+    },
+    "read_by_pass5": {
+     "mean": null,
+     "low": null,
+     "high": null,
+     "prompts": 0,
+     "top1_same": null
+    },
+    "read_by_pass6": {
+     "mean": null,
+     "low": null,
+     "high": null,
+     "prompts": 0,
+     "top1_same": null
+    }
+   },
+   "code": {
+    "read_by_pass2": {
+     "mean": null,
+     "low": null,
+     "high": null,
+     "prompts": 0,
+     "top1_same": null
+    },
+    "read_by_pass3": {
+     "mean": null,
+     "low": null,
+     "high": null,
+     "prompts": 0,
+     "top1_same": null
+    },
+    "read_by_pass4": {
+     "mean": null,
+     "low": null,
+     "high": null,
+     "prompts": 0,
+     "top1_same": null
+    },
+    "read_by_pass5": {
+     "mean": null,
+     "low": null,
+     "high": null,
+     "prompts": 0,
+     "top1_same": null
+    },
+    "read_by_pass6": {
+     "mean": null,
+     "low": null,
+     "high": null,
+     "prompts": 0,
+     "top1_same": null
+    }
+   },
+   "code_long": {
+    "read_by_pass2": {
+     "mean": null,
+     "low": null,
+     "high": null,
+     "prompts": 0,
+     "top1_same": null
+    },
+    "read_by_pass3": {
+     "mean": null,
+     "low": null,
+     "high": null,
+     "prompts": 0,
+     "top1_same": null
+    },
+    "read_by_pass4": {
+     "mean": null,
+     "low": null,
+     "high": null,
+     "prompts": 0,
+     "top1_same": null
+    },
+    "read_by_pass5": {
+     "mean": null,
+     "low": null,
+     "high": null,
+     "prompts": 0,
+     "top1_same": null
+    },
+    "read_by_pass6": {
+     "mean": null,
+     "low": null,
+     "high": null,
+     "prompts": 0,
+     "top1_same": null
+    }
+   },
+   "pointer": {
+    "read_by_pass2": {
+     "mean": null,
+     "low": null,
+     "high": null,
+     "prompts": 0,
+     "top1_same": null
+    },
+    "read_by_pass3": {
+     "mean": null,
+     "low": null,
+     "high": null,
+     "prompts": 0,
+     "top1_same": null
+    },
+    "read_by_pass4": {
+     "mean": null,
+     "low": null,
+     "high": null,
+     "prompts": 0,
+     "top1_same": null
+    },
+    "read_by_pass5": {
+     "mean": null,
+     "low": null,
+     "high": null,
+     "prompts": 0,
+     "top1_same": null
+    },
+    "read_by_pass6": {
+     "mean": null,
+     "low": null,
+     "high": null,
+     "prompts": 0,
+     "top1_same": null
+    }
+   },
+   "prose": {
+    "read_by_pass2": {
+     "mean": null,
+     "low": null,
+     "high": null,
+     "prompts": 0,
+     "top1_same": null
+    },
+    "read_by_pass3": {
+     "mean": null,
+     "low": null,
+     "high": null,
+     "prompts": 0,
+     "top1_same": null
+    },
+    "read_by_pass4": {
+     "mean": null,
+     "low": null,
+     "high": null,
+     "prompts": 0,
+     "top1_same": null
+    },
+    "read_by_pass5": {
+     "mean": null,
+     "low": null,
+     "high": null,
+     "prompts": 0,
+     "top1_same": null
+    },
+    "read_by_pass6": {
+     "mean": null,
+     "low": null,
+     "high": null,
+     "prompts": 0,
+     "top1_same": null
+    }
+   },
+   "prose_long": {
+    "read_by_pass2": {
+     "mean": null,
+     "low": null,
+     "high": null,
+     "prompts": 0,
+     "top1_same": null
+    },
+    "read_by_pass3": {
+     "mean": null,
+     "low": null,
+     "high": null,
+     "prompts": 0,
+     "top1_same": null
+    },
+    "read_by_pass4": {
+     "mean": null,
+     "low": null,
+     "high": null,
+     "prompts": 0,
+     "top1_same": null
+    },
+    "read_by_pass5": {
+     "mean": null,
+     "low": null,
+     "high": null,
+     "prompts": 0,
+     "top1_same": null
+    },
+    "read_by_pass6": {
+     "mean": null,
+     "low": null,
+     "high": null,
+     "prompts": 0,
+     "top1_same": null
+    }
+   },
+   "control_repeat": {
+    "read_by_pass2": {
+     "mean": null,
+     "low": null,
+     "high": null,
+     "prompts": 0,
+     "top1_same": null
+    },
+    "read_by_pass3": {
+     "mean": null,
+     "low": null,
+     "high": null,
+     "prompts": 0,
+     "top1_same": null
+    },
+    "read_by_pass4": {
+     "mean": null,
+     "low": null,
+     "high": null,
+     "prompts": 0,
+     "top1_same": null
+    },
+    "read_by_pass5": {
+     "mean": null,
+     "low": null,
+     "high": null,
+     "prompts": 0,
+     "top1_same": null
+    },
+    "read_by_pass6": {
+     "mean": null,
+     "low": null,
+     "high": null,
+     "prompts": 0,
+     "top1_same": null
+    }
+   },
+   "control_repeat_long": {
+    "read_by_pass2": {
+     "mean": null,
+     "low": null,
+     "high": null,
+     "prompts": 0,
+     "top1_same": null
+    },
+    "read_by_pass3": {
+     "mean": null,
+     "low": null,
+     "high": null,
+     "prompts": 0,
+     "top1_same": null
+    },
+    "read_by_pass4": {
+     "mean": null,
+     "low": null,
+     "high": null,
+     "prompts": 0,
+     "top1_same": null
+    },
+    "read_by_pass5": {
+     "mean": null,
+     "low": null,
+     "high": null,
+     "prompts": 0,
+     "top1_same": null
+    },
+    "read_by_pass6": {
+     "mean": null,
+     "low": null,
+     "high": null,
+     "prompts": 0,
+     "top1_same": null
+    }
+   },
+   "control_shuffle": {
+    "read_by_pass2": {
+     "mean": null,
+     "low": null,
+     "high": null,
+     "prompts": 0,
+     "top1_same": null
+    },
+    "read_by_pass3": {
+     "mean": null,
+     "low": null,
+     "high": null,
+     "prompts": 0,
+     "top1_same": null
+    },
+    "read_by_pass4": {
+     "mean": null,
+     "low": null,
+     "high": null,
+     "prompts": 0,
+     "top1_same": null
+    },
+    "read_by_pass5": {
+     "mean": null,
+     "low": null,
+     "high": null,
+     "prompts": 0,
+     "top1_same": null
+    },
+    "read_by_pass6": {
+     "mean": null,
+     "low": null,
+     "high": null,
+     "prompts": 0,
+     "top1_same": null
+    }
+   },
+   "control_shuffle_long": {
+    "read_by_pass2": {
+     "mean": null,
+     "low": null,
+     "high": null,
+     "prompts": 0,
+     "top1_same": null
+    },
+    "read_by_pass3": {
+     "mean": null,
+     "low": null,
+     "high": null,
+     "prompts": 0,
+     "top1_same": null
+    },
+    "read_by_pass4": {
+     "mean": null,
+     "low": null,
+     "high": null,
+     "prompts": 0,
+     "top1_same": null
+    },
+    "read_by_pass5": {
+     "mean": null,
+     "low": null,
+     "high": null,
+     "prompts": 0,
+     "top1_same": null
+    },
+    "read_by_pass6": {
+     "mean": null,
+     "low": null,
+     "high": null,
+     "prompts": 0,
+     "top1_same": null
+    }
+   },
+   "two_hop": {
+    "read_by_pass2": {
+     "mean": null,
+     "low": null,
+     "high": null,
+     "prompts": 0,
+     "top1_same": null
+    },
+    "read_by_pass3": {
+     "mean": null,
+     "low": null,
+     "high": null,
+     "prompts": 0,
+     "top1_same": null
+    },
+    "read_by_pass4": {
+     "mean": null,
+     "low": null,
+     "high": null,
+     "prompts": 0,
+     "top1_same": null
+    },
+    "read_by_pass5": {
+     "mean": null,
+     "low": null,
+     "high": null,
+     "prompts": 0,
+     "top1_same": null
+    },
+    "read_by_pass6": {
+     "mean": null,
+     "low": null,
+     "high": null,
+     "prompts": 0,
+     "top1_same": null
+    }
+   }
+  },
+  "depth": {
+   "all": {
+    "read_by_pass1": {
+     "mean": null,
+     "low": null,
+     "high": null,
+     "prompts": 0,
+     "top1_same": null
+    },
+    "read_by_pass2": {
+     "mean": null,
+     "low": null,
+     "high": null,
+     "prompts": 0,
+     "top1_same": null
+    },
+    "read_by_pass3": {
+     "mean": null,
+     "low": null,
+     "high": null,
+     "prompts": 0,
+     "top1_same": null
+    },
+    "read_by_pass4": {
+     "mean": null,
+     "low": null,
+     "high": null,
+     "prompts": 0,
+     "top1_same": null
+    },
+    "read_by_pass5": {
+     "mean": null,
+     "low": null,
+     "high": null,
+     "prompts": 0,
+     "top1_same": null
+    },
+    "read_by_pass6": {
+     "mean": null,
+     "low": null,
+     "high": null,
+     "prompts": 0,
+     "top1_same": null
+    }
+   },
+   "categories of the pilot": {
+    "read_by_pass1": {
+     "mean": null,
+     "low": null,
+     "high": null,
+     "prompts": 0,
+     "top1_same": null
+    },
+    "read_by_pass2": {
+     "mean": null,
+     "low": null,
+     "high": null,
+     "prompts": 0,
+     "top1_same": null
+    },
+    "read_by_pass3": {
+     "mean": null,
+     "low": null,
+     "high": null,
+     "prompts": 0,
+     "top1_same": null
+    },
+    "read_by_pass4": {
+     "mean": null,
+     "low": null,
+     "high": null,
+     "prompts": 0,
+     "top1_same": null
+    },
+    "read_by_pass5": {
+     "mean": null,
+     "low": null,
+     "high": null,
+     "prompts": 0,
+     "top1_same": null
+    },
+    "read_by_pass6": {
+     "mean": null,
+     "low": null,
+     "high": null,
+     "prompts": 0,
+     "top1_same": null
+    }
+   },
+   "long categories": {
+    "read_by_pass1": {
+     "mean": null,
+     "low": null,
+     "high": null,
+     "prompts": 0,
+     "top1_same": null
+    },
+    "read_by_pass2": {
+     "mean": null,
+     "low": null,
+     "high": null,
+     "prompts": 0,
+     "top1_same": null
+    },
+    "read_by_pass3": {
+     "mean": null,
+     "low": null,
+     "high": null,
+     "prompts": 0,
+     "top1_same": null
+    },
+    "read_by_pass4": {
+     "mean": null,
+     "low": null,
+     "high": null,
+     "prompts": 0,
+     "top1_same": null
+    },
+    "read_by_pass5": {
+     "mean": null,
+     "low": null,
+     "high": null,
+     "prompts": 0,
+     "top1_same": null
+    },
+    "read_by_pass6": {
+     "mean": null,
+     "low": null,
+     "high": null,
+     "prompts": 0,
+     "top1_same": null
+    }
+   }
+  },
+  "at_the_last_pass": {
+   "message_over_depth": null,
+   "largest_single_reader_over_all_four": null,
+   "largest_single_reader": null
+  }
+ },
+ "C5": {
+  "shared_with_previous_pass": {
+   "all": {
+    "pass1_and_2": {
+     "mean": 0.7145593274199342,
+     "low": 0.706419590021798,
+     "high": 0.7230342644830485,
+     "prompts": 220
+    },
+    "pass2_and_3": {
+     "mean": 0.7184276184291727,
+     "low": 0.7103053846675489,
+     "high": 0.7273180600126206,
+     "prompts": 220
+    },
+    "pass3_and_4": {
+     "mean": 0.8113411533891512,
+     "low": 0.8027878078581033,
+     "high": 0.8199789062710461,
+     "prompts": 220
+    },
+    "pass4_and_5": {
+     "mean": 0.8694907292271132,
+     "low": 0.8610645751079576,
+     "high": 0.8778950223346581,
+     "prompts": 220
+    },
+    "pass5_and_6": {
+     "mean": 0.8962532928974735,
+     "low": 0.8877922010250127,
+     "high": 0.9044471400713184,
+     "prompts": 220
+    }
+   },
+   "categories of the pilot": {
+    "pass1_and_2": {
+     "mean": 0.7387272242682691,
+     "low": 0.7328424016883766,
+     "high": 0.7451796693719166,
+     "prompts": 140
+    },
+    "pass2_and_3": {
+     "mean": 0.7387332816437294,
+     "low": 0.7312411326592636,
+     "high": 0.7469702740704572,
+     "prompts": 140
+    },
+    "pass3_and_4": {
+     "mean": 0.8356331168831169,
+     "low": 0.8303887070033557,
+     "high": 0.8411855806376535,
+     "prompts": 140
+    },
+    "pass4_and_5": {
+     "mean": 0.8907713865736255,
+     "low": 0.8862889757213108,
+     "high": 0.8952856604975841,
+     "prompts": 140
+    },
+    "pass5_and_6": {
+     "mean": 0.916717144795503,
+     "low": 0.912739231131879,
+     "high": 0.9210121190995733,
+     "prompts": 140
+    }
+   },
+   "long categories": {
+    "pass1_and_2": {
+     "mean": 0.7105412101192394,
+     "low": 0.7009809250098309,
+     "high": 0.7200548714379755,
+     "prompts": 80
+    },
+    "pass2_and_3": {
+     "mean": 0.7150516301428723,
+     "low": 0.7053217824520639,
+     "high": 0.7249197982231255,
+     "prompts": 80
+    },
+    "pass3_and_4": {
+     "mean": 0.8073024089590719,
+     "low": 0.7972897584364907,
+     "high": 0.8168768938874326,
+     "prompts": 80
+    },
+    "pass4_and_5": {
+     "mean": 0.8659526399183585,
+     "low": 0.8561959048048172,
+     "high": 0.8754219076038853,
+     "prompts": 80
+    },
+    "pass5_and_6": {
+     "mean": 0.8928510044043398,
+     "low": 0.8831833343080603,
+     "high": 0.9020944268871419,
+     "prompts": 80
+    }
+   }
+  },
+  "forced": {
+   "all": {
+    "pass1_experts": {
+     "mean": null,
+     "low": null,
+     "high": null,
+     "prompts": 0,
+     "top1_same": null
+    },
+    "own_experts_one_position_along": {
+     "mean": null,
+     "low": null,
+     "high": null,
+     "prompts": 0,
+     "top1_same": null
+    }
+   },
+   "categories of the pilot": {
+    "pass1_experts": {
+     "mean": null,
+     "low": null,
+     "high": null,
+     "prompts": 0,
+     "top1_same": null
+    },
+    "own_experts_one_position_along": {
+     "mean": null,
+     "low": null,
+     "high": null,
+     "prompts": 0,
+     "top1_same": null
+    }
+   },
+   "long categories": {
+    "pass1_experts": {
+     "mean": null,
+     "low": null,
+     "high": null,
+     "prompts": 0,
+     "top1_same": null
+    },
+    "own_experts_one_position_along": {
+     "mean": null,
+     "low": null,
+     "high": null,
+     "prompts": 0,
+     "top1_same": null
+    }
+   }
+  }
+ },
+ "C6": {},
+ "next_token_loss": {
+  "all": {
+   "1_passes": {
+    "mean": 2.4098952391500648,
+    "low": 2.041597435579086,
+    "high": 2.8102573367776214,
+    "prompts": 220
+   },
+   "2_passes": {
+    "mean": 2.3909452516236933,
+    "low": 2.0241874774235065,
+    "high": 2.7929013019580955,
+    "prompts": 220
+   },
+   "3_passes": {
+    "mean": 2.3681968775327764,
+    "low": 2.0029177873047996,
+    "high": 2.7705128898262017,
+    "prompts": 220
+   },
+   "4_passes": {
+    "mean": 2.3668000912514087,
+    "low": 2.0000383998222273,
+    "high": 2.7679079953803853,
+    "prompts": 220
+   },
+   "5_passes": {
+    "mean": 2.367573384991306,
+    "low": 2.0009749428422783,
+    "high": 2.7686671329485444,
+    "prompts": 220
+   },
+   "6_passes": {
+    "mean": 2.3694052128230823,
+    "low": 2.0021729043535603,
+    "high": 2.770462971716947,
+    "prompts": 220
+   }
+  },
+  "categories of the pilot": {
+   "1_passes": {
+    "mean": 2.8137096996859294,
+    "low": 2.475094679134471,
+    "high": 3.1888605472893845,
+    "prompts": 140
+   },
+   "2_passes": {
+    "mean": 2.807960695713355,
+    "low": 2.4631188006122953,
+    "high": 3.1839330346016,
+    "prompts": 140
+   },
+   "3_passes": {
+    "mean": 2.7810447953471322,
+    "low": 2.442977088196796,
+    "high": 3.1566464472737366,
+    "prompts": 140
+   },
+   "4_passes": {
+    "mean": 2.784125779742518,
+    "low": 2.4431430878580294,
+    "high": 3.1595764675438542,
+    "prompts": 140
+   },
+   "5_passes": {
+    "mean": 2.788156249152099,
+    "low": 2.4474670252123962,
+    "high": 3.163255715932455,
+    "prompts": 140
+   },
+   "6_passes": {
+    "mean": 2.791387260893825,
+    "low": 2.4509168563261916,
+    "high": 3.1683022716091322,
+    "prompts": 140
+   }
+  },
+  "long categories": {
+   "1_passes": {
+    "mean": 2.3444107552266558,
+    "low": 1.9212309787027324,
+    "high": 2.8024912841973157,
+    "prompts": 80
+   },
+   "2_passes": {
+    "mean": 2.3233200330813344,
+    "low": 1.8988717061093132,
+    "high": 2.7850096431075975,
+    "prompts": 80
+   },
+   "3_passes": {
+    "mean": 2.301247484979941,
+    "low": 1.8787112683322813,
+    "high": 2.761769154434157,
+    "prompts": 80
+   },
+   "4_passes": {
+    "mean": 2.299124561993351,
+    "low": 1.87634091836273,
+    "high": 2.758952191139264,
+    "prompts": 80
+   },
+   "5_passes": {
+    "mean": 2.299369656551144,
+    "low": 1.8766913938836391,
+    "high": 2.758645851086837,
+    "prompts": 80
+   },
+   "6_passes": {
+    "mean": 2.300974586029316,
+    "low": 1.8775217862474005,
+    "high": 2.7599643012869994,
+    "prompts": 80
+   }
+  }
+ }
+}
