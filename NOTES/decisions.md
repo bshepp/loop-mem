@@ -1458,3 +1458,88 @@ exactly, and in the reader's view as on Inkling).
 | C4 | In the pointer toys trained at a fixed count, that antisymmetric part changes the output more than its median control when the next pass reads it, for at least half of the sets | 55% |
 | C5 | Known carried content: in the counter toys, for at least 70% of the operating points one of the six leading directions lies at least 0.3 inside the subspace that separates the counts (chance: its dimension over 128) | 50% |
 | C6 | In the counter toys, clearing the leading direction that lies most inside the count subspace changes the output more than every control for at least 60% of the operating points | 50% |
+
+**D82. The three toy items, scored (mine).** 2026-12-03, on the workstation, no cloud spend. Outputs:
+`results/phase1/scratch_controls_v1/`, `extra_pass_v1/` and `where_found_v1/`, each with `tables.md` and
+`summary.json`. Sixteen predictions (D81): eight held, eight missed.
+
+*A. The toys' scratch-subspace test with controls of the right size* (8 pointer-task models, 56 candidates).
+
+| | Predicted | Found | |
+|---|---|---|---|
+| A1 (95%) | with the Phase 1 controls every number and verdict comes out again | candidates' numbers to 3.5e-4 at worst; 55 of 56 verdicts the same | **missed** |
+| A2 (70%) | at least half of the candidates have an edit more than 20% off their median control's | 27 of 56; the ratio is 0.99 at the median (0.40 to 2.92) | **missed** |
+| A3 (45%) | with edits of matched size the by-construction subspace is accepted in at least 2 of 4 models | 1 of 4, as in Phase 1, with all three kinds of control | **missed** |
+| A4 | at most one other candidate qualifies | none, with any kind of control | held |
+| A5 (60%) | at least a tenth of the verdicts on conditions 3 and 4 change with controls of matched size | 8 of 112 (4 of 112 with controls matched within a pass) | **missed** |
+
+- **The Phase 1 table stands.** On the toys the controls were not far off in size, the verdicts barely move, and
+  the test still accepts the subspace that is scratch by construction in one model of four and nothing else. The
+  flaw of D79 was large on Inkling because there the passes' means are far apart; on the toys they are not.
+- **The control subspaces are not reproducible to the last bit.** The one verdict that differs from the stored
+  battery differs because the 20 controls came out as other subspaces: the construction completes a basis with an
+  SVD whose null-space vectors are arbitrary, so a change in rounding (here, another thread count) draws other
+  controls. `[inferred]` A candidate that beats 19 or 20 of 20 can flip. "Exceeds every control" is that fragile.
+
+*B. One pass more than trained* (6 message-passing toys trained at a fixed count n, 6 at a sampled count).
+
+| | Predicted | Found | |
+|---|---|---|---|
+| B1 (65%) | accuracy at n+1 at least 5 points lower in at least 4 of 6 fixed-count toys; within 1 point in at least 5 of 6 sampled-count toys | 2 of 6; 6 of 6 | **missed** |
+| B2 (45%) | the pass probe puts the state of pass n+1 before pass n in at least 4 of 6 fixed-count toys | 4 of 6; in two of them the probe barely tells the passes apart (accuracy 0.40 and 0.45 over six passes) | held, weakly |
+| B3 (40%) | along the last pass's signature, pass n+1 is nearer pass n-1 than pass n in at least 4 of 6 | 3 of 6 | **missed** |
+| B4 (55%) | the reversion is larger in the fixed-count toys | medians 0.47 against -0.06 | held |
+| B5 (50%) | the step from n to n+1 is larger than the one before in at least 4 of 6 | 1 of 6 | **missed** |
+
+- **It depends on the task, and the pointer toys do what Inkling did.** Trained at 4 passes, both pointer toys are
+  right at exactly 4 passes (accuracy 1.00) and nowhere else: 0.32 and 0.50 with 3 passes, 0.26 and 0.43 with 5,
+  0.32 and 0.50 with 6, and between 0.32 and 0.52 up to 32 (one of the two is at 0.79 with 64). The state of
+  pass 5 goes back to where pass 3 was (0.86 and
+  0.74 of the way along the last pass's signature; the pass probe puts 78% and 68% of positions at pass 3), and
+  the state of pass 6 is put at pass 4 again (89% and 73%), without the right answer. The readers' weights
+  alternate too, less cleanly. That is a cycle of period 2 in what marks the pass, with the trained count at
+  its peak.
+- **The same toys trained with a sampled count do not.** Accuracy stays at 1.00 at 5 and 6 passes, the state of
+  pass 5 is nearest that of pass 4, and nothing reverts (-0.26 and -0.16).
+- **The parity and addition toys reach a fixed point by pass n** (relative step under 0.01), whether the count
+  was fixed or sampled. An extra pass changes nothing, and in the fixed-count ones the "signature of the last
+  pass" is 0.03 of the state or less. That is why B1, B3 and B5 missed: I had expected every fixed-count toy
+  to break.
+- For Inkling this is one worked case, not an explanation: a message-passing model trained at a fixed count,
+  on a task where each pass does a different step, sits at a peak and cycles beyond it. Inkling's fourth pass
+  wrote the marker back and lost 0.23 nats (D73). Whether its fifth pass clears the marker again, as the toy's
+  does, is a prediction for Phase 4: I give it 55%, and 45% that the six-pass loss is below the five-pass loss.
+
+*C. The "where found" test on toys with known answers* (8 message-passing toys, 1,617 direction sets).
+
+| | Predicted | Found | |
+|---|---|---|---|
+| C1 | persistence follows the modulus (rank correlation at least 0.6); at least 80% of sets of modulus 0.95 or more exceed every control | 0.97 (0.94 in the reader's view); 81 of 85 (84 of 85) | held |
+| C2 | at least 80% of the sets of modulus below 0.5 have a persistence below 0.6 | 1,107 of 1,139 | held |
+| C3 | the antisymmetric part never changes the output by 1e-6 nats when the output layers read it | at most 7.5e-9, in 1,617 cases; its controls change it by up to 4.7 nats | held |
+| C4 (55%) | fixed-count pointer toys: the antisymmetric part exceeds its median control when the next pass reads it, for at least half of the sets | 159 of 315, which is what chance gives | held by the letter |
+| C5 (50%) | counter toys: at least 70% of operating points have a leading direction 0.3 inside the count subspace | 128 of 128; 0.70 at the median, where chance is 0.03 | held |
+| C6 (50%) | counter toys: clearing that direction changes the output more than every control at 60% of operating points | 34 of 128 | **missed** |
+
+- **Persistence is a faithful reading of the eigenvalue, and stays quiet where there is none.** It holds for
+  edits of 19% of the state at the median, of which only a quarter are answered within 20% of the Jacobian's
+  prediction. So on Inkling the persistence numbers can be trusted as what they are: the eigenvalue, at the size
+  of a real edit.
+- **The test can say that the output layers do not read a direction.** Where that is true by construction it
+  returns zero, next to controls that return up to 4.7 nats. On Inkling it returned the opposite, and that was
+  not the test always saying so.
+- **Carried content sits along the leading directions, without an eigenvalue near 1.** In the counter toys the
+  count has to travel through the state. The leading directions lie 0.44 to 0.54 inside the count subspace at
+  the median (mid-spectrum directions: 0.09 to 0.19), yet the direction most inside it has an eigenvalue of
+  0.46 and 0.66 at the median, and three of the four toys have no leading eigenvalue near 1 at all. A discrete
+  value is held by pulling small errors back, which is a
+  contracting map. So the directions of the leading eigenvalues are the right candidates, and "an eigenvalue
+  near +1" was the wrong signature to wait for: its absence would not have meant that nothing is carried.
+- **The test is blind to content that is held robustly.** Clearing the count's direction in what the next pass
+  reads changes the counter toys' output by 3e-7 and 3e-9 nats at the median, which is the rounding of float32:
+  the count survives the
+  loss of one or two directions. C6 could not be decided at that size. A null in output effect from this test
+  does not show that a direction carries nothing.
+- Over all toys, with controls of matched size, a leading direction exceeds all 20 controls in 16% of sets when
+  the next pass reads the edit and in 35% when the output layers do (mid-spectrum directions: 1% and 10%). On
+  Inkling the figures were 41% and 61% near or above 1, and 27% and 47% below.

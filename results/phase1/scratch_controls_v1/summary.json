@@ -1,0 +1,80 @@
+{
+ "models": 8,
+ "candidates": 56,
+ "A1": {
+  "numbers_compared": 168,
+  "largest_relative_difference": 0.00035030524,
+  "verdicts_identical": false
+ },
+ "A2": {
+  "candidates_with_an_edit_more_than_20_percent_off_its_median_pooled_control": 27,
+  "candidates": 56,
+  "edit_size_ratio_pooled": {
+   "median": 0.99006206,
+   "min": 0.3981634,
+   "max": 2.9160345
+  },
+  "edit_size_ratio_within": {
+   "median": 0.98358261,
+   "min": 0.38060268,
+   "max": 3.2848948
+  }
+ },
+ "A3": {
+  "pooled": {
+   "models_with_the_subspace": 4,
+   "accepted_in": [
+    "ptr-msg-fixed-s0"
+   ]
+  },
+  "within": {
+   "models_with_the_subspace": 4,
+   "accepted_in": [
+    "ptr-msg-fixed-s0"
+   ]
+  },
+  "resized": {
+   "models_with_the_subspace": 4,
+   "accepted_in": [
+    "ptr-msg-fixed-s0"
+   ]
+  }
+ },
+ "A4": {
+  "pooled": [],
+  "within": [],
+  "resized": []
+ },
+ "A5": {
+  "within": {
+   "3": 3,
+   "4": 1,
+   "of": 56
+  },
+  "resized": {
+   "3": 7,
+   "4": 1,
+   "of": 56
+  }
+ },
+ "conditions_passed": {
+  "pooled": {
+   "1_low_variance_in_input": 9,
+   "3_read_by_next_pass": 14,
+   "4_output_reads_much_less": 6,
+   "qualifies": 1
+  },
+  "within": {
+   "1_low_variance_in_input": 7,
+   "3_read_by_next_pass": 13,
+   "4_output_reads_much_less": 7,
+   "qualifies": 1
+  },
+  "resized": {
+   "1_low_variance_in_input": 9,
+   "3_read_by_next_pass": 17,
+   "4_output_reads_much_less": 7,
+   "qualifies": 1
+  }
+ }
+}
