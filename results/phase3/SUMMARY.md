@@ -1,13 +1,15 @@
 # Phase 3: Inkling 2 Mini as shipped
 
 What the runs on the real model show for each prediction of section 2 of the brief, and what they do not show.
-Written 2026-12-01 after the pilots, and rewritten the same day after the runs on a GPU. Every claim is tagged
-`[measured]`, `[replicated]` (reproduces a published result) or `[inferred]`.
+Written 2026-12-01 after the pilots, rewritten the same day after the runs on a GPU, and extended on 2026-12-03
+with the spectra on eight prompts and the subspace tests on a GPU. Every claim is tagged `[measured]`,
+`[replicated]` (reproduces a published result) or `[inferred]`.
 
 **What is at full size and what is not.** The capture, the harness checks, the step sizes, message necessity,
-routing and the position tests now rest on the full prompt set or a large part of it. The Jacobian spectra are
-converged, on three prompts. The pass counter, the subspace tests, the content probes and the transplant are
-still at pilot size, and their verdicts can change.
+routing and the position tests rest on the full prompt set or a large part of it. The Jacobian spectra are
+converged, on eight prompts of at most 14 tokens. The subspace tests are on 42 held-out prompts and on 86
+directions of the spectra. The pass counter's replay, the content probes and the transplant are still at pilot
+size, and their verdicts can change.
 
 ## What this note rests on
 
@@ -22,6 +24,9 @@ Face Jobs.
 | `gpu_smoke_v1` | 1 | the CPU pilot's prompts on the GPU, to compare the two devices | 42 prompts, 1,265 positions |
 | `jacobian_gpu_v1` | 6 | spectra of the pass maps, mode-wise check | 3 prompts of 7, 11 and 14 tokens; 50 Arnoldi vectors, 12 restarts |
 | `jacobian_positions_gpu_v1` | 6 | the one-position spectrum at every position of one prompt | `arith-0197`, 7 positions, both operating points |
+| `jacobian_whole_gpu_v1` | 6 | whole-sequence spectra with eigenvectors: the position and the direction of each leading eigenvalue | 8 prompts of 7 to 14 tokens (3 of them the first twelve tokens of longer prompts), 96 eigenvalues |
+| `subspaces_gpu_v1` | 7 | four conditions, clear, latch, swap; the Jacobian directions where found and as subspaces | 86 direction sets on 8 prompts; 12 candidates on 42 held-out prompts; 20 controls each |
+| `subspaces_matched_gpu_v1` | 7 | the same with every control's edit rescaled to the size of its candidate's | the same sets, candidates and control subspaces |
 | `gpu_pass4_v1` | 4 | the capture at four passes: **extrapolation** | 220 prompts, 36,189 positions, capture only |
 | `cpu_v1` | 1, 2, 3, 5, 8, 10 | the pilot of the capture | 42 prompts, 1,265 positions; necessity on 21 prompts, positions on 7 |
 | `counter_cpu_v1` | 4 | pass-index probe and partial replay | probe: 29 prompts fitted, 13 held out; replay on 7 held-out prompts, 20 controls per candidate |
@@ -36,7 +41,9 @@ Positions are counted with the first position of every prompt left out. A mean o
 checkpoint was trained at three passes: anything said about one or two passes is **extrapolation** and is marked.
 
 The numbers of the full capture are in `gpu_v1/tables.md` and `gpu_v1/d66_scores.md`; the comparison of the two
-devices in `gpu_smoke_v1/compare_cpu_v1.md`; the spectra in `jacobian_gpu_v1/tables.md`.
+devices in `gpu_smoke_v1/compare_cpu_v1.md`; the spectra in `jacobian_gpu_v1/tables.md` and
+`jacobian_whole_gpu_v1/d76_scores.md`; the subspace tests in `subspaces_gpu_v1/` and `subspaces_matched_gpu_v1/`
+(`tables.md`, and `d77_scores.md` and `d79_scores.md`).
 
 ## In brief
 
@@ -59,26 +66,35 @@ devices in `gpu_smoke_v1/compare_cpu_v1.md`; the spectra in `jacobian_gpu_v1/tab
 - **Prediction 4 fails for punctuation and for repeated tokens.** Messages there matter no more than at random
   positions (80 and 22 cases). The first position matters 3 to 6 times as much as a random one; its state
   depends on the first token alone. `[measured]`
-- **Prediction 5 is not supported so far, and has one new lead.** None of five candidate subspaces meets the
-  conditions for a scratch register (pilot). The converged spectra have no eigenvalue near +1 at the last
-  position, but the whole-sequence map at the state pass 2 reads has a real eigenvalue within 0.05 of +1 on two
-  of three prompts. Its direction has not been tested as a candidate. `[measured]`
+- **Prediction 5 is not supported.** No subspace that the loop keeps to itself was found. None of 86
+  directions of the spectra, tested where they were found, and none of 12 candidate subspaces on 42 held-out
+  prompts meets the conditions for a scratch register. The lead of the earlier version, a real eigenvalue near
+  +1, was followed: its direction is not one. `[measured]`
+- **Along the direction of a leading eigenvalue, the loop carries what it holds instead of rebuilding it.**
+  Cleared at its own position, the content is still missing in the next state for 85 of 86 directions: 1.2
+  times what was removed where the eigenvalue is near or above 1, 0.76 below, against 0.01 for matched random
+  directions. Much of it is still missing a pass later. The same directions are written by the input layers
+  and read by the output layers, and they change from prompt to prompt. `[measured]`
+- **My matched controls were not matched in the size of the edit.** They matched the variance pooled over the
+  passes, and mean ablation removed 1.4 to 3.5 times as much along a candidate as along its controls. A rerun
+  with controls of matched size cut the candidates' lead in output effect from 23 to 35 times down to 2 to 3
+  times. The lead that is left is real; the verdicts did not change. `[measured]`
 - **Prediction 3 is open.** The bridge entity of a two-hop question is decodable and more so after each pass,
   but transplanting it at the answer position does not carry the donor's answer (pilot). `[measured]`
-- **At the state pass 3 reads, the whole-sequence map enlarges some small changes.** Its leading eigenvalue is
-  1.33 to 1.64 on the three prompts, while the map at the last position alone has 0.68 to 0.84. Neither state
-  is a fixed point, so this describes one pass at that state, not repetition. `[measured]`
-- **On the one prompt examined position by position, that eigenvalue sits at the second token.** The
-  whole-sequence spectrum is the one-position spectra taken together. Both the eigenvalue of 1.63 and the real
-  eigenvalue of 1.00 at the state pass 2 reads belong to position 1. Position 2 is at 1.01 and the other five
-  are below 0.9. Along the 1.63 direction the pass returns a change 1.63 to 1.71 times as large, for changes of
-  0.1% to 10% of the state. `[measured]`
-- **The pass map is only piecewise smooth.** Of 18 directions, a change of 0.1% of the state flips an expert
-  choice in 1, a change of 1% in 9, of 3% in 14, of 10% in all 18. The Jacobian describes the map only up to
+- **At the state pass 3 reads, the whole-sequence map enlarges some small changes, on every prompt examined.**
+  Its leading eigenvalue is 1.02 to 2.44 on eight prompts. At the state pass 2 reads it is 0.95 or more on six
+  of the eight. Neither state is a fixed point, so this describes one pass at that state, not repetition.
+  `[measured]`
+- **The eigenvalues above 1 have no fixed place.** Each belongs to one position. The 44 found (42 confirmed in
+  place) sit at every position from 1 to 11 and never at the first. On the one prompt examined first they sat
+  at the second token, which I took for a lead; on a second prompt of the same form the leading one is at the
+  sixth. `[measured]`
+- **The pass map is only piecewise smooth.** Of 94 directions, a change of 0.1% of the state flips an expert
+  choice in 12, a change of 1% in 46, of 3% in 79, of 10% in 92. The Jacobian describes the map only up to
   the first flip. `[measured]`
-- **Predictions written before the GPU runs:** 25 across five runs. 24 held and one held in one half and missed
-  in the other (how far the four-pass output is from the three-pass one). `[measured]` Most of them said that
-  the pilot's numbers would repeat at scale; the pilot's numbers did.
+- **Predictions written before the GPU runs:** 56 across eight runs. 45 held, 10 missed and one held in one
+  half. `[measured]` The first 25 mostly said that the pilot's numbers would repeat at scale, and they did. The
+  31 of the last three runs could go either way, and 10 of them missed.
 
 ## Against the approved plan
 
@@ -89,15 +105,15 @@ devices in `gpu_smoke_v1/compare_cpu_v1.md`; the spectra in `jacobian_gpu_v1/tab
 | 3 | message necessity per pass and per reader group | done on 220 prompts, 20 per category |
 | 4 | pass counter: probe, partial replay, an extra pass | probe and replay on 7 prompts (pilot); one four-pass run on 220 prompts (extrapolation). **Not done:** the research model |
 | 5 | routing | switch rates on the full capture; interventions on 220 prompts |
-| 6 | Jacobian spectra, singular values, mode-wise check | 3 prompts, all 12 Arnoldi runs converged; every position of one prompt. **Not done:** more prompts |
-| 7 | subspace tests | 5 candidates on 3 prompts (pilot). **Not tested:** Jacobian directions, gate directions |
+| 6 | Jacobian spectra, singular values, mode-wise check | 8 prompts, all 28 whole-sequence and last-position Arnoldi runs converged; every position of one prompt; the position of each of 96 leading eigenvalues. **Not done:** prompts longer than 14 tokens |
+| 7 | subspace tests | 12 candidates on 42 held-out prompts and 86 Jacobian directions where found, with controls matched in variance and again matched in size. **Not rerun:** the counter's subspaces (pilot, 3 prompts) |
 | 8 | positions | first position, punctuation and repeated tokens on 55 prompts |
 | 9 | content: decode and transplant | decode on 942 prompts; transplant on 6 receivers per value (pilot) |
 | 10 | internal controls | depth-wise reference done on 220 prompts. **Not done:** the research model at one pass |
 
 ## Predictions for the GPU runs, scored
 
-Each set was written and committed before its run (`NOTES/decisions.md`, D66, D68, D69, D72).
+Each set was written and committed before its run (`NOTES/decisions.md`, D66, D68, D69, D72, D76, D77, D79).
 
 **The check run** (the pilot's 42 prompts on the GPU, against the CPU run).
 
@@ -162,6 +178,55 @@ about prompt length or about the first position.
 
 I expected the four-pass output to be further from the three-pass one than it is. For scale, the same KL from
 two passes to three is 0.75.
+
+**Where the leading eigenvalues sit (`jacobian_whole_gpu_v1`).** Five of the eight prompts are new.
+
+| | Predicted | Found | |
+|---|---|---|---|
+| W1 | the three earlier prompts' moduli agree with `jacobian_gpu_v1` to 0.01 | largest difference 4e-6 | held |
+| W2 | on `arith-0197`, 1.001 and 1.634 at position 1, confirmed there | both | held |
+| W3 | leading modulus above 1 at the state pass 3 reads on at least 4 of 5 new prompts | 5 of 5 | held |
+| W4 | leading modulus 0.95 or more at the state pass 2 reads on at least 3 of 5 new prompts | 4 of 5 | held |
+| W5 (given 55%) | the leading eigenvalue at the state pass 3 reads at position 1, 2 or 3 on at least 5 of 8 prompts | 4 of 8 | **missed** |
+| W6 | no eigenvalue above 1 at position 0 | none | held |
+| W7 (given 50%) | a real eigenvalue within 0.05 of +1 at the state pass 2 reads on at least 2 of 5 new prompts | 1 of 5 | **missed** |
+| W8 | at least 90% of eigenvalues confirmed at a position | 91 of 96 | held |
+| W9 | at 0.1% of the state's length, at least 85% of directions answer within 5% of the Jacobian | 82 of 94 | held |
+
+**The subspace tests (`subspaces_gpu_v1`).** "Near or above 1" is a modulus of 0.95 or more.
+
+| | Predicted | Found | |
+|---|---|---|---|
+| L1 | where found, persistence in the next state above all 20 controls for at least 70% of the sets near or above 1 | 41 of 41 | held |
+| L2 | median persistence higher near or above 1 than for the rest | 1.20 against 0.76 | held |
+| L3 | the edit is 0.3% to 3% of the state's length for at least 80% of sets | 50 of 86 | **missed** |
+| L4 | the pass answers the edit within 20% of the Jacobian's answer for 30% to 70% of sets | 25 of 86 | **missed** |
+| L5 (given 60%) | fewer than 30% of the sets near or above 1 exceed all controls in output effect | 27 of 41 exceed them | **missed** |
+| L6 (given 45%) | at least half of the sets near or above 1 found at the state pass 2 reads are still missing more in the state of pass 3 than every control | 9 of 10 | held |
+| L7 | no set near or above 1 meets all four conditions | 0 of 41 | held |
+| G1 | neither pooled span meets all four conditions | neither | held |
+| G2 (given 45%) | at least one pooled span passes condition 3 | both | held |
+| G3 | reader-weight directions pass conditions 1 to 3 and fail 4 | so | held |
+| G4 | gate directions pass condition 3 and fail 4 | so | held |
+| G5 | no candidate qualifies | 0 of 12 | held |
+| G6 | batched and one-at-a-time effects differ by less than 1e-4 nats | 8e-6 | held |
+
+**The same with controls of matched size (`subspaces_matched_gpu_v1`).** Written after the first run showed
+that the controls' edits were smaller than the candidates'.
+
+| | Predicted | Found | |
+|---|---|---|---|
+| M1 | persistence above every control of matched size for at least 90% of the 86 sets | 85 of 86 | held |
+| M2 (given 75%) | fewer than 30% of the sets near or above 1 exceed every control in output effect when the next pass reads the edit | 17 of 41 | **missed** |
+| M3 (given 50%) | the same when the output layers read it | 25 of 41 | **missed** |
+| M4 | median ratio of a direction's output effect to its median control's between 0.3 and 3 | 2.8 | held |
+| M5 (given 65%) | the reader-weight directions no longer pass condition 3 | they pass | **missed** |
+| M6 | the gate directions still pass condition 3 | they do | held |
+| M7 (given 50%) | of the two pooled spans, only the one from the state pass 3 reads passes condition 3 | both pass | **missed** |
+| M8 | no candidate qualifies | 0 of 12 | held |
+| M9 | every candidate's edit within 5% of its median control's after rescaling | 11 of 12 | **missed** |
+
+After the first run I expected the size of the edit to explain the candidates' lead. It explains most of it.
 
 ## Harness checks (steps 1 and 2)
 
@@ -321,10 +386,10 @@ Over 344,862 positions. `[measured]`
 
 ## Jacobian of the pass maps (step 6)
 
-Three prompts (`arith-0197`, 7 tokens; `repeat-0007`, 11; `twohop-0215`, 14), at the two operating points of
-the shipped run: the state read by pass 2 and the state read by pass 3. Routing is held at the selection of the
-operating point. No operating point is a fixed point, so an eigenvalue above one does not by itself mean growth
-under repetition. All 12 Arnoldi runs converged (tolerance 1e-3). `[measured]`
+Three prompts first (`arith-0197`, 7 tokens; `repeat-0007`, 11; `twohop-0215`, 14), then five more (below), at
+the two operating points of the shipped run: the state read by pass 2 and the state read by pass 3. Routing is
+held at the selection of the operating point. No operating point is a fixed point, so an eigenvalue above one
+does not by itself mean growth under repetition. All Arnoldi runs converged (tolerance 1e-3). `[measured]`
 
 | Prompt | Map | State read by pass 2: leading moduli | State read by pass 3: leading moduli |
 |---|---|---|---|
@@ -335,16 +400,17 @@ under repetition. All 12 Arnoldi runs converged (tolerance 1e-3). `[measured]`
 | `repeat-0007` | last position | 0.40, 0.39, 0.38 | 0.68, 0.60, 0.60 |
 | `repeat-0007` | whole sequence | 0.87, 0.71, 0.69 | 1.33, 1.17, 1.13 |
 
-- **At the last position the map contracts.** The leading modulus is 0.40 to 0.91, and none of the six leading
-  eigenvalues is within 0.05 of the unit circle. `[measured]`
+- **At the last position of these three prompts the map contracts.** The leading modulus is 0.40 to 0.91, and
+  none of the six leading eigenvalues is within 0.05 of the unit circle. `[measured]` It is not a rule: on one of
+  the five later prompts the leading eigenvalue, 2.44, is at the last position. `[measured]`
 - **Over the whole sequence it does not.** At the state pass 3 reads, the leading modulus is above 1 on all
   three prompts (1.63, 1.64, 1.33), with four to six of the six leading eigenvalues above 1. At the state pass
   2 reads it is 1.00, 1.38 and 0.87. `[measured]`
 - **A real eigenvalue near +1.** At the state pass 2 reads, the whole-sequence map has a real eigenvalue of
   1.001 on `arith-0197` and 1.012 on `twohop-0215`: to first order, a direction of the state that the pass
-  hands on unchanged. `[measured]` That is what a latch would look like at one operating point. It is not shown
-  to be one: the next pass's map has not been examined along it, and the direction has not been put through the
-  subspace tests. `[inferred]`
+  hands on unchanged. `[measured]` That is what a latch would look like at one operating point. The direction
+  has since been put through the subspace tests (below): what it holds is carried into the next two states,
+  and it is not a scratch register. `[measured]`
 - **Singular values are large.** The leading singular value of a single pass map is 7 to 21 at one position and
   14 to 25 over the whole sequence; of the product from the first state to the last, 7 to 22. `[measured]` With
   routing held, a small change in the worst direction grows 7 to 25 times in one pass even where every
@@ -380,15 +446,46 @@ was taken at each of the 7 positions, at both operating points. All 14 Arnoldi r
 - **Along the 1.63 direction the pass enlarges a change of finite size.** A change of 0.1%, 1%, 3% and 10% of
   the state's length at position 1 comes back 1.635, 1.645, 1.664 and 1.714 times as large. No expert choice
   changes up to 3%, and one layer's does at 10%. Of the 18 directions followed in this run, 16 have flipped an
-  expert by 3%. `[measured]`
+  expert by 3%. `[measured]` These four numbers are for one sign of the direction, which Arnoldi leaves
+  arbitrary. The later run followed the same direction and found 1.63, 1.62, 1.67 and 1.61, with an expert
+  flipped at 3%. `[measured]`
 - **What the directions are made of.** Each is spread over many coordinates: the 10 largest hold 5% to 9% of
   its squared length. Coordinate 2027, the one Goodfire singled out, is the largest or among the three largest
   coordinates of all four leading directions at positions 1 and 2. `[measured]`
 - The same complex pair, 0.533 ± 0.146i, is among the leading eigenvalues at positions 1 and 2 at the state
   pass 2 reads. It is not explained. `[measured]`
 
-This is one prompt. Whether an early position carries the leading eigenvalue on other prompts, and why the
-second token here, has not been run. `[inferred]`
+**On eight prompts.** One whole-sequence Arnoldi run per operating point, with eigenvectors
+(`jacobian_whole_gpu_v1`). The eigenvector of an eigenvalue that belongs to position p is zero before p, and its
+part at p is an eigenvector of the one-position map there. Of 96 eigenvalues, 91 were placed this way and
+confirmed by one product with the one-position map; the other five hold too little of their eigenvector at
+their position to pass the check and are left out below. The prompts: the three above, one more arithmetic and
+one more two-hop prompt, and the first twelve tokens of a prose, a code and a pointer prompt (no prompt of those
+categories is short enough whole). `[measured]`
+
+| Prompt | Tokens | State read by pass 2: leading modulus, its position | State read by pass 3: leading modulus, its position | Eigenvalues above 1 among the six, pass 2 and pass 3 |
+|---|---|---|---|---|
+| `arith-0197`, "72039 + 49665 =" | 7 | 1.00 at 1 (`39`) | 1.63 at 1 (`39`) | 1, 6 |
+| `arith-0068`, "49514 + 53766 =" | 7 | 0.69 at 2 (` +`) | 1.02 at 5 (`66`) | 0, 1 |
+| `twohop-0215` | 14 | 1.38 at 6 (` where`) | 1.64 at 7 (` Bar`) | 2, 6 |
+| `twohop-0032` | 11 | 1.01 at 8 (` is`) | 1.45 at 9 (` located`) | 2, 6 |
+| `repeat-0007` | 11 | 0.87 at 1 | 1.33 at 1 | 0, 4 |
+| prose, first 12 tokens | 12 | 1.09 at 7 (` there`) | 1.96 at 1 (`,`) | 2, 4 |
+| code, first 12 tokens | 12 | 1.21 at 9 (`,`) | 1.62 at 2 (`signature`) | 1, 2 |
+| pointer, first 12 tokens | 12 | 1.44 at 1 (`->`) | 2.44 at 11 (`,`, the last position) | 2, 5 |
+
+- **Every prompt has an eigenvalue above 1 at the state pass 3 reads** (1.02 to 2.44). Six of eight have a
+  leading modulus of 0.95 or more at the state pass 2 reads. `[measured]`
+- **Their positions follow no rule I can see.** The 44 eigenvalues above 1 (42 of them confirmed at their
+  position) sit at every position from 1 to 11, at number tokens, function words, punctuation and pieces of a
+  name. None is at position 0. The two arithmetic prompts have the same form and different spectra.
+  `[measured]` The second token of `arith-0197` was not a lead. `[inferred]`
+- **A real eigenvalue within 0.05 of +1 at the state pass 2 reads** is on three of the eight prompts
+  (`arith-0197`, `twohop-0215`, the prose prompt). `[measured]`
+- **The linear region is small everywhere.** At a change of 0.1% of the state's length, 82 of 94 directions
+  answer within 5% of the Jacobian's prediction; at 1%, 48; at 3%, 2. `[measured]`
+
+The three earlier prompts came out again to 4e-6 in every modulus. `[measured]`
 
 For Q1 this means two things. A spectrum with routing held describes Inkling's pass map only inside a region
 whose size varies from under 0.1% to a few percent of the state. And inside that region the last pass, taken
@@ -397,33 +494,129 @@ contracting at the states it visits. `[inferred]`
 
 ## Subspace tests (step 7, prediction 5)
 
-Pilot scale; not rerun on the GPU.
-
 The four conditions for a scratch subspace are: (1) little of the prelude output's variance lies in it; (2) the
 states of the passes do vary in it; (3) replacing its content in what the next pass reads changes the output more
 than any matched random subspace; (4) replacing it in what the output layers read changes the output less than
-0.05 times as much (frozen) and less than any control. Three held-out prompts; replacement is by the mean.
+0.05 times as much (frozen) and less than any control. Replacement is by the mean of that pass. Every subspace
+is set next to 20 random subspaces of the same dimension and variance (frozen). `[measured]`
+
+Two things were tested on one H200.
+
+- **Directions of the spectra, where they were found.** Each of the eigenvalues kept by the two spectra runs
+  gives one direction at one position of one prompt, or two for a complex pair. It is carried into what the
+  next pass reads (the state with each block sum normalised) and edited at that position only, with the output
+  scored from that position on. 86 such sets on 8 prompts: 41 with an eigenvalue of modulus 0.95 or more
+  ("near or above 1"), 45 below. Two more at position 0 were not tested.
+- **Subspaces of every position, on 42 held-out prompts** of at most 128 tokens, six per category: the span of
+  the directions near or above 1 (pooled over the prompts, per operating point; and for three single prompts),
+  the eight leading gate directions, the 48 reader-weight directions, coordinate 2027, and two references.
+
+### The controls were not matched in the size of the edit
+
+The controls matched the candidate's variance pooled over the three passes. Mean ablation replaces content by
+the mean of one pass, so what it removes is variance within a pass. For a random direction much of the pooled
+variance is the difference between the passes' means, which mean ablation does not touch. Within a pass the
+candidates hold 2 to 16 times the variance of their median control. On the held-out prompts their edits were
+1.4 to 3.4 times as large as their controls' (reader weights 1.5, gates 2.2, pooled spans 2.0 and 2.4,
+coordinate 2027 2.9). Where found, a direction's edit was larger than every control's for 53 of 86 sets, by a
+median factor of 3.5: the direction is taken from the very state it is tested on. `[measured]`
+
+An output effect grows with the size of an edit. So every comparison of an output effect with those controls
+was distorted: condition 3 was easier to pass than it should be, and the second half of condition 4 harder.
+The pilot's table had the same controls. I
+ran both tests again with the same control subspaces and every control's edit rescaled to the size of its
+candidate's, prompt by prompt. For the controls that is no longer mean ablation: it is the comparison per unit
+of change. Output effects below are against those controls. Persistence and donor-likeness are ratios and were
+not affected. `[measured]`
+
+### Where a direction was found
+
+| | Near or above 1 (41 sets) | Below (45 sets) |
+|---|---|---|
+| Still missing in the next state, as a share of what was removed: median | 1.20 | 0.76 |
+| The same for its controls: median | 0.013 | 0.008 |
+| Sets that exceed all 20 controls | 41 | 44 |
+| Still missing two passes on (sets found at the state pass 2 reads): median, controls' median | 0.61, 0.005 (10 sets) | 0.28, 0.004 (32 sets) |
+| Sets that exceed all 20 controls two passes on | 9 of 10 | 25 of 32 |
+| Another prompt's content put there: how far the next state goes towards the donor's, median; controls' | 0.51, 0.002 | 0.25, -0.001 |
+| Output effect when the next pass reads the edit, over the median control of matched size: median | 2.8 | 2.1 |
+| Sets that exceed all 20 such controls; that exceed the median one | 17; 40 | 12; 37 |
+| Output effect when the output layers read the edit, over the median control of matched size: median | 3.8 | 1.9 |
+| Sets that exceed all 20 such controls; that exceed the median one | 25; 38 | 21; 35 |
+| Sets that meet the four conditions | 0 | 0 |
+
 `[measured]`
 
-| Candidate | Dimensions | 1 | 2 | 3 | 4 | Qualifies |
-|---|---|---|---|---|---|---|
-| Counter, class means | 2 | yes | no | no | no | no |
-| Counter, probe directions | 2 | yes | no | no | no | no |
-| Pass 2 minus pass 1 | 1 | no | yes | yes | no | no |
-| Coordinate 2027 (both blocks) | 2 | no | no | no | no | no |
-| Reader-weight directions | 48 | yes | yes | yes | no | no |
+- **What the loop holds along such a direction is carried, not rebuilt.** Removed at one position, it is still
+  missing in the next state for 85 of 86 sets, where along a random direction 1% is. The share that stays
+  follows the eigenvalue: it is 0.97 times the modulus at the median (rank correlation 0.83). `[measured]` To
+  first order that is what an eigenvalue means, so it confirms the spectra more than it adds to them. What it
+  adds: it holds for an edit the size of mean ablation, which is outside the linear region for most sets
+  (below), and it goes on for a second pass, which one map's eigenvalue does not say. `[inferred]`
+- **Mean ablation of one direction is not a small edit.** Its median is 2.2% of the state's length. The pass
+  answers it as the Jacobian says, within 20%, for 25 of 86 sets: 11 of the 18 edits under 1%, and 14 of the 68
+  larger ones. `[measured]`
+- **The directions are not hidden from the input or the output.** In every one of the 86, the prelude output
+  varies at least a quarter as much as the states do (median 0.81 times; a scratch register would be near 0).
+  And the output layers read them: with controls of matched size, 38 of the 41 near or above 1 change the
+  output more than their median control when the edit is made in the last state, and 25 more than all 20
+  (2 would be chance). `[measured]`
+- **Per unit of change they matter more than random directions, by a factor of 2 to 4,** to the next pass and
+  to the output layers alike. `[measured]`
+- **The lead of the earlier version** was the real eigenvalue of 1.001 at the state pass 2 reads, at the second
+  token of `arith-0197`. Its content is held: 0.93 of what was removed is missing in the next state and 0.79
+  in the state after (controls: under 0.02). But the output layers read it (0.0044 nats against 0.0015 to
+  0.0033 for controls of matched size) and the prelude output varies along it. It is not a scratch register.
+  `[measured]`
 
-- **No candidate qualifies.** The reader-weight directions come closest. They are absent from the prelude output
-  and the next pass reads them more than any control (0.0024 nats against 0.0006 to 0.0012). But the output
-  layers read them nearly as much (ratio 0.83, where the test asks for under 0.05).
-- **The counter subspace fails condition 3 for a reason the test builds in.** Mean ablation replaces the content
-  by the mean of the same pass, which leaves the pass count where it was. The partial replay above is the test
-  that moves it.
-- **Swap: little transfers.** With another prompt's content put into the counter subspace, the state of the
-  next pass is 10% to 16% of the way to the donor's (controls: -2% to 3%). For no candidate does the output move
-  towards the donor's by more than 0.2% of the way, which is the size of the controls' own range.
-- **Clear: one case of content being held.** What is removed from the two counter directions in the state of
-  pass 2 is still 83% missing in the state of pass 3 (controls 8% to 13%); from pass 1 to pass 2, 37%.
+### As subspaces of every position, on held-out prompts
+
+Effects are in nats, mean over the positions after the first and over the 42 prompts. Controls: range over the
+20, with edits of matched size. Conditions 3 and 4 are against those controls.
+
+| Candidate | Dimensions | Edit over its median control's before matching | Effect when the next pass reads it replaced | Controls | Times its median control: matched variance, then matched size | Effect when the output layers read it replaced | Controls | 1 | 2 | 3 | 4 |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| Span of directions near or above 1, state read by pass 2, all prompts | 11 | 2.4 | 0.0038 | 0.0025 to 0.0030 | 2.9, 1.4 | 0.0033 | 0.0017 to 0.0035 | no | yes | yes | no |
+| The same, state read by pass 3 | 35 | 2.0 | 0.0114 | 0.0031 to 0.0036 | 9.6, 3.4 | 0.0259 | 0.0077 to 0.0165 | no | yes | yes | no |
+| Spans of single prompts (five) | 1 to 7 | 1.4 to 2.5 | 0.0011 to 0.0023 | | 1.6 to 3.7, 1.1 to 2.0 | 0.0007 to 0.0071 | | no | one of five | yes | no |
+| Gate directions | 8 | 2.2 | 0.0090 | 0.0018 to 0.0022 | 7.5, 4.5 | 0.0045 | 0.0009 to 0.0011 | no | yes | yes | no |
+| Reader-weight directions | 48 | 1.5 | 0.0038 | 0.0027 to 0.0032 | 1.8, 1.3 | 0.0024 | 0.0026 to 0.0034 | yes | yes | yes | no |
+| Coordinate 2027 (both blocks) | 2 | 2.9 | 0.0006 | 0.0016 to 0.0019 | 0.8, 0.4 | 0.0002 | 0.0015 to 0.0022 | no | no | no | no |
+| Reference: leading directions of the prelude output | 2 | 3.4 | 0.0034 | 0.0016 to 0.0020 | 4.0, 1.9 | 0.0018 | 0.0008 to 0.0010 | no | no | yes | no |
+
+`[measured]` The second reference, the two leading principal directions of the states, has no comparison:
+nothing else holds that much variance, so its controls are the directions themselves.
+
+- **No candidate qualifies,** with either kind of control. `[measured]`
+- **The spans of the directions near or above 1 matter on prompts they were not found on:** 1.4 and 3.4 times
+  their median control of matched size when the next pass reads them replaced, and 1.7 and 2.9 times when the
+  output layers do. They carry more of the prelude output's variance than any control. They are directions
+  that matter to the model in general. `[measured]`
+- **But the carrying does not travel.** On the held-out prompts, 0.15 and 0.32 of what is removed from the two
+  pooled spans is still missing in the next state (controls: 0.08 and 0.11), where the same directions hold
+  1.2 at the state they were found at. Another prompt's content put there leaves the next state at most 7% of
+  the way to the donor's. What a pass hands on unchanged is tied to the state it is at. `[measured]`
+- **The gate directions are read by the next pass more than anything else of their size** (4.5 times their
+  median control), and by the output layers as much (4.6 times). `[measured]`
+- **The reader-weight directions pass conditions 1 to 3, as in the pilot, by a smaller margin** (1.3 times
+  where controls of matched variance gave 1.8). With controls of matched size the output layers read them less
+  than all 20 controls (0.0024 against 0.0026 to 0.0034), but 0.62 times as much as the next pass does, where
+  condition 4 asks for under 0.05. Condition 1 holds for them by construction: the prelude output is laid out
+  with the same block sum in both halves, and these directions are the difference of the halves. `[measured]`
+- **Coordinate 2027 matters less than a random direction of the same size,** 0.4 times its median control for
+  the next pass and 0.13 times for the output layers. Replacing it by the mean of its own pass leaves the
+  pass's marker where it was. `[measured]`
+
+### What the pilot had, and what was not rerun
+
+The CPU pilot tested five candidates on three held-out prompts with controls matched in variance only. Two of
+its statements are superseded above (the reader-weight directions; coordinate 2027). Its other three
+candidates were the pass counter's subspaces, which were not rerun here. Their output-effect comparisons carry
+the bias described above. What the pilot found for them in ratios stands as it was: what is removed from the
+two counter directions in the state of pass 2 is still 83% missing in the state of pass 3 (controls 8% to 13%),
+and with another prompt's content in the counter subspace the next state is 10% to 16% of the way to the
+donor's. Mean ablation leaves a pass count where it was, so the partial replay is the test for those.
+`[measured]`
 
 ## Positions (step 8, prediction 4)
 
@@ -503,20 +696,30 @@ carries content. It has not been written.
 | 2 | Routing state | **Confirmed, with a small effect on the output** | experts differ by pass (36% to 49% change, 344,862 positions); forcing pass 1's costs 0.063 nats (220 prompts); the previous pass's state sets where the next reads |
 | 3 | Carried intermediate results | **Inconclusive** | bridge country decodable, rising 0.69 to 0.98; transplant at the answer position does not carry it (6 receivers); carries and pointer nodes not decodable; the answer measure needs repair |
 | 4 | Storage at low-information positions | **Refuted for punctuation and repeated tokens; not supported for the first position** | punctuation and repeated tokens equal random positions (80 and 22 cases); the first position costs 3 to 6 times a random one, but its state depends on the first token alone |
-| 5 | Latched scratch register | **Inconclusive** | none of 5 candidates meets the four conditions (3 prompts, pilot); no eigenvalue near +1 at the last position; a real eigenvalue within 0.05 of +1 in the whole-sequence map at the state pass 2 reads, on two of three prompts (at the second token, on the one prompt examined by position), not yet tested as a candidate |
+| 5 | Latched scratch register | **Not supported** | none of 86 directions of the spectra (8 prompts, tested where found) and none of 12 candidate subspaces (42 held-out prompts) meets the four conditions, with controls matched in variance or in size; the directions of the leading eigenvalues carry content across passes, but the input layers write them and the output layers read them |
 
 The brief ranked these from most to least likely. So far the order holds at the top: the first is confirmed.
-The last is still without support, with one lead to follow.
+The last is without support. Its one lead was followed and is not a register. What was found in its place is
+weaker than the prediction and close to the third one: content that the loop carries from pass to pass, in
+directions that are in plain view of the input and the output. What that content is has not been asked.
 
 ## Limits
 
 - **Size.** The capture is at full size. Necessity, routing and depth tests: 220 prompts. Position tests: 55
-  prompts. Still at pilot size: 7 prompts for the replay, 3 for the subspace tests, 6 receivers for the
-  transplant. Spectra: 3 prompts of at most 14 tokens, and every position of one of them.
+  prompts. Subspace tests: 42 held-out prompts of at most 128 tokens. Still at pilot size: 7 prompts for the
+  replay, 6 receivers for the transplant. Spectra: 8 prompts of at most 14 tokens, three of them cut from
+  longer prompts, and every position of one.
+- **The directions of the spectra are tested at the state they were found at,** on 8 prompts. Nothing says how
+  the picture changes at later positions of a long prompt.
+- **Controls.** Controls matched in variance pooled over the passes are smaller in edit than their candidates.
+  The rerun rescales the controls' edits, which for them is not mean ablation, and for coordinate 2027 leaves
+  the controls moving the view 16% further than the candidate. The scratch-subspace test on the toy models,
+  from which the frozen ratio of condition 4 was fitted, pooled the variance in the same way and has not been
+  re-examined.
 - **One checkpoint.** Nothing was run on the research model. The only run away from three passes is the one
   at four, on 220 prompts, and it is extrapolation for this checkpoint.
 - **Spectra are of short prompts.** The whole-sequence map is affordable only there. Whether its leading
-  eigenvalue stays above 1 on long prompts is not known.
+  eigenvalue stays above 1 on long prompts is not known. It did on all eight short ones.
 - **The mean message.** It is taken over 110 prompts that include long ones. The pilot took it over 21 short
   prompts, which is one reason its numbers differ from these.
 - **Probes read the last position only.** A value held at another position would be missed.
@@ -524,17 +727,19 @@ The last is still without support, with one lead to follow.
 - **Mean ablation.** The subspace conditions use it, and it cannot move a quantity that is constant within a
   pass, such as the count.
 - **Float32 products.** The library has no float64 path; the Jacobian products are float32.
-- **Predictions that mostly said "the pilot repeats".** All held. That confirms the pilot and the port to the
-  GPU; it is weaker evidence about the model than a prediction that could have gone either way.
+- **Predictions that mostly said "the pilot repeats".** The first 25 were of that kind, and held. That confirms
+  the pilot and the port to the GPU; it is weaker evidence about the model than a prediction that could have
+  gone either way. The 31 that followed were not of that kind.
 
 ## Open
 
-1. The directions of the eigenvalues near +1 and above 1 as candidates for the subspace tests (four conditions,
-   clear, swap, latch), next to the gate directions. This is the test prediction 5 still lacks.
-2. The pass counter, the subspace tests and the transplant at more than pilot size. Their runners still assume
-   the CPU.
-3. An answer measure that scores the first token carrying content, then the transplant again, and at positions
+1. The toy models' scratch-subspace test with controls matched within a pass, or in the size of the edit. It
+   costs nothing, and the frozen ratio of condition 4 rests on it.
+2. What the content carried along the leading directions is, and whether it is what a multi-step prompt needs
+   (prediction 3). The directions are in hand; the probes for them are not written.
+3. The pass counter's replay and the transplant at more than pilot size. Their runners still assume the CPU.
+4. An answer measure that scores the first token carrying content, then the transplant again, and at positions
    other than the last.
-4. Spectra on more prompts, and at every position of more than one prompt.
-5. The research model, and more pass counts on both models (Phase 4). The predictions are already written down
+5. Spectra on prompts longer than 14 tokens.
+6. The research model, and more pass counts on both models (Phase 4). The predictions are already written down
    (plan revision, section 4a); the first of them is scored above.

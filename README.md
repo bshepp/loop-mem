@@ -6,7 +6,7 @@ and its variable-loop research sibling. Validation model: Huginn-0125.
 The project brief is [`LOOPMEM.md`](LOOPMEM.md). Read it first; it defines the questions, the ground rules and the
 phases. It has not been edited since it was written.
 
-## Status (2026-12-01)
+## Status (2026-12-03)
 
 Phase 0 is complete: machine inventory; the brief's facts verified against primary sources; both models' code read in
 full; prior-art review; compute estimate; tested analysis code; a low-memory loader that runs Inkling 2 Mini on the
@@ -59,7 +59,11 @@ step of the plan at small size (`NOTES/decisions.md`, D60, D62). Five runs on on
 followed the same day (D66–D73): a check that the GPU repeats the CPU pilot exactly, the full capture (2,467
 prompts, 344,862 token positions, with the message-necessity, routing and depth tests on 220 prompts and the
 position tests on 55), Jacobian spectra with enough Arnoldi budget to converge, and one run at four passes,
-which is extrapolation for this checkpoint. What they show is in
+which is extrapolation for this checkpoint. Three more followed on 2026-12-02 and 03 (D76–D80): whole-sequence
+spectra with eigenvectors on eight prompts, which give the position and the direction of each leading
+eigenvalue; the subspace tests on those directions and on 12 candidate subspaces (42 held-out prompts); and
+the same tests again with controls of matched size, after the first run showed that controls matched in
+variance were not matched in the size of the edit. What they show is in
 [`results/phase3/SUMMARY.md`](results/phase3/SUMMARY.md):
 
 - Three passes are not an approach to a fixed point: the state moves by 48% of its length from pass 1 to 2 and
@@ -68,19 +72,26 @@ which is extrapolation for this checkpoint. What they show is in
   by their mean, 21 times the same replacement in the depth-wise input).
 - Of the brief's five predictions: a pass count carried in one or two directions of the state is confirmed at
   pilot scale; routing differs by pass, with a small effect on the output; storage at punctuation and at
-  repeated tokens is refuted; carried intermediate results are open; a latched scratch register has no support
-  so far, with one lead not yet tested (a real eigenvalue near +1 in the whole-sequence pass map).
-- At the state the last pass reads, the whole-sequence pass map has a leading eigenvalue above 1 on all three
-  prompts examined (1.33 to 1.64); on the one prompt examined position by position it sits at the second token.
+  repeated tokens is refuted; carried intermediate results are open; a latched scratch register is not
+  supported (none of 86 directions of the spectra and none of 12 candidate subspaces meets its conditions).
+- At the state the last pass reads, the whole-sequence pass map has a leading eigenvalue above 1 on all eight
+  prompts examined (1.02 to 2.44). Each such eigenvalue belongs to one position, and the positions follow no
+  rule: the second token of the first prompt examined was not a lead.
+- Along the direction of a leading eigenvalue the loop carries what it holds instead of rebuilding it: cleared
+  at its own position, the content is still missing in the next state (1.2 times what was removed, against
+  0.01 for matched random directions). The input layers write those directions and the output layers read
+  them, so they are not a register the loop keeps to itself.
 - A fourth pass (extrapolation) does not repeat the last pass: it writes the marker coordinate back, reads
   differently, and the next-token loss rises by 0.23 nats.
-- Of the 25 predictions written before the GPU runs, 24 held and one held in one half and missed in the other;
-  most of them said that the pilot would repeat at scale.
+- Of the 56 predictions written before the GPU runs, 45 held, 10 missed and one held in one half. The first 25
+  mostly said that the pilot would repeat at scale; the last 31 could go either way, and all ten misses are
+  among them.
 
-Not done: the research model and other pass counts; the pass counter's replay, the subspace tests and the
-transplant beyond pilot size.
+Not done: the research model and other pass counts; the pass counter's replay and the transplant beyond pilot
+size; the toy models' scratch-subspace test with controls of the right size.
 
-Cloud spend: about $36.94 of the $50 cap; nothing is running (`NOTES/compute.md`).
+Cloud spend: about $42.62 of the $50 cap; nothing is running. What costs nothing from here, and what the rest of
+the plan would cost, is at the end of `NOTES/compute.md`.
 
 Start here:
 

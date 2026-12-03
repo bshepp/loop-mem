@@ -327,6 +327,10 @@ Brian approved spending the remainder on the subspace tests of the Jacobian dire
 | Job | What happened | Flavor | Minutes | Cost | Running total |
 |---|---|---|---|---|---|
 | `6b10a9fa219d723235d53864` | Inkling whole-sequence spectra with eigenvectors, eight prompts (`configs/phase3_jacobian_whole_gpu.yaml`): 16 Arnoldi runs, all converged | h200 | 35 | about $2.91 | about $39.85 |
+| `6b10b2872568543f63de2bfa` | Inkling subspace tests on the GPU (`configs/phase3_subspaces_gpu.yaml`): 86 direction sets where found, 12 candidates on 42 held-out prompts, 20 controls each | h200 | 19 | about $1.56 | about $41.41 |
+| `6b10b927219d723235d56012` | The same with every control's edit rescaled to the size of its candidate's (`configs/phase3_subspaces_matched_gpu.yaml`), done | h200 | 15 | about $1.21 | about $42.62 |
+
+Nothing is running. About $7.38 of the $50 cap is left, and it is left unspent: the test Brian approved is done (`decisions.md`, D80).
 
 ## After the cap: what costs nothing, and what the rest would cost (2026-12-03)
 
@@ -361,6 +365,10 @@ Toy models (the workstation's 4 GB GPU or its CPU):
   not yet known from ground truth.
 - **Phase 5 on toys** (protected register, randomised count, explicit carry). The brief asks for the toys first;
   Phase 5 has its own ASK, but it costs nothing.
+- **The toys' scratch-subspace test again with controls matched within a pass** (added 2026-12-03). The test
+  matched its controls on variance pooled over the passes, which on Inkling made the candidates' edits 1.4 to
+  3.5 times as large as the controls' (`decisions.md`, D79). Whether the toys' verdicts, and the frozen
+  `scratch_much_less_ratio` that was fitted on them, survive controls of the right size is not known.
 
 Real models without spending:
 
@@ -418,4 +426,3 @@ Two ways to pay less, neither tried:
   checked (one comparison job, about $1.30), the A100 is slower, and the Jacobian products must stay in float32.
 - Other providers list an H200 at about $3.30 to $5.30 an hour (third-party price trackers from October and
   November 2026, which disagree with each other). At most a third off, for a new job wrapper and a new approval.
-| `6b10b2872568543f63de2bfa` | Inkling subspace tests on the GPU (`configs/phase3_subspaces_gpu.yaml`): 86 direction sets where found, 12 candidates on 42 held-out prompts, 20 controls each | h200 | 19 | about $1.56 | about $41.41 |

@@ -1312,9 +1312,12 @@ median factor of 3.5. An output effect grows with the size of the edit, roughly 
 small. So L5, G2, G3 and G4, and condition 3 in general, held or missed for a reason that may be size alone.
 
 This reaches back. The pilot's subspace table (`subspaces_cpu_v1`), where the reader-weight directions "pass
-condition 3", used the same controls, and so did the frozen `scratch_much_less_ratio` fit on the toys. I have
-not re-examined the toys or the controls of the pass-counter replay and the transplant. Persistence, the latch
-ratios and the swap's donor-likeness are ratios and are not affected.
+condition 3", used the same controls. So did the scratch-subspace test on the toys, from which the frozen
+`scratch_much_less_ratio` was fitted: its covariance is also pooled over the passes (`toy_battery.py`). The toys
+have not been re-examined, and the frozen value is not touched. Checked the same day: the transplant matches its
+controls within the pass it edits, and the pass-counter replay matches them pooled, which fits an edit that
+moves content from one pass to another. Persistence, the latch ratios and the swap's donor-likeness are ratios
+and are not affected.
 
 **One more run** (`configs/phase3_subspaces_matched_gpu.yaml`, one H200, about 20 minutes): the same sets, the
 same candidates, the same control subspaces, with every control's edit rescaled to the size of its candidate's
@@ -1333,3 +1336,57 @@ swap is left out.
 | M7 | the pooled span from the state pass 3 reads still passes condition 3, and the one from the state pass 2 reads does not | 50% |
 | M8 | no candidate qualifies | 92% |
 | M9 | on the held-out prompts, every candidate's edit is within 5% of its median control's after rescaling | 90% |
+
+**D80. The run with controls of matched size scored; what the subspace tests say; spending stops (mine).**
+2026-12-03. Job `6b10b927219d723235d56012`, one H200, float32, 15 minutes, about $1.21. The same 86 direction
+sets and 12 candidates, the same control subspaces, every control's edit rescaled to the size of its candidate's.
+The candidates' own numbers are those of the first run to 1e-6. Tables:
+`results/phase3/subspaces_matched_gpu_v1/tables.md` and `d79_scores.md`.
+
+| | Predicted | Found | |
+|---|---|---|---|
+| M1 | where found, persistence above every control of matched size for at least 90% of the 86 sets | 85 of 86 | held |
+| M2 (75%) | fewer than 30% of the sets near or above 1 exceed every control of matched size in output effect (next pass) | 17 of 41 (41%) | **missed** |
+| M3 (50%) | the same when the output layers read the edit | 25 of 41 (61%) | **missed** |
+| M4 | median ratio of the direction's output effect to its median control's between 0.3 and 3 | 2.8 | held |
+| M5 (65%) | the reader-weight directions no longer pass condition 3 | they pass: 0.0038 nats against 0.0027 to 0.0032 | **missed** |
+| M6 | the gate directions still pass condition 3 | 0.0090 against 0.0018 to 0.0022 | held |
+| M7 (50%) | the pooled span from the state pass 3 reads passes condition 3 and the one from the state pass 2 reads does not | both pass (3.4 and 1.4 times their median control) | **missed** |
+| M8 | no candidate qualifies | 0 of 12 | held |
+| M9 | every candidate's edit within 5% of its median control's after rescaling | 11 of 12; coordinate 2027 is at 0.86 | **missed** |
+
+Four of nine. I had swung too far: size explains most of the excess and not all of it.
+
+- **Size was most of it.** Where found, a direction's output effect was 23 to 35 times its median control's
+  with controls matched in variance, and is 2.1 to 2.8 times with controls of matched size. On the held-out
+  prompts, for the ten candidates other than coordinate 2027 and the principal-direction reference, the ratios
+  fell from between 1.6 and 9.6 to between 1.1 and 4.5.
+- **What is left is real.** Per unit of change, the directions of the leading eigenvalues matter more to the
+  output than random directions: 40 of 41 sets near or above 1 exceed their median control when the next pass
+  reads the edit (17 exceed all 20, where chance is 2), and 38 of 41 when the output layers read it (25 exceed
+  all 20). On the held-out prompts every Jacobian span, the gate directions and the reader-weight directions
+  still exceed all 20 controls of matched size in condition 3.
+- **No scratch register, with either kind of control.** Of the 86 direction sets none has low variance in the
+  prelude output and none is read much less by the output layers. Of the 12 candidates none qualifies.
+- **Coordinate 2027 matters less than a random direction of the same size:** 0.36 times its median control when
+  the next pass reads it replaced by its mean, 0.13 times when the output layers do.
+- The pilot's statement that the reader-weight directions pass condition 3 stands, at 1.3 times their controls
+  where it had read 1.8. M5 was wrong.
+- M9: rescaling matches the change asked for, and the view is normalised again after the edit. For coordinate
+  2027, which is far larger than any other coordinate, that second step is not small, and its controls end up
+  moving the view 16% further than it does. It does not change its verdict.
+
+**For prediction 5.** Along the direction of a leading eigenvalue, at the position it belongs to, what the loop
+holds is carried from pass to pass and not rebuilt: cleared, it stays cleared in the next state (median 1.2 of
+what was removed near or above 1, 0.76 below, against 0.01 for controls) and largely in the state after
+(0.61 and 0.28); another prompt's content put there is still there. Those directions are also written by the
+input layers and read by the output layers, and their place changes from prompt to prompt. That is content
+carried in the open, not a register the loop keeps to itself. Prediction 5 as the brief states it is not
+supported, on every candidate tried.
+
+**Predictions on 2026-12-02 and 03:** 31 written before their runs (D76, D77, D79): 21 held, 10 missed. With
+the 25 before: 56, of which 45 held, 10 missed and one held in one half.
+
+**Spending.** The three runs cost about $5.68 ($2.91, $1.56, $1.21). About $42.62 of the $50 is spent and about
+$7.38 is left. Brian's approval was for the subspace tests of the Jacobian directions; that test is done, so I
+stop here and leave the rest unspent. Nothing is running.
