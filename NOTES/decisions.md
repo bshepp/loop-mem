@@ -1660,3 +1660,16 @@ Job `6b119cce9a452457e185f180`, one H200, float32, 8 minutes, about $0.69: the 2
   which the output is sharp. Measured to six passes on 220 prompts; whether the cycle goes on is not known.
 - The guess of D84 (a restart points to period 3) was right, and the toy's period 2 was not the pattern. Seven of
   the eight predictions held; the one that missed was the one I thought unlikely.
+
+**D88. Inkling at nine passes: predictions (mine).** EXTRAPOLATION. A third round on the same 220 prompts
+(`configs/phase4_inkling_gpu_pass9.yaml`, about 11 minutes, about $0.95). Written with the research model's
+six-pass run still going and before any of its results.
+
+| | Prediction | My probability |
+|---|---|---|
+| Y1 | the driver is exact at 9 passes and passes 1 to 6 repeat the six-pass run (loss with 6 passes within 0.01 of 2.407) | 90% |
+| Y2 | the pass probe puts the state of pass 7 mostly at pass 1 | 65% |
+| Y3 | and the states of passes 8 and 9 mostly at passes 2 and 3 | 75% |
+| Y4 | the loss with 9 passes is below the loss with 7 and with 8 | 70% |
+| Y5 | the copy gets worse: the loss with 9 passes is above the loss with 6 (2.407) | 60% |
+| Y6 | the marker is cleared after pass 9 at fewer positions than after pass 6 (68%) | 60% |
