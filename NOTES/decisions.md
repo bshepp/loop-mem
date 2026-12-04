@@ -2115,10 +2115,12 @@ D101 held.
 **D103. Phase 5 on Inkling: Brian's go, how I read it, and the design (his decision; the reading and the design
 are mine).** 2026-12-03. I put two questions to Brian with the toy results: whether a ten-minute timing run
 (about $1) is a go, and whether, if the timed price of the fine-tune comes in under what is left of today's
-limit, I may run it or should show him the number first. His answer: "Go ahead." I read it as yes to both, on
-the condition I named: the fine-tune and its evaluation must fit in what is left of the $32 (about $21 before
-the timing run; I keep my own margin of $2 under it). I report the timed price in chat before launching. If it
-does not fit, nothing is launched and I ask.
+limit, I may run it or should show him the number first. His answer: "Go ahead." I first read it as yes to both, on
+the condition I named (the fine-tune fits in what is left of the $32). Then I looked at the clock: his answer
+came after 21:00 his time, and the limit I had conditioned on was "$32 ... until about 9PM tonight" (D85). So
+the timing run goes ahead on his answer, which he gave knowing the time (launched 21:50, job
+`6b1254a69a452457e186c7a3`), and the fine-tune does not: I have no limit for after 21:00, and I had told him I
+would wait for the number unless he said otherwise. I bring him the timed price and wait.
 
 *What is fine-tuned* (`loopmem.hooks.inkling_lora`): low-rank adapters (rank 16) on the query, key, value and
 output projections of the 12 core layers' attention, and, updated directly, the 48 message readers and the 48
@@ -2138,3 +2140,19 @@ toy by fine-tuning, neither was taken up (D102).
 *First:* a timing run of 16 steps (`configs/phase5_inkling_ft_timing.yaml`), because no backward pass has been
 run on this model and my $75 to $150 was a guess. Predictions for the real run are written after it and before
 the real run.
+
+**D104. The fine-tune of Inkling's loop block: predictions, written while the timing run is still going and
+before any number from it (mine).** For the run of D103 if Brian approves it: adapters and gates trained with
+1 to 6 passes, evaluated before and after with 1 to 12 passes on the 140 prompts of the sweep. Shipped model on
+those prompts (D95): loss 3.459, 3.259, 2.892, 3.125, 3.081, 2.944 with 1 to 6 passes, and marker coordinate
++33.2, +30.3, -4.2 after passes 1 to 3. The fine-tuned model is not the shipped model; these are induced
+results.
+
+| | Prediction | My probability |
+|---|---|---|
+| F1 | the round of three is gone inside the range: the fine-tuned model's loss with 4, 5 and 6 passes is each within 0.05 nats of its loss with 3 | 60% |
+| F2 | the shipped count is not paid for it: its loss with 3 passes is at most 0.03 nats above the shipped 2.892 | 75% |
+| F3 | fewer passes become usable: the loss with 1 pass and with 2 passes each falls by more than 0.15 nats | 70% |
+| F4 | past the range the loss is not flat: over 7 to 12 passes its largest and smallest values differ by more than 0.05 nats | 55% |
+| F5 | the marker stops singling out the third pass: the difference between the marker coordinate after pass 2 and after pass 3 falls below half its shipped size (34.5) | 45% |
+| F6 | a plateau at about the shipped level: the mean loss over 3 to 6 passes is below 2.942 (the shipped 3-pass loss plus 0.05) | 55% |
