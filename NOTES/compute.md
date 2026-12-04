@@ -459,3 +459,6 @@ After 21:00 on 2026-12-03 (Brian's "Go ahead." to the timing run, D103; the $32 
 |---|---|---|---|---|
 | `6b1254a69a452457e186c7a3` | Timing run for fine-tuning Inkling's loop block, first attempt (`configs/phase5_inkling_ft_timing.yaml` as of `ff76519`): out of GPU memory at the first training step (float32 weights 98 GiB, activations of the backward pass the rest of 140 GiB). The evaluation before training ran. | h200 | 2.5 | about $0.21 |
 | `6b12561c9a452457e186cdef` | Timing run, second attempt, with gradient checkpointing (`configs/phase5_inkling_ft_timing.yaml`): 16 steps, 0.75 to 3.3 s a step, peak 106.7 GiB, done | h200 | 3 | about $0.25 |
+| `6b1257d4eac0109646ad602f` | Fine-tune `ft16`: Inkling's loop block, 250 steps, passes drawn from 1 to 6 (`configs/phase5_inkling_ft16.yaml`), done | h200 | 30 | about $2.49 |
+| `6b1257d5eac0109646ad6031` | Fine-tune `ft3`: the control at 3 passes (`configs/phase5_inkling_ft3.yaml`), done | h200 | 30 | about $2.49 |
+| `6b1257d79a452457e186d112` | Fine-tune `ft112`: passes drawn from 1 to 12 (`configs/phase5_inkling_ft112.yaml`), done | h200 | 39 | about $3.23 |

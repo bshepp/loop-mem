@@ -2199,3 +2199,58 @@ prompts of the sweep, and on 35 of them after 25, 50, 100 and 150 steps:
 | W3 | the wider range costs something at the shipped count: `ft112`'s loss with 3 passes is above `ft16`'s | 60% |
 
 About $11 for the three, of the $100.
+
+**D107. The three fine-tuning arms on Inkling, scored: a randomised count removes the round of three; the
+control keeps it (mine).** 2026-12-03, 22:50. INDUCED results: the fine-tuned models are not the shipped model.
+Jobs `6b1257d4eac0109646ad602f` (`ft16`), `6b1257d5eac0109646ad6031` (`ft3`), `6b1257d79a452457e186d112`
+(`ft112`), one H200 each, float32, 30, 30 and 39 minutes, about $2.49, $2.49 and $3.23. 250 steps each, no step
+skipped for memory. Evaluation on the 140 prompts of the sweep (4,885 positions with the first two of every
+prompt left out), none of them trained on. Outputs: `results/phase5/inkling_ft16_v1`, `_ft3_v1`, `_ft112_v1`
+(`summary.json`, `eval_curve.json`, `train_log.jsonl`; the adapters are in the runs repository).
+
+| Next-token loss with n passes | 1 | 2 | 3 | 4 | 5 | 6 | 9 | 12 | 18 | 24 |
+|---|---|---|---|---|---|---|---|---|---|---|
+| shipped | 3.459 | 3.259 | 2.892 | 3.125 | 3.081 | 2.944 | 2.970 | 2.980 | 2.999 | 2.999 |
+| `ft3`: fine-tuned at 3 passes (control) | 3.255 | 2.896 | 2.393 | 2.778 | 2.682 | 2.441 | 2.505 | 2.546 | 2.577 | 2.580 |
+| `ft16`: fine-tuned with 1 to 6 | 2.592 | 2.496 | 2.485 | 2.497 | 2.506 | 2.521 | 2.548 | 2.562 | 2.588 | 2.592 |
+| `ft112`: fine-tuned with 1 to 12 | 2.654 | 2.489 | 2.468 | 2.471 | 2.476 | 2.483 | 2.496 | 2.505 | 2.515 | 2.529 |
+
+| Marker coordinate after pass | 1 | 2 | 3 | 4 | 5 | 6 | 9 | 12 |
+|---|---|---|---|---|---|---|---|---|
+| shipped | +33.2 | +30.3 | -4.2 | +26.0 | +26.5 | -1.2 | -0.2 | +0.3 |
+| `ft3` | +33.2 | +29.6 | -3.2 | +23.5 | +25.9 | +3.0 | +7.5 | +10.3 |
+| `ft16` | +11.2 | +10.1 | +5.9 | +8.1 | +7.6 | +7.8 | +7.8 | +7.8 |
+| `ft112` | +13.1 | +11.9 | +10.1 | +11.1 | +10.8 | +10.7 | +10.8 | +10.8 |
+
+| | Predicted | Found | |
+|---|---|---|---|
+| F1 (60%) | `ft16`: loss with 4, 5 and 6 passes each within 0.05 of the loss with 3 | 0.012, 0.021 and 0.036 above | held |
+| F2 (75%) | its loss with 3 passes at most 0.03 above the shipped 2.892 | 2.485 | held |
+| F3 (70%) | the loss with 1 and with 2 passes each falls by more than 0.15 | by 0.87 and 0.76 | held |
+| F4 (55%) | past the range the loss is not flat: more than 0.05 between its extremes over 7 to 12 passes | 0.028: it is flat | missed |
+| F5 (45%) | the marker difference between passes 2 and 3 falls below half its shipped size (34.5) | 4.2 | held |
+| F6 (55%) | mean loss over 3 to 6 passes below 2.942 | 2.502 | held |
+| C1 (75%) | the control keeps the round: its loss with 4 passes at least 0.15 above its loss with 3 | 0.385 above | held |
+| C2 (65%) | the control's loss with 3 passes falls below 2.842 | 2.393 | held |
+| W1 (55%) | `ft112`: loss with 4 to 12 passes each within 0.05 of the loss with 3 | at most 0.037 above | held |
+| W2 (45%) | and not flat to 24: more than 0.05 between its extremes over 13 to 24 passes | 0.023 | missed |
+| W3 (60%) | `ft112`'s loss with 3 passes is above `ft16`'s | 2.468 against 2.485: below | missed |
+
+- **The round of three is a product of the fixed count, shown on one checkpoint.** With the pass count drawn
+  from 1 to 6, 250 steps on the loop block turn the sawtooth into a smooth curve: lowest at 3 passes, within
+  0.04 nats of that from 2 to 6, and 0.11 above it at 24. The same fine-tuning at 3 passes only keeps the round:
+  0.39 above its 3-pass loss at 4 passes, sharp again at 6, 9 and 12. Phase 4 could only compare two
+  checkpoints that differ in more than this; here the data, the steps, the adapters and the seed are the same
+  and only the pass counts differ.
+- **Unlike the toy, the fine-tuned Inkling holds far past its range.** Trained with at most 6 passes it shows
+  no round at 24. My F4 and W2 expected the toy's decay.
+- **Any fine-tuning on these prompts lowers the loss a great deal,** which is what the control is for: 0.50
+  nats at 3 passes with the count fixed. The levels in the table are therefore not comparable with the shipped
+  model's; the shapes are. Against the control, the randomised count costs 0.09 nats at 3 passes (0.075 with
+  the wider range), and gains 0.28 at 4 and 0.66 at 1.
+- **The marker stops marking.** After `ft16` the coordinate sits near +8 after every pass from the fourth on,
+  and after `ft112` near +11; in the control it still swings, less each round.
+- **It happens fast.** After 25 steps `ft16`'s loss with 4 passes is 0.06 above its loss with 3 on the 35
+  curve prompts (shipped: 0.24); the control's is still 0.28 above.
+- One seed, 250 steps, and training prompts of the same kinds as the evaluation prompts. A second seed and the
+  33-pass captures of the fine-tuned models (states, steps, classes) come next (D108).
