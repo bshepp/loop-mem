@@ -2493,3 +2493,46 @@ round and the classifier should say "cyclic".
 | Y2 | the median distance to the state three passes earlier at pass 33 is below 0.02 (free run: 0.12) | 55% |
 | Y3 | the output is not hurt by it: the loss with 33 passes is within 0.03 nats of the free run's | 65% |
 | Y4 | in the free run, at pass 33, more than half of the positions have at least one core layer whose experts differ from three passes before | 70% |
+
+**D117. Two more side quests and the carry arm, scored: the round is an exact cycle once the routing repeats;
+the research model's separations are flips too; a carry added by fine-tuning is not taken up (mine).**
+2026-12-04, 00:42. All eight predictions (K1, K2 of D112; R1, R2 of D115; Y1 to Y4 of D116) held.
+
+*Periodic routing* (shipped model, EXTRAPOLATION). Job `6b127824eac0109646adb174`, 16 minutes, about $1.35;
+`results/phase4/inkling_periodic_routing_v1/tables.md`. 140 prompts, 5,025 positions, 33 passes; from pass 7
+on every core layer uses the experts of the pass three before it.
+
+| At pass 33 | free run | periodic routing |
+|---|---|---|
+| median distance to the state three passes before | 0.124 of the state | 0.0003 |
+| positions that return within 1% | 2.4% | 85.3% |
+| cyclic by the frozen thresholds | 3.6% | 86.0% |
+| unclassified | 96.4% | 14.0% |
+| steps into passes 31, 32, 33 | 0.75, 0.50, 0.70 | 0.76, 0.51, 0.72 |
+| loss with 31, 32, 33 passes | 3.184, 3.104, 3.004 | 3.167, 3.095, 2.978 |
+
+In the free run 95% of positions have, at pass 33, a core layer whose experts differ from those three passes
+before. Y1 (50%), Y2 (55%), Y3 (65%) and Y4 (70%) held.
+
+- **Inkling 2 Mini's round of three is a cycle in the classifier's sense as soon as the routers stop changing
+  their minds.** The steps stay as large as before and the state then returns to within 0.03% every three
+  passes. The 12% by which the free run misses its return is the hard top-k choosing other experts from one
+  round to the next. This lifts the reservation on Phase 4's answer ("one phase of a cycle of period 3, though
+  the classifier calls 3.5% cyclic"): with the routing periodic it calls 86% cyclic.
+- The output is slightly better for it (0.026 nats at 33 passes).
+
+*The routing test on the research model.* Job `6b1277949a452457e1871d63`, 9 minutes, about $0.79;
+`results/phase4/research_twin_routing_v1/tables.md`. Free twin: 19.2% of positions more than 1% apart after
+pass 12, on 38 prompts. Twin with the unperturbed run's experts: none, largest distance 0.0004 of the state.
+All 1,042 separations happen in a pass with a different expert choice at that position or an earlier one
+(80.9% at that very position). R1 (80%) and R2 (80%) held: the finding of D114 is about the architecture's
+routers, not about one checkpoint.
+
+*The carry on Inkling* (INDUCED). Job `6b1270699a452457e1870ae1`, 32 minutes, about $2.64;
+`results/phase5/inkling_ft16_carry_v1`. The gate (0.9 million parameters) keeps 0.137 to 0.140 of the previous
+state at every pass (it starts at 0.119) and holds no coordinate above 0.9. The loss with 1 to 24 passes is
+within 0.025 nats of `ft16`'s everywhere (2.476 with 3 passes, 2.610 with 24, against 2.485 and 2.592). K1
+(60%) and K2 (55%) held: added to a trained model by fine-tuning its loop, the carry is not taken up, as in the
+toy.
+
+Spent of the $100: about $27.59, with four register arms running.

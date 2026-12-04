@@ -1,0 +1,26 @@
+{
+ "arguments": {
+  "repo": "bshepp/loop-mem-runs",
+  "commit": "a77a4632365432967d4b96c07181737df70485b7",
+  "code_sha256": "f8a5297ab946e4757561de486b9ffe544a6c5d5cf7bb493cc80c34b925c15e90",
+  "group": "inkling",
+  "module": "loopmem.runs.inkling_twin_routing",
+  "config": "configs/phase4_research_twin_routing.yaml",
+  "models": [
+   [
+    "thinkingmachines/TML-d24-varloop-research",
+    "91a57fe2b779bbd12c0f74d1f518cbd5b84e8d0d",
+    [
+     "*.json",
+     "*.jinja",
+     "model-00001-of-00001.safetensors",
+     "tiktoken/*"
+    ]
+   ]
+  ],
+  "upload_every": 240
+ },
+ "exit_code": 0,
+ "seconds": 568,
+ "ended": "2026-12-04 08:29:04 UTC"
+}

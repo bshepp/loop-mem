@@ -470,5 +470,8 @@ After 21:00 on 2026-12-03 (Brian's "Go ahead." to the timing run, D103; the $32 
 | `6b126f36eac0109646ad9993` | Fine-tune, readers and gates only (`configs/phase5_inkling_ft16_gates.yaml`), done | h200 | 32 | about $2.63 |
 | `6b126f37eac0109646ad9998` | Fine-tune, attention adapters only (`configs/phase5_inkling_ft16_lora.yaml`), done | h200 | 32 | about $2.64 |
 | `6b1274499a452457e18715f0` | Twin with the unperturbed run's experts forced, shipped model (`configs/phase4_inkling_twin_routing.yaml`), done | h200 | 10 | about $0.81 |
+| `6b1270699a452457e1870ae1` | Fine-tune with an explicit carry, 1 to 6 passes (`configs/phase5_inkling_ft16_carry.yaml`), done | h200 | 32 | about $2.64 |
+| `6b1277949a452457e1871d63` | Twin with forced experts, research model (`configs/phase4_research_twin_routing.yaml`), done | h200 | 9 | about $0.79 |
+| `6b127824eac0109646adb174` | Periodic routing, shipped model, 33 passes (`configs/phase4_inkling_periodic_routing.yaml`), done | h200 | 16 | about $1.35 |
 
-Spent of the $100 of D105: about $22.81.
+Spent of the $100 of D105: about $27.59.
