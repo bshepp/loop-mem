@@ -452,3 +452,9 @@ here the running total is counted against that $32.
 | `6b11ababeac0109646ac7ae2` | Twin runs on Inkling 2 Mini: 140 prompts, 33 passes, twice (`configs/phase4_inkling_gpu_twin33.yaml`), done | h200 | 13 | about $1.12 | about $9.14 |
 | `6b11abac9a452457e1860275` | Twin runs on the research model, the same (`configs/phase4_research_gpu_twin33.yaml`), done | h200 | 13 | about $1.05 | about $10.19 |
 | `6b11ad69eac0109646ac7c36` | The counter held at every pass from 4 to 12 on Inkling 2 Mini: 35 prompts, 2 candidates, 3 controls each (`configs/phase4_hold_gpu.yaml`), done | h200 | 7.5 | about $0.62 | about $10.81 |
+
+After 21:00 on 2026-12-03 (Brian's "Go ahead." to the timing run, D103; the $32 limit of D85 ended at 21:00):
+
+| Job | What happened | Flavor | Minutes | Cost |
+|---|---|---|---|---|
+| `6b1254a69a452457e186c7a3` | Timing run for fine-tuning Inkling's loop block, first attempt (`configs/phase5_inkling_ft_timing.yaml` as of `ff76519`): out of GPU memory at the first training step (float32 weights 98 GiB, activations of the backward pass the rest of 140 GiB). The evaluation before training ran. | h200 | 2.5 | about $0.21 |

@@ -18,6 +18,13 @@ the count drawn from that range (results/phase5/SUMMARY.md). This runner does th
 A run with few steps and few evaluation prompts is a timing run: the step time and the peak memory it logs are
 what the cost of a full run is worked out from.
 
+Memory. In float32 the shipped weights take 98 of an H200's 140 GB, and the activations a backward pass keeps for
+every core layer of every pass do not fit beside them (the first timing run ended that way). With
+``train.gradient_checkpointing`` the library keeps only each layer's input and computes the rest again on the way
+back: the same gradients, one layer's activations at a time, at the price of a second forward. That needs the
+model in training mode, which is the same function as long as its dropout is zero; the runner refuses otherwise.
+A step that still runs out of memory is logged and skipped.
+
 Every pass count but the shipped one is EXTRAPOLATION for the shipped checkpoint; the fine-tuned model is not
 the shipped model, and its results are induced results, reported apart from Phases 3 and 4. Outputs:
 ``manifest.json``, ``train_log.jsonl``, ``eval_before.json``, ``eval_after.json``, ``adapter.pt``, ``summary.json``.
@@ -118,7 +125,12 @@ def train(model, batches: list[list[dict]], c: dict, out_dir: Path) -> dict:
     rng = random.Random(c["seed"])
     order: list[int] = []
     configured = model.config.loop_num_passes
-    seconds, late = [], {}
+    seconds, late, skipped = [], {}, 0
+    if c.get("gradient_checkpointing"):
+        if getattr(model.model.config, "attention_dropout", 0.0):
+            raise ValueError("training mode would switch dropout on: the fine-tuned function would not be the evaluated one")
+        model.gradient_checkpointing_enable()
+        model.train()
     if device.type == "cuda":
         torch.cuda.reset_peak_memory_stats()
     with (out_dir / "train_log.jsonl").open("a", encoding="utf-8", newline="\n") as record:
@@ -131,12 +143,22 @@ def train(model, batches: list[list[dict]], c: dict, out_dir: Path) -> dict:
             started = time.time()
             ids, targets = collate(batch, device)
             model.config.loop_num_passes = n
-            logits = model(input_ids=ids).logits
-            loss = F.cross_entropy(logits.flatten(0, 1).float(), targets.flatten(), ignore_index=IGNORE)
             for group in optimiser.param_groups:
                 group["lr"] = learning_rate(step, c["steps"], c["lr"], c["warmup"])
             optimiser.zero_grad(set_to_none=True)
-            loss.backward()
+            try:
+                logits = model(input_ids=ids).logits
+                loss = F.cross_entropy(logits.flatten(0, 1).float(), targets.flatten(), ignore_index=IGNORE)
+                loss.backward()
+            except torch.OutOfMemoryError:
+                logits = loss = None
+                optimiser.zero_grad(set_to_none=True)
+                torch.cuda.empty_cache()
+                skipped += 1
+                record.write(json.dumps({"step": step, "passes": n, "sequences": len(batch), "tokens": int(ids.numel()), "out_of_memory": True}) + "\n")
+                record.flush()
+                log(f"step {step:4d} n={n} out of memory with {int(ids.numel())} tokens in {len(batch)} sequences: skipped")
+                continue
             torch.nn.utils.clip_grad_norm_(params, c["grad_clip"])
             optimiser.step()
             if device.type == "cuda":
@@ -155,8 +177,12 @@ def train(model, batches: list[list[dict]], c: dict, out_dir: Path) -> dict:
             if c.get("save_every") and (step + 1) % c["save_every"] == 0:
                 inkling_lora.save_adapter(out_dir / "adapter.pt", model, {"rank": c["rank"], "alpha": c["alpha"], "steps_done": step + 1})
     model.config.loop_num_passes = configured
+    if c.get("gradient_checkpointing"):
+        model.gradient_checkpointing_disable()
+        model.eval()
     return {
         "steps": c["steps"],
+        "steps_skipped_for_memory": skipped,
         "seconds_per_step_median": float(sorted(seconds)[len(seconds) // 2]) if seconds else None,
         "seconds_per_step_mean": float(sum(seconds) / len(seconds)) if seconds else None,
         "seconds_first_step": seconds[0] if seconds else None,
@@ -239,7 +265,7 @@ def main(config_path: str) -> None:
         "evaluation_positions": after["positions"],
     }
     (out_dir / "summary.json").write_text(json.dumps(summary, indent=1), encoding="utf-8", newline="\n")
-    log(f"done: {timings['seconds_per_step_median']:.2f}s a step (median), peak {timings['peak_gpu_gb']} GB")
+    log(f"done: {timings['seconds_per_step_median'] or float('nan'):.2f}s a step (median), peak {timings['peak_gpu_gb']} GB, {timings['steps_skipped_for_memory']} steps skipped for memory")
 
 
 if __name__ == "__main__":

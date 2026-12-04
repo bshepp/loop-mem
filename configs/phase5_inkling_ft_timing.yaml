@@ -5,8 +5,8 @@
 # worked out from this one. The adapter it saves is not used for anything.
 #
 #     hf jobs uv run --flavor h200 --timeout 20m --secrets HF_TOKEN -d cloud/job.py '<json>'
-run_id: phase5_inkling_ft_timing_v1
-output_dir: results/phase5/inkling_ft_timing_v1
+run_id: phase5_inkling_ft_timing_v2
+output_dir: results/phase5/inkling_ft_timing_v2
 threads: 8
 model:
   repo: thinkingmachines/Inkling-2-Mini
@@ -21,6 +21,7 @@ train:
   ids_file: data/phase5_ft_train_ids.json   # 1,681 prompts that no sweep or hold test uses; no control category
   max_tokens: 512
   tokens_per_batch: 1024
+  gradient_checkpointing: true   # v1 ran out of memory at its first step without it (D103)
   steps: 16
   lr: 1.0e-4
   warmup: 4

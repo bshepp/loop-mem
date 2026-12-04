@@ -147,3 +147,35 @@ def test_the_whole_run_from_a_config(base, tmp_path, monkeypatch, device):
     with pytest.raises(ValueError, match="both the training and the evaluation"):
         (tmp_path / "eval.json").write_text(json.dumps([rows[0]["id"]]), encoding="utf-8")
         ft.main(str(tmp_path / "run.yaml"))
+
+
+def test_gradient_checkpointing_gives_the_same_gradients(base, tmp_path):
+    batch = prompts(4, seed=9)
+    ids, targets = ft.collate(batch, torch.device("cpu"))
+
+    def gradients(checkpointing: bool) -> dict:
+        model = copy.deepcopy(base)
+        inkling_lora.attach(model, rank=4, alpha=8.0, seed=1)
+        with torch.no_grad():
+            for module in model.modules():
+                if isinstance(module, inkling_lora.LoRALinear):
+                    module.lora_b.normal_(std=0.05, generator=torch.Generator().manual_seed(2))  # so that both factors get a gradient
+        if checkpointing:
+            model.gradient_checkpointing_enable()
+            model.train()
+        model.config.loop_num_passes = 4
+        logits = model(input_ids=ids).logits
+        torch.nn.functional.cross_entropy(logits.flatten(0, 1), targets.flatten(), ignore_index=ft.IGNORE).backward()
+        return {name: param.grad.clone() for name, param in model.named_parameters() if param.requires_grad}, logits.detach()
+
+    (plain, plain_logits), (saved, saved_logits) = gradients(False), gradients(True)
+    assert torch.allclose(plain_logits, saved_logits, atol=1e-6)  # training mode is the same function: no dropout
+    assert set(plain) == set(saved) and all(g.abs().max() > 0 for g in plain.values())
+    for name in plain:
+        assert torch.allclose(plain[name], saved[name], atol=1e-6, rtol=1e-4), name
+    # and the training loop with it switched on leaves the model in evaluation mode
+    model = copy.deepcopy(base)
+    inkling_lora.attach(model, rank=4, alpha=8.0)
+    c = {"steps": 3, "lr": 1e-3, "warmup": 1, "grad_clip": 1.0, "seed": 0, "passes_min": 2, "passes_max": 4, "rank": 4, "alpha": 8.0, "log_every": 100, "gradient_checkpointing": True}
+    timings = ft.train(model, ft.make_batches(batch, 60), c, tmp_path)
+    assert timings["steps_skipped_for_memory"] == 0 and not model.training and not model.model.gradient_checkpointing
