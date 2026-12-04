@@ -1,0 +1,28 @@
+# A side quest: what makes two nearby runs jump apart, on the research model (NOTES/decisions.md D115). One H200.
+#
+# The same test as configs/phase4_inkling_twin_routing.yaml on the variable-loop research model, whose nearby runs
+# separate on 39 of 140 prompts (D98): a free twin with the experts recorded, and a twin made to use the unperturbed
+# run's experts. Passes above 5 are out of distribution for this checkpoint.
+#
+#     hf jobs uv run --flavor h200 --timeout 30m --secrets HF_TOKEN -d cloud/job.py '<json>'
+run_id: phase4_research_twin_routing_v1
+output_dir: results/phase4/research_twin_routing_v1
+threads: 8
+model:
+  repo: thinkingmachines/TML-d24-varloop-research
+  revision: 91a57fe2b779bbd12c0f74d1f518cbd5b84e8d0d
+  loader: stock
+  dtype: float32
+  device: cuda
+  shipped_passes: 3              # the count it was post-trained at, and the config's default
+  training_note: "the checkpoint saw 1 to 5 passes in training (sampled 1:2:6:2:1) and was post-trained at 3; passes above 5 are OUT OF DISTRIBUTION"
+prompts:
+  file: data/prompts_v2.jsonl
+  per_category: 20
+  seed: 0
+  max_tokens: 128                # the prompts of the sweep
+twin:
+  passes: 12                     # EXTRAPOLATION past 3; nine in ten of the separations of D98 had happened by pass 12
+  seed: 0                        # the seed of the twin run of D96: the free twin here is that twin
+  far: 0.01                      # apart: more than 1% of the state away
+  near: 0.001                    # together: within 0.1%

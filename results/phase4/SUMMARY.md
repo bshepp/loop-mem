@@ -52,6 +52,7 @@ logits at every pass count used here, on every prompt (largest difference exactl
 | `reset_v1` | the hold test: a pass reads its state with the counter content of an earlier state | 35 held-out prompts (5 per category, 1,328 tokens), 4 edits, 3 candidates, 20 controls each |
 | `inkling_twin33_v1`, `research_twin33_v1` | twin trajectories: every prompt run twice from states 1e-4 apart, the frozen classifier on every position | the 140 prompts, 5,025 positions |
 | `hold_v1` | the counter content held at every pass from the fourth to the twelfth | the 35 prompts of the hold test, 2 candidates, 3 controls each |
+| `inkling_twin_routing_v1` | twin runs with the experts recorded, and a twin made to use the unperturbed run's experts (added 2026-12-04) | the 140 prompts, 12 passes |
 
 Positions are counted with the first position of every prompt left out. The task measure is the next-token loss
 on the prompt itself with n passes, over every position: the answer measure of Phase 3 scores the first token of
@@ -197,8 +198,16 @@ No position is drifting at any window. The class fractions against the pass coun
   each model keeps (previous sections). `[measured]`
 - The frozen rule for "chaotic" (growth of the log distance above 0.1 a pass until the runs are a tenth apart)
   is met by such a jump. The brief's definition asks for exponential separation, which this is not shown to
-  be. `[measured]` A flipped choice of experts, the one hard choice in a pass, would produce this pattern; the
-  twin run did not record the experts. `[inferred]`
+  be. `[measured]` A flipped choice of experts, the one hard choice in a pass, produces it: see the next
+  bullet. `[measured]`
+- **Added 2026-12-04: the separations are flipped expert choices.** A twin that is made to use the unperturbed
+  run's experts in every core layer of every pass stays with it: after 12 passes no position of any of the 140
+  prompts is more than 0.1% of the state away, where the free twin has 35.6% of positions more than 1% away on
+  64 prompts. Of the 1,812 positions of the free twin that separate, 99.9% do so in a pass in which a core
+  layer chose different experts at that position or an earlier one of the prompt (73.6% at that very position);
+  at positions that stay together, 0.009% of (pass, position) cells have a different choice. With the routing
+  held, a pass is a contraction around the run for a perturbation of this size (`inkling_twin_routing_v1`,
+  D113, D114). `[measured]`
 - **It starts inside the trained passes.** After pass 3, 6.8% of Inkling's positions and 5.1% of the research
   model's are more than 1% of the state apart. The output barely moves: 5e-5 nats between the two runs' outputs
   at 3 passes on both checkpoints, the same top token at 99.9% of positions. `[measured]`
@@ -262,10 +271,9 @@ D95, D98, D99).
 
 ## Open
 
-1. What makes a prompt's twins come apart: the experts were not recorded in the twin run. One run with the
-   routing recorded would say whether a flipped expert choice starts it.
+1. What makes a prompt's twins come apart: answered on 2026-12-04, flipped expert choices (the bullet added
+   to "Twin trajectories").
 2. Whether a smaller perturbation separates fewer prompts, and whether the separated share keeps growing with
    prompt length.
-3. Phase 5 (inducing a state that survives more passes) is the brief's next step and has its own decision.
-   The toy result of 2026-12-03 and the held-counter run here both say that a pass count the model can run
-   past has to be trained in; the randomised loop count of Phase 5 is the direct test.
+3. Phase 5 (inducing a state that survives more passes): run on 2026-12-03 and 04, in the Phase 5 note. The
+   loop block of Inkling 2 Mini fine-tuned with a randomised pass count no longer goes round.

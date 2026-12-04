@@ -2466,3 +2466,15 @@ where I had set 0.05; the sawtooth is gone there too. G3 (70%) held: each alone 
   one pass gains.
 
 Spent of the $100: about $22.81, with five arms running.
+
+**D115. The routing test on the research model: predictions (mine).** 2026-12-04, 00:30. About $0.80
+(`configs/phase4_research_twin_routing.yaml`; the runner of D113). The research model's nearby runs separate on
+39 of 140 prompts (D98). If its separations are flipped expert choices too, the finding of D114 is about the
+architecture's routers and not about one checkpoint. (The run id of the Inkling routing run says `phase5`
+while its folder is under `results/phase4`: my slip when I wrote the config; left as it is so that the stored
+outputs match their manifest.)
+
+| | Prediction | My probability |
+|---|---|---|
+| R1 | with the unperturbed run's experts forced, no position of the research model is more than 1% of the state apart after pass 12 | 80% |
+| R2 | at least 95% of the positions that separate in the free twin do so in a pass with a different expert choice at that position or an earlier one | 80% |
