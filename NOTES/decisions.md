@@ -2163,3 +2163,39 @@ his "Go ahead." of D103, so the $100 counts from there and the two timing runs c
 question I had left open in D103: the fine-tune of Inkling's loop block may be launched without a further go,
 as long as it and its evaluation stay inside the $100. Spent of it is logged in `NOTES/compute.md` under the
 heading for after 21:00. I keep a margin of $10 unspent.
+
+**D106. The timing run, the price, and three arms (mine, inside the budget of D105).** 2026-12-03, 22:05.
+
+*Timing.* The first attempt (`6b1254a69a452457e186c7a3`, 2.5 minutes, about $0.21) ran out of GPU memory at
+its first training step: in float32 the weights take 98 of the card's 140 GiB and the activations kept for the
+backward pass did not fit beside them. With the library's gradient checkpointing (the same gradients, checked
+on the small model to 1e-6) the second attempt ran (`6b12561c9a452457e186cdef`, 3 minutes, about $0.25):
+16 steps of about 1,000 tokens, 0.75 s a step at 1 pass and 3.3 s at 6 (about 0.55 s a pass), peak memory
+106.7 GiB, no step skipped. 31.8 million parameters are trained: 3.3 million in the adapters, 28.4 million in
+the gates and readers. So one arm of 250 steps at 2,048 tokens with its evaluations is 35 to 50 minutes: $3 to
+$4.50, where I had guessed $75 to $150.
+
+*What the timing run showed besides.* After its 16 steps, on its 6 evaluation prompts, the loss with 4, 5 and 6
+passes was already within 0.07 nats of the loss with 3 (before: 0.04 to 0.21 above), and the marker coordinate
+after passes 4, 5 and 6 was +4.8, +9.1, +7.4 (before: +25.5, +25.3, -2.4). Six prompts and sixteen steps: not
+a result. The predictions of D104 were committed before it (commit `87253b7`); the two tables below were
+written after it, and I say so.
+
+*Three arms* (`configs/phase5_inkling_ft16.yaml`, `_ft3.yaml`, `_ft112.yaml`), each one H200, 250 steps of
+2,048 tokens, learning rate 1e-4, rank 16, seed 0, evaluated before and after with 1 to 24 passes on the 140
+prompts of the sweep, and on 35 of them after 25, 50, 100 and 150 steps:
+
+- `ft16`: the count drawn from 1 to 6. The main arm; predictions F1 to F6 of D104.
+- `ft3`: the control, at the shipped 3 passes only. Any fine-tuning on these prompts will lower the loss on
+  prompts like them; this arm says how much of what `ft16` shows is that.
+- `ft112`: the count drawn from 1 to 12. In the toy the horizon followed the range.
+
+| | Prediction (written after the timing run) | My probability |
+|---|---|---|
+| C1 | the control keeps the round of three: its loss with 4 passes is at least 0.15 nats above its loss with 3 (shipped: 0.233 above) | 75% |
+| C2 | the control's loss with 3 passes falls by more than 0.05 nats (below 2.842): fine-tuning on like prompts helps by itself | 65% |
+| W1 | with the range 1 to 12 the loss is flat through 12: with 4 to 12 passes it is each time within 0.05 nats of the loss with 3 | 55% |
+| W2 | and it is not flat to 24: over 13 to 24 passes the largest and smallest loss differ by more than 0.05 nats | 45% |
+| W3 | the wider range costs something at the shipped count: `ft112`'s loss with 3 passes is above `ft16`'s | 60% |
+
+About $11 for the three, of the $100.

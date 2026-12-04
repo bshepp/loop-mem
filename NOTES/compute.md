@@ -458,3 +458,4 @@ After 21:00 on 2026-12-03 (Brian's "Go ahead." to the timing run, D103; the $32 
 | Job | What happened | Flavor | Minutes | Cost |
 |---|---|---|---|---|
 | `6b1254a69a452457e186c7a3` | Timing run for fine-tuning Inkling's loop block, first attempt (`configs/phase5_inkling_ft_timing.yaml` as of `ff76519`): out of GPU memory at the first training step (float32 weights 98 GiB, activations of the backward pass the rest of 140 GiB). The evaluation before training ran. | h200 | 2.5 | about $0.21 |
+| `6b12561c9a452457e186cdef` | Timing run, second attempt, with gradient checkpointing (`configs/phase5_inkling_ft_timing.yaml`): 16 steps, 0.75 to 3.3 s a step, peak 106.7 GiB, done | h200 | 3 | about $0.25 |

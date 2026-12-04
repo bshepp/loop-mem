@@ -1,0 +1,57 @@
+{
+ "run_id": "phase5_inkling_ft_timing_v2",
+ "config": "configs/phase5_inkling_ft_timing.yaml",
+ "config_sha256": "456232cfb67c9f26a2108fa0491293848d61da440ddf386cd818b7b4e7750ae5",
+ "git_commit": "f66affe14b4f1135867b090c8b02636b90cef08c",
+ "started": "2026-12-04 05:59:09",
+ "model": {
+  "repo": "thinkingmachines/Inkling-2-Mini",
+  "revision": "c9d028302cd0f035fdf8e7e91f089a4ce94d2195",
+  "loader": "stock",
+  "dtype": "float32",
+  "device": "cuda",
+  "shipped_passes": 3
+ },
+ "loaded_as": "stock transformers, weights cast to float32",
+ "train": {
+  "ids_file": "data/phase5_ft_train_ids.json",
+  "max_tokens": 512,
+  "tokens_per_batch": 1024,
+  "gradient_checkpointing": true,
+  "steps": 16,
+  "lr": 0.0001,
+  "warmup": 4,
+  "weight_decay": 0.0,
+  "grad_clip": 1.0,
+  "seed": 0,
+  "passes_min": 1,
+  "passes_max": 6,
+  "rank": 16,
+  "alpha": 32.0,
+  "log_every": 1
+ },
+ "eval": {
+  "ids_file": "data/phase5_ft_eval_ids.json",
+  "max_tokens": 128,
+  "prompts": 6,
+  "passes": 6,
+  "coordinate": 2027
+ },
+ "train_prompts": 1681,
+ "train_tokens": 228105,
+ "train_batches": 253,
+ "train_ids_sha256": "3ecfca7cef312f6ee853eae212c583b7b607a2d438282b80ac6a2756d9892b57",
+ "eval_ids_sha256": "fdb38a04b0ce001e91488544a97f74af67245dc86dd9c400d5012bd9eeb386b5",
+ "prompt_file_sha256": "6e0a82a40690865acdb2f70305ae193abfd00dd7e9520c037e9a37803255bb1e",
+ "extrapolation": "the shipped checkpoint was trained at 3 passes; the fine-tuned model is not the shipped model, and its results are induced results",
+ "versions": {
+  "python": "3.12.12",
+  "torch": "2.11.0+cu128",
+  "transformers": "5.24.1"
+ },
+ "host": {
+  "platform": "Linux-6.18.55+-x86_64-with-glibc2.36",
+  "device": "cuda:0",
+  "gpu": "NVIDIA H200"
+ }
+}

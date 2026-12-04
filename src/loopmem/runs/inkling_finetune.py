@@ -13,7 +13,9 @@ the count drawn from that range (results/phase5/SUMMARY.md). This runner does th
 - training prompts: those listed in ``train.ids_file``, cut to ``max_tokens``; none of them is among the
   prompts any evaluation of Phases 3 and 4 uses;
 - before and after training, the next-token loss with 1 to ``eval.passes`` passes on the evaluation prompts
-  (``eval.ids_file``), through the step-by-step driver, and the marker coordinate after every pass.
+  (``eval.ids_file``), through the step-by-step driver, and the marker coordinate after every pass;
+- the same on the first ``eval.curve_prompts`` of them after the numbers of steps listed in ``eval.curve_at``
+  (0: before training), so that how fast the loss by pass count changes can be seen (``eval_curve.json``).
 
 A run with few steps and few evaluation prompts is a timing run: the step time and the peak memory it logs are
 what the cost of a full run is worked out from.
@@ -116,9 +118,10 @@ def evaluate(model, prompts: list[dict], passes: int, coordinate: int | None) ->
     }
 
 
-def train(model, batches: list[list[dict]], c: dict, out_dir: Path) -> dict:
+def train(model, batches: list[list[dict]], c: dict, out_dir: Path, after_step=None) -> dict:
     """The fine-tuning loop. ``c`` is the config's ``train`` section. Appends one line per step to
-    ``train_log.jsonl`` and returns timings and the mean loss by pass count over the last quarter of the steps."""
+    ``train_log.jsonl`` and returns timings and the mean loss by pass count over the last quarter of the steps.
+    ``after_step(n)`` is called when n steps are done."""
     device = device_of(model)
     params = inkling_lora.trainable(model)
     optimiser = torch.optim.AdamW(params, lr=c["lr"], weight_decay=c.get("weight_decay", 0.0), betas=(0.9, 0.95))
@@ -176,6 +179,8 @@ def train(model, batches: list[list[dict]], c: dict, out_dir: Path) -> dict:
                 log(f"step {step:4d} n={n} loss {float(loss):.4f} {took:.2f}s {entry.get('peak_gpu_gb', '')}")
             if c.get("save_every") and (step + 1) % c["save_every"] == 0:
                 inkling_lora.save_adapter(out_dir / "adapter.pt", model, {"rank": c["rank"], "alpha": c["alpha"], "steps_done": step + 1})
+            if after_step is not None:
+                after_step(step + 1)
     model.config.loop_num_passes = configured
     if c.get("gradient_checkpointing"):
         model.gradient_checkpointing_disable()
@@ -242,8 +247,18 @@ def main(config_path: str) -> None:
             counts["adapters" if "lora_" in name else "gates_and_readers"] += param.numel()
     log(f"trainable: {len(names)} tensors, {counts}")
     (out_dir / "train_log.jsonl").write_text("", encoding="utf-8")
+    curve, curve_at = [], set(e.get("curve_at") or [])
+
+    def curve_point(done: int) -> None:
+        if done in curve_at:
+            found = evaluate(model, eval_prompts[: e.get("curve_prompts", 35)], e["passes"], e.get("coordinate"))
+            curve.append({"steps": done, **found})
+            (out_dir / "eval_curve.json").write_text(json.dumps(curve, indent=1), encoding="utf-8", newline="\n")
+            log(f"after {done} steps: " + " ".join(f"{k + 1}:{v:.3f}" for k, v in enumerate(found["next_token_loss_by_pass_count"])))
+
+    curve_point(0)
     started = time.time()
-    timings = train(model, batches, c, out_dir)
+    timings = train(model, batches, c, out_dir, after_step=curve_point)
     timings["seconds_training"] = round(time.time() - started, 1)
     inkling_lora.save_adapter(out_dir / "adapter.pt", model, {"rank": c["rank"], "alpha": c["alpha"], "steps_done": c["steps"], "run_id": cfg["run_id"], "git_commit": manifest["git_commit"]})
     model.requires_grad_(False)

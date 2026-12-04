@@ -120,7 +120,7 @@ def test_the_whole_run_from_a_config(base, tmp_path, monkeypatch, device):
         "run_id": "tiny_ft", "output_dir": str(out), "model": {"repo": "tiny", "shipped_passes": 3}, "prompts": {"file": str(tmp_path / "prompts.jsonl")},
         "train": {"ids_file": str(tmp_path / "train.json"), "max_tokens": 10, "tokens_per_batch": 40, "steps": 5, "lr": 1e-3, "warmup": 2, "grad_clip": 1.0, "seed": 0,
                   "passes_min": 1, "passes_max": 4, "rank": 4, "alpha": 8.0, "save_every": 2},
-        "eval": {"ids_file": str(tmp_path / "eval.json"), "max_tokens": 12, "passes": 5, "coordinate": 7, "prompts": 3},
+        "eval": {"ids_file": str(tmp_path / "eval.json"), "max_tokens": 12, "passes": 5, "coordinate": 7, "prompts": 3, "curve_at": [0, 2, 4], "curve_prompts": 2},
     }  # fmt: skip
     (tmp_path / "run.yaml").write_text(yaml.safe_dump(cfg), encoding="utf-8")
     placed = copy.deepcopy(base).to(device)
@@ -134,6 +134,9 @@ def test_the_whole_run_from_a_config(base, tmp_path, monkeypatch, device):
     assert summary["training"]["steps"] == 5 and (out / "adapter.pt").exists() and len((out / "train_log.jsonl").read_text(encoding="utf-8").splitlines()) == 5
     before = json.loads((out / "eval_before.json").read_text(encoding="utf-8"))
     assert before["prompts"] == 3 and before["positions"] > 0
+    curve = json.loads((out / "eval_curve.json").read_text(encoding="utf-8"))
+    assert [point["steps"] for point in curve] == [0, 2, 4] and all(point["prompts"] == 2 and len(point["next_token_loss_by_pass_count"]) == 5 for point in curve)
+    assert curve[0]["next_token_loss_by_pass_count"] != curve[2]["next_token_loss_by_pass_count"]
     # the evaluation's loss at the shipped count is the library's own
     with torch.no_grad():
         clean = copy.deepcopy(base)
