@@ -529,7 +529,13 @@ def load_model(cfg: dict):
     from transformers.models.inkling2_loop.modeling_inkling2_loop import Inkling2LoopForCausalLM
 
     model = Inkling2LoopForCausalLM.from_pretrained(str(snapshot), dtype=dtype).to(m["device"]).eval().requires_grad_(False)
-    return model, AutoTokenizer.from_pretrained(str(snapshot)), f"stock transformers, weights cast to {m['dtype']}"
+    description = f"stock transformers, weights cast to {m['dtype']}"
+    if m.get("adapter"):  # a fine-tuned loop block (Phase 5): the shipped weights plus what loopmem.runs.inkling_finetune trained
+        from loopmem.hooks import inkling_lora
+
+        meta = inkling_lora.load_adapter(model, Path(m["adapter"]))
+        description += f"; with the adapter {m['adapter']} (sha256 {file_sha256(Path(m['adapter']))}, {meta.get('steps_done')} steps): NOT the shipped model"
+    return model, AutoTokenizer.from_pretrained(str(snapshot)), description
 
 
 def main(config_path: str) -> None:

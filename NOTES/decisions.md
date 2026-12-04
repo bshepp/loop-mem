@@ -2111,3 +2111,29 @@ D101 held.
   up by fine-tuning. So the arm worth its cost is LoRA on the loop block with a randomised pass count, and the
   register hook of item 4 is at best a second arm. That step is a fine-tuning run on a rented GPU: a separate
   ASK, put to Brian with a price.
+
+**D103. Phase 5 on Inkling: Brian's go, how I read it, and the design (his decision; the reading and the design
+are mine).** 2026-12-03. I put two questions to Brian with the toy results: whether a ten-minute timing run
+(about $1) is a go, and whether, if the timed price of the fine-tune comes in under what is left of today's
+limit, I may run it or should show him the number first. His answer: "Go ahead." I read it as yes to both, on
+the condition I named: the fine-tune and its evaluation must fit in what is left of the $32 (about $21 before
+the timing run; I keep my own margin of $2 under it). I report the timed price in chat before launching. If it
+does not fit, nothing is launched and I ask.
+
+*What is fine-tuned* (`loopmem.hooks.inkling_lora`): low-rank adapters (rank 16) on the query, key, value and
+output projections of the 12 core layers' attention, and, updated directly, the 48 message readers and the 48
+message gates of the core layers. Nothing else: not the experts or their routers, not the prelude, the coda,
+the read-out or the unembedding. This is the brief's "LoRA on the loop block only" and the toy's `ftS-loop`
+arm.
+
+*How:* next-token loss, the pass count drawn uniformly from 1 to 6 at every step, float32 throughout, on 1,694
+prompts of prompt set version 2 (229,000 tokens with a cap of 512 a prompt) that no evaluation of Phases 3 and
+4 uses; the two control categories are left out of training (`data/phase5_ft_train_ids.json`). Evaluation on
+the 140 prompts of the 33-pass sweep, before and after, through the step-by-step driver.
+
+*Not done, by the toy's result:* the register hook of the brief's item 4 and an added carry. Added to a trained
+toy by fine-tuning, neither was taken up (D102).
+
+*First:* a timing run of 16 steps (`configs/phase5_inkling_ft_timing.yaml`), because no backward pass has been
+run on this model and my $75 to $150 was a guess. Predictions for the real run are written after it and before
+the real run.
