@@ -2478,3 +2478,18 @@ outputs match their manifest.)
 |---|---|---|
 | R1 | with the unperturbed run's experts forced, no position of the research model is more than 1% of the state apart after pass 12 | 80% |
 | R2 | at least 95% of the positions that separate in the free twin do so in a pass with a different expert choice at that position or an earlier one | 80% |
+
+**D116. A side quest: is the round of three exact once the expert choices repeat? Predictions (mine).**
+2026-12-04, 00:22. About $1.50, shipped model (`configs/phase4_inkling_periodic_routing.yaml`,
+`loopmem.runs.inkling_periodic_routing`, tested on the small model). EXTRAPOLATION. The brief's Phase 4
+question was answered "one phase of a cycle of period 3", with the reservation that the frozen classifier calls
+only 3.5% of positions cyclic, because the state does not return exactly. If the inexact part is the routers
+choosing other experts from round to round, then with the choices made periodic the state should close its
+round and the classifier should say "cyclic".
+
+| | Prediction | My probability |
+|---|---|---|
+| Y1 | with periodic routing more than half of the positions are cyclic at 33 passes by the frozen thresholds (free run: 3.5%) | 50% |
+| Y2 | the median distance to the state three passes earlier at pass 33 is below 0.02 (free run: 0.12) | 55% |
+| Y3 | the output is not hurt by it: the loss with 33 passes is within 0.03 nats of the free run's | 65% |
+| Y4 | in the free run, at pass 33, more than half of the positions have at least one core layer whose experts differ from three passes before | 70% |

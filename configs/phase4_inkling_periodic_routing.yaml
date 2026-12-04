@@ -1,0 +1,28 @@
+# A side quest: is Inkling's round of three exact once its expert choices repeat? (NOTES/decisions.md D116.)
+#
+# The SHIPPED Inkling 2 Mini, one H200, float32. EXTRAPOLATION past 3 passes.
+#
+# The 140 prompts of the sweep, each run twice to 33 passes: as the model runs, and with every core layer made to
+# use, from pass 7 on, the experts of the pass three before it. The free run's state is still 12% away from where
+# it was three passes earlier at pass 33 (D95); the routing test (D114) says the hard choice of experts is the one
+# discontinuous step in a pass.
+#
+#     hf jobs uv run --flavor h200 --timeout 35m --secrets HF_TOKEN -d cloud/job.py '<json>'
+run_id: phase4_inkling_periodic_routing_v1
+output_dir: results/phase4/inkling_periodic_routing_v1
+threads: 8
+model:
+  repo: thinkingmachines/Inkling-2-Mini
+  revision: c9d028302cd0f035fdf8e7e91f089a4ce94d2195
+  loader: stock
+  dtype: float32
+  device: cuda
+  shipped_passes: 3
+prompts:
+  file: data/prompts_v2.jsonl
+  per_category: 20
+  seed: 0
+  max_tokens: 128                # the prompts of the sweep
+periodic:
+  passes: 33                     # EXTRAPOLATION past 3: eleven rounds, as in the sweep of D93
+  decode_pass_counts: [3, 6, 9, 12, 18, 24, 30, 31, 32, 33]
