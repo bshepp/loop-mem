@@ -1,0 +1,31 @@
+# A side quest: what makes two nearby runs jump apart (NOTES/decisions.md D113). One H200, float32.
+#
+# The SHIPPED Inkling 2 Mini. EXTRAPOLATION past 3 passes.
+#
+# The twin runs of Phase 4 (D98) found that two runs from states 1e-4 apart either come together or, at one position,
+# jump about a tenth of the state apart, with every later position following. My guess was a flipped choice of
+# experts, the one discontinuous step in a pass; that run did not record the experts. Here the same 140 prompts and
+# the same perturbations: the unperturbed run, a free twin with every expert choice recorded, and a twin that is
+# made to use the unperturbed run's experts in every core layer of every pass.
+#
+#     hf jobs uv run --flavor h200 --timeout 30m --secrets HF_TOKEN -d cloud/job.py '<json>'
+run_id: phase5_inkling_twin_routing_v1
+output_dir: results/phase4/inkling_twin_routing_v1
+threads: 8
+model:
+  repo: thinkingmachines/Inkling-2-Mini
+  revision: c9d028302cd0f035fdf8e7e91f089a4ce94d2195
+  loader: stock
+  dtype: float32
+  device: cuda
+  shipped_passes: 3
+prompts:
+  file: data/prompts_v2.jsonl
+  per_category: 20
+  seed: 0
+  max_tokens: 128                # the prompts of the sweep
+twin:
+  passes: 12                     # EXTRAPOLATION past 3; nine in ten of the separations of D98 had happened by pass 12
+  seed: 0                        # the seed of the twin run of D96: the free twin here is that twin
+  far: 0.01                      # apart: more than 1% of the state away
+  near: 0.001                    # together: within 0.1%

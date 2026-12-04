@@ -2394,3 +2394,18 @@ evaluates the shipped weights with the register emptied and nothing trained.
 | I6 | at the fixed count the register changes nothing about the round: `ft3_reg32`'s loss with 4 passes is at least 0.15 above its loss with 3 | 85% |
 | K1 | the carry is not taken up: the gate's mean stays below 0.3 at every pass | 60% |
 | K2 | and the curve is `ft16`'s: within 0.03 nats at every count from 1 to 24 | 55% |
+
+**D113. A side quest: do flipped expert choices make nearby runs jump apart? Design and predictions (mine).**
+2026-12-04, 00:15. About $1.20, on the shipped model (`configs/phase4_inkling_twin_routing.yaml`,
+`loopmem.runs.inkling_twin_routing`, tested on the small model). EXTRAPOLATION past 3 passes. D98 left this as a
+guess marked `[inferred]`. The run looks (are there different expert choices where and when a position
+separates?) and it intervenes (a twin forced to use the unperturbed run's experts in every core layer of every
+pass: does it stay with the unperturbed run?). 12 passes, the 140 prompts and the perturbations of D96.
+(Times of day in D111 and D112 are wrong by half an hour: they were written at about 23:42 and 23:48 on
+2026-12-03.)
+
+| | Prediction | My probability |
+|---|---|---|
+| X1 | with the unperturbed run's experts forced, fewer than 1% of positions are more than 1% of the state apart after pass 12 (the free twin: about 35%) | 70% |
+| X2 | in the free twin, at least 90% of the positions that separate do so in a pass in which a core layer chose different experts at that position or an earlier one of the prompt | 80% |
+| X3 | at positions that stay together, fewer than 1% of (pass, position) cells have a different expert choice | 55% |
