@@ -534,6 +534,8 @@ def load_model(cfg: dict):
         from loopmem.hooks import inkling_lora
 
         meta = inkling_lora.load_adapter(model, Path(m["adapter"]))
+        if meta.get("register") or meta.get("carry"):
+            raise ValueError("this adapter was trained with a register or a carry: the runners that use the plain driver would not run the model it belongs to")
         description += f"; with the adapter {m['adapter']} (sha256 {file_sha256(Path(m['adapter']))}, {meta.get('steps_done')} steps): NOT the shipped model"
     return model, AutoTokenizer.from_pretrained(str(snapshot)), description
 

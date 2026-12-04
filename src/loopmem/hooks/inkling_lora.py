@@ -98,9 +98,16 @@ def save_adapter(path: Path, model, meta: dict) -> None:
 
 
 def load_adapter(model, path: Path) -> dict:
-    """Put a saved adapter onto a freshly loaded model. Returns the adapter's ``meta``."""
+    """Put a saved adapter onto a freshly loaded model. Returns the adapter's ``meta``. An adapter trained with a
+    carry brings its carry gate (``model.carry_gate``); one trained with a register or a carry is the model it was
+    trained as only when run through ``loopmem.hooks.inkling_induce`` with ``meta["register"]`` and that gate."""
     blob = torch.load(path, map_location="cpu", weights_only=True)
     names = attach(model, blob["meta"]["rank"], blob["meta"]["alpha"], parts=blob["meta"].get("parts", PARTS))
+    if blob["meta"].get("carry"):
+        from loopmem.hooks import inkling_induce
+
+        inkling_induce.attach_carry(model)
+        names = [name for name, param in model.named_parameters() if param.requires_grad]
     if set(names) != set(blob["state"]):
         raise ValueError(f"{path} does not fit this model: {sorted(set(names) ^ set(blob['state']))[:6]}")
     own = dict(model.named_parameters())

@@ -17,6 +17,13 @@ the count drawn from that range (results/phase5/SUMMARY.md). This runner does th
 - the same on the first ``eval.curve_prompts`` of them after the numbers of steps listed in ``eval.curve_at``
   (0: before training), so that how fast the loss by pass count changes can be seen (``eval_curve.json``).
 
+With ``train.register`` (r coordinates) or ``train.carry`` the loop is run through ``loopmem.hooks.inkling_induce``
+in training and in evaluation: a protected register that only the core layers write and read, or a learned gate
+that carries part of the state from one pass to the next (items 1 and 3 of the brief's Phase 5; D112). A register
+run ends with ``register.json``: how much of the state's variance lies in the register, what clearing it between
+passes does to the output next to matched random subspaces, and the leading eigenvalue of the pass map's Jacobian
+inside it.
+
 A run with few steps and few evaluation prompts is a timing run: the step time and the peak memory it logs are
 what the cost of a full run is worked out from.
 
@@ -44,8 +51,9 @@ import torch
 import torch.nn.functional as F
 import yaml
 
-from loopmem.hooks import inkling_loop, inkling_lora
+from loopmem.hooks import inkling_induce, inkling_loop, inkling_lora
 from loopmem.interventions.counter_swap import reader_view
+from loopmem.interventions.subspace import matched_random_subspaces
 from loopmem.runs.common import file_sha256, git_commit, log
 from loopmem.runs.inkling_phase3 import device_of, load_model, select_prompts
 
@@ -93,19 +101,20 @@ def learning_rate(step: int, steps: int, peak: float, warmup: int) -> float:
 
 
 @torch.no_grad()
-def evaluate(model, prompts: list[dict], passes: int, coordinate: int | None) -> dict:
+def evaluate(model, prompts: list[dict], passes: int, coordinate: int | None, register: int = 0, carry=None) -> dict:
     """Next-token loss with 1 to ``passes`` passes, pooled over positions (the first of every prompt left out), and
-    the mean of the marker coordinate of block 3 as the next pass reads it, after every pass."""
+    the mean of the marker coordinate of block 3 as the next pass reads it, after every pass. ``register`` and
+    ``carry`` as in ``loopmem.hooks.inkling_induce``."""
     device = device_of(model)
     loss, marker, positions = torch.zeros(passes, dtype=torch.float64), torch.zeros(passes, dtype=torch.float64), 0
     for prompt in prompts:
         ids = torch.tensor(prompt["input_ids"], device=device)
         if len(ids) < 3:
             continue
-        loop = inkling_loop.bind(model, ids[None])
-        states = loop.run(passes)  # [passes, 1, positions, 2 * hidden]
+        loop = inkling_induce.bind(model, ids[None], register)
+        states = inkling_induce.run(loop, passes, carry)  # one state per pass, each [1, positions, 2 * hidden]
         for k in range(passes):
-            log_p = torch.log_softmax(loop.readout(states[k])[0].double(), dim=-1)
+            log_p = torch.log_softmax(inkling_induce.readout(loop, states[k], register)[0].double(), dim=-1)
             loss[k] += float(-log_p[1:-1].gather(-1, ids[2:, None]).sum())
             if coordinate is not None:
                 marker[k] += float(reader_view(states[k], loop.hidden)[0, 1:-1, loop.hidden + coordinate].double().sum())
@@ -129,6 +138,8 @@ def train(model, batches: list[list[dict]], c: dict, out_dir: Path, after_step=N
     order: list[int] = []
     configured = model.config.loop_num_passes
     seconds, late, skipped = [], {}, 0
+    register, carry = c.get("register", 0), getattr(model, "carry_gate", None) if c.get("carry") else None
+    through_driver = bool(register or carry is not None or c.get("through_driver"))
     if c.get("gradient_checkpointing"):
         if getattr(model.model.config, "attention_dropout", 0.0):
             raise ValueError("training mode would switch dropout on: the fine-tuned function would not be the evaluated one")
@@ -150,7 +161,11 @@ def train(model, batches: list[list[dict]], c: dict, out_dir: Path, after_step=N
                 group["lr"] = learning_rate(step, c["steps"], c["lr"], c["warmup"])
             optimiser.zero_grad(set_to_none=True)
             try:
-                logits = model(input_ids=ids).logits
+                if through_driver:
+                    loop = inkling_induce.bind(model, ids, register)
+                    logits = inkling_induce.readout(loop, inkling_induce.run(loop, n, carry)[-1], register)
+                else:
+                    logits = model(input_ids=ids).logits
                 loss = F.cross_entropy(logits.flatten(0, 1).float(), targets.flatten(), ignore_index=IGNORE)
                 loss.backward()
             except torch.OutOfMemoryError:
@@ -178,7 +193,7 @@ def train(model, batches: list[list[dict]], c: dict, out_dir: Path, after_step=N
             if step % c.get("log_every", 10) == 0 or step == c["steps"] - 1:
                 log(f"step {step:4d} n={n} loss {float(loss):.4f} {took:.2f}s {entry.get('peak_gpu_gb', '')}")
             if c.get("save_every") and (step + 1) % c["save_every"] == 0:
-                inkling_lora.save_adapter(out_dir / "adapter.pt", model, {"rank": c["rank"], "alpha": c["alpha"], "parts": list(c.get("parts") or inkling_lora.PARTS), "steps_done": step + 1})
+                inkling_lora.save_adapter(out_dir / "adapter.pt", model, {**adapter_meta(c), "steps_done": step + 1})
             if after_step is not None:
                 after_step(step + 1)
     model.config.loop_num_passes = configured
@@ -196,11 +211,107 @@ def train(model, batches: list[list[dict]], c: dict, out_dir: Path, after_step=N
     }
 
 
+def adapter_meta(c: dict) -> dict:
+    return {"rank": c["rank"], "alpha": c["alpha"], "parts": list(c.get("parts") or inkling_lora.PARTS), "register": c.get("register", 0), "carry": bool(c.get("carry"))}
+
+
+@torch.no_grad()
+def register_report(model, prompts: list[dict], register: int, passes: int, n_controls: int, seed: int, jacobian_points: int = 2, jacobian_controls: int = 2) -> dict:
+    """What the loop does with its register, on runs of ``passes`` passes: the register's share of the state's
+    variance after every pass; the output's KL from the unedited output when the register's content is replaced by
+    its mean in the state a pass reads, next to ``n_controls`` random subspaces matched in dimension and in variance
+    within that pass; and the leading eigenvalue of the one-position Jacobian of the pass map inside the register
+    and inside a few of the controls, at the state the last pass reads. First positions left out."""
+    device, hidden = device_of(model), model.model.config.hidden_size
+    basis = inkling_induce.register_basis(hidden, register).double()
+    kept, rows = [], [[] for _ in range(passes)]
+    for prompt in prompts:
+        ids = torch.tensor(prompt["input_ids"], device=device)
+        if len(ids) < 3:
+            continue
+        loop = inkling_induce.bind(model, ids[None], register)
+        states = inkling_induce.run(loop, passes)
+        clean = torch.log_softmax(inkling_induce.readout(loop, states[-1], register)[0].double(), dim=-1)
+        kept.append((loop, states, clean))
+        for k in range(passes):
+            rows[k].append(states[k][0, 1:].double().cpu())
+    rows = [torch.cat(x) for x in rows]
+    means = [x.mean(0) for x in rows]
+    inside = lambda x, b: float(((x - x.mean(0)) @ b.T).pow(2).sum() / (x - x.mean(0)).pow(2).sum())  # noqa: E731
+    out: dict = {
+        "register": register,
+        "passes": passes,
+        "prompts": len(kept),
+        "positions": int(rows[0].shape[0]),
+        "equal_share": basis.shape[0] / basis.shape[1],
+        "variance_share_by_pass": [inside(x, basis) for x in rows],
+        "clearing": {},
+    }
+    controls = {}
+    for k in range(passes - 1):  # the state of pass k + 1, which pass k + 2 reads
+        covariance = torch.cov(rows[k].T)
+        controls[k] = matched_random_subspaces(covariance, basis, n_controls, torch.Generator().manual_seed(seed + k))
+        totals, removed = torch.zeros(n_controls + 1, dtype=torch.float64), torch.zeros(n_controls + 1, dtype=torch.float64)
+        count = 0
+        for loop, states, clean in kept:
+            mean = means[k].to(device, states[k].dtype)
+            for j, b in enumerate([basis, *controls[k]]):
+                b = b.to(device, states[k].dtype)
+                edited = states[k].clone()
+                cut = (edited[0, 1:] - mean) @ b.T @ b
+                edited[0, 1:] = edited[0, 1:] - cut
+                state = edited
+                for _ in range(k + 1, passes):
+                    state = loop.step(state)
+                log_p = torch.log_softmax(inkling_induce.readout(loop, state, register)[0].double(), dim=-1)
+                totals[j] += float((clean.exp() * (clean - log_p)).sum(-1)[1:].sum())
+                removed[j] += float(cut.double().pow(2).sum())
+            count += clean.shape[0] - 1
+        effects = (totals / count).tolist()
+        out["clearing"][k + 1] = {
+            "register": effects[0],
+            "controls": {"min": min(effects[1:]), "median": float(torch.tensor(effects[1:]).median()), "max": max(effects[1:])},
+            "register_exceeds_every_control": bool(effects[0] > max(effects[1:])),
+            "edit_size_over_median_control": float(removed[0].sqrt() / removed[1:].sqrt().median()),
+        }
+    # after the last pass the output layers do not read the register: clearing it there changes nothing, by construction
+    loop, states, clean = kept[0]
+    cleared = states[-1].clone()
+    b = basis.to(device, cleared.dtype)
+    cleared[0, 1:] = cleared[0, 1:] - (cleared[0, 1:] - means[-1].to(device, cleared.dtype)) @ b.T @ b
+    log_p = torch.log_softmax(inkling_induce.readout(loop, cleared, register)[0].double(), dim=-1)
+    out["effect_of_clearing_after_the_last_pass"] = float((clean.exp() * (clean - log_p)).sum(-1)[1:].mean())
+    try:  # the Jacobian inside the register: forward-mode products along its basis, at the last position of a few prompts
+        radius = lambda block: float(torch.linalg.eigvals(block.double()).abs().max())  # noqa: E731
+        found = []
+        with inkling_loop.reference_experts(model):
+            for loop, states, _ in kept[:jacobian_points]:
+                state = states[passes - 2]
+                position = state.shape[1] - 1
+                f, x = loop.position_map(state, position), state[0, position]
+
+                def block(sub: torch.Tensor) -> torch.Tensor:
+                    sub = sub.to(device, x.dtype)
+                    columns = torch.stack([torch.func.jvp(f, (x,), (direction,))[1] for direction in sub], dim=1)  # J B^T
+                    return sub @ columns
+
+                found.append({"register": radius(block(basis)), "controls": [radius(block(c)) for c in controls[passes - 2][:jacobian_controls]]})
+        out["jacobian_block_leading_modulus"] = {
+            "points": len(found),
+            "register": [p["register"] for p in found],
+            "controls": [p["controls"] for p in found],
+        }
+    except Exception as exc:  # noqa: BLE001  a secondary measure must not cost the run
+        out["jacobian_block_leading_modulus"] = {"error": f"{type(exc).__name__}: {exc}"[:400]}
+    return out
+
+
 def main(config_path: str) -> None:
     cfg = yaml.safe_load(Path(config_path).read_text(encoding="utf-8"))
     out_dir = Path(cfg["output_dir"])
     out_dir.mkdir(parents=True, exist_ok=True)
     c, e = cfg["train"], cfg["eval"]
+    register = c.get("register", 0)
     torch.set_num_threads(cfg.get("threads", torch.get_num_threads()))
     torch.manual_seed(c["seed"])
     model, tokenizer, loaded_as = load_model(cfg)
@@ -240,19 +351,25 @@ def main(config_path: str) -> None:
     (out_dir / "eval_before.json").write_text(json.dumps(before, indent=1), encoding="utf-8", newline="\n")
     log("before: " + " ".join(f"{k + 1}:{v:.3f}" for k, v in enumerate(before["next_token_loss_by_pass_count"])) + f" ({before['seconds']:.0f}s)")
 
+    if register:  # the shipped weights with the register emptied and nothing trained: what the hook alone costs
+        hooked = evaluate(model, eval_prompts, e["passes"], e.get("coordinate"), register)
+        (out_dir / "eval_before_with_register.json").write_text(json.dumps(hooked, indent=1), encoding="utf-8", newline="\n")
+        log("before, register emptied: " + " ".join(f"{k + 1}:{v:.3f}" for k, v in enumerate(hooked["next_token_loss_by_pass_count"])))
+
     parts = tuple(c.get("parts") or inkling_lora.PARTS)
     names = inkling_lora.attach(model, c["rank"], c["alpha"], seed=c["seed"], parts=parts)
-    counts = {"adapters": 0, "gates_and_readers": 0}
+    carry = inkling_induce.attach_carry(model) if c.get("carry") else None
+    counts = {"adapters": 0, "gates_and_readers": 0, "carry_gate": 0}
     for name, param in model.named_parameters():
         if param.requires_grad:
-            counts["adapters" if "lora_" in name else "gates_and_readers"] += param.numel()
+            counts["adapters" if "lora_" in name else "carry_gate" if name.startswith("carry_gate.") else "gates_and_readers"] += param.numel()
     log(f"trainable: {len(names)} tensors, {counts}")
     (out_dir / "train_log.jsonl").write_text("", encoding="utf-8")
     curve, curve_at = [], set(e.get("curve_at") or [])
 
     def curve_point(done: int) -> None:
         if done in curve_at:
-            found = evaluate(model, eval_prompts[: e.get("curve_prompts", 35)], e["passes"], e.get("coordinate"))
+            found = evaluate(model, eval_prompts[: e.get("curve_prompts", 35)], e["passes"], e.get("coordinate"), register, carry)
             curve.append({"steps": done, **found})
             (out_dir / "eval_curve.json").write_text(json.dumps(curve, indent=1), encoding="utf-8", newline="\n")
             log(f"after {done} steps: " + " ".join(f"{k + 1}:{v:.3f}" for k, v in enumerate(found["next_token_loss_by_pass_count"])))
@@ -261,11 +378,11 @@ def main(config_path: str) -> None:
     started = time.time()
     timings = train(model, batches, c, out_dir, after_step=curve_point)
     timings["seconds_training"] = round(time.time() - started, 1)
-    inkling_lora.save_adapter(out_dir / "adapter.pt", model, {"rank": c["rank"], "alpha": c["alpha"], "parts": list(parts), "steps_done": c["steps"], "run_id": cfg["run_id"], "git_commit": manifest["git_commit"]})
+    inkling_lora.save_adapter(out_dir / "adapter.pt", model, {**adapter_meta(c), "steps_done": c["steps"], "run_id": cfg["run_id"], "git_commit": manifest["git_commit"]})
     model.requires_grad_(False)
 
     started = time.time()
-    after = evaluate(model, eval_prompts, e["passes"], e.get("coordinate"))
+    after = evaluate(model, eval_prompts, e["passes"], e.get("coordinate"), register, carry)
     after["seconds"] = round(time.time() - started, 1)
     (out_dir / "eval_after.json").write_text(json.dumps(after, indent=1), encoding="utf-8", newline="\n")
     log("after:  " + " ".join(f"{k + 1}:{v:.3f}" for k, v in enumerate(after["next_token_loss_by_pass_count"])) + f" ({after['seconds']:.0f}s)")
@@ -279,7 +396,33 @@ def main(config_path: str) -> None:
         "marker_coordinate_before": before["marker_coordinate_by_pass"],
         "marker_coordinate_after": after["marker_coordinate_by_pass"],
         "evaluation_positions": after["positions"],
+        "register": register,
+        "carry": bool(carry is not None),
     }
+    if register:
+        summary["next_token_loss_before_with_register"] = hooked["next_token_loss_by_pass_count"]
+        started = time.time()
+        report = register_report(model, eval_prompts[: e.get("curve_prompts", 35)], register, cfg["model"]["shipped_passes"], e.get("register_controls", 20), c["seed"])
+        report["seconds"] = round(time.time() - started, 1)
+        (out_dir / "register.json").write_text(json.dumps(report, indent=1), encoding="utf-8", newline="\n")
+        summary["register_report"] = report
+        log(f"register: variance share {[round(v, 4) for v in report['variance_share_by_pass']]}, clearing {report['clearing']}")
+    if carry is not None:
+        gate, seen = [], 0
+        with torch.no_grad():
+            for prompt in eval_prompts[: e.get("curve_prompts", 35)]:
+                ids = torch.tensor(prompt["input_ids"], device=device)
+                loop = inkling_induce.bind(model, ids[None])
+                state, row = loop.start, []
+                for _ in range(min(e["passes"], 12) - 1):
+                    new = loop.step(state)
+                    state, g = carry(state.float(), new.float())
+                    row.append([float(g[0, 1:].mean()), float((g[0, 1:] > 0.9).float().mean())])
+                gate.append(row)
+                seen += 1
+        mean = torch.tensor(gate).mean(0)  # [passes - 1, 2]
+        summary["carry_gate_by_pass"] = {k + 2: {"mean": float(mean[k, 0]), "share_above_0.9": float(mean[k, 1])} for k in range(mean.shape[0])}
+        log(f"carry gate: {summary['carry_gate_by_pass']}")
     (out_dir / "summary.json").write_text(json.dumps(summary, indent=1), encoding="utf-8", newline="\n")
     log(f"done: {timings['seconds_per_step_median'] or float('nan'):.2f}s a step (median), peak {timings['peak_gpu_gb']} GB, {timings['steps_skipped_for_memory']} steps skipped for memory")
 

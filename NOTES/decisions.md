@@ -2364,3 +2364,33 @@ prompts kept their two runs together and 39.5% of positions were chaotic by the 
 | B1 | more prompts keep their twin runs together than in the shipped model: more than 74 of 140 | 60% |
 | B2 | fewer positions are chaotic at 32 passes than the shipped 39.5% | 65% |
 | B3 | at the median position the two runs come together: the distance after pass 33 is below the starting 1e-4 | 85% |
+
+**D112. The register hook and the explicit carry on Inkling: design and predictions (mine).** 2026-12-04,
+00:20. Items 1, 3 and 4 of the brief's Phase 5, approved in D110. About $17 for five arms. INDUCED results.
+
+*How.* Both are changes to how the loop is run, so they are made on the step-by-step driver
+(`loopmem.hooks.inkling_induce`), in training and in evaluation; trained through the driver, the plain model
+gets the library's gradients (checked on the small model). The register is the last r of the 2,304 hidden
+coordinates: zeroed in what the core reads from the input layers (the embedding and the prelude's block sum)
+and in what the output layers read of the last state. The carry is the toy's gate on the state `[b2; b3]`
+(rank 64, starting at 0.12). Everything else as in `ft16`: the same adapters, gates, data, 250 steps, seed.
+
+*Arms.* `ft16_reg16`, `ft16_reg32`, `ft16_reg64` (the brief's r = 16, 32, 64, with the count drawn from 1 to
+6), `ft3_reg32` (at 3 passes only, the brief's "accuracy at fixed loop count"), `ft16_carry`. Each register
+arm ends with the brief's three questions on 35 evaluation prompts at 3 passes: the register's share of the
+state's variance, the effect of clearing it between passes next to 20 random subspaces matched in dimension and
+in variance within the pass, and the leading eigenvalue of the pass map's Jacobian inside it. It also
+evaluates the shipped weights with the register emptied and nothing trained.
+
+*What the toys said* (D102): added to a trained toy by fine-tuning its loop, neither is taken up.
+
+| | Prediction | My probability |
+|---|---|---|
+| I1 | the register is not taken up: in each of the three randomised-count arms, clearing it in the state the last pass reads changes the output no more than the worst of its 20 controls | 65% |
+| I2 | emptying it costs something that training does not win back: each of those arms has a higher loss with 3 passes than `ft16` (2.485) | 75% |
+| I3 | and more with a larger register: the loss with 3 passes rises from r = 16 to r = 64 | 60% |
+| I4 | the round stays away: in all three, loss with 4, 5 and 6 passes within 0.05 of the loss with 3 | 80% |
+| I5 | no eigenvalue near 1 inside it: for r = 32 the leading modulus of the register's block is not within 0.2 of 1 at either point | 75% |
+| I6 | at the fixed count the register changes nothing about the round: `ft3_reg32`'s loss with 4 passes is at least 0.15 above its loss with 3 | 85% |
+| K1 | the carry is not taken up: the gate's mean stays below 0.3 at every pass | 60% |
+| K2 | and the curve is `ft16`'s: within 0.03 nats at every count from 1 to 24 | 55% |
