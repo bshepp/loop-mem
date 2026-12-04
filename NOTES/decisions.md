@@ -2156,3 +2156,10 @@ results.
 | F4 | past the range the loss is not flat: over 7 to 12 passes its largest and smallest values differ by more than 0.05 nats | 55% |
 | F5 | the marker stops singling out the third pass: the difference between the marker coordinate after pass 2 and after pass 3 falls below half its shipped size (34.5) | 45% |
 | F6 | a plateau at about the shipped level: the mean loss over 3 to 6 passes is below 2.942 (the shipped 3-pass loss plus 0.05) | 55% |
+
+**D105. A budget of $100 (Brian's decision).** 2026-12-03, about 22:00. Brian: "I have added $80 to the
+account. So at the time of my message there should have been $100. That is your budget". I read "my message" as
+his "Go ahead." of D103, so the $100 counts from there and the two timing runs come out of it. It replaces the
+question I had left open in D103: the fine-tune of Inkling's loop block may be launched without a further go,
+as long as it and its evaluation stay inside the $100. Spent of it is logged in `NOTES/compute.md` under the
+heading for after 21:00. I keep a margin of $10 unspent.
