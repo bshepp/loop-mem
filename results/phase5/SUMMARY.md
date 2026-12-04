@@ -1,14 +1,15 @@
-# Phase 5 on the toy models: what can be induced
+# Phase 5: what can be induced, on the toy models and on Inkling 2 Mini
 
 The brief's Phase 5 asks whether a memory of its own, and a state that survives more passes, can be *induced*
 in a looped model: by a protected register, by a randomised pass count, by an explicit carry. It asks for the
-toy first. This note is the toy part, run on 2026-12-03 on the workstation at no cost. Nothing here was run on
-Inkling or Huginn. Every claim is tagged `[measured]` or `[inferred]`.
+toy first. This note has both parts, both run on 2026-12-03: the toy models, on the workstation at no cost, and
+then the one mechanism the toys singled out, on Inkling 2 Mini (the last sections). Nothing was run on Huginn.
+Every claim is tagged `[measured]` or `[inferred]`.
 
 **Induced results.** They show what the architecture can support, not what a shipped model does, and they are
 kept apart from Phases 3 and 4 for that reason.
 
-## What this note rests on
+## What the toy part rests on
 
 The test bed is the Inkling-like toy (`msg`: every pass restarts from the prelude's output and reads the
 previous pass's two block sums through a gate) on the pointer task: a table holding one cycle through 10 nodes,
@@ -56,7 +57,12 @@ less" ratio are the frozen ones.
   `[measured]`
 - **No eigenvalue moves towards 1.** Inside the register the pass map's Jacobian has a leading modulus of 0.15
   to 0.42, in every arm. `[measured]`
-- Of 12 predictions written before the runs, 9 held (D102).
+- Of 12 predictions written before the toy runs, 9 held (D102).
+- **On Inkling 2 Mini the same thing happens.** Its loop block fine-tuned for 250 steps with the pass count drawn
+  from 1 to 6 no longer goes round its three passes: the loss is within 0.04 nats of its lowest from 2 to 6
+  passes and 0.11 above it at 24. The same fine-tuning at 3 passes only keeps the round. The fine-tuned model
+  then looks like the research model: a plateau in the output over a state that keeps moving by about 7% a
+  pass. `[measured]` Of 16 predictions for those runs, 12 held (D107, D109).
 
 ## Accuracy by number of passes
 
@@ -145,20 +151,70 @@ The gate value is the mean share of the previous state that is kept; it starts a
   0.3 to 0.4 without holding any coordinate, and accuracy at depth is that of the randomised count alone.
   `[measured]`
 
-## What this says about the step on Inkling
+## Inkling 2 Mini: the loop block fine-tuned with a randomised pass count (items 2 and 4)
 
-- The toy's version of what would be done to Inkling (the loop block fine-tuned with a randomised count) works,
-  and it is the only one of the three mechanisms that works by fine-tuning. The prediction it makes for
-  Inkling 2 Mini is specific: LoRA on the loop block with the count drawn from a range should remove the round
-  of three inside that range and leave a decay past it; the register hook and a carry added on top should
-  change nothing. `[inferred]`
-- The toy does not say what such fine-tuning costs the shipped three-pass behaviour. In the toy the fixed-count
-  accuracy is kept at 1.00 at 4 passes; on Inkling the three-pass loss before and after is the comparison the
-  brief asks to keep. `[inferred]`
+**Induced results.** The models of this section are Inkling 2 Mini plus an adapter; none of them is the shipped
+model, and for the shipped model every pass count but 3 remains extrapolation.
+
+*What was done.* Trained, all inside the 12 core layers: low-rank adapters (rank 16) on the query, key, value
+and output projections of the attention, and, directly, the 48 message readers and the 48 message gates: 31.8
+million parameters of 26.4 billion. Everything else as shipped. Next-token loss, 250 steps of about 2,048
+tokens, learning rate 1e-4, float32, gradient checkpointing (the weights take 98 of the GPU's 140 GiB), on 1,681
+prompts of prompt set version 2 that no sweep or hold test uses, the two control categories left out. Three
+arms that differ only in the pass counts drawn during training, and a second seed of the main one. Evaluation
+on the 140 prompts of the Phase 4 sweep (none trained on), through the step-by-step driver, which gives the
+library's logits exactly with each adapter. Code: `loopmem.hooks.inkling_lora`, `loopmem.runs.inkling_finetune`;
+configs `configs/phase5_inkling_ft*.yaml`; decisions D103 to D109. Cost: about $15.64 on rented H200s.
+
+| Next-token loss with n passes | 1 | 2 | 3 | 4 | 5 | 6 | 9 | 12 | 18 | 24 |
+|---|---|---|---|---|---|---|---|---|---|---|
+| shipped | 3.459 | 3.259 | 2.892 | 3.125 | 3.081 | 2.944 | 2.970 | 2.980 | 2.999 | 2.999 |
+| `ft3`: fine-tuned at 3 passes only (the control) | 3.255 | 2.896 | 2.393 | 2.778 | 2.682 | 2.441 | 2.505 | 2.546 | 2.577 | 2.580 |
+| `ft16`: fine-tuned with 1 to 6 passes | 2.592 | 2.496 | 2.485 | 2.497 | 2.506 | 2.521 | 2.548 | 2.562 | 2.588 | 2.592 |
+| `ft16`, second seed | 2.577 | 2.476 | 2.462 | 2.477 | 2.489 | 2.498 | 2.521 | 2.542 | 2.566 | 2.566 |
+| `ft112`: fine-tuned with 1 to 12 passes | 2.654 | 2.489 | 2.468 | 2.471 | 2.476 | 2.483 | 2.496 | 2.505 | 2.515 | 2.529 |
+
+| At 33 passes | shipped | `ft3` | `ft16` | `ft112` | research model |
+|---|---|---|---|---|---|
+| median relative step into pass 33 | 0.70 (0.50 to 0.75 round the cycle) | 0.45 | 0.067 | 0.065 | 0.053 |
+| experts shared with the pass before | 0.66 to 0.73 | 0.77 | 0.96 | 0.96 | 0.96 |
+| converged / cyclic / unclassified at 32 passes, % of stored positions | 0 / 3.6 / 96.4 | 0 / 0 / 100 | 1.3 / 3.4 / 95.3 | 0 / 4.9 / 95.1 | 4.3 / 11.8 / 83.9 |
+| a probe on its own passes 1 to 3: accuracy | 1.00 | 1.00 | 0.89 | 0.85 | 0.99 |
+| marker coordinate after passes 2, 3, 4 | +30.3, -4.2, +26.0 | +29.6, -3.2, +23.5 | +10.1, +5.9, +8.1 | +11.9, +10.1, +11.1 | +7.3, +4.9, +5.1 |
+
+(The classes are from the positions the capture stores, without a twin run, so "chaotic" is not assigned.)
+
+- **The round of three is a product of the fixed pass count.** With the count drawn from 1 to 6 the sawtooth
+  of the shipped model becomes a smooth curve: lowest at 3 passes, within 0.04 nats of that from 2 to 6, 0.11
+  above it at 24. The control, fine-tuned on the same prompts for the same steps at 3 passes only, keeps the
+  round: 0.39 nats above its 3-pass loss at 4 passes, sharp again at 6, 9 and 12, still stepping by 0.45 of
+  the state at pass 33. Phase 4 could only set two checkpoints side by side that differ in more than this;
+  here one checkpoint is changed in one respect. `[measured]`
+- **Two seeds agree** within 0.03 nats at every count from 1 to 24. `[measured]`
+- **It holds far past the range it was trained on,** unlike the toy: trained with at most 6 passes it shows no
+  round at 24 or at 33 (loss 2.593). With the range 1 to 12 the curve is flatter still (0.06 nats from 3 to 24
+  passes). `[measured]`
+- **Fine-tuned, Inkling looks like the research model.** The output plateaus; the state keeps moving by about
+  7% of its length a pass and does not reach a fixed point by the frozen threshold; consecutive passes use the
+  same experts; the marker coordinate no longer swings; and the probe that tells the shipped model's first
+  three passes apart perfectly confuses passes 2 and 3 at 15% of positions. `[measured]`
+- **What it costs at the shipped count:** against the control, 0.09 nats at 3 passes (0.075 with the wider
+  range). It gains 0.28 at 4 passes and 0.66 at 1: one pass of the fine-tuned model (2.592) is better than two
+  of the control (2.896). `[measured]`
+- **The levels are not the shipped model's.** Fine-tuning on prompts of the same kinds as the evaluation
+  prompts lowers the loss by 0.50 nats at 3 passes in the control. Only the shapes of the curves, and the arms
+  against each other, carry the result. `[measured]`
+- **It happens within 25 steps.** On the 35 curve prompts the gap between 4 and 3 passes falls from 0.24 to
+  0.06 nats in 25 steps of `ft16` and is still 0.28 in the control. `[measured]`
+- **Not run on Inkling:** the register hook of the brief's item 4 and an explicit carry. In the toy neither
+  was taken up when added to a trained model by fine-tuning its loop. `[inferred]` for Inkling.
 
 ## Limits
 
-- **One task, one architecture, two seeds.** The parity and addition toys do not break at any count and the
+- **On Inkling: 250 steps, two seeds of the main arm and one of the others,** and training prompts of the same
+  kinds as the evaluation prompts. What a longer fine-tune, a lower rank or other text would do is not known.
+  No twin run was made on the fine-tuned models.
+- **The toys: one task, one architecture, two seeds.** The parity and addition toys do not break at any count and the
   Huginn-like toy with a randomised count already holds at 64 passes, so there was nothing to induce there.
   Where two seeds disagree (`reg8-sampled`, `carry-sampled` and `ftS12-loop` at 64 passes) the note gives both
   and draws no conclusion from the mean.

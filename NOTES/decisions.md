@@ -2270,3 +2270,42 @@ keeps moving 5% a pass (D95). INDUCED results.
 | S3 | and it does not reach a fixed point by the frozen threshold: fewer than 10% of its stored trajectories are converged at 32 passes | 65% |
 | S4 | a probe for the pass index fitted on `ft16`'s own first three passes puts its states of passes 4 to 33 at pass 3 for at least 90% of positions | 60% |
 | S5 | the control's state still goes round at the end: its median step into pass 33 is above 0.3 | 70% |
+
+**D109. The second seed and the fine-tuned models' states, scored: the output plateaus and the state keeps
+moving a little, as in the research model (mine).** 2026-12-03, 23:25. INDUCED results. Jobs
+`6b1262189a452457e186e343` (`ft16`, seed 1; 31 minutes, about $2.59), `6b1262149a452457e186e338`,
+`6b1262169a452457e186e33e`, `6b126217eac0109646ad73ad` (33-pass captures of `ft16`, `ft3`, `ft112`; 17, 18 and
+18 minutes, about $1.38, $1.49 and $1.51). With each adapter the step-by-step driver gives the library's logits
+exactly at 33 passes on all 140 prompts. Tables: `d108_scores.md`, `extra_pass.md`, `classes.md` in
+`results/phase5/inkling_ft16_pass33_v1`, `_ft3_pass33_v1`, `_ft112_pass33_v1`. Four of the five predictions of
+D108 held. (D107 and D108 give their own times of day as 22:50 and 22:55; they were written at about 22:40 and
+22:47.)
+
+| | Predicted | Found | |
+|---|---|---|---|
+| S1 (70%) | the second seed repeats the main arm: loss with 4, 5, 6 passes within 0.05 of its loss with 3, and that within 0.03 of seed 0's 2.485 | 0.015, 0.027, 0.036 above; 2.462 | held |
+| S2 (65%) | `ft16`'s median step into pass 33 is below 0.2 of the state | 0.067 | held |
+| S3 (65%) | fewer than 10% of its stored trajectories are converged at 32 passes | 1.3% (3.4% cyclic, 95.3% unclassified) | held |
+| S4 (60%) | a probe fitted on `ft16`'s own passes 1 to 3 puts its states of passes 4 to 33 at pass 3 for 90% of positions or more | 79% to 84% | missed |
+| S5 (70%) | the control's median step into pass 33 is above 0.3 | 0.45 | held |
+
+| At 33 passes | shipped (D95) | `ft3`, the control | `ft16` | `ft112` | research model (D95) |
+|---|---|---|---|---|---|
+| median step into pass 33 | 0.70 (0.50 to 0.75 round the cycle) | 0.45 | 0.067 | 0.065 | 0.053 |
+| experts shared with the pass before | 0.66 to 0.73 | 0.77 | 0.96 | 0.96 | 0.96 |
+| converged / cyclic / unclassified at 32 passes, % (stored positions, no twin) | 0 / 3.6 / 96.4 | 0 / 0 / 100 | 1.3 / 3.4 / 95.3 | 0 / 4.9 / 95.1 | 4.3 / 11.8 / 83.9 |
+| a probe on its own passes 1 to 3: accuracy there | 1.00 | 1.00 | 0.89 | 0.85 | 0.99 |
+| loss with 3 / 33 passes | 2.892 / 3.004 | 2.393 / 2.592 | 2.485 / 2.593 | 2.468 / 2.530 | 2.855 / 2.876 |
+
+- **Fine-tuned with a randomised count, Inkling 2 Mini becomes like the research model in every measure taken
+  here:** its output plateaus, its state keeps moving by about 7% of its length a pass without reaching a fixed
+  point (research model: 5%), consecutive passes use the same experts (0.96), and no trajectory class of the
+  frozen classifier fits more than a few percent of positions.
+- **The counter fades.** In the shipped model and in the control a linear probe tells the first three passes
+  apart perfectly. After `ft16` it confuses passes 2 and 3 at 15% of positions, and it puts later states at
+  pass 3 for only 79% to 84% (my S4 said 90%): the states of passes 2, 3 and all later ones have moved close
+  together.
+- **The control still goes round at 33 passes**, with a smaller swing than the shipped model: steps of 0.45,
+  and a probe that puts pass 4 at pass 1 (65%), pass 5 at pass 2 (99%) and pass 6 at pass 3 (99%).
+- **The second seed gives the same curve** within 0.03 nats at every count from 1 to 24.
+- Spent of the $100: about $15.64.

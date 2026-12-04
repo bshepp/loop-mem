@@ -24,9 +24,8 @@ round to the next.
 
 **The research model keeps its output.** It saw one to five passes in training; its loss moves by 0.02 nats
 between 3 and 33 passes. Its state does not reach a fixed point either: it keeps moving by 5% of its length a
-pass. The varied training count is the likely reason for the difference [inferred]: the two checkpoints also
-differ in later training, but a toy model of the same loop shape shows the same contrast between a fixed and a
-sampled pass count.
+pass. The two checkpoints differ in more than the pass counts they were trained with, so the comparison alone
+does not say why; section 6 changes that one thing on one checkpoint.
 
 **Trajectory classes** at 32 passes, by thresholds fixed on toy models before any run on Inkling (5,025
 positions per checkpoint, each prompt run twice from states 1e-4 apart):
@@ -82,7 +81,7 @@ the shipped three passes (in distribution). Eight prompts of 7 to 14 tokens, six
 In distribution: everything at three passes on Inkling 2 Mini (step sizes, eigenvalues, routing, positions, the
 subspace tests, the pass read-out), and one to five passes on the research model. Extrapolation: every other
 pass count on Inkling 2 Mini, including Figure 1 past three passes and both tests of section 2, and the research
-model past five passes.
+model past five passes. Induced, and not the shipped model at all: section 6.
 
 ## 5. Methods
 
@@ -102,6 +101,28 @@ model past five passes.
   point at 98.7% of positions and the published rate of tokens that do not settle (0.08% here, against 0.05 to
   0.14%) [replicated].
 
+## 6. Induced: the loop block fine-tuned with a randomised pass count
+
+Reported apart, because these models are not the shipped model. The 12 core layers of Inkling 2 Mini were
+fine-tuned for 250 steps (rank-16 adapters on their attention projections, and their message gates and readers:
+32 million parameters of 26 billion), on prompts no evaluation uses. Three arms differ only in the pass counts
+drawn during training.
+
+| Next-token loss with n passes | 1 | 2 | 3 | 4 | 5 | 6 | 12 | 24 |
+|---|---|---|---|---|---|---|---|---|
+| shipped | 3.46 | 3.26 | 2.89 | 3.13 | 3.08 | 2.94 | 2.98 | 3.00 |
+| fine-tuned at 3 passes only (control) | 3.26 | 2.90 | 2.39 | 2.78 | 2.68 | 2.44 | 2.55 | 2.58 |
+| fine-tuned with 1 to 6 passes | 2.59 | 2.50 | 2.49 | 2.50 | 2.51 | 2.52 | 2.56 | 2.59 |
+| fine-tuned with 1 to 12 passes | 2.65 | 2.49 | 2.47 | 2.47 | 2.48 | 2.48 | 2.51 | 2.53 |
+
+With the count randomised the round of three is gone, in two seeds, and stays gone far past the trained range;
+the control keeps it. The fine-tuned model then resembles the research model: its state keeps moving by about
+7% a pass under a flat output, and a probe no longer tells its second and third pass apart cleanly. Against the
+control the randomised count costs 0.09 nats at three passes. The levels are not comparable with the shipped
+model's (fine-tuning on prompts of these kinds lowers the loss by itself); the shapes are. In toy models of
+the same loop shape the same fine-tuning works, and a protected register or an explicit carry is taken up only
+when trained from scratch with a randomised count.
+
 **Limits.** Spectra on eight prompts of at most 14 tokens; the sweep and both tests of section 2 on prompts of
 at most 128 tokens; one perturbation size for the twin runs; the two checkpoints differ in more than their
-training pass counts.
+training pass counts; the fine-tune of section 6 is 250 steps on prompts of the same kinds as its evaluation.

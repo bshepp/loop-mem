@@ -146,8 +146,21 @@ are induced results: what the architecture can support, not what a shipped model
 - No eigenvalue moves towards 1.
 - 9 of 12 predictions held.
 
-Not done: the transplant beyond pilot size and the answer measure it needs (prediction 3); Phase 5 on Inkling
-(LoRA on the loop block), which is a fine-tuning run on a rented GPU and has not been approved.
+The one mechanism the toys singled out was then run on Inkling 2 Mini, with Brian's go and a budget of $100
+(D103 to D109; about $15.64 spent): its loop block fine-tuned for 250 steps (low-rank adapters on the core
+layers' attention, and their message gates and readers), in float32, on prompts no evaluation uses. Also
+induced results, in the same note:
+
+- With the pass count drawn from 1 to 6 during fine-tuning, the round of three is gone: the loss is within
+  0.04 nats of its lowest from 2 to 6 passes and 0.11 above it at 24, in two seeds. The same fine-tuning at 3
+  passes only keeps the round. So the fixed count is what makes Inkling 2 Mini cycle, shown on one checkpoint.
+- The fine-tuned model looks like the research model: a plateau in the output over a state that keeps moving
+  by about 7% a pass, the same experts from pass to pass, and a pass counter that has faded.
+- Against the control it costs 0.09 nats at the shipped 3 passes.
+- 12 of 16 predictions held.
+
+Not done: the transplant beyond pilot size and the answer measure it needs (prediction 3); the register hook
+and an explicit carry on Inkling, which the toys say fine-tuning would not take up.
 
 Cloud spend: about $42.62 before 2026-12-03 and about $10.81 that day, against the limit Brian set for it ($32 of
 credit, until 21:00 his time; D85). The job log is in `NOTES/compute.md`.
@@ -167,7 +180,7 @@ Start here:
 | [`results/phase2/SUMMARY.md`](results/phase2/SUMMARY.md) | Phase 2: what matched the published Huginn results, what did not, and what that implies for trusting the harness |
 | [`results/phase3/SUMMARY.md`](results/phase3/SUMMARY.md) | Phase 3: the five predictions against the runs on Inkling 2 Mini as shipped |
 | [`results/phase4/SUMMARY.md`](results/phase4/SUMMARY.md) | Phase 4: Inkling 2 Mini and the research model beyond their trained pass counts (extrapolation) |
-| [`results/phase5/SUMMARY.md`](results/phase5/SUMMARY.md) | Phase 5 on the toy models: what a register, a carry and a randomised pass count induce |
+| [`results/phase5/SUMMARY.md`](results/phase5/SUMMARY.md) | Phase 5: what a register, a carry and a randomised pass count induce in the toys, and the loop block of Inkling 2 Mini fine-tuned with a randomised count |
 | [`report/note.md`](report/note.md) | Draft of the two-page note for Tim Li, with `report/figures/` |
 | `NOTES/research_notes/` | Full-text digests of the reading list, one file per group of papers |
 | `NOTES/commit_map.tsv` | Old and new hash of every commit made before the history was rewritten on 2026-12-02 (D75) |

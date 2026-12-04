@@ -462,3 +462,9 @@ After 21:00 on 2026-12-03 (Brian's "Go ahead." to the timing run, D103; the $32 
 | `6b1257d4eac0109646ad602f` | Fine-tune `ft16`: Inkling's loop block, 250 steps, passes drawn from 1 to 6 (`configs/phase5_inkling_ft16.yaml`), done | h200 | 30 | about $2.49 |
 | `6b1257d5eac0109646ad6031` | Fine-tune `ft3`: the control at 3 passes (`configs/phase5_inkling_ft3.yaml`), done | h200 | 30 | about $2.49 |
 | `6b1257d79a452457e186d112` | Fine-tune `ft112`: passes drawn from 1 to 12 (`configs/phase5_inkling_ft112.yaml`), done | h200 | 39 | about $3.23 |
+| `6b1262189a452457e186e343` | Fine-tune `ft16`, seed 1 (`configs/phase5_inkling_ft16_seed1.yaml`), done | h200 | 31 | about $2.59 |
+| `6b1262149a452457e186e338` | 33-pass capture of the model fine-tuned with 1 to 6 passes (`configs/phase5_inkling_ft16_pass33.yaml`), done | h200 | 17 | about $1.38 |
+| `6b1262169a452457e186e33e` | 33-pass capture of the control (`configs/phase5_inkling_ft3_pass33.yaml`), done | h200 | 18 | about $1.49 |
+| `6b126217eac0109646ad73ad` | 33-pass capture of the model fine-tuned with 1 to 12 passes (`configs/phase5_inkling_ft112_pass33.yaml`), done | h200 | 18 | about $1.51 |
+
+Spent of the $100 of D105: about $15.64.
