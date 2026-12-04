@@ -2126,9 +2126,10 @@ message gates of the core layers. Nothing else: not the experts or their routers
 the read-out or the unembedding. This is the brief's "LoRA on the loop block only" and the toy's `ftS-loop`
 arm.
 
-*How:* next-token loss, the pass count drawn uniformly from 1 to 6 at every step, float32 throughout, on 1,694
-prompts of prompt set version 2 (229,000 tokens with a cap of 512 a prompt) that no evaluation of Phases 3 and
-4 uses; the two control categories are left out of training (`data/phase5_ft_train_ids.json`). Evaluation on
+*How:* next-token loss, the pass count drawn uniformly from 1 to 6 at every step, float32 throughout, on 1,681
+prompts of prompt set version 2 (228,000 tokens with a cap of 512 a prompt) that no evaluation of Phases 3 and
+4 on more than three passes uses (not the 220 of the nine-pass runs, not the 140 of the sweep, not the 247
+held out for the hold tests); the two control categories are left out of training (`data/phase5_ft_train_ids.json`). Evaluation on
 the 140 prompts of the 33-pass sweep, before and after, through the step-by-step driver.
 
 *Not done, by the toy's result:* the register hook of the brief's item 4 and an added carry. Added to a trained

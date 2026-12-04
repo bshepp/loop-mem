@@ -18,7 +18,7 @@ model:
 prompts:
   file: data/prompts_v2.jsonl
 train:
-  ids_file: data/phase5_ft_train_ids.json   # 1,694 prompts no evaluation of Phases 3 and 4 uses; no control category
+  ids_file: data/phase5_ft_train_ids.json   # 1,681 prompts that no sweep or hold test uses; no control category
   max_tokens: 512
   tokens_per_batch: 1024
   steps: 16
