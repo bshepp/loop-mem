@@ -2409,3 +2409,60 @@ pass: does it stay with the unperturbed run?). 12 passes, the 140 prompts and th
 | X1 | with the unperturbed run's experts forced, fewer than 1% of positions are more than 1% of the state apart after pass 12 (the free twin: about 35%) | 70% |
 | X2 | in the free twin, at least 90% of the positions that separate do so in a pass in which a core layer chose different experts at that position or an earlier one of the prompt | 80% |
 | X3 | at positions that stay together, fewer than 1% of (pass, position) cells have a different expert choice | 55% |
+
+**D114. The three side quests, scored (mine).** 2026-12-04, 00:20. Eight of the nine predictions of D111 and
+D113 held.
+
+*(c) What makes two nearby runs jump apart: the experts they choose. Shown, not guessed.* Shipped model,
+EXTRAPOLATION past 3 passes. Job `6b1274499a452457e18715f0`, 10 minutes, about $0.81;
+`results/phase4/inkling_twin_routing_v1/tables.md`. 140 prompts, 5,025 positions, 12 passes.
+
+| | free twin | twin made to use the unperturbed run's experts |
+|---|---|---|
+| positions more than 1% of the state apart after pass 12 | 35.6% | 0.00% |
+| prompts with a position apart | 64 of 140 | 0 |
+| largest distance from the unperturbed run after pass 12 | | 0.001 of the state |
+| median distance after pass 12 | 9.6e-6 | 4.7e-6 |
+
+Of the 1,812 positions of the free twin that separate, 73.6% do so in a pass in which a core layer chose
+different experts at that very position, 99.9% in a pass with such a difference at that position or an earlier
+one of the prompt, and all of them counting earlier passes. At positions that stay together 0.009% of
+(pass, position) cells have a different choice. X1 (70%), X2 (80%) and X3 (55%) held.
+
+- With the experts held, a pass of Inkling 2 Mini brings two nearby runs together at every position of every
+  prompt. Every separation of D98 is a flipped expert choice and what follows from it down the sequence. The
+  class "chaotic" of the frozen classifier, on this model, is the hard top-k of the routers and nothing else.
+  This replaces the `[inferred]` of D98 and of the Phase 4 note with `[measured]`.
+
+*(b) Twin runs on the fine-tuned model* (INDUCED). Job `6b126f389a452457e1870817`, 13 minutes, about $1.09;
+`results/phase5/inkling_ft16_twin33_v1/tables.md`.
+
+| At 32 passes, with a twin | converged | cyclic | chaotic | unclassified | prompts whose two runs stay together |
+|---|---|---|---|---|---|
+| shipped (D98) | 0.0% | 3.5% | 39.5% | 57.0% | 74 of 140 |
+| `ft16` | 1.2% | 3.5% | 20.7% | 74.6% | 92 of 140 |
+| research model (D98) | 4.3% | 12.6% | 15.5% | 67.6% | 101 of 140 |
+
+B1 (60%), B2 (65%) and B3 (85%) held: the fine-tuned model's nearby runs stay together more often than the
+shipped model's, and its classes lie between the shipped model's and the research model's. Its two outputs at
+33 passes differ by 0.002 nats (shipped 0.007, research model 0.0003).
+
+*(a) Which part of the fine-tune does the work* (INDUCED). Jobs `6b126f36eac0109646ad9993` (readers and gates
+only) and `6b126f37eac0109646ad9998` (adapters only), 32 minutes each, about $2.63 and $2.64.
+
+| Loss with n passes | 1 | 2 | 3 | 4 | 5 | 6 | 12 | 24 |
+|---|---|---|---|---|---|---|---|---|
+| both (`ft16`) | 2.592 | 2.496 | 2.485 | 2.497 | 2.506 | 2.521 | 2.562 | 2.592 |
+| readers and gates only (28.4 million) | 3.459 | 2.659 | 2.573 | 2.572 | 2.593 | 2.603 | 2.654 | 2.686 |
+| attention adapters only (3.3 million) | 2.617 | 2.515 | 2.495 | 2.529 | 2.537 | 2.555 | 2.605 | 2.631 |
+
+G1 (65%) held: the readers and gates alone remove the round (4 passes 0.001 below 3; 6 passes 0.031 above).
+G2 (50%) missed by a hair: with the adapters alone the loss with 6 passes is 0.060 above the loss with 3,
+where I had set 0.05; the sawtooth is gone there too. G3 (70%) held: each alone ends higher at 3 passes.
+
+- **Either part is enough to remove the round.** The cross-pass path alone does it most cleanly (no step at
+  all from 3 to 4 passes) and cannot touch the first pass, which reads no message: its loss with 1 pass is the
+  shipped 3.459 to the last digit. The adapters alone do most of the adapting to the prompts and most of what
+  one pass gains.
+
+Spent of the $100: about $22.81, with five arms running.

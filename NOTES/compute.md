@@ -466,5 +466,9 @@ After 21:00 on 2026-12-03 (Brian's "Go ahead." to the timing run, D103; the $32 
 | `6b1262149a452457e186e338` | 33-pass capture of the model fine-tuned with 1 to 6 passes (`configs/phase5_inkling_ft16_pass33.yaml`), done | h200 | 17 | about $1.38 |
 | `6b1262169a452457e186e33e` | 33-pass capture of the control (`configs/phase5_inkling_ft3_pass33.yaml`), done | h200 | 18 | about $1.49 |
 | `6b126217eac0109646ad73ad` | 33-pass capture of the model fine-tuned with 1 to 12 passes (`configs/phase5_inkling_ft112_pass33.yaml`), done | h200 | 18 | about $1.51 |
+| `6b126f389a452457e1870817` | Twin runs on the model fine-tuned with 1 to 6 passes (`configs/phase5_inkling_ft16_twin33.yaml`), done | h200 | 13 | about $1.09 |
+| `6b126f36eac0109646ad9993` | Fine-tune, readers and gates only (`configs/phase5_inkling_ft16_gates.yaml`), done | h200 | 32 | about $2.63 |
+| `6b126f37eac0109646ad9998` | Fine-tune, attention adapters only (`configs/phase5_inkling_ft16_lora.yaml`), done | h200 | 32 | about $2.64 |
+| `6b1274499a452457e18715f0` | Twin with the unperturbed run's experts forced, shipped model (`configs/phase4_inkling_twin_routing.yaml`), done | h200 | 10 | about $0.81 |
 
-Spent of the $100 of D105: about $15.64.
+Spent of the $100 of D105: about $22.81.
