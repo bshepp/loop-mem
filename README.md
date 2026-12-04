@@ -147,7 +147,7 @@ are induced results: what the architecture can support, not what a shipped model
 - 9 of 12 predictions held.
 
 The one mechanism the toys singled out was then run on Inkling 2 Mini, with Brian's go and a budget of $100
-(D103 to D109; about $15.64 spent): its loop block fine-tuned for 250 steps (low-rank adapters on the core
+(D103 to D119; about $44.37 of it spent, side quests included): its loop block fine-tuned for 250 steps (low-rank adapters on the core
 layers' attention, and their message gates and readers), in float32, on prompts no evaluation uses. Also
 induced results, in the same note:
 
@@ -156,11 +156,23 @@ induced results, in the same note:
   passes only keeps the round. So the fixed count is what makes Inkling 2 Mini cycle, shown on one checkpoint.
 - The fine-tuned model looks like the research model: a plateau in the output over a state that keeps moving
   by about 7% a pass, the same experts from pass to pass, and a pass counter that has faded.
-- Against the control it costs 0.09 nats at the shipped 3 passes.
-- 12 of 16 predictions held.
+- Against the control it costs 0.09 nats at the shipped 3 passes. On prompt kinds the fine-tune never saw,
+  the round disappears all the same, at a cost of 0.08 nats at 3 passes.
+- A protected register (16, 32, 64 coordinates) and an explicit carry, added the same way, are not taken up,
+  as the toys had said; either part of the fine-tune alone (attention adapters, or message readers and gates)
+  removes the round (D110 to D119).
+- 25 of 30 predictions for the runs on Inkling held.
 
-Not done: the transplant beyond pilot size and the answer measure it needs (prediction 3); the register hook
-and an explicit carry on Inkling, which the toys say fine-tuning would not take up.
+Side quests run with it on 2026-12-04, on the shipped models (extrapolation; in the Phase 4 note):
+
+- What makes two nearby runs jump apart is a flipped choice of experts and nothing else: with the unperturbed
+  run's choices forced, no position of any of 140 prompts separates, on Inkling 2 Mini or on the research model.
+- Inkling's round of three is an exact cycle once its expert choices repeat: the frozen classifier then calls
+  86% of positions cyclic (free run: 3.6%).
+- The output layers read the marker coordinate in the direction predicted on 2026-11-25, and it accounts for
+  1.5% of the difference between a two-pass and a three-pass output.
+
+Not done: the transplant beyond pilot size and the answer measure it needs (prediction 3).
 
 Cloud spend: about $42.62 before 2026-12-03 and about $10.81 that day, against the limit Brian set for it ($32 of
 credit, until 21:00 his time; D85). The job log is in `NOTES/compute.md`.

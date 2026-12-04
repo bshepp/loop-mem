@@ -2575,7 +2575,7 @@ prompts (1,180 positions) at 3 passes, 20 controls matched in dimension and in v
 |---|---|---|---|
 | I1 (65%) | in each randomised-count arm, clearing the register in the state the last pass reads changes the output no more than its worst control | 0.0017, 0.0025, 0.0037 against 0.0018, 0.0029, 0.0039 | held |
 | I2 (75%) | each has a higher loss with 3 passes than `ft16` | by 0.004, 0.004, 0.022 | held |
-| I3 (60%) | and more with a larger register | 2.4891, 2.4894, 2.5065 | held |
+| I3 (60%) | and more with a larger register | 2.4891, 2.4888, 2.5075: higher at 64 than at 16; 16 and 32 are the same to three decimals | held as worded (16 against 64), not as a steady rise |
 | I4 (80%) | the round stays away in all three | 4, 5, 6 passes at most 0.041 above 3 | held |
 | I5 (75%) | no eigenvalue near 1 inside it, r = 32 | 0.07, 0.08 | held |
 | I6 (85%) | at the fixed count the register changes nothing about the round | 0.391 above at 4 passes | held |
