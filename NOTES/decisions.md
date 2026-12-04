@@ -2342,3 +2342,25 @@ with 1 to 6 passes on the 990 positions of the shuffled-token prompts:
 So the round disappears on a kind of prompt the fine-tune never saw, and there its price shows without the
 confound: 0.077 nats at 3 passes (0.064 for the wider range), for 0.60 at 1 pass and 0.49 at 2. This answers
 the first limit I had listed for D107: the effect is not a matter of having learned the prompts.
+
+**D111. Two side quests: which part of the fine-tune does the work, and twin runs on the fine-tuned model;
+predictions (mine).** 2026-12-03, 23:50. About $6.50 together. INDUCED results.
+
+(a) `ft16` trained two things at once: adapters on the core layers' attention (3.3 million parameters) and the
+message readers and gates (28.4 million), which are the only path from one pass to the next. Two arms with the
+same data, steps, seed and range of counts (1 to 6), each training one of them
+(`configs/phase5_inkling_ft16_gates.yaml`, `configs/phase5_inkling_ft16_lora.yaml`). If the cross-pass path alone
+is enough, the fix lives where the counter is read.
+
+(b) The twin runner on the model fine-tuned with 1 to 6 passes (`configs/phase5_inkling_ft16_twin33.yaml`): the
+140 prompts twice from states 1e-4 apart, the frozen classifier with the twin. On the shipped model 74 of 140
+prompts kept their two runs together and 39.5% of positions were chaotic by the frozen rule (D98).
+
+| | Prediction | My probability |
+|---|---|---|
+| G1 | the readers and gates alone remove the round: loss with 4, 5 and 6 passes each within 0.05 nats of the loss with 3 | 65% |
+| G2 | the attention adapters alone do too | 50% |
+| G3 | each alone ends with a higher loss with 3 passes than both together (`ft16`: 2.485) | 70% |
+| B1 | more prompts keep their twin runs together than in the shipped model: more than 74 of 140 | 60% |
+| B2 | fewer positions are chaotic at 32 passes than the shipped 39.5% | 65% |
+| B3 | at the median position the two runs come together: the distance after pass 33 is below the starting 1e-4 | 85% |

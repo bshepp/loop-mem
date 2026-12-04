@@ -178,7 +178,7 @@ def train(model, batches: list[list[dict]], c: dict, out_dir: Path, after_step=N
             if step % c.get("log_every", 10) == 0 or step == c["steps"] - 1:
                 log(f"step {step:4d} n={n} loss {float(loss):.4f} {took:.2f}s {entry.get('peak_gpu_gb', '')}")
             if c.get("save_every") and (step + 1) % c["save_every"] == 0:
-                inkling_lora.save_adapter(out_dir / "adapter.pt", model, {"rank": c["rank"], "alpha": c["alpha"], "steps_done": step + 1})
+                inkling_lora.save_adapter(out_dir / "adapter.pt", model, {"rank": c["rank"], "alpha": c["alpha"], "parts": list(c.get("parts") or inkling_lora.PARTS), "steps_done": step + 1})
             if after_step is not None:
                 after_step(step + 1)
     model.config.loop_num_passes = configured
@@ -240,7 +240,8 @@ def main(config_path: str) -> None:
     (out_dir / "eval_before.json").write_text(json.dumps(before, indent=1), encoding="utf-8", newline="\n")
     log("before: " + " ".join(f"{k + 1}:{v:.3f}" for k, v in enumerate(before["next_token_loss_by_pass_count"])) + f" ({before['seconds']:.0f}s)")
 
-    names = inkling_lora.attach(model, c["rank"], c["alpha"], seed=c["seed"])
+    parts = tuple(c.get("parts") or inkling_lora.PARTS)
+    names = inkling_lora.attach(model, c["rank"], c["alpha"], seed=c["seed"], parts=parts)
     counts = {"adapters": 0, "gates_and_readers": 0}
     for name, param in model.named_parameters():
         if param.requires_grad:
@@ -260,7 +261,7 @@ def main(config_path: str) -> None:
     started = time.time()
     timings = train(model, batches, c, out_dir, after_step=curve_point)
     timings["seconds_training"] = round(time.time() - started, 1)
-    inkling_lora.save_adapter(out_dir / "adapter.pt", model, {"rank": c["rank"], "alpha": c["alpha"], "steps_done": c["steps"], "run_id": cfg["run_id"], "git_commit": manifest["git_commit"]})
+    inkling_lora.save_adapter(out_dir / "adapter.pt", model, {"rank": c["rank"], "alpha": c["alpha"], "parts": list(parts), "steps_done": c["steps"], "run_id": cfg["run_id"], "git_commit": manifest["git_commit"]})
     model.requires_grad_(False)
 
     started = time.time()

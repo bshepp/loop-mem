@@ -1,0 +1,47 @@
+# Phase 5 on Inkling 2 Mini: fine-tuning the loop block (NOTES/decisions.md D103 to D106). One H200, float32.
+#
+# Arm `ft16`: the main arm: the pass count drawn from 1 to 6 at every step (the toy's ftS-loop).
+#
+# Trained: low-rank adapters on the attention projections of the 12 core layers, and their message readers and gates.
+# Everything else stays as shipped. 250 steps of about 2,048 tokens on 1,681 prompts that no sweep or hold test uses.
+# The fine-tuned model is NOT the shipped model: induced results, reported apart from Phases 3 and 4. For the shipped
+# checkpoint every pass count but 3 is EXTRAPOLATION.
+#
+#     hf jobs uv run --flavor h200 --timeout 60m --secrets HF_TOKEN -d cloud/job.py '<json>'
+run_id: phase5_inkling_ft16_gates_v1
+output_dir: results/phase5/inkling_ft16_gates_v1
+threads: 8
+model:
+  repo: thinkingmachines/Inkling-2-Mini
+  revision: c9d028302cd0f035fdf8e7e91f089a4ce94d2195
+  loader: stock
+  dtype: float32
+  device: cuda
+  shipped_passes: 3
+prompts:
+  file: data/prompts_v2.jsonl
+train:
+  ids_file: data/phase5_ft_train_ids.json   # 1,681 prompts, 228,105 tokens with the cap below; no control category
+  max_tokens: 512
+  tokens_per_batch: 2048
+  gradient_checkpointing: true   # float32 weights take 98 of the card's 140 GiB; the timing run peaked at 107 GiB with 1,024 tokens
+  steps: 250                     # about 2.2 passes over the training prompts
+  lr: 1.0e-4
+  warmup: 20
+  weight_decay: 0.0
+  grad_clip: 1.0
+  seed: 0
+  passes_min: 1
+  passes_max: 6
+  rank: 16
+  parts: [gates]                 # D111: only the message readers and gates are trained (no adapters on the attention)
+  alpha: 32.0
+  log_every: 10
+  save_every: 50
+eval:
+  ids_file: data/phase5_ft_eval_ids.json    # the 140 prompts of the 33-pass sweep
+  max_tokens: 128
+  passes: 24
+  coordinate: 2027
+  curve_at: [0, 25, 50, 100, 150]           # steps after which the first 35 evaluation prompts are evaluated
+  curve_prompts: 35

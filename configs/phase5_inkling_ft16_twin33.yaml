@@ -1,0 +1,30 @@
+# Phase 5, a side quest: twin trajectories of the fine-tuned model (NOTES/decisions.md D111). One H200, float32.
+#
+# The shipped model's nearby runs either come together or jump about a tenth of the state apart, prompt by prompt
+# (D98). Does the model whose loop block was fine-tuned with 1 to 6 passes still do that? The same 140 prompts,
+# the same frozen perturbation, the frozen classifier with the twin. INDUCED: not the shipped model. The adapter
+# comes from the run phase5_inkling_ft16_v1 (job argument "inputs").
+#
+#     hf jobs uv run --flavor h200 --timeout 30m --secrets HF_TOKEN -d cloud/job.py '<json>'
+run_id: phase5_inkling_ft16_twin33_v1
+output_dir: results/phase5/inkling_ft16_twin33_v1
+threads: 8
+model:
+  repo: thinkingmachines/Inkling-2-Mini
+  revision: c9d028302cd0f035fdf8e7e91f089a4ce94d2195
+  loader: stock
+  dtype: float32
+  device: cuda
+  shipped_passes: 3
+  adapter: results/phase5/inkling_ft16_v1/adapter.pt   # NOT the shipped model: its loop block fine-tuned with 1 to 6 passes
+  training_note: "INDUCED: Inkling 2 Mini with its loop block fine-tuned with 1 to 6 passes (D107); not the shipped model"
+prompts:
+  file: data/prompts_v2.jsonl
+  per_category: 20
+  seed: 0
+  max_tokens: 128                # the prompts of the sweep
+twin:
+  passes: 33                     # EXTRAPOLATION beyond the pass counts the checkpoint saw in training
+  seed: 0
+  windows: [4, 6, 8, 12, 16, 24, 32, 33]     # the brief's pass counts from 4 up (the classifier needs three steps), and the whole run
+  decode_pass_counts: [3, 6, 12, 24, 33]     # where the two outputs are compared

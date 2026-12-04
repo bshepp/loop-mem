@@ -11,6 +11,9 @@ What is trained, all of it inside the core layers (``loop_layer_index_start`` to
 Everything else stays as shipped: embeddings, prelude, coda, read-out, unembedding, and inside the core layers
 the experts, their router, the norms and the convolutions.
 
+``parts`` restricts the trainable set to one of the two (``("adapters",)`` or ``("gates",)``), to see which of
+them a result needs (NOTES/decisions.md D111).
+
 An adapter is saved as the tensors that were trained plus what is needed to put them back (``save_adapter``,
 ``load_adapter``).
 """
@@ -22,6 +25,7 @@ from torch import nn
 
 ATTENTION_LINEARS = ("q_proj", "k_proj", "v_proj", "o_proj")
 GATES = ("q_message_gate", "k_message_gate", "v_message_gate", "mlp_message_gate")
+PARTS = ("adapters", "gates")
 
 
 class LoRALinear(nn.Module):
@@ -49,23 +53,29 @@ def core_layers(model) -> list:
     return list(text.layers[text.config.loop_layer_index_start : text.config.loop_layer_index_end])
 
 
-def attach(model, rank: int, alpha: float, seed: int = 0) -> list[str]:
+def attach(model, rank: int, alpha: float, seed: int = 0, parts: tuple | list = PARTS) -> list[str]:
     """Freeze the model, wrap the attention linears of the core layers in LoRA, and make the adapters, the message
-    readers and the core layers' message gates trainable. Returns the names of the trainable parameters."""
+    readers and the core layers' message gates trainable (or only the ``parts`` named). Returns the names of the
+    trainable parameters."""
+    if not parts or set(parts) - set(PARTS):
+        raise ValueError(f"parts must be taken from {PARTS}")
+    if any(isinstance(module, LoRALinear) for module in model.modules()):
+        raise ValueError("this model already has adapters")
     model.requires_grad_(False)
     generator = torch.Generator().manual_seed(seed)
     for layer in core_layers(model):
-        for name in ATTENTION_LINEARS:
-            projection = getattr(layer.self_attn, name)
-            if isinstance(projection.linear, LoRALinear):
-                raise ValueError("this model already has adapters")
-            wrapped = LoRALinear(projection.linear, rank, alpha)
-            with torch.no_grad():
-                wrapped.lora_a.copy_(torch.randn(wrapped.lora_a.shape, generator=generator) / rank**0.5)
-            projection.linear = wrapped.to(projection.linear.weight.device)
-        for name in GATES:
-            getattr(layer, name).requires_grad_(True)
-    model.model.message_input.requires_grad_(True)
+        if "adapters" in parts:
+            for name in ATTENTION_LINEARS:
+                projection = getattr(layer.self_attn, name)
+                wrapped = LoRALinear(projection.linear, rank, alpha)
+                with torch.no_grad():
+                    wrapped.lora_a.copy_(torch.randn(wrapped.lora_a.shape, generator=generator) / rank**0.5)
+                projection.linear = wrapped.to(projection.linear.weight.device)
+        if "gates" in parts:
+            for name in GATES:
+                getattr(layer, name).requires_grad_(True)
+    if "gates" in parts:
+        model.model.message_input.requires_grad_(True)
     for module in model.modules():
         if isinstance(module, LoRALinear):
             module.lora_a.requires_grad_(True)
@@ -90,7 +100,7 @@ def save_adapter(path: Path, model, meta: dict) -> None:
 def load_adapter(model, path: Path) -> dict:
     """Put a saved adapter onto a freshly loaded model. Returns the adapter's ``meta``."""
     blob = torch.load(path, map_location="cpu", weights_only=True)
-    names = attach(model, blob["meta"]["rank"], blob["meta"]["alpha"])
+    names = attach(model, blob["meta"]["rank"], blob["meta"]["alpha"], parts=blob["meta"].get("parts", PARTS))
     if set(names) != set(blob["state"]):
         raise ValueError(f"{path} does not fit this model: {sorted(set(names) ^ set(blob['state']))[:6]}")
     own = dict(model.named_parameters())

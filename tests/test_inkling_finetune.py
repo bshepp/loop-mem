@@ -182,3 +182,20 @@ def test_gradient_checkpointing_gives_the_same_gradients(base, tmp_path):
     c = {"steps": 3, "lr": 1e-3, "warmup": 1, "grad_clip": 1.0, "seed": 0, "passes_min": 2, "passes_max": 4, "rank": 4, "alpha": 8.0, "log_every": 100, "gradient_checkpointing": True}
     timings = ft.train(model, ft.make_batches(batch, 60), c, tmp_path)
     assert timings["steps_skipped_for_memory"] == 0 and not model.training and not model.model.gradient_checkpointing
+
+
+def test_the_two_parts_of_the_adapter_can_be_trained_apart(base, tmp_path):
+    ids = torch.tensor([prompts(1, seed=4)[0]["input_ids"]])
+    for parts, has_lora, has_gates in ((("adapters",), True, False), (("gates",), False, True)):
+        model = copy.deepcopy(base)
+        names = inkling_lora.attach(model, rank=4, alpha=8.0, parts=parts)
+        assert any("lora_" in n for n in names) == has_lora and any("message_gate" in n for n in names) == has_gates
+        assert ("model.message_input.query" in names) == has_gates
+        ft.train(model, ft.make_batches(prompts(6), 60), {"steps": 3, "lr": 3e-3, "warmup": 1, "grad_clip": 1.0, "seed": 0, "passes_min": 2, "passes_max": 4, "rank": 4, "alpha": 8.0, "log_every": 100, "parts": list(parts)}, tmp_path)
+        inkling_lora.save_adapter(tmp_path / "part.pt", model, {"rank": 4, "alpha": 8.0, "parts": list(parts)})
+        fresh = copy.deepcopy(base)
+        inkling_lora.load_adapter(fresh, tmp_path / "part.pt")
+        with torch.no_grad():
+            assert torch.allclose(fresh(input_ids=ids).logits, model(input_ids=ids).logits, atol=1e-6)
+    with pytest.raises(ValueError, match="parts must be taken from"):
+        inkling_lora.attach(copy.deepcopy(base), rank=4, alpha=8.0, parts=("experts",))
