@@ -1,0 +1,28 @@
+# A side quest: do the output layers key on the marker coordinate? (NOTES/decisions.md D118.)
+#
+# The SHIPPED Inkling 2 Mini, one H200, float32. One and two passes are EXTRAPOLATION.
+#
+# Prediction 2 of the plan revision's section 4a, written on 2026-11-25 and never tested: setting coordinate 2027 to
+# its pass-3 value in the state the output layers read at one or two passes moves the output towards the three-pass
+# output by more than the same edit on a matched random coordinate. The 140 prompts of the sweep.
+#
+#     hf jobs uv run --flavor h200 --timeout 30m --secrets HF_TOKEN -d cloud/job.py '<json>'
+run_id: phase4_inkling_coda_marker_v1
+output_dir: results/phase4/inkling_coda_marker_v1
+threads: 8
+model:
+  repo: thinkingmachines/Inkling-2-Mini
+  revision: c9d028302cd0f035fdf8e7e91f089a4ce94d2195
+  loader: stock
+  dtype: float32
+  device: cuda
+  shipped_passes: 3
+prompts:
+  file: data/prompts_v2.jsonl
+  per_category: 20
+  seed: 0
+  max_tokens: 128                # the prompts of the sweep
+marker:
+  coordinate: 2027               # Goodfire's outlier coordinate of block 3
+  controls: 20                   # random coordinates of block 3, the frozen number of controls
+  seed: 0

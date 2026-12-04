@@ -2536,3 +2536,17 @@ within 0.025 nats of `ft16`'s everywhere (2.476 with 3 passes, 2.610 with 24, ag
 toy.
 
 Spent of the $100: about $27.59, with four register arms running.
+
+**D118. A side quest: the untested prediction of 2026-11-25 about the marker and the output layers; my
+probabilities (mine).** 2026-12-04, 00:50. About $1 (`configs/phase4_inkling_coda_marker.yaml`,
+`loopmem.runs.inkling_coda_marker`, tested on the small model). Shipped model; one and two passes are
+EXTRAPOLATION. The prediction (plan revision, 4a.2) had no probability when it was written. Since then the hold
+test found the marker coordinate to be a small part of what tells a pass which pass it is (D94). Two kinds of
+control, 20 random coordinates each: the same edit elsewhere (a coordinate given its own pass-3 value), and an
+edit of the marker's size elsewhere.
+
+| | Prediction | My probability |
+|---|---|---|
+| Z1 | at 2 passes, giving the marker its pass-3 value moves the output towards the three-pass output by more than every random coordinate given its own pass-3 value (the prediction as written) | 60% |
+| Z2 | and by more than every random coordinate moved as far as the marker | 40% |
+| Z3 | it removes less than a fifth of the KL between the two-pass and the three-pass output: the marker is a small part of what the output layers read | 75% |

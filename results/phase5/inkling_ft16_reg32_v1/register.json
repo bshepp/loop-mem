@@ -1,0 +1,53 @@
+{
+ "register": 32,
+ "passes": 3,
+ "prompts": 35,
+ "positions": 1180,
+ "equal_share": 0.013888888888888888,
+ "variance_share_by_pass": [
+  0.013682361795153097,
+  0.013587536548432085,
+  0.013450363736524376
+ ],
+ "clearing": {
+  "1": {
+   "register": 0.002873614008843597,
+   "controls": {
+    "min": 0.0024017984498504613,
+    "median": 0.00271784164942801,
+    "max": 0.003162134478700897
+   },
+   "register_exceeds_every_control": false,
+   "edit_size_over_median_control": 1.0000000000764993
+  },
+  "2": {
+   "register": 0.0024929573333492007,
+   "controls": {
+    "min": 0.002113059837071703,
+    "median": 0.002305693458765745,
+    "max": 0.002914181641629641
+   },
+   "register_exceeds_every_control": false,
+   "edit_size_over_median_control": 0.9999999997290105
+  }
+ },
+ "effect_of_clearing_after_the_last_pass": 0.0,
+ "jacobian_block_leading_modulus": {
+  "points": 2,
+  "register": [
+   0.06566778176793564,
+   0.08110387376075652
+  ],
+  "controls": [
+   [
+    0.05319081332459463,
+    0.05170755238400443
+   ],
+   [
+    0.06576713224540892,
+    0.0658120437994584
+   ]
+  ]
+ },
+ "seconds": 550.1
+}
