@@ -35,6 +35,12 @@ are the difference this note leans on, and not the only one.
   to a bounded distance, not steady growth. Some of it happens inside the three trained passes. The outputs
   stay close (0.007 and 0.0003 nats at 33 passes). `[measured]`
 - Of 52 predictions written before these runs, 42 held and 10 missed (table below).
+- **Added 2026-12-04: both irregularities are the routers.** What separates two nearby runs is a flipped
+  choice of experts and nothing else: with the unperturbed run's choices forced, no position of any prompt
+  separates, on either checkpoint. And Inkling's round of three is exact once the choices repeat: with the
+  experts of every pass taken from the pass three before, the state returns to within 0.03% and the frozen
+  classifier calls 86% of positions cyclic (free run: 3.6%). `[measured]` All nine predictions for those three
+  runs held (D114, D117).
 
 ## What this note rests on
 
@@ -52,7 +58,8 @@ logits at every pass count used here, on every prompt (largest difference exactl
 | `reset_v1` | the hold test: a pass reads its state with the counter content of an earlier state | 35 held-out prompts (5 per category, 1,328 tokens), 4 edits, 3 candidates, 20 controls each |
 | `inkling_twin33_v1`, `research_twin33_v1` | twin trajectories: every prompt run twice from states 1e-4 apart, the frozen classifier on every position | the 140 prompts, 5,025 positions |
 | `hold_v1` | the counter content held at every pass from the fourth to the twelfth | the 35 prompts of the hold test, 2 candidates, 3 controls each |
-| `inkling_twin_routing_v1` | twin runs with the experts recorded, and a twin made to use the unperturbed run's experts (added 2026-12-04) | the 140 prompts, 12 passes |
+| `inkling_twin_routing_v1`, `research_twin_routing_v1` | twin runs with the experts recorded, and a twin made to use the unperturbed run's experts (added 2026-12-04) | the 140 prompts, 12 passes |
+| `inkling_periodic_routing_v1` | the run to 33 passes with the experts of every pass from the seventh on taken from the pass three before (added 2026-12-04) | the 140 prompts, 5,025 positions |
 
 Positions are counted with the first position of every prompt left out. The task measure is the next-token loss
 on the prompt itself with n passes, over every position: the answer measure of Phase 3 scores the first token of
@@ -207,7 +214,10 @@ No position is drifting at any window. The class fractions against the pass coun
   layer chose different experts at that position or an earlier one of the prompt (73.6% at that very position);
   at positions that stay together, 0.009% of (pass, position) cells have a different choice. With the routing
   held, a pass is a contraction around the run for a perturbation of this size (`inkling_twin_routing_v1`,
-  D113, D114). `[measured]`
+  D113, D114). `[measured]` The research model gives the same: 19.2% of positions apart in the free twin on 38
+  prompts, none with the experts forced (largest distance 0.0004 of the state), and all 1,042 separations in a
+  pass with a different expert choice at that position or an earlier one (`research_twin_routing_v1`, D117).
+  `[measured]`
 - **It starts inside the trained passes.** After pass 3, 6.8% of Inkling's positions and 5.1% of the research
   model's are more than 1% of the state apart. The output barely moves: 5e-5 nats between the two runs' outputs
   at 3 passes on both checkpoints, the same top token at 99.9% of positions. `[measured]`
@@ -225,6 +235,24 @@ and under the frozen thresholds 3.5% of positions are cyclic at 32 passes. `[mea
 
 For the research model: its output is at the start of a plateau; its state is neither at a fixed point nor on
 a short cycle. `[measured]`
+
+**Added 2026-12-04: why the classifier did not say "cyclic", and what it says once the reason is removed.**
+In the free run 95% of positions have, at pass 33, at least one core layer whose experts differ from those
+three passes earlier. With the routing made periodic (every core layer, from pass 7 on, uses the experts of the
+pass three before; the mixing weights stay each pass's own):
+
+| At pass 33 | free run | periodic routing |
+|---|---|---|
+| median distance to the state three passes before | 0.124 of the state | 0.0003 |
+| positions that return within 1% | 2.4% | 85.3% |
+| cyclic by the frozen thresholds | 3.6% | 86.0% |
+| steps into passes 31, 32, 33 | 0.75, 0.50, 0.70 | 0.76, 0.51, 0.72 |
+| loss with 31, 32, 33 passes | 3.184, 3.104, 3.004 | 3.167, 3.095, 2.978 |
+
+The steps are as large as before and the state closes its round. So the answer for Inkling 2 Mini stands
+without the reservation: at three passes the state is at one phase of a cycle of period 3, and what keeps the
+free run from returning exactly is the hard choice of experts changing from round to round
+(`inkling_periodic_routing_v1`, D116, D117). `[measured]`
 
 ## The predictions of 2026-11-25 (plan revision, section 4a)
 
