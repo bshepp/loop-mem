@@ -2254,3 +2254,19 @@ prompt left out), none of them trained on. Outputs: `results/phase5/inkling_ft16
   curve prompts (shipped: 0.24); the control's is still 0.28 above.
 - One seed, 250 steps, and training prompts of the same kinds as the evaluation prompts. A second seed and the
   33-pass captures of the fine-tuned models (states, steps, classes) come next (D108).
+
+**D108. A second seed, and what the fine-tuned models' states do: predictions (mine, inside the budget).**
+2026-12-03, 22:55. Four runs, about $7: the main arm again with seed 1
+(`configs/phase5_inkling_ft16_seed1.yaml`), and the 33-pass capture of Phase 4 on each of the three fine-tuned
+models (`configs/phase5_inkling_ft16_pass33.yaml`, `_ft3_pass33.yaml`, `_ft112_pass33.yaml`), which stores states
+and gives the step sizes, the frozen classes and a probe for the pass index. D107 says the *output* of `ft16`
+no longer goes round; it does not say what the state does. The research model's output plateaus while its state
+keeps moving 5% a pass (D95). INDUCED results.
+
+| | Prediction | My probability |
+|---|---|---|
+| S1 | the second seed repeats the main arm: loss with 4, 5 and 6 passes each within 0.05 of its loss with 3, and its loss with 3 within 0.03 of seed 0's 2.485 | 70% |
+| S2 | `ft16`'s state does not go round: its median relative step into pass 33 is below 0.2 of the state (shipped: 0.70, and 0.50 to 0.75 through the round) | 65% |
+| S3 | and it does not reach a fixed point by the frozen threshold: fewer than 10% of its stored trajectories are converged at 32 passes | 65% |
+| S4 | a probe for the pass index fitted on `ft16`'s own first three passes puts its states of passes 4 to 33 at pass 3 for at least 90% of positions | 60% |
+| S5 | the control's state still goes round at the end: its median step into pass 33 is above 0.3 | 70% |

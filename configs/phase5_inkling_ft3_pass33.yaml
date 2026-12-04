@@ -1,0 +1,34 @@
+# Phase 5 on Inkling 2 Mini: the 33-pass capture of a fine-tuned model (NOTES/decisions.md D108). One H200, float32.
+#
+# The model is Inkling 2 Mini with its loop block fine-tuned at 3 passes only (the control): INDUCED results, not the shipped model.
+# The same 140 prompts and settings as the sweep of Phase 4 (configs/phase4_inkling_gpu_pass33.yaml), so that the
+# states, the steps and the classes can be set next to the shipped model's. The adapter comes from the run
+# phase5_inkling_ft3_v1 (job argument "inputs").
+#
+#     hf jobs uv run --flavor h200 --timeout 30m --secrets HF_TOKEN -d cloud/job.py '<json>'
+run_id: phase5_inkling_ft3_pass33_v1
+output_dir: results/phase5/inkling_ft3_pass33_v1
+threads: 8
+model:
+  repo: thinkingmachines/Inkling-2-Mini
+  revision: c9d028302cd0f035fdf8e7e91f089a4ce94d2195
+  loader: stock
+  dtype: float32
+  device: cuda
+  shipped_passes: 3
+  adapter: results/phase5/inkling_ft3_v1/adapter.pt   # NOT the shipped model: its loop block fine-tuned at 3 passes only (the control)
+  training_note: "INDUCED: Inkling 2 Mini with its loop block fine-tuned at 3 passes only (the control) (D107); not the shipped model"
+prompts:
+  file: data/prompts_v2.jsonl
+  per_category: 20
+  seed: 0
+  max_tokens: 128                # short prompts only: 33 output distributions per prompt are held at once
+capture:
+  passes: 33                     # EXTRAPOLATION beyond the pass counts the checkpoint saw in training
+  coordinates: [2027]            # Goodfire's outlier coordinate
+  state_sample_rate: 0.1         # one position in ten keeps its state at every pass, for the trajectory classes
+  seed: 0
+necessity:
+  mean_from_prompts: 11          # the runner computes mean messages before it starts; none is used here
+  prompts_per_category: 0        # no necessity, routing or depth tests
+verify: true                     # the driver's logits against the library's forward at 33 passes, on every prompt
