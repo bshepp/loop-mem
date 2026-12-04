@@ -1,0 +1,42 @@
+{
+ "prompts": 140,
+ "positions": 5025,
+ "by_passes": {
+  "1": {
+   "kl_from_the_three_pass_output": 0.677513,
+   "share_removed_by_the_marker": 0.0416167,
+   "other_coordinates_given_their_pass_3_value": {
+    "min": -0.0231083,
+    "median": 0.000886655,
+    "max": 0.00479889
+   },
+   "other_coordinates_moved_as_far_as_the_marker": {
+    "min": -1.78239,
+    "median": -0.59496,
+    "max": -0.379854
+   },
+   "marker_exceeds_every_control_of_the_first_kind": true,
+   "marker_exceeds_every_control_of_the_second_kind": true,
+   "marker_value": 145.231,
+   "marker_value_after_pass_3": -15.3274
+  },
+  "2": {
+   "kl_from_the_three_pass_output": 0.436488,
+   "share_removed_by_the_marker": 0.0145309,
+   "other_coordinates_given_their_pass_3_value": {
+    "min": -0.0213549,
+    "median": 0.000727463,
+    "max": 0.00640681
+   },
+   "other_coordinates_moved_as_far_as_the_marker": {
+    "min": -2.63214,
+    "median": -0.909897,
+    "max": -0.557017
+   },
+   "marker_exceeds_every_control_of_the_first_kind": true,
+   "marker_exceeds_every_control_of_the_second_kind": true,
+   "marker_value": 132.442,
+   "marker_value_after_pass_3": -15.3274
+  }
+ }
+}

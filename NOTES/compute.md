@@ -473,5 +473,10 @@ After 21:00 on 2026-12-03 (Brian's "Go ahead." to the timing run, D103; the $32 
 | `6b1270699a452457e1870ae1` | Fine-tune with an explicit carry, 1 to 6 passes (`configs/phase5_inkling_ft16_carry.yaml`), done | h200 | 32 | about $2.64 |
 | `6b1277949a452457e1871d63` | Twin with forced experts, research model (`configs/phase4_research_twin_routing.yaml`), done | h200 | 9 | about $0.79 |
 | `6b127824eac0109646adb174` | Periodic routing, shipped model, 33 passes (`configs/phase4_inkling_periodic_routing.yaml`), done | h200 | 16 | about $1.35 |
+| `6b127375eac0109646ada5c9` | Fine-tune with a protected register of 16, 1 to 6 passes (`configs/phase5_inkling_ft16_reg16.yaml`), done | h200 | 44 | about $3.64 |
+| `6b1270689a452457e1870add` | The same with a register of 32 (`configs/phase5_inkling_ft16_reg32.yaml`), done | h200 | 46 | about $3.86 |
+| `6b127377eac0109646ada5cb` | The same with a register of 64 (`configs/phase5_inkling_ft16_reg64.yaml`), done | h200 | 56 | about $4.69 |
+| `6b127378eac0109646ada5cd` | Register of 32 at 3 passes only (`configs/phase5_inkling_ft3_reg32.yaml`), done | h200 | 47 | about $3.93 |
+| `6b127cffeac0109646adbecc` | The marker edit in the state the output layers read, shipped model (`configs/phase4_inkling_coda_marker.yaml`), done | h200 | 8 | about $0.66 |
 
-Spent of the $100 of D105: about $27.59.
+Spent of the $100 of D105: about $44.37. Nothing is running (2026-12-04, 01:05).

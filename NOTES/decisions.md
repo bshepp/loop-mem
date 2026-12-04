@@ -2550,3 +2550,62 @@ edit of the marker's size elsewhere.
 | Z1 | at 2 passes, giving the marker its pass-3 value moves the output towards the three-pass output by more than every random coordinate given its own pass-3 value (the prediction as written) | 60% |
 | Z2 | and by more than every random coordinate moved as far as the marker | 40% |
 | Z3 | it removes less than a fifth of the KL between the two-pass and the three-pass output: the marker is a small part of what the output layers read | 75% |
+
+**D119. The register arms on Inkling and the marker side quest, scored: a register added by fine-tuning is
+not taken up; the output layers read the marker, a little (mine).** 2026-12-04, 01:05. All six register
+predictions of D112 and all three of D118 held.
+
+*The register hook* (INDUCED). Jobs `6b127375eac0109646ada5c9` (r = 16), `6b1270689a452457e1870add` (r = 32),
+`6b127377eac0109646ada5cb` (r = 64), `6b127378eac0109646ada5cd` (r = 32 at 3 passes only); 44, 46, 56 and 47
+minutes, about $3.64, $3.86, $4.69 and $3.93. `results/phase5/inkling_ft16_reg16_v1`, `_reg32_v1`, `_reg64_v1`,
+`inkling_ft3_reg32_v1` (`summary.json`, `register.json`). The brief's three questions, on 35 evaluation
+prompts (1,180 positions) at 3 passes, 20 controls matched in dimension and in variance within the pass:
+
+| | r = 16 | r = 32 | r = 64 | r = 32, fixed count |
+|---|---|---|---|---|
+| loss with 3 passes: shipped weights, register only emptied | 2.890 | 2.895 | 2.900 | 2.895 |
+| loss with 3 passes after fine-tuning (no register: 2.485; fixed count: 2.393) | 2.489 | 2.489 | 2.507 | 2.393 |
+| loss with 4 passes minus loss with 3 | 0.015 | 0.013 | 0.015 | 0.391 |
+| register's share of the state's variance (an equal share) | 0.0071 (0.0069) | 0.0137 (0.0139) | 0.026 (0.028) | 0.014 (0.014) |
+| clearing it in the state the last pass reads: KL, register against its controls | 0.0017; 0.0014 to 0.0018 | 0.0025; 0.0021 to 0.0029 | 0.0037; 0.0032 to 0.0039 | 0.0033; 0.0036 to 0.0044 |
+| clearing it after the last pass | 0 | 0 | 0 | 0 |
+| leading eigenvalue of the Jacobian inside it, two points (controls) | 0.04, 0.07 (0.04 to 0.05) | 0.07, 0.08 (0.05 to 0.07) | 0.08, 0.10 (0.06 to 0.09) | 0.08, 0.11 (0.07 to 0.11) |
+
+| | Predicted | Found | |
+|---|---|---|---|
+| I1 (65%) | in each randomised-count arm, clearing the register in the state the last pass reads changes the output no more than its worst control | 0.0017, 0.0025, 0.0037 against 0.0018, 0.0029, 0.0039 | held |
+| I2 (75%) | each has a higher loss with 3 passes than `ft16` | by 0.004, 0.004, 0.022 | held |
+| I3 (60%) | and more with a larger register | 2.4891, 2.4894, 2.5065 | held |
+| I4 (80%) | the round stays away in all three | 4, 5, 6 passes at most 0.041 above 3 | held |
+| I5 (75%) | no eigenvalue near 1 inside it, r = 32 | 0.07, 0.08 | held |
+| I6 (85%) | at the fixed count the register changes nothing about the round | 0.391 above at 4 passes | held |
+
+- **The loop writes the register as it writes any other coordinates and depends on it no more.** Its share of
+  the state's variance is the equal share to the second digit in every arm, and clearing it between passes
+  moves the output by as much as clearing a matched random subspace. With r = 64 it is above its 20 controls
+  in one of the two states (0.0040 against at most 0.0040 in the state pass 2 reads) and inside them in the
+  other. Nothing here is a register in the brief's sense.
+- **Emptying it is nearly free and training does not turn it into anything:** the shipped model loses 0.003
+  to 0.008 nats at 3 passes when 16 to 64 of its 2,304 coordinates are closed to the input and the output, and
+  the fine-tuned arms end 0.004 to 0.022 above the arm without a register.
+- **Accuracy at the fixed count does not improve** (2.393 with and without), and the eigenvalues inside the
+  register are small (0.04 to 0.11), as inside its controls.
+- This is what the toys said (D102): a register is taken up when it is there from the start of training with a
+  randomised count, and not when it is added to a trained model. For Inkling, 250 steps of loop-only
+  fine-tuning is the case tested; training from scratch is out of reach here.
+
+*The marker and the output layers* (shipped model; one and two passes are EXTRAPOLATION). Job
+`6b127cffeac0109646adbecc`, 8 minutes, about $0.66; `results/phase4/inkling_coda_marker_v1/tables.md`. In the
+raw state the marker coordinate of block 3 is +145 after pass 1, +132 after pass 2 and -15 after pass 3.
+
+| Passes | KL from the three-pass output | share of it removed by giving the marker its pass-3 value | 20 other coordinates given their own pass-3 value | 20 other coordinates moved as far as the marker |
+|---|---|---|---|---|
+| 1 | 0.678 nats | 4.2% | -2.3% to +0.5% | -178% to -38% |
+| 2 | 0.437 nats | 1.5% | -2.1% to +0.6% | -263% to -56% |
+
+Z1 (60%), Z2 (40%) and Z3 (75%) held. The prediction of 2026-11-25 holds as written: the edit moves the output
+towards the three-pass output by more than the same edit on any other coordinate, and an edit of that size on
+another coordinate wrecks the output. But it closes 1.5% of the gap at two passes. The output layers do read
+the marker; it is not what makes a two-pass output a two-pass output.
+
+Spent of the $100: about $44.37. Nothing is running.
