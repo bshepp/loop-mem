@@ -2609,3 +2609,16 @@ another coordinate wrecks the output. But it closes 1.5% of the gap at two passe
 the marker; it is not what makes a two-pass output a two-pass output.
 
 Spent of the $100: about $44.37. Nothing is running.
+
+**D120. Where the night's work is written up (mine).** 2026-12-04, 01:20. `results/phase5/SUMMARY.md` has
+the register, the carry, the ablation and the twins on the fine-tuned model; `results/phase4/SUMMARY.md` has
+the forced and the periodic routing; the README has both. The draft note `report/note.md` got two sentences on
+the routing and two on the rest, and is now about 1,700 words with its tables: well over the two pages the
+brief asks for, and what to cut is Brian's choice. The phone pages are republished. Nothing is running. Spent
+of the $100 of D105: about $44.37 (`NOTES/compute.md`). Not done and not started: prediction 3 (a repaired
+answer measure and the transplant at scale); a longer or differently fed fine-tune; anything on Huginn in
+Phase 5.
+
+Predictions written before the runs of 2026-12-03 and 04, by where they were run: Phase 4 on the shipped
+models 52 (42 held); the toys of Phase 5, 12 (9 held); the fine-tunes of Inkling 30 (25 held); the side quests
+on the shipped models 12 (12 held). 106 in all, 88 held.

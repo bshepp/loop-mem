@@ -36,8 +36,11 @@ positions per checkpoint, each prompt run twice from states 1e-4 apart):
 | Research model | 4.3% | 12.6% | 15.5% | 0.0% | 67.6% |
 
 Two nearby runs either come together down to rounding or jump to about a tenth of the state apart, prompt by
-prompt. The fixed rule counts the jump as chaotic; steady exponential growth was not shown. The two runs' outputs
-stay close: the same top token at 98.2% and 99.8% of positions at 33 passes.
+prompt. The fixed rule counts the jump as chaotic. The jump is a flipped choice of experts and nothing else:
+a run made to use the other run's expert choices stays with it at every position of all 140 prompts, on both
+checkpoints. The same hard choice is what keeps Inkling's round from closing: with every pass made to use the
+experts of the pass three before, the state returns to within 0.03% and 86% of positions are cyclic. The two
+runs' outputs stay close in any case: the same top token at 98.2% and 99.8% of positions at 33 passes.
 
 ![Figure 1](figures/passes.png)
 
@@ -121,7 +124,10 @@ the control keeps it. The fine-tuned model then resembles the research model: it
 control the randomised count costs 0.09 nats at three passes. The levels are not comparable with the shipped
 model's (fine-tuning on prompts of these kinds lowers the loss by itself); the shapes are. In toy models of
 the same loop shape the same fine-tuning works, and a protected register or an explicit carry is taken up only
-when trained from scratch with a randomised count.
+when trained from scratch with a randomised count. On Inkling too, a register of 16 to 64 coordinates and a
+carry added by this fine-tuning were not taken up, either part of the fine-tune alone (the attention adapters,
+or the message gates) removed the round, and the round also disappeared on a kind of prompt the fine-tune never
+saw, at a cost of 0.08 nats at three passes.
 
 **Limits.** Spectra on eight prompts of at most 14 tokens; the sweep and both tests of section 2 on prompts of
 at most 128 tokens; one perturbation size for the twin runs; the two checkpoints differ in more than their
