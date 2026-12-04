@@ -2309,3 +2309,36 @@ D108 held. (D107 and D108 give their own times of day as 22:50 and 22:55; they w
   and a probe that puts pass 4 at pass 1 (65%), pass 5 at pass 2 (99%) and pass 6 at pass 3 (99%).
 - **The second seed gives the same curve** within 0.03 nats at every count from 1 to 24.
 - Spent of the $100: about $15.64.
+
+**D110. Brian's go for the rest of Phase 5 on Inkling and for side quests; the plan for the night; and a check
+that cost nothing (his decision; the plan is mine).** 2026-12-03, 23:35. Brian, to my offer of the register hook
+and the explicit carry on Inkling at about $4 an arm: "Go ahead. I am going to bed. Continue as long as you
+feel comfortable. Side quests approved. be sure to document everything." The budget stays the $100 of D105
+(about $15.64 spent); I keep $10 of it unspent.
+
+*Plan, in order.* Each run gets its predictions in this file before it starts.
+
+1. The register hook (brief, Phase 5 item 4) and an explicit carry (item 3) on Inkling, with the randomised
+   count. They need a training forward built on the step-by-step driver, because the register has to be
+   emptied in what the core reads from the input layers and in what the output layers read, and the carry acts
+   on the state between passes; the library's forward gives no access to either.
+2. Side quests, cheapest and most telling first: (a) which part of the fine-tune does the work, the attention
+   adapters or the message gates and readers; (b) twin runs on the fine-tuned model, for the class "chaotic" and
+   to see whether nearby runs still jump apart; (c) what starts a twin's separation in the shipped model, by
+   recording the experts in both runs.
+
+*A check from data in hand.* The two control categories (shuffled tokens, one token repeated) were left out of
+the fine-tuning data. On them the control arm changes nothing (shuffled tokens, loss with 3 passes: shipped
+6.220, `ft3` 6.222), so there is no gain from having seen prompts of the kind. From the 33-pass captures, loss
+with 1 to 6 passes on the 990 positions of the shuffled-token prompts:
+
+| | 1 | 2 | 3 | 4 | 5 | 6 | 4 minus 3 | 6 minus 5 |
+|---|---|---|---|---|---|---|---|---|
+| shipped | 6.925 | 6.755 | 6.220 | 6.416 | 6.552 | 6.296 | +0.196 | -0.256 |
+| `ft3`, the control | 6.908 | 6.775 | 6.222 | 6.478 | 6.421 | 6.233 | +0.256 | -0.189 |
+| `ft16` | 6.328 | 6.266 | 6.297 | 6.324 | 6.355 | 6.390 | +0.027 | +0.035 |
+| `ft112` | 6.317 | 6.263 | 6.284 | 6.323 | 6.351 | 6.362 | +0.039 | +0.012 |
+
+So the round disappears on a kind of prompt the fine-tune never saw, and there its price shows without the
+confound: 0.077 nats at 3 passes (0.064 for the wider range), for 0.60 at 1 pass and 0.49 at 2. This answers
+the first limit I had listed for D107: the effect is not a matter of having learned the prompts.
