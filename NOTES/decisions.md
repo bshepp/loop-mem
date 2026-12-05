@@ -18,7 +18,7 @@ evening of 2026-12-02), and the times of day are estimates that run up to half a
 | 2026-12-02 | D75 to D84 | the history rewritten; spectra and subspace tests; three checks on the toys; where a fourth pass lies |
 | 2026-12-03 | D85 to D112 | Phase 4; the draft note; Phase 5 on the toys and the first fine-tunes of Inkling 2 Mini |
 | 2026-12-04 | D113 to D131 | side quests; a register and a carry on Inkling; the checks before a note; answers in the chat format |
-| 2026-12-05 | D132 to D135 | the scores of the night; the audit of the documentation; the correspondence drafts taken out; a fresh repository |
+| 2026-12-05 | D132 to D136 | the scores of the night; the audit of the documentation; the correspondence drafts taken out; a fresh repository; the repository made public |
 
 ## 2026-11-24 / 25 — first session
 
@@ -3493,3 +3493,9 @@ Brian: "go with option 1, the fresh repo".
   renamed on 2026-12-02. Both are kept private. The commit dates in this history are the ones the machine wrote
   when each commit was made, as before.
 - Neither renamed repository is to be made public or pushed to.
+
+**D136. The repository is public (Brian's action).** 2026-12-05. Brian made `github.com/bshepp/loop-mem` public
+and wrote: "OK ITS PUBLIC NOW". Checked without signing in: the repository and its README open; the file of
+D134 and the two commits replaced there return "not found"; the two renamed repositories return "not found".
+The draft note said the repository was private at the time of writing; that clause is taken out. A push to
+`main` now publishes what it carries: until Brian says otherwise, I ask him before each push.

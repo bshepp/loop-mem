@@ -2,8 +2,7 @@
 
 Draft of 3 December 2026, brought up to date with the later runs on 5 December, for Brian Sheppard to edit and
 send to Tim Li. Not sent. It is more than twice the two pages the brief asks for: what to cut is Brian's choice.
-Code, configs, raw outputs and a log of every judgement call: `github.com/bshepp/loop-mem` (private at the time
-of writing).
+Code, configs, raw outputs and a log of every judgement call: `github.com/bshepp/loop-mem`.
 
 **The question.** Inkling 2 Mini runs its middle block three times with tied weights. Is the state after three
 passes near a fixed point, and does the loop keep a memory of its own from pass to pass? Both were measured on
