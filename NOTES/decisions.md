@@ -3048,3 +3048,27 @@ it?). INDUCED, all four.
 | S4 | readers and gates only: with 2 and with 4 passes each above 30% | 55% |
 | S5 | attention adapters only: with 2 and with 4 passes each above 30% | 55% |
 | S6 | both partial arms with 3 passes within 10 points of the shipped model's 53.9% | 75% |
+
+**D129. Does the pass counter decide whether the model answers at once? A hold test in the chat format (mine,
+on Brian's word in D125).** 2026-12-04, 23:30. In the chat format the shipped model answers at once with three
+passes and writes a first step or a restatement with any other count (D127). The hold test of D94 showed on
+bare text that pass 4, handed the counter content of the second state, acts as a last pass. If the counter is
+what tells the model the answer is due, that edit should bring the direct answer back at four passes. And a
+second pass told it is the last would show what two passes of work can answer.
+
+`loopmem.runs.inkling_chat_hold`, `configs/phase4_inkling_chat_hold.yaml`. The 208 questions of the kinds the
+shipped model answers at once with three passes (100 sums, 50 chains of one hop, 58 two-hop facts); 5 tokens
+written with the step-by-step driver, the edit made anew at every token. Conditions: 2, 3 and 4 passes
+unedited; 4 passes with pass 4 reading the third state with the content of the counter's two directions taken
+from the prompt's own second state, and from the mean second state of the fit prompts; 2 passes with pass 2
+reading the first state with the mean counter content of a second state. Each edit next to the same edit in 3
+of the matched random subspaces of the hold test. EXTRAPOLATION at 2 and 4 passes; an edited run is not the
+shipped model's forward. On these 208 the unedited shares are about 0% (2 passes), 80% (3) and 19% (4).
+
+| | Prediction | My probability |
+|---|---|---|
+| H1 | 4 passes, pass 4 handed its own second state's counter content: right at once on more than 35% | 65% |
+| H2 | and within 15 points of the share with 3 passes | 30% |
+| H3 | its three controls each within 5 points of the unedited share with 4 passes | 85% |
+| H4 | the mean-content version within 10 points of the own-state version | 70% |
+| H5 | 2 passes, pass 2 handed the mean counter content of a second state: right at once on more than 20% | 40% |

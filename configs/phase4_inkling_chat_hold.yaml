@@ -1,0 +1,32 @@
+# Does the pass counter decide whether the model answers at once? (NOTES/decisions.md D129.) One H200, float32.
+#
+# The SHIPPED Inkling 2 Mini in its chat format, on the 208 questions of the kinds it answers at once with three
+# passes. EXTRAPOLATION at 2 and 4 passes; an edited run is not the shipped model's forward. The counter's directions,
+# their controls and the mean state views are those of results/phase3/counter_readout_v1 (the fit of the hold test).
+#
+#     hf jobs uv run --flavor h200 --timeout 25m --secrets HF_TOKEN -d cloud/job.py '<json with inputs>'
+run_id: phase4_inkling_chat_hold_v1
+output_dir: results/phase4/inkling_chat_hold_v1
+threads: 8
+model:
+  repo: thinkingmachines/Inkling-2-Mini
+  revision: c9d028302cd0f035fdf8e7e91f089a4ce94d2195
+  loader: stock
+  dtype: float32
+  device: cuda
+  shipped_passes: 3
+hold:
+  counter_fit: results/phase3/counter_readout_v1
+  candidate: class_means         # the two directions in which the mean states of the three passes differ
+  questions_file: data/phase5_chat_questions.jsonl
+  categories: [arithmetic, pointer-1, two_hop-capital, two_hop-currency]
+  conditions:
+  - {name: "3 passes", passes: 3}
+  - {name: "4 passes", passes: 4}
+  - {name: "4 passes, pass 4 handed the counter content of the prompt's own second state", passes: 4, edit: {k: 3, from_state: 2}}
+  - {name: "4 passes, pass 4 handed the mean counter content of a second state", passes: 4, edit: {k: 3, from_mean: 2}}
+  - {name: "2 passes", passes: 2}
+  - {name: "2 passes, pass 2 handed the mean counter content of a second state", passes: 2, edit: {k: 1, from_mean: 2}}
+  controls: 3                    # of the 20 matched random subspaces of the hold test
+  new_tokens: 5
+  batch_size: 50
