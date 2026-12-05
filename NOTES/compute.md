@@ -505,3 +505,11 @@ Night of 2026-12-04 (Brian's "Go ahead and run both tests ... follow it as long 
 | `6b13b65f5f905d9800595aa8` | The same for the control `ft3` (`configs/phase5_chat_answers_ft3.yaml`), done | h200 | 8.7 | about $0.72 |
 | `6b13b661dccc34da9451858c` | The same for `ft16` (`configs/phase5_chat_answers_ft16.yaml`), done | h200 | 8.9 | about $0.74 |
 | `6b13b6625f905d9800595ab6` | The same for the research model (`configs/phase5_chat_answers_research.yaml`), done | h200 | 8.3 | about $0.69 |
+| `6b13b900dccc34da9451956e` | Chat format with room to write (40 tokens, cached), shipped model, 5 pass counts (`configs/phase5_chat_room_shipped.yaml`), done | h200 | 16.0 | about $1.33 |
+| `6b13b9025f905d98005969fd` | The same for `ft16` (`configs/phase5_chat_room_ft16.yaml`), done | h200 | 16.7 | about $1.39 |
+| `6b13b903dccc34da94519574` | The same for the research model, 6 pass counts (`configs/phase5_chat_room_research.yaml`), done | h200 | 23.6 | about $1.96 |
+| `6b13bbee5f905d9800597c58` | Answers in the chat format, `ft16` seed 1 (`configs/phase5_chat_answers_ft16_seed1.yaml`), done | h200 | 8.5 | about $0.71 |
+| `6b13bbefdccc34da9451a831` | The same for `ft112` (`configs/phase5_chat_answers_ft112.yaml`), done | h200 | 8.6 | about $0.71 |
+| `6b13bbf05f905d9800597c73` | The same for the arm with readers and gates only (`configs/phase5_chat_answers_ft16_gates.yaml`), done | h200 | 8.2 | about $0.68 |
+| `6b13bbf1dccc34da9451a852` | The same for the arm with attention adapters only (`configs/phase5_chat_answers_ft16_lora.yaml`), done | h200 | 8.3 | about $0.69 |
+| `6b13bcdc5f905d98005982f9` | Hold test in the chat format, shipped model, 208 questions (`configs/phase4_inkling_chat_hold.yaml`), done | h200 | 9.4 | about $0.78 |

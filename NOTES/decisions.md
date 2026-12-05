@@ -3072,3 +3072,110 @@ shipped model's forward. On these 208 the unedited shares are about 0% (2 passes
 | H3 | its three controls each within 5 points of the unedited share with 4 passes | 85% |
 | H4 | the mean-content version within 10 points of the own-state version | 70% |
 | H5 | 2 passes, pass 2 handed the mean counter content of a second state: right at once on more than 20% | 40% |
+
+**D130. Room to write, four more adapters and the hold test in the chat format, scored; and the converse test
+(the readings are mine).** 2026-12-04, 23:40. 16 of 18 predictions held (R 7 of 7, S 5 of 6, H 4 of 5).
+
+*Room to write* (`results/phase5/chat_room_*_v1`; 40 tokens; sums and two-hop facts, 158 questions; pass counts
+a model was not trained with are EXTRAPOLATION, `ft16` is INDUCED):
+
+| | Passes | 1 | 2 | 3 | 4 | 6 | 10 |
+|---|---|---|---|---|---|---|---|
+| shipped | the reply contains the answer, % | 28.5 | 31.0 | 91.1 | 35.4 | 76.6 | |
+| | sums | 0 | 0 | 90 | 5 | 82 | |
+| | two-hop facts | 77.6 | 84.5 | 93.1 | 87.9 | 67.2 | |
+| | two-hop replies that name the bridge country, % | 91.4 | 89.7 | 8.6 | 69.0 | 56.9 | |
+| | mean tokens in a reply (all 358; capped at 40) | 37.0 | 27.1 | 3.1 | 17.7 | 9.1 | |
+| `ft16` | the reply contains the answer, % | 80.4 | 77.8 | 86.7 | 82.9 | 79.7 | |
+| | two-hop replies that name the bridge country, % | 55.2 | 43.1 | 12.1 | 10.3 | 20.7 | |
+| | mean tokens in a reply | 6.7 | 4.1 | 4.6 | 4.1 | 2.7 | |
+| research model | the reply contains the answer, % | 89.9 | 70.3 | 70.9 | 68.4 | 71.5 | 75.9 |
+| | two-hop replies that name the bridge country, % | 44.8 | 32.8 | 19.0 | 34.5 | 32.8 | 24.1 |
+| | mean tokens in a reply | 13.6 | 12.5 | 18.9 | 10.6 | 11.9 | 10.0 |
+
+| | Prediction | Result | |
+|---|---|---|---|
+| R1 | shipped, two-hop, 2 passes: the answer in more than half of the replies | 84.5% | held |
+| R2 | shipped, two-hop: the bridge country named more often with 1 and 2 passes than with 3 | 91.4, 89.7 against 8.6 | held |
+| R3 | shipped: the reply is shortest with 3 passes | 3.1 tokens against 9.1 to 37.0 | held |
+| R4 | shipped, sums, 2 passes: under 20% contain the right sum | 0% | held |
+| R5 | research model, sums, 3 passes: over half contain the right sum | 58% | held |
+| R6 | `ft16`: 2, 4 and 6 passes each within 10 points of 3 | 77.8, 82.9, 79.7 against 86.7 | held |
+| R7 | cached and uncached decoding agree on at least 95% of pairs | same verdicts on 99.94% | held |
+
+- **With three passes the shipped model does the middle step of a two-hop question without writing it; with
+  one or two it writes it.** "Euro" with three passes; "Munich is located in Germany, which uses the euro."
+  with one. The bridge country is named in 9% of replies with three passes and in 90% with one or two, and the
+  answer is still in 78% and 85% of those replies. `[measured]`
+- **Fewer passes do not make the shipped model cheaper:** the reply grows from 3 tokens to 27 (two passes) and
+  37 (one pass, where only 13% of replies end within 40 tokens). Sums fail outright with 1, 2 and 4 passes
+  (0%, 0%, 5%) and come back with 6 (82%, with the sum restated first). `[measured]`
+- **The model fine-tuned with a randomised count keeps its answers and their length at every count from 1 to
+  6:** 78% to 87% with the answer, 3 to 7 tokens. With one pass it too writes the middle step more often (55%).
+  `[measured]`
+- The research model, given room, has the answer in about 70% of replies from 2 to 10 passes and in 90% with
+  one pass, where it writes sums out. `[measured]`
+
+*Four more adapters* (`chat_answers_*`, right at once, % of 358; INDUCED):
+
+| Passes | 1 | 2 | 3 | 4 | 6 | 10 |
+|---|---|---|---|---|---|---|
+| `ft16` (D127) | 10.6 | 47.5 | 59.2 | 50.8 | 45.3 | 41.3 |
+| `ft16`, seed 1 | 10.3 | 39.1 | 54.7 | 54.2 | 47.8 | 46.4 |
+| `ft112` | 10.1 | 51.4 | 65.9 | 52.8 | 53.1 | 47.2 |
+| message readers and gates only | 7.5 | 14.2 | 55.0 | 58.1 | 42.7 | 41.3 |
+| attention adapters only | 11.7 | 48.9 | 61.2 | 57.3 | 45.3 | 45.3 |
+
+| | Prediction | Result | |
+|---|---|---|---|
+| S1 | seed 1: 2, 4 and 6 passes each above 35% | 39.1, 54.2, 47.8 | held |
+| S2 | seed 1 with 3 passes within 5 points of 59.2 | 54.7 | held |
+| S3 | `ft112` with 10 passes above 41.3 | 47.2 | held |
+| S4 | readers and gates only: 2 and 4 passes each above 30% | 14.2 and 58.1 | **failed** |
+| S5 | attention adapters only: the same | 48.9 and 57.3 | held |
+| S6 | both partial arms with 3 passes within 10 points of 53.9 | 55.0 and 61.2 | held |
+
+The direct answer at other counts is not a matter of the seed. Either part of the fine-tune gives it beyond
+three passes; with two passes the attention adapters do and the path between passes alone does not.
+`[measured]`
+
+*The hold test in the chat format* (`results/phase4/inkling_chat_hold_v1`; shipped model, 208 questions, right
+at once, %; EXTRAPOLATION at 2 and 4 passes, and an edited run is not the shipped model's forward):
+
+| Condition | Right at once | Its 3 controls | Sums | Chains of one hop | Capital | Currency |
+|---|---|---|---|---|---|---|
+| 3 passes | 79.8 | | 85 | 90 | 77 | 46 |
+| 4 passes | 18.8 | | 4 | 28 | 50 | 21 |
+| 4 passes, pass 4 handed the counter content of the prompt's own second state | 56.2 | 14.9 to 18.8 | 53 | 58 | 80 | 39 |
+| 4 passes, pass 4 handed the mean counter content of a second state | 55.8 | 15.4 to 19.2 | 52 | 60 | 73 | 43 |
+| 2 passes | 0.0 | | 0 | 0 | 0 | 0 |
+| 2 passes, pass 2 handed the mean counter content of a second state | 26.9 | 0.0 to 0.0 | 37 | 34 | 7 | 0 |
+
+| | Prediction | Result | |
+|---|---|---|---|
+| H1 | 4 passes with the edit: more than 35% | 56.2% | held |
+| H2 | and within 15 points of the share with 3 passes | 23.6 points below | **failed** |
+| H3 | the controls within 5 points of the unedited 4 passes | 14.9 to 18.8 against 18.8 | held |
+| H4 | the mean-content version within 10 points of the own-state version | 55.8 against 56.2 | held |
+| H5 | 2 passes with the edit: more than 20% | 26.9% | held |
+
+- **The counter decides whether the model answers at once.** Two directions of the state, set at every
+  position to what a second state holds, take the share of direct right answers with four passes from 19% to
+  56%; the same edit in matched random directions changes nothing. The mean content of any second state does
+  as well as the prompt's own, so the edit needs no knowledge of the prompt. `[measured]`
+- **A second pass told it is the last answers sums and one-hop chains at once (37%, 34%) and two-hop facts
+  not at all (7%, 0%).** Unedited, two passes give no direct answer to anything. Read with D124: the hop is
+  made in the pass before the last, so a model with one pass before the last has not made it. `[inferred]`
+
+*The converse, and six passes* (`configs/phase4_inkling_chat_hold_b.yaml`). If the counter decides it, then
+pass 3 handed the counter content of a first state should act as a middle pass, and the direct answer with
+three passes should go. And six passes, which on bare text are nearly as good as three, give a direct answer
+to few questions (D127): does a last-pass counter at pass 6 bring it back?
+
+| | Prediction | My probability |
+|---|---|---|
+| N1 | 3 passes, pass 3 handed its own first state's counter content: right at once falls below 20% (from 79.8%) | 75% |
+| N2 | its three controls stay within 5 points of 79.8% | 85% |
+| N3 | 6 passes, pass 6 handed the mean counter content of a second state: right at once more than 15 points above the unedited 6 passes | 45% |
+
+Spent of the $100 so far: about $60.7, with the two long fine-tunes still running (about $10.8 more).

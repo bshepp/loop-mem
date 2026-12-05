@@ -1,0 +1,257 @@
+{
+ "questions": 208,
+ "by_kind": {
+  "arithmetic": 100,
+  "pointer-1": 50,
+  "two_hop-capital": 30,
+  "two_hop-currency": 28
+ },
+ "runs": {
+  "3 passes": {
+   "passes": 3,
+   "edit": null,
+   "control": null,
+   "of": null,
+   "right": 0.7980769230769231,
+   "exact": 0.7596153846153846,
+   "right_by_kind": {
+    "arithmetic": 0.85,
+    "pointer-1": 0.9,
+    "two_hop-capital": 0.7666666666666667,
+    "two_hop-currency": 0.4642857142857143
+   }
+  },
+  "4 passes": {
+   "passes": 4,
+   "edit": null,
+   "control": null,
+   "of": null,
+   "right": 0.1875,
+   "exact": 0.11538461538461539,
+   "right_by_kind": {
+    "arithmetic": 0.04,
+    "pointer-1": 0.28,
+    "two_hop-capital": 0.5,
+    "two_hop-currency": 0.21428571428571427
+   }
+  },
+  "4 passes, pass 4 handed the counter content of the prompt's own second state": {
+   "passes": 4,
+   "edit": {
+    "k": 3,
+    "from_state": 2
+   },
+   "control": null,
+   "of": null,
+   "right": 0.5625,
+   "exact": 0.39903846153846156,
+   "right_by_kind": {
+    "arithmetic": 0.53,
+    "pointer-1": 0.58,
+    "two_hop-capital": 0.8,
+    "two_hop-currency": 0.39285714285714285
+   }
+  },
+  "4 passes, pass 4 handed the counter content of the prompt's own second state: control 0": {
+   "passes": 4,
+   "edit": {
+    "k": 3,
+    "from_state": 2
+   },
+   "control": 0,
+   "of": "4 passes, pass 4 handed the counter content of the prompt's own second state",
+   "right": 0.14903846153846154,
+   "exact": 0.09615384615384616,
+   "right_by_kind": {
+    "arithmetic": 0.03,
+    "pointer-1": 0.2,
+    "two_hop-capital": 0.5,
+    "two_hop-currency": 0.10714285714285714
+   }
+  },
+  "4 passes, pass 4 handed the counter content of the prompt's own second state: control 1": {
+   "passes": 4,
+   "edit": {
+    "k": 3,
+    "from_state": 2
+   },
+   "control": 1,
+   "of": "4 passes, pass 4 handed the counter content of the prompt's own second state",
+   "right": 0.18269230769230768,
+   "exact": 0.10576923076923077,
+   "right_by_kind": {
+    "arithmetic": 0.04,
+    "pointer-1": 0.24,
+    "two_hop-capital": 0.5666666666666667,
+    "two_hop-currency": 0.17857142857142858
+   }
+  },
+  "4 passes, pass 4 handed the counter content of the prompt's own second state: control 2": {
+   "passes": 4,
+   "edit": {
+    "k": 3,
+    "from_state": 2
+   },
+   "control": 2,
+   "of": "4 passes, pass 4 handed the counter content of the prompt's own second state",
+   "right": 0.1875,
+   "exact": 0.1201923076923077,
+   "right_by_kind": {
+    "arithmetic": 0.04,
+    "pointer-1": 0.22,
+    "two_hop-capital": 0.6,
+    "two_hop-currency": 0.21428571428571427
+   }
+  },
+  "4 passes, pass 4 handed the mean counter content of a second state": {
+   "passes": 4,
+   "edit": {
+    "k": 3,
+    "from_mean": 2
+   },
+   "control": null,
+   "of": null,
+   "right": 0.5576923076923077,
+   "exact": 0.38461538461538464,
+   "right_by_kind": {
+    "arithmetic": 0.52,
+    "pointer-1": 0.6,
+    "two_hop-capital": 0.7333333333333333,
+    "two_hop-currency": 0.42857142857142855
+   }
+  },
+  "4 passes, pass 4 handed the mean counter content of a second state: control 0": {
+   "passes": 4,
+   "edit": {
+    "k": 3,
+    "from_mean": 2
+   },
+   "control": 0,
+   "of": "4 passes, pass 4 handed the mean counter content of a second state",
+   "right": 0.15384615384615385,
+   "exact": 0.09134615384615384,
+   "right_by_kind": {
+    "arithmetic": 0.03,
+    "pointer-1": 0.16,
+    "two_hop-capital": 0.5,
+    "two_hop-currency": 0.21428571428571427
+   }
+  },
+  "4 passes, pass 4 handed the mean counter content of a second state: control 1": {
+   "passes": 4,
+   "edit": {
+    "k": 3,
+    "from_mean": 2
+   },
+   "control": 1,
+   "of": "4 passes, pass 4 handed the mean counter content of a second state",
+   "right": 0.18269230769230768,
+   "exact": 0.1201923076923077,
+   "right_by_kind": {
+    "arithmetic": 0.03,
+    "pointer-1": 0.24,
+    "two_hop-capital": 0.5666666666666667,
+    "two_hop-currency": 0.21428571428571427
+   }
+  },
+  "4 passes, pass 4 handed the mean counter content of a second state: control 2": {
+   "passes": 4,
+   "edit": {
+    "k": 3,
+    "from_mean": 2
+   },
+   "control": 2,
+   "of": "4 passes, pass 4 handed the mean counter content of a second state",
+   "right": 0.19230769230769232,
+   "exact": 0.1201923076923077,
+   "right_by_kind": {
+    "arithmetic": 0.04,
+    "pointer-1": 0.22,
+    "two_hop-capital": 0.6666666666666666,
+    "two_hop-currency": 0.17857142857142858
+   }
+  },
+  "2 passes": {
+   "passes": 2,
+   "edit": null,
+   "control": null,
+   "of": null,
+   "right": 0.0,
+   "exact": 0.0,
+   "right_by_kind": {
+    "arithmetic": 0.0,
+    "pointer-1": 0.0,
+    "two_hop-capital": 0.0,
+    "two_hop-currency": 0.0
+   }
+  },
+  "2 passes, pass 2 handed the mean counter content of a second state": {
+   "passes": 2,
+   "edit": {
+    "k": 1,
+    "from_mean": 2
+   },
+   "control": null,
+   "of": null,
+   "right": 0.2692307692307692,
+   "exact": 0.2644230769230769,
+   "right_by_kind": {
+    "arithmetic": 0.37,
+    "pointer-1": 0.34,
+    "two_hop-capital": 0.06666666666666667,
+    "two_hop-currency": 0.0
+   }
+  },
+  "2 passes, pass 2 handed the mean counter content of a second state: control 0": {
+   "passes": 2,
+   "edit": {
+    "k": 1,
+    "from_mean": 2
+   },
+   "control": 0,
+   "of": "2 passes, pass 2 handed the mean counter content of a second state",
+   "right": 0.0,
+   "exact": 0.0,
+   "right_by_kind": {
+    "arithmetic": 0.0,
+    "pointer-1": 0.0,
+    "two_hop-capital": 0.0,
+    "two_hop-currency": 0.0
+   }
+  },
+  "2 passes, pass 2 handed the mean counter content of a second state: control 1": {
+   "passes": 2,
+   "edit": {
+    "k": 1,
+    "from_mean": 2
+   },
+   "control": 1,
+   "of": "2 passes, pass 2 handed the mean counter content of a second state",
+   "right": 0.0,
+   "exact": 0.0,
+   "right_by_kind": {
+    "arithmetic": 0.0,
+    "pointer-1": 0.0,
+    "two_hop-capital": 0.0,
+    "two_hop-currency": 0.0
+   }
+  },
+  "2 passes, pass 2 handed the mean counter content of a second state: control 2": {
+   "passes": 2,
+   "edit": {
+    "k": 1,
+    "from_mean": 2
+   },
+   "control": 2,
+   "of": "2 passes, pass 2 handed the mean counter content of a second state",
+   "right": 0.0,
+   "exact": 0.0,
+   "right_by_kind": {
+    "arithmetic": 0.0,
+    "pointer-1": 0.0,
+    "two_hop-capital": 0.0,
+    "two_hop-currency": 0.0
+   }
+  }
+ }
+}
