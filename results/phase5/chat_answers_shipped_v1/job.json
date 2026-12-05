@@ -1,0 +1,26 @@
+{
+ "arguments": {
+  "repo": "bshepp/loop-mem-runs",
+  "commit": "03ae760be33617425db8a53b7ee1be55747f88d2",
+  "code_sha256": "47b2c12f2e21f0d58c0b0086f5b4e74136cbb9b95140e75b0ee7f807fb1b452d",
+  "group": "inkling",
+  "module": "loopmem.runs.inkling_answers",
+  "config": "configs/phase5_chat_answers_shipped.yaml",
+  "models": [
+   [
+    "thinkingmachines/Inkling-2-Mini",
+    "c9d028302cd0f035fdf8e7e91f089a4ce94d2195",
+    [
+     "*.json",
+     "*.jinja",
+     "model-00001-of-00001.safetensors",
+     "tiktoken/*"
+    ]
+   ]
+  ],
+  "upload_every": 180
+ },
+ "exit_code": 0,
+ "seconds": 516,
+ "ended": "2026-12-05 06:59:15 UTC"
+}

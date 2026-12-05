@@ -1,0 +1,49 @@
+{
+ "run_id": "phase5_chat_answers_research_v1",
+ "config": "configs/phase5_chat_answers_research.yaml",
+ "config_sha256": "51a18a42c13f96ff6454431943cfa8adb7deabd9f8b0057e7c4f6ccb3310778e",
+ "git_commit": "03ae760be33617425db8a53b7ee1be55747f88d2",
+ "started": "2026-12-05 07:02:26",
+ "model": {
+  "repo": "thinkingmachines/TML-d24-varloop-research",
+  "revision": "91a57fe2b779bbd12c0f74d1f518cbd5b84e8d0d",
+  "loader": "stock",
+  "dtype": "float32",
+  "device": "cuda",
+  "shipped_passes": 3,
+  "training_note": "The lab's variable-loop research model: it saw 1 to 5 passes in training; passes above 5 are OUT OF DISTRIBUTION."
+ },
+ "loaded_as": "stock transformers, weights cast to float32",
+ "answers": {
+  "format": "chat",
+  "questions_file": "data/phase5_chat_questions.jsonl",
+  "passes": [
+   1,
+   2,
+   3,
+   4,
+   6,
+   10
+  ],
+  "new_tokens": 5,
+  "batch_size": 64
+ },
+ "questions_sha256": "39987d9cce38b7d58a41da7546370b0d83093f6ea30b5cb7082fd30988721816",
+ "prompt_file_sha256": null,
+ "tokens_per_prompt": [
+  31,
+  69
+ ],
+ "prompts": 358,
+ "extrapolation": "The lab's variable-loop research model: it saw 1 to 5 passes in training; passes above 5 are OUT OF DISTRIBUTION.",
+ "versions": {
+  "python": "3.12.12",
+  "torch": "2.11.0+cu128",
+  "transformers": "5.24.1"
+ },
+ "host": {
+  "platform": "Linux-6.12.115-140.210.amzn2023.x86_64-x86_64-with-glibc2.36",
+  "device": "cuda:0",
+  "gpu": "NVIDIA H200"
+ }
+}

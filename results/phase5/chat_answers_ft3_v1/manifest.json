@@ -1,0 +1,50 @@
+{
+ "run_id": "phase5_chat_answers_ft3_v1",
+ "config": "configs/phase5_chat_answers_ft3.yaml",
+ "config_sha256": "100abb35d3079df6ccce241d65c26971bcd91c030b9e1d30d7ce4eeea619bb56",
+ "git_commit": "03ae760be33617425db8a53b7ee1be55747f88d2",
+ "started": "2026-12-05 07:02:39",
+ "model": {
+  "repo": "thinkingmachines/Inkling-2-Mini",
+  "revision": "c9d028302cd0f035fdf8e7e91f089a4ce94d2195",
+  "loader": "stock",
+  "dtype": "float32",
+  "device": "cuda",
+  "shipped_passes": 3,
+  "adapter": "results/phase5/inkling_ft3_v1/adapter.pt",
+  "training_note": "INDUCED: Inkling 2 Mini with its loop block fine-tuned at 3 passes only (the control, 250 steps); not the shipped model. Its fine-tune was on bare text, never on the chat format."
+ },
+ "loaded_as": "stock transformers, weights cast to float32; with the adapter results/phase5/inkling_ft3_v1/adapter.pt (sha256 ff856311d2df94ed6f6038ab6a0e555a8145a958375a10c650d96110bf9cc59a, 250 steps): NOT the shipped model",
+ "answers": {
+  "format": "chat",
+  "questions_file": "data/phase5_chat_questions.jsonl",
+  "passes": [
+   1,
+   2,
+   3,
+   4,
+   6,
+   10
+  ],
+  "new_tokens": 5,
+  "batch_size": 64
+ },
+ "questions_sha256": "39987d9cce38b7d58a41da7546370b0d83093f6ea30b5cb7082fd30988721816",
+ "prompt_file_sha256": null,
+ "tokens_per_prompt": [
+  31,
+  69
+ ],
+ "prompts": 358,
+ "extrapolation": "INDUCED: Inkling 2 Mini with its loop block fine-tuned at 3 passes only (the control, 250 steps); not the shipped model. Its fine-tune was on bare text, never on the chat format.",
+ "versions": {
+  "python": "3.12.12",
+  "torch": "2.11.0+cu128",
+  "transformers": "5.24.1"
+ },
+ "host": {
+  "platform": "Linux-6.12.115-140.210.amzn2023.x86_64-x86_64-with-glibc2.36",
+  "device": "cuda:0",
+  "gpu": "NVIDIA H200"
+ }
+}

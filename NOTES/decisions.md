@@ -2966,3 +2966,68 @@ The shipped model runs first, alone, as the check that the format gives direct a
 | Q6 | `ft16`: 1 pass is more than 10 points below 3 passes | 60% |
 | Q7 | research model, pointer chains of 2 or more hops: more right with 6 passes than with 2 | 65% |
 | Q8 | research model: the share with 10 passes is within 5 points of the share with 6 | 75% |
+
+**D127. The chat-format answers scored: only the model fine-tuned with a randomised count answers at once at
+other pass counts; then the same test with room to write, and its predictions (the readings and the second
+design are mine).** 2026-12-04, 23:15. (The times given in D125 and D126 were wrong: they were written at
+about 22:40 and 22:49.)
+
+Share right at once, % of 358 questions, chat format, 5 tokens written (`results/phase5/chat_answers_*_v1`).
+The two fine-tuned models are INDUCED and were fine-tuned on bare text only; every count a model was not
+trained with is EXTRAPOLATION:
+
+| Passes | 1 | 2 | 3 | 4 | 6 | 10 |
+|---|---|---|---|---|---|---|
+| shipped | 7.5 | 0.0 | 53.9 | 16.5 | 11.5 | 4.7 |
+| fine-tuned at 3 only (control, 250 steps) | 4.2 | 20.7 | 57.3 | 16.5 | 34.6 | 10.6 |
+| fine-tuned with 1 to 6 (250 steps) | 10.6 | 47.5 | 59.2 | 50.8 | 45.3 | 41.3 |
+| research model | 4.7 | 9.5 | 15.4 | 14.5 | 15.9 | 16.5 |
+
+By kind with 3 passes (shipped, control, `ft16`, research): sums 85, 83, 81, 14; pointer chains of 1 hop 90,
+100, 96, 4; of 2 to 4 hops 18, 15, 24, 0 (chance is 12 to 17); two-hop facts 62, 86, 81, 67. `[measured]`
+
+| | Prediction | Result | |
+|---|---|---|---|
+| Q1 | shipped, 3 passes: more than half right | 53.9% | held |
+| Q2 | shipped: more right with 3 than with each of 1, 2 and 4 | 53.9 against 7.5, 0.0, 16.5 | held |
+| Q3 | shipped: 6 passes within 10 points of 3 | 11.5 against 53.9 | **failed** |
+| Q4 | `ft16` with 3 within 5 points of the control with 3 | 59.2 against 57.3 | held |
+| Q5 | the control with 3 no more than 10 points below the shipped model | 57.3 against 53.9 | held |
+| Q6 | `ft16`: 1 pass more than 10 points below 3 | 10.6 against 59.2 | held |
+| Q7 | research model, chains of 2 or more hops: more right with 6 passes than with 2 | 0.0 and 0.0 | **failed** |
+| Q8 | research model: 10 passes within 5 points of 6 | 16.5 against 15.9 | held |
+
+What it says, and what it cannot say.
+
+- **In its own chat format the shipped model answers at once only with its three passes.** With any other count
+  it does not give a wrong answer so much as stop following "answer only": it restates the sum, or writes the
+  first step ("Munich is located in Germany"), or text of the kind a thinking message holds ("The user asks:
+  What"). Five tokens end before it gets anywhere. So this table is the share of direct answers, not of
+  questions the model can answer. `[measured]`
+- **Six passes do not bring the direct answer back** (11.5%), though the next-token loss on bare text is nearly
+  as low with 6 as with 3. The control fine-tuned at 3 passes does come back part of the way (34.6%).
+  `[measured]`
+- **The model fine-tuned with a randomised count answers at once with 2, 4, 6 and 10 passes** (41% to 51%, 59%
+  with 3), and it was fine-tuned on bare text for 250 steps, never on a chat. With 3 passes it is right as
+  often as the control and the shipped model. With 1 pass it is not (10.6%). `[measured]`
+- **The research model does not answer at once in this set-up at any count:** it opens with "We need answer
+  number only" and the like, so 5 tokens say little about it. `[measured]`
+- No model here follows a pointer chain of two or more hops without writing. `[measured]`
+
+*The same test with room to write* (`configs/phase5_chat_room_*.yaml`; `answers.cache`, `first_tokens`). 40
+tokens instead of 5, decoded with the library's key-value cache in batches of prompts of one length; on the
+tiny model the cached decoder writes the same tokens as the uncached one at 1, 2, 3 and 5 passes. `right` and
+`exact` stay judged on the first 5 tokens. Added: whether the whole reply contains the answer (sums and
+two-hop facts; a pointer reply that traces arrows names many letters, so chains are left out of that measure),
+whether a two-hop reply names the bridge country, which the question does not, and the length of the reply.
+Models: shipped, `ft16`, the research model; the 750-step arms when they exist.
+
+| | Prediction | My probability |
+|---|---|---|
+| R1 | shipped, two-hop facts, 2 passes: the whole reply contains the answer for more than half | 60% |
+| R2 | shipped, two-hop facts: the reply names the bridge country more often with 1 and with 2 passes than with 3 | 75% |
+| R3 | shipped: the mean reply is shortest with 3 passes | 85% |
+| R4 | shipped, sums, 2 passes: fewer than 20% of replies contain the right sum | 60% |
+| R5 | research model, sums, 3 passes: more than half of the replies contain the right sum | 55% |
+| R6 | `ft16`, sums and two-hop facts: the share with the answer in the reply at 2, 4 and 6 passes is each within 10 points of the share at 3 | 70% |
+| R7 | shipped: the first five tokens of the cached decoder give the same reply as the uncached run for at least 95% of question and pass-count pairs | 80% |

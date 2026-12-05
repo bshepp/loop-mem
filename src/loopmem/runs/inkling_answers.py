@@ -27,6 +27,13 @@ as a whole word (case, accents and the commas inside numbers ignored); for a poi
 standing alone in the reply is the answer. ``exact``: the reply is the answer and nothing else. Categories named
 ``kind-part`` are also pooled by kind.
 
+With ``answers.cache: true`` and ``answers.first_tokens`` (D127) the model is given room to write: more tokens,
+decoded with the library's key-value cache in batches of prompts of one length (no padding). ``right`` and
+``exact`` are still judged on the first ``first_tokens`` tokens, the measure of D126. Added per reply: whether the
+message was ended, how many tokens it has, ``in_the_end`` (the whole reply contains the answer; not judged for
+pointer chains, where a reply that traces the arrows names many letters), and for a two-hop question whether the
+reply names the bridge country, which the question does not.
+
 Outputs: ``answers.jsonl`` (one line per prompt: what was written at every pass count), ``summary.json``,
 ``tables.md``, ``manifest.json``.
 """
@@ -111,6 +118,25 @@ def write(model, batch: list[list[int]], passes: int, new_tokens: int) -> list[l
 
 
 @torch.no_grad()
+def write_cached(model, batch: list[list[int]], passes: int, new_tokens: int) -> list[list[int]]:
+    """Greedy decoding of ``new_tokens`` tokens with the library's key-value cache, for prompts of one length. The
+    same tokens as ``write`` up to rounding (``tests/test_inkling_answers_precision.py``); the cost of a long reply
+    is then one position a step."""
+    ids = torch.tensor(batch, device=device_of(model))
+    model.config.loop_num_passes = passes
+    out = model.generate(input_ids=ids, attention_mask=torch.ones_like(ids), max_new_tokens=new_tokens, do_sample=False, use_cache=True, eos_token_id=None, pad_token_id=0)
+    return out[:, ids.shape[1] :].tolist()
+
+
+def reply_length(tokens: list[int], tokenizer) -> tuple[int, bool]:
+    """Number of tokens written before the first special token, and whether there was one."""
+    for k in range(len(tokens)):
+        if "<|" in tokenizer.decode(tokens[: k + 1]):
+            return k, True
+    return len(tokens), False
+
+
+@torch.no_grad()
 def answer_loss(model, batch: list[list[int]], answers: list[list[int]], passes: int) -> list[float]:
     """Negative log-probability of each answer given its prompt, summed over the answer's tokens."""
     device = device_of(model)
@@ -127,6 +153,16 @@ def answer_loss(model, batch: list[list[int]], answers: list[list[int]], passes:
     return out
 
 
+EXTRA = {"exact": "share_exact", "in_the_end": "share_in_the_end", "ended": "share_ended", "names_bridge": "share_names_bridge", "reply_tokens": "mean_reply_tokens"}
+TITLES = {
+    "share_exact": "Share of replies that are the answer and nothing else, %",
+    "share_in_the_end": "Share of replies that contain the answer anywhere, % (sums and two-hop facts)",
+    "share_names_bridge": "Share of replies to a two-hop question that name the bridge country, %",
+    "share_ended": "Share of replies ended within the tokens written, %",
+    "mean_reply_tokens": "Mean number of tokens in a reply (capped at the tokens written)",
+}
+
+
 def summarise(rows: list[dict], passes: list[int]) -> dict:
     out: dict = {"prompts": len(rows), "passes": passes, "by_category": {}}
     categories = sorted({r["category"] for r in rows})
@@ -138,8 +174,10 @@ def summarise(rows: list[dict], passes: list[int]) -> dict:
             "share_right": {n: sum(r["by_passes"][str(n)]["right"] for r in chosen) / len(chosen) for n in passes},
             "answer_loss": {n: sum(r["by_passes"][str(n)]["answer_loss"] for r in chosen) / len(chosen) for n in passes},
         }
-        if "exact" in chosen[0]["by_passes"][str(passes[0])]:
-            out["by_category"][category]["share_exact"] = {n: sum(r["by_passes"][str(n)]["exact"] for r in chosen) / len(chosen) for n in passes}
+        for key, name in EXTRA.items():  # measures only some runs or some kinds of question have
+            having = [r for r in chosen if key in r["by_passes"][str(passes[0])]]
+            if having:
+                out["by_category"][category][name] = {n: sum(r["by_passes"][str(n)][key] for r in having) / len(having) for n in passes}
     return out
 
 
@@ -157,9 +195,12 @@ def tables(summary: dict, note: str, chat: bool = False) -> str:
         "Answer loss: negative log-probability of the whole answer, nats.\n\n## Share of answers right, %\n\n"
     )
     text += table(["category", "prompts", *(f"{n}" for n in passes)], [[c, e["prompts"], *(fmt(100 * e["share_right"][str(n)], 1) for n in passes)] for c, e in summary["by_category"].items()])
-    if all("share_exact" in e for e in summary["by_category"].values()):
-        text += "\n## Share of replies that are the answer and nothing else, %\n\n"
-        text += table(["category", "prompts", *(f"{n}" for n in passes)], [[c, e["prompts"], *(fmt(100 * e["share_exact"][str(n)], 1) for n in passes)] for c, e in summary["by_category"].items()])
+    for name, title in TITLES.items():
+        having = {c: e for c, e in summary["by_category"].items() if name in e}
+        if having:
+            scale, digits = (1, 1) if name.startswith("mean") else (100, 1)
+            text += f"\n## {title}\n\n"
+            text += table(["category", *(f"{n}" for n in passes)], [[c, *(fmt(scale * e[name][str(n)], digits) for n in passes)] for c, e in having.items()])
     text += "\n## Answer loss, nats\n\n"
     text += table(["category", "prompts", *(f"{n}" for n in passes)], [[c, e["prompts"], *(fmt(e["answer_loss"][str(n)], 3) for n in passes)] for c, e in summary["by_category"].items()])
     return text
@@ -175,6 +216,7 @@ def main(config_path: str) -> None:
     chat = c.get("format") == "chat"
     if chat:
         prompts = chat_prompts(c["questions_file"], tokenizer)
+        bridges = {json.loads(line)["id"]: json.loads(line).get("meta", {}).get("bridge") for line in Path(c["questions_file"]).read_text(encoding="utf-8").splitlines()}
     else:
         prompts = prompts_from(c["ids_file"], cfg["prompts"]["file"], tokenizer, c["max_tokens"])
         texts = {json.loads(line)["id"]: json.loads(line) for line in Path(cfg["prompts"]["file"]).read_text(encoding="utf-8").splitlines()}
@@ -195,17 +237,31 @@ def main(config_path: str) -> None:
     configured = model.config.loop_num_passes
     order = sorted(prompts, key=lambda p: len(p["input_ids"]))
     rows = {p["id"]: {"id": p["id"], "category": p["category"], "answer": p["answer"], "by_passes": {}} for p in prompts}
+    first = c.get("first_tokens", c["new_tokens"])
+    if c.get("cache"):  # batches of prompts of one length: the cached decoder takes no padding
+        by_length: dict = {}
+        for p in order:
+            by_length.setdefault(len(p["input_ids"]), []).append(p)
+        batches = [members[i : i + c["batch_size"]] for members in by_length.values() for i in range(0, len(members), c["batch_size"])]
+    else:
+        batches = [order[i : i + c["batch_size"]] for i in range(0, len(order), c["batch_size"])]
     for n in c["passes"]:
         started = time.time()
-        for start in range(0, len(order), c["batch_size"]):
-            batch = order[start : start + c["batch_size"]]
-            written = write(model, [p["input_ids"] for p in batch], n, c["new_tokens"])
+        for batch in batches:
+            written = (write_cached if c.get("cache") else write)(model, [p["input_ids"] for p in batch], n, c["new_tokens"])
             losses = answer_loss(model, [p["input_ids"] for p in batch], [p["answer_ids"] for p in batch], n)
             for prompt, tokens, loss in zip(batch, written, losses):
                 text = tokenizer.decode(tokens)
                 if chat:
-                    reply = reply_text(text)
-                    found = {"written": reply, "right": gives(reply, prompt["answer"], prompt["category"].startswith("pointer")), "exact": plain(reply).strip().rstrip(".") == plain(prompt["answer"])}
+                    pointer = prompt["category"].startswith("pointer")
+                    reply = reply_text(tokenizer.decode(tokens[:first]))
+                    found = {"written": reply_text(text), "right": gives(reply, prompt["answer"], pointer), "exact": plain(reply).strip().rstrip(".") == plain(prompt["answer"])}
+                    if first < len(tokens):
+                        found["reply_tokens"], found["ended"] = reply_length(tokens, tokenizer)
+                        if not pointer:
+                            found["in_the_end"] = gives(found["written"], prompt["answer"])
+                        if bridges.get(prompt["id"]):
+                            found["names_bridge"] = gives(found["written"], bridges[prompt["id"]])
                 else:
                     found = {"written": text, "right": is_right(text, prompt["answer"])}
                 rows[prompt["id"]]["by_passes"][str(n)] = {**found, "answer_loss": loss}

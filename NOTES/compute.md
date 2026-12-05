@@ -496,3 +496,12 @@ its last upload:
 | `6b13a5405f905d98005900d2` | The bridge transplant with the whole answer as the measure, 228 pairs (`configs/phase3_inkling_bridge.yaml`), done | h200 | 13.1 | about $1.09 |
 
 Spent of the $100 of D105: about $49.58. Nothing is running (2026-12-04, 22:05).
+
+Night of 2026-12-04 (Brian's "Go ahead and run both tests ... follow it as long as you feel comfortable", D125):
+
+| Job | What happened | Flavor | Minutes | Cost |
+|---|---|---|---|---|
+| `6b13b4395f905d9800594bba` | Answers in the chat format, shipped model, 358 questions, 6 pass counts (`configs/phase5_chat_answers_shipped.yaml`), done | h200 | 8.7 | about $0.73 |
+| `6b13b65f5f905d9800595aa8` | The same for the control `ft3` (`configs/phase5_chat_answers_ft3.yaml`), done | h200 | 8.7 | about $0.72 |
+| `6b13b661dccc34da9451858c` | The same for `ft16` (`configs/phase5_chat_answers_ft16.yaml`), done | h200 | 8.9 | about $0.74 |
+| `6b13b6625f905d9800595ab6` | The same for the research model (`configs/phase5_chat_answers_research.yaml`), done | h200 | 8.3 | about $0.69 |

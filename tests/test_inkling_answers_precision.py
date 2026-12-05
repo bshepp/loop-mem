@@ -94,6 +94,41 @@ def test_the_answer_run_in_the_chat_format(model, tmp_path, monkeypatch):
     assert json.loads((out / "manifest.json").read_text(encoding="utf-8"))["tokens_per_prompt"] == [10, 15]
 
 
+def test_cached_decoding_is_the_uncached_one_and_the_run_with_room_to_write(model, tmp_path, monkeypatch):
+    import yaml
+
+    batch = [[5, 17, 99, 3, 42, 8, 61, 23, 77, 31, 12, 9], [8, 61, 23, 77, 31, 12, 9, 40, 2, 3, 4, 6], [7, 7, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39]]
+    for passes in (1, 3, 5):
+        assert answers.write_cached(model, batch, passes, 12) == answers.write(model, batch, passes, 12)
+    assert answers.reply_length([20, 21, 22], Chat()) == (0, True)  # the fake tokenizer writes its end-of-message with the first token
+
+    class Plain(Chat):
+        def decode(self, tokens):
+            return " ".join(str(t) for t in tokens)
+
+    assert answers.reply_length([20, 21, 22], Plain()) == (3, False)
+    rows = [{"id": f"q{i}", "category": ["arithmetic", "pointer-1", "two_hop-capital"][i % 3], "question": " ".join(str(5 + i + j) for j in range(6 + i % 2)), "answer": str(20 + i),
+             "meta": {"bridge": "33"} if i % 3 == 2 else {}} for i in range(6)]  # fmt: skip
+    (tmp_path / "questions.jsonl").write_text("\n".join(json.dumps(r) for r in rows) + "\n", encoding="utf-8")
+    out = tmp_path / "out"
+    (tmp_path / "run.yaml").write_text(yaml.safe_dump({
+        "run_id": "tiny", "output_dir": str(out), "model": {"repo": "tiny", "shipped_passes": 3},
+        "answers": {"format": "chat", "questions_file": str(tmp_path / "questions.jsonl"), "passes": [1, 3], "new_tokens": 6, "first_tokens": 2, "cache": True, "batch_size": 4},
+    }), encoding="utf-8")  # fmt: skip
+    monkeypatch.setattr(answers, "load_model", lambda cfg: (model, Plain(), "tiny"))
+    answers.main(str(tmp_path / "run.yaml"))
+    lines = {x["id"]: x for x in map(json.loads, (out / "answers.jsonl").read_text(encoding="utf-8").splitlines())}
+    entry = lines["q2"]["by_passes"]["3"]
+    assert set(entry) == {"written", "right", "exact", "reply_tokens", "ended", "in_the_end", "names_bridge", "answer_loss"} and entry["reply_tokens"] == 6 and not entry["ended"]
+    assert "in_the_end" not in lines["q1"]["by_passes"]["3"] and "names_bridge" not in lines["q0"]["by_passes"]["3"]  # a pointer chain; no bridge
+    ids = answers.chat_prompts(str(tmp_path / "questions.jsonl"), Plain())[2]["input_ids"]
+    assert entry["written"] == " ".join(str(x) for x in answers.write(model, [ids], 3, 6)[0])  # the run wrote what the uncached decoder writes
+    summary = json.loads((out / "summary.json").read_text(encoding="utf-8"))["by_category"]
+    assert "share_in_the_end" in summary["all"] and "share_names_bridge" in summary["two_hop"] and "share_names_bridge" not in summary["arithmetic"] and summary["all"]["mean_reply_tokens"]["3"] == 6
+    text = (out / "tables.md").read_text(encoding="utf-8")
+    assert "name the bridge country" in text and "contain the answer anywhere" in text and "nan" not in text.lower()
+
+
 def test_decoding_a_batch_is_decoding_each_prompt_and_the_answer_loss_is_the_library_one(model):
     batch = [[5, 17, 99, 3, 42], [8, 61, 23, 77, 31, 12, 9, 40], [7, 7, 30]]
     together = answers.write(model, batch, passes=2, new_tokens=3)
