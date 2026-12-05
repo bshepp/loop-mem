@@ -18,7 +18,7 @@ evening of 2026-12-02), and the times of day are estimates that run up to half a
 | 2026-12-02 | D75 to D84 | the history rewritten; spectra and subspace tests; three checks on the toys; where a fourth pass lies |
 | 2026-12-03 | D85 to D112 | Phase 4; the draft note; Phase 5 on the toys and the first fine-tunes of Inkling 2 Mini |
 | 2026-12-04 | D113 to D131 | side quests; a register and a carry on Inkling; the checks before a note; answers in the chat format |
-| 2026-12-05 | D132 to D134 | the scores of the night; the audit of the documentation; the correspondence drafts taken out |
+| 2026-12-05 | D132 to D135 | the scores of the night; the audit of the documentation; the correspondence drafts taken out; a fresh repository |
 
 ## 2026-11-24 / 25 — first session
 
@@ -3475,3 +3475,21 @@ correspondence.md out of the repo history please and the repo". Done the same da
   repository is made public is Brian's decision.
 
 For how I work: drafts of correspondence do not go into this repository.
+
+**D135. A fresh repository, so that the two replaced commits are not on GitHub under this name (Brian's
+decision).** 2026-12-05. After D134, GitHub still returned the two replaced commits to a request by their full
+hash. I told Brian, with two ways to close it: a fresh repository, as in D75, or a request to GitHub Support.
+Brian: "go with option 1, the fresh repo".
+
+- The history as it stands after D134 was pushed to a new private GitHub repository under the old name: the 211
+  commits of `main`, and the branch `first-light`. The repository it replaces was renamed and stays private,
+  like the one of D75. It had no tags, issues, pull requests, releases, hooks or deploy keys to carry over.
+- Checked on the new repository: neither replaced commit is found by its hash, the file is not on `main`, and
+  no commit of either branch contains the drafts.
+- Nothing in any commit changed. Every hash is what it was after D134.
+- What a reader can check: the new repository shows every commit as pushed on this date. GitHub's own record of
+  when the pushes from D75 to D134 arrived, which shows that the predictions of those entries were committed
+  before their runs, is in the repository renamed today; the record for the commits before D75 is in the one
+  renamed on 2026-12-02. Both are kept private. The commit dates in this history are the ones the machine wrote
+  when each commit was made, as before.
+- Neither renamed repository is to be made public or pushed to.

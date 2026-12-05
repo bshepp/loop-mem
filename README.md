@@ -351,6 +351,10 @@ before the rewrite; [`NOTES/commit_map.tsv`](NOTES/commit_map.tsv) gives the has
 On 2026-12-05 the two most recent commits, both of that day, were replaced by one, to take one file out of them
 (D134). No earlier commit changed, no run was made at either, and no recorded hash is affected.
 
+The history was put into a fresh GitHub repository under the same name after each of the two changes (D75,
+D135), so GitHub shows every commit as pushed on 2026-12-05. The commit dates are the ones written when each
+commit was made.
+
 ## Licence
 
 Apache License 2.0 ([`LICENSE`](LICENSE)). [`NOTICE`](NOTICE) lists the third-party material in the prompt sets
