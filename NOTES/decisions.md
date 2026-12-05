@@ -3223,3 +3223,86 @@ control is worse everywhere or on the kinds it was trained on. One more predicti
 | F7 | the control with 750 steps is worse than with 250 steps (3 passes) on the shuffled-token prompts too, by more than 0.1 nats | 55% |
 
 Cost of the two fine-tunes: about $9.49 (58.6 and 55.3 minutes).
+
+**D132. The converse hold test, the 750-step arms by kind of prompt and in the chat format, scored; where the
+night stands (the readings are mine).** 2026-12-05, 00:10.
+
+*The converse and six passes* (`results/phase4/inkling_chat_hold_b_v1`; shipped model, 208 questions, right at
+once, %; EXTRAPOLATION at 6 passes, and an edited run is not the shipped model's forward):
+
+| Condition | Right at once | Its 3 controls | Sums | Chains of one hop | Capital | Currency |
+|---|---|---|---|---|---|---|
+| 3 passes | 79.8 | | 85 | 90 | 77 | 46 |
+| 3 passes, pass 3 handed the counter content of the prompt's own first state | 28.4 | 77.9 to 79.8 | 0 | 70 | 40 | 43 |
+| 3 passes, pass 3 handed the mean counter content of a first state | 26.9 | 77.9 to 79.3 | 0 | 66 | 33 | 46 |
+| 6 passes | 13.9 | | 7 | 30 | 20 | 4 |
+| 6 passes, pass 6 handed the mean counter content of a second state | 36.5 | 13.5 to 13.9 | 48 | 34 | 33 | 4 |
+
+| | Prediction | Result | |
+|---|---|---|---|
+| N1 | 3 passes with the edit: right at once below 20% | 28.4% | **failed** |
+| N2 | its controls within 5 points of 79.8% | 77.9 to 79.8 | held |
+| N3 | 6 passes with the edit: more than 15 points above the unedited 6 passes | 22.6 points above | held |
+
+With D130: the counter is what most of the direct answer hangs on, in both directions. A third pass told it
+is the second stops answering sums at once (85% to 0%) and keeps most one-hop chains (70%). `[measured]`
+
+*The 750-step arms by kind of prompt* (6-pass captures; loss with 3 passes; INDUCED; the shipped model for
+reference from the sweep of Phase 4):
+
+| Kind | Positions | Shipped | Control, 250 steps | Control, 750 | 1 to 6 passes, 250 | 1 to 6 passes, 750 |
+|---|---|---|---|---|---|---|
+| prose | 1,003 | 3.010 | 2.759 | 3.437 | 2.801 | 2.951 |
+| code | 1,449 | 1.596 | 1.239 | 1.594 | 1.290 | 1.350 |
+| shuffled tokens (never trained on) | 990 | 6.220 | 6.222 | 6.810 | 6.297 | 6.452 |
+| one token repeated (never trained on) | 391 | 0.315 | 0.261 | 0.413 | 0.307 | 0.332 |
+| sums | 100 | 4.399 | 2.523 | 2.307 | 2.683 | 2.309 |
+| pointer chains | 749 | 2.091 | 0.577 | 0.547 | 0.617 | 0.552 |
+| two-hop facts | 203 | 2.514 | 0.901 | 0.696 | 1.858 | 0.715 |
+| all | 4,885 | 2.892 | 2.393 | 2.752 | 2.485 | 2.502 |
+
+| | Prediction | Result | |
+|---|---|---|---|
+| F6 | shuffled tokens: the difference with 3 passes below 0.077 | -0.358 | held, because the control got worse |
+| F7 | the control with 750 steps worse than with 250 on shuffled tokens by more than 0.1 | 0.588 worse | held |
+
+The control with 750 steps is worse than the shipped model on prose and on shuffled tokens and as good as it
+on code: it kept improving on the three formulaic kinds and lost on running text, trained on or not. The arm
+with a randomised count lost a quarter as much on those (0.15 against 0.68 on prose, 0.16 against 0.59 on
+shuffled tokens). `[measured]` F1 to F7: 4 of 7 held.
+
+*The 750-step arms in the chat format* (`chat_room_ft16_s750_v1`, `chat_room_ft3_s750_v1`; 358 questions):
+
+| | Passes | 1 | 2 | 3 | 4 | 6 |
+|---|---|---|---|---|---|---|
+| control, 750 steps | right at once, % | 6.1 | 14.5 | 58.9 | 24.6 | 37.4 |
+| | the reply contains the answer, % (158) | 22.2 | 29.1 | 89.9 | 30.4 | 79.7 |
+| | mean tokens in a reply | 29.6 | 25.9 | 17.9 | 17.8 | 26.1 |
+| 1 to 6 passes, 750 steps | right at once, % | 10.6 | 39.7 | 52.8 | 53.1 | 42.2 |
+| | the reply contains the answer, % (158) | 72.8 | 72.2 | 71.5 | 69.6 | 69.0 |
+| | mean tokens in a reply | 6.0 | 3.2 | 3.5 | 3.3 | 7.4 |
+
+No prediction was written for these two. More steps did not help the arm with a randomised count in the chat
+format: it is right at once as often as after 250 steps at 4 passes and less often at 2, 3 and 6, and its sums
+fell from 81% to 55% with 3 passes. The control with 750 steps writes long replies even with 3 passes (18
+tokens; the shipped model: 3). `[measured]`
+
+*Where the night stands.* 36 predictions written and scored since D125 (F 4 of 7, Q 6 of 8, R 7 of 7, S 5 of
+6, H 4 of 5, N 2 of 3): 28 held. Since 2026-12-03: 161 predictions, 126 held. Spent that night: about $25.24;
+of the $100: about $74.82. Nothing is running. What Brian asked for cost about $12.4 against the $10 I had
+quoted (the control arm was missing from my price); the other $12.9 I chose to spend on what the chat test
+turned up, on his word to follow it.
+
+What I take from the night, in order of how much it changes the picture:
+
+1. In its chat format the shipped model answers at once only with three passes; elsewhere it writes its
+   working, and the reply grows from 3 tokens to 27 and more. The pass count is not a dial on this model.
+2. The counter is what that hangs on: two directions of the state switch the direct answer on with four or
+   six passes and off with three.
+3. A fine-tune of 0.1% of the weights on bare text, with the pass count drawn at random, makes it a dial: the
+   answer is in 78% to 87% of replies from 1 to 6 passes, in 3 to 7 tokens. Two seeds; either part of the
+   fine-tune alone does it beyond three passes.
+4. With three passes the model does the middle step of a two-hop question silently, and with one or two it
+   writes the step out. With D124 and the two-pass edit: the hop is made before the last pass.
+5. More steps on the same text is not the way to measure what a randomised count costs: the control
+   memorises. The randomised count protects against that.

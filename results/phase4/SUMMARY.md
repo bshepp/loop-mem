@@ -35,6 +35,12 @@ are the difference this note leans on, and not the only one.
   to a bounded distance, not steady growth. Some of it happens inside the three trained passes. The outputs
   stay close (0.007 and 0.0003 nats at 33 passes). `[measured]`
 - Of 52 predictions written before these runs, 42 held and 10 missed (table below).
+- **Added 2026-12-04, night: the counter decides whether the model answers at once.** In its chat format the
+  shipped model gives a direct answer with three passes and with no other count. Two directions of the state,
+  set at every position to what a second state holds, bring the direct right answer back with four passes
+  (19% to 56% of 208 questions) and with six (14% to 37%); set to what a first state holds they take it away
+  with three (80% to 28%). Matched random directions do nothing. `[measured]`, extrapolation; 6 of 8
+  predictions held.
 - **Added 2026-12-04: both irregularities are the routers.** What separates two nearby runs is a flipped
   choice of experts and nothing else: with the unperturbed run's choices forced, no position of any prompt
   separates, on either checkpoint. And Inkling's round of three is exact once the choices repeat: with the
@@ -172,6 +178,47 @@ three controls each.
   held pass, and the loss ends at 3.058: above the unedited run at 12 passes (2.926) and above the average of
   its last round (2.963). `[measured]`
 - So the round is not what stands between Inkling and a plateau like the research model's. `[inferred]`
+
+## The counter decides whether the model answers at once (added 2026-12-04, night)
+
+The hold tests above are on bare text and measure loss. In its chat format the shipped model, asked a question
+that ends "answer with the number only", answers at once with its three passes and with no other count: with
+two or four it restates the question or writes a first step (Phase 5 note, "Answers in the chat format"). Here
+the edit of the hold test is made while the model answers. 208 questions of the kinds it answers at once with
+three passes (100 sums, 50 pointer chains of one hop, 58 two-hop facts); 5 tokens written with the step-by-step
+driver, the edit made anew at every token (`inkling_chat_hold_v1`, `inkling_chat_hold_b_v1`; D129, D130,
+D132). The edit replaces, at every position, the content of the counter's two directions in the state a pass
+reads. Controls: the same edit in 3 of the matched random subspaces of the hold test. Right at once: the reply
+contains the answer. **Extrapolation at every count but 3, and an edited run is not the shipped model's
+forward.** `[measured]`
+
+| Condition | Right at once, % | Its 3 controls | Sums | Chains of one hop | Two-hop facts |
+|---|---|---|---|---|---|
+| 3 passes | 79.8 | | 85 | 90 | 62 |
+| 3 passes, pass 3 handed the counter content of the prompt's own first state | 28.4 | 77.9 to 79.8 | 0 | 70 | 41 |
+| 3 passes, pass 3 handed the mean counter content of a first state | 26.9 | 77.9 to 79.3 | 0 | 66 | 40 |
+| 4 passes | 18.8 | | 4 | 28 | 36 |
+| 4 passes, pass 4 handed the counter content of the prompt's own second state | 56.2 | 14.9 to 18.8 | 53 | 58 | 60 |
+| 4 passes, pass 4 handed the mean counter content of a second state | 55.8 | 15.4 to 19.2 | 52 | 60 | 59 |
+| 6 passes | 13.9 | | 7 | 30 | 12 |
+| 6 passes, pass 6 handed the mean counter content of a second state | 36.5 | 13.5 to 13.9 | 48 | 34 | 19 |
+| 2 passes | 0.0 | | 0 | 0 | 0 |
+| 2 passes, pass 2 handed the mean counter content of a second state | 26.9 | 0.0 to 0.0 | 37 | 34 | 3 |
+
+- **The counter decides most of whether the answer comes at once.** Set to what a second state holds, it takes
+  four passes from 19% to 56% and six passes from 14% to 37%. Set to what a first state holds, it takes three
+  passes from 80% to 28%. The same edits in matched random directions leave every share within 4 points of the
+  unedited one. `[measured]`
+- **The edit needs nothing of the prompt.** The mean content over other prompts does what the prompt's own
+  does: 55.8 against 56.2, and 26.9 against 28.4. `[measured]`
+- **It does not bring everything back.** Four passes with the edit stay 24 points under three passes, and six
+  passes 43 points: a pass too many has changed more of the state than the counter. `[inferred]`
+- **A second pass told it is the last answers sums and one-hop chains at once (37%, 34%) and almost no two-hop
+  fact (3%).** Unedited, two passes answer nothing at once. Next to the transplant of Phase 3, where what pass 2
+  hands pass 3 moves a two-hop answer 39% of the way to another prompt's: the hop is made before the last pass,
+  and a run with one pass before the last has not made it. `[inferred]`
+- Of 8 predictions for these two runs, 6 held (D130, D132). The two misses: the edit brings four passes less
+  far back than I expected, and takes three passes less far down.
 
 ## Twin trajectories and the frozen classes
 

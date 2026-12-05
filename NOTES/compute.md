@@ -515,3 +515,13 @@ Night of 2026-12-04 (Brian's "Go ahead and run both tests ... follow it as long 
 | `6b13bcdc5f905d98005982f9` | Hold test in the chat format, shipped model, 208 questions (`configs/phase4_inkling_chat_hold.yaml`), done | h200 | 9.4 | about $0.78 |
 | `6b13b31ddccc34da9451718f` | Fine-tune `ft16` again with 750 steps (`configs/phase5_inkling_ft16_s750.yaml`), done | h200 | 58.6 | about $4.88 |
 | `6b13b31edccc34da94517198` | The control `ft3` again with 750 steps (`configs/phase5_inkling_ft3_s750.yaml`), done | h200 | 55.3 | about $4.61 |
+| `6b13bfb5dccc34da9451bd8d` | The converse hold test in the chat format, and six passes (`configs/phase4_inkling_chat_hold_b.yaml`), done | h200 | 10.2 | about $0.85 |
+| `6b13c1715f905d98005997f7` | 6-pass capture of `ft16` with 750 steps (`configs/phase5_inkling_ft16_s750_pass6.yaml`), done | h200 | 6.2 | about $0.52 |
+| `6b13c172dccc34da9451c3ec` | 6-pass capture of the control with 750 steps (`configs/phase5_inkling_ft3_s750_pass6.yaml`), done | h200 | 6.1 | about $0.51 |
+| `6b13c0fadccc34da9451c242` | Chat format with room to write, `ft16` with 750 steps (`configs/phase5_chat_room_ft16_s750.yaml`), done | h200 | 16.1 | about $1.34 |
+| `6b13c0fc5f905d980059967a` | The same for the control with 750 steps (`configs/phase5_chat_room_ft3_s750.yaml`), done | h200 | 16.9 | about $1.40 |
+
+That night: about $25.24. The two tests Brian named came to about $12.4 (the chat-format test $2.88, the two
+750-step arms $9.49); the rest, about $12.9, is what I followed from them (D127 to D132).
+
+Spent of the $100 of D105: about $74.82. Nothing is running (2026-12-05, 00:10).

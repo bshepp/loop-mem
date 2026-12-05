@@ -1,0 +1,78 @@
+{
+ "run_id": "phase4_inkling_chat_hold_b_v1",
+ "config": "configs/phase4_inkling_chat_hold_b.yaml",
+ "config_sha256": "51d64651b546b764e220badcd983124237c21423fc16745ae6f56111a808f4ab",
+ "git_commit": "9dfa55d6e08ead1eaa938b77ea936a89d0bf5436",
+ "started": "2026-12-05 07:42:38",
+ "model": {
+  "repo": "thinkingmachines/Inkling-2-Mini",
+  "revision": "c9d028302cd0f035fdf8e7e91f089a4ce94d2195",
+  "loader": "stock",
+  "dtype": "float32",
+  "device": "cuda",
+  "shipped_passes": 3
+ },
+ "loaded_as": "stock transformers, weights cast to float32",
+ "hold": {
+  "counter_fit": "results/phase3/counter_readout_v1",
+  "candidate": "class_means",
+  "questions_file": "data/phase5_chat_questions.jsonl",
+  "categories": [
+   "arithmetic",
+   "pointer-1",
+   "two_hop-capital",
+   "two_hop-currency"
+  ],
+  "conditions": [
+   {
+    "name": "3 passes",
+    "passes": 3
+   },
+   {
+    "name": "3 passes, pass 3 handed the counter content of the prompt's own first state",
+    "passes": 3,
+    "edit": {
+     "k": 2,
+     "from_state": 1
+    }
+   },
+   {
+    "name": "3 passes, pass 3 handed the mean counter content of a first state",
+    "passes": 3,
+    "edit": {
+     "k": 2,
+     "from_mean": 1
+    }
+   },
+   {
+    "name": "6 passes",
+    "passes": 6
+   },
+   {
+    "name": "6 passes, pass 6 handed the mean counter content of a second state",
+    "passes": 6,
+    "edit": {
+     "k": 5,
+     "from_mean": 2
+    }
+   }
+  ],
+  "controls": 3,
+  "new_tokens": 5,
+  "batch_size": 50
+ },
+ "counter_fit_git_commit": "abe5567038a227750bdb7c7ba556f8c99f96b603+dirty",
+ "questions_sha256": "39987d9cce38b7d58a41da7546370b0d83093f6ea30b5cb7082fd30988721816",
+ "questions": 208,
+ "extrapolation": "EXTRAPOLATION at every pass count but 3: the checkpoint was trained at 3 passes. An edited run is not the shipped model's forward.",
+ "versions": {
+  "python": "3.12.12",
+  "torch": "2.11.0+cu128",
+  "transformers": "5.24.1"
+ },
+ "host": {
+  "platform": "Linux-6.12.115-140.210.amzn2023.x86_64-x86_64-with-glibc2.36",
+  "device": "cuda:0",
+  "gpu": "NVIDIA H200"
+ }
+}
