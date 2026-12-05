@@ -2893,3 +2893,33 @@ prompts (20 countries). It was replaced before any run by a fit on the content c
 
 Cost of the two jobs: about $1.60 (quoted to Brian as about $3). Spent of the $100: about $49.58. Wanted by
 Brian for later and not started: the fine-tune again with three times as many steps (about $7).
+
+**D125. Brian's go for two more runs and for following what turns up; the longer fine-tune, its control, and
+predictions (his decision; the design and the control are mine).** 2026-12-04, 22:15. Brian: "Go ahead and run
+both tests. I am going to bed. If something interesting pops up follow it as long as you feel comfortable." The
+two tests are the ones I had priced for him: an answer test in the model's chat format (about $3) and the
+fine-tune again with three times as many steps (about $7). Spent of the $100 so far: about $49.58; I keep $10 of
+it unspent, as in D105.
+
+*The longer fine-tune needs its control, which my price left out.* What a randomised count costs at three passes
+is the difference between the arm with a randomised count and the arm fine-tuned at 3 passes only. Both get
+better with more steps, so one arm at 750 steps would say nothing about the difference. Two arms of 750 steps
+are about $10 to $11 together, not $7. I run both, on his word to follow things as far as I am comfortable, and
+say so in the report.
+
+- `configs/phase5_inkling_ft16_s750.yaml` and `configs/phase5_inkling_ft3_s750.yaml`: the arms `ft16` and `ft3`
+  of D106 with 750 steps in place of 250 (the same seed, data, adapters, learning rate and warm-up; the cosine
+  decay is over the 750 steps). The evaluation curve is taken on 35 prompts after 0, 125, 250, 375, 500 and 625
+  steps; the 140 prompts of the sweep after the last.
+- A limit known in advance: the training prompts are the same 1,681, so 750 steps go over them about 6 times
+  (250 steps: about twice). Whatever the longer arms gain may be memory of those prompts. The evaluation prompts
+  are others, and two of their categories (shuffled tokens) are of kinds the fine-tune never sees.
+
+| | Prediction | My probability |
+|---|---|---|
+| F1 | `ft16` with 750 steps: loss with 3 passes on the 140 prompts below the 2.485 of 250 steps | 80% |
+| F2 | the difference to the control with 3 passes is below the 0.092 of the 250-step arms | 55% |
+| F3 | the round of three stays gone: loss with 4, 5 and 6 passes each within 0.05 of the loss with 3 | 90% |
+| F4 | the control keeps the round: loss with 4 passes more than 0.2 above its loss with 3 | 90% |
+| F5 | no overfitting in the control: its loss with 3 passes on the 35 curve prompts is lower after 625 steps than after 250 | 65% |
+| F6 | on the shuffled-token prompts the difference with 3 passes is below the 0.077 of the 250-step arms | 50% |

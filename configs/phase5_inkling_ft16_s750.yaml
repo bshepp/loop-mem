@@ -1,0 +1,44 @@
+# Phase 5 on Inkling 2 Mini: the fine-tune of the loop block again with three times as many steps (NOTES/decisions.md
+# D125). One H200, float32. Arm `ft16_s750`: the main arm (passes drawn from 1 to 6); everything but the number of steps, the points of the
+# evaluation curve and how often the adapter is saved is as in configs/phase5_inkling_ft16.yaml.
+#
+# The same 1,681 training prompts, so 750 steps go over them about 6 times. INDUCED: the fine-tuned model is not the
+# shipped model. For the shipped checkpoint every pass count but 3 is EXTRAPOLATION.
+#
+#     hf jobs uv run --flavor h200 --timeout 100m --secrets HF_TOKEN -d cloud/job.py '<json>'
+run_id: phase5_inkling_ft16_s750_v1
+output_dir: results/phase5/inkling_ft16_s750_v1
+threads: 8
+model:
+  repo: thinkingmachines/Inkling-2-Mini
+  revision: c9d028302cd0f035fdf8e7e91f089a4ce94d2195
+  loader: stock
+  dtype: float32
+  device: cuda
+  shipped_passes: 3
+prompts:
+  file: data/prompts_v2.jsonl
+train:
+  ids_file: data/phase5_ft_train_ids.json   # 1,681 prompts, 228,105 tokens with the cap below; no control category
+  max_tokens: 512
+  tokens_per_batch: 2048
+  gradient_checkpointing: true   # float32 weights take 98 of the card's 140 GiB; the timing run peaked at 107 GiB with 1,024 tokens
+  steps: 750                     # about 6.2 passes over the training prompts (the 250-step arms: 2.2)
+  lr: 1.0e-4
+  warmup: 20
+  weight_decay: 0.0
+  grad_clip: 1.0
+  seed: 0
+  passes_min: 1
+  passes_max: 6
+  rank: 16
+  alpha: 32.0
+  log_every: 10
+  save_every: 250
+eval:
+  ids_file: data/phase5_ft_eval_ids.json    # the 140 prompts of the 33-pass sweep
+  max_tokens: 128
+  passes: 24
+  coordinate: 2027
+  curve_at: [0, 125, 250, 375, 500, 625]    # steps after which the first 35 evaluation prompts are evaluated
+  curve_prompts: 35
