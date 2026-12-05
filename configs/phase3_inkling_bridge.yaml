@@ -4,13 +4,13 @@
 # In distribution: the shipped Inkling 2 Mini at its three passes. Prediction 3 of the brief, with the answer measure
 # repaired (the whole answer, teacher forced) and the transplant made at more than the last position. The fit (the
 # bridge country's subspace at the last position and its controls) needs no model and is made on the workstation
-# from the stored states of the full capture
+# from the stored states of the content capture (the full capture stored a sample of positions, the last one of only 30 two-hop prompts)
 # (`python -m loopmem.runs.inkling_bridge configs/phase3_inkling_bridge.yaml fit`), then put next to the run's other
 # outputs in the runs repository, where the job finds it.
 #
 #     hf jobs uv run --flavor h200 --timeout 30m --secrets HF_TOKEN -d cloud/job.py '<json>'
 run_id: phase3_inkling_bridge_v1
-source_run: results/phase3/gpu_v1
+source_run: results/phase3/content_cpu_v1    # the content capture: it stored the last position of every two-hop prompt
 output_dir: results/phase3/bridge_v1
 threads: 8
 model:
