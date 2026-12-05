@@ -2701,3 +2701,123 @@ measure of Phase 3, which scored a first token that is often a space. Five model
 | A3 | flexibility costs answers at the shipped count: `ft16` with 3 passes is more than 5 points below the control with 3 | 55% |
 | A4 | several steps need passes even in a flexible model: on the pointer prompts `ft16` with 1 pass is more than 10 points below `ft16` with 3 | 65% |
 | A5 | the research model: the share right with 4, 5 and 6 passes is each within 5 points of the share with 3 | 80% |
+
+**D123. The precision and answer runs scored; a correction about the counter and the scratch test; two more
+checks, their designs and predictions (Brian's decision to run them; the designs are mine).** 2026-12-04, 21:45.
+
+*Scores for D122.* 3 of 8 predictions held.
+
+Precision (`results/phase4/inkling_precision_v1`; the shipped checkpoint as the library loads it in bfloat16 and
+in float32, 140 prompts, 5,025 positions; passes 4 to 6 are EXTRAPOLATION):
+
+| Pass | Positions where some core layer chose other experts, % | In this pass or an earlier one, % | Positions more than 1% apart after it, % | Median distance between the two states |
+|---|---|---|---|---|
+| 1 | 65.0 | 65.0 | 90.4 | 0.029 |
+| 2 | 85.9 | 91.2 | 96.9 | 0.052 |
+| 3 | 91.0 | 97.0 | 97.3 | 0.066 |
+| 6 | 96.1 | 99.5 | 98.9 | 0.10 |
+
+With three passes the two outputs have the same top token at 96.54% of positions, KL 0.0031 nats, next-token
+loss 2.8925 (float32) and 2.8918 (bfloat16). All 140 prompts have a different expert choice somewhere within
+the three passes. `[measured]` The driver reproduces the library's forward exactly at both precisions.
+
+| | Prediction | Result | |
+|---|---|---|---|
+| P1 | more than 10% of positions with a different expert choice within three passes | 97.0% | held |
+| P2 | same top token at 97% of positions or more | 96.54% | **failed**, narrowly |
+| P3 | next-token losses within 0.01 nats | 0.0007 apart | held |
+
+What is compared, exactly: in bfloat16 the library also rounds the de-quantised expert weights to bfloat16,
+which does not hold them exactly (`NOTES/architecture_inkling.md`), and keeps routers, normalisations and
+readers in float32. So the two runs differ in weights by rounding and in the arithmetic of the activations. It
+says nothing about the lab's own kernels. What it does say: **every result of this project on which experts a
+position uses is a result about the float32 run.** In bfloat16, the precision such a model is normally served
+in, the same weights choose other experts in some core layer at nearly every position, and the output is
+almost the same. `[measured]` The rate per layer was not stored; 65% of positions with a difference in some one
+of 12 layers would be about 8% per layer if layers were independent. `[inferred]`
+
+Answers (`results/phase5/answers_*_v1`; 158 prompts with a known answer that no fine-tune saw; the model writes
+8 tokens after the prompt; right by the registered rule: the text starts with the answer). Share right, %, all
+158 prompts; every count the model was not trained with is EXTRAPOLATION, and the three fine-tuned models are
+INDUCED, not the shipped model:
+
+| Passes | 1 | 2 | 3 | 4 | 5 | 6 | 9 | 12 |
+|---|---|---|---|---|---|---|---|---|
+| shipped | 14.6 | 24.1 | 17.1 | 13.3 | 17.7 | 8.9 | 12.7 | 12.0 |
+| fine-tuned at 3 only (control) | 18.4 | 29.1 | 29.7 | 12.7 | 26.6 | 32.9 | 29.1 | 30.4 |
+| fine-tuned with 1 to 6 | 20.9 | 19.6 | 28.5 | 34.8 | 32.9 | 28.5 | 33.5 | 31.0 |
+| fine-tuned with 1 to 12 | 19.6 | 32.3 | 28.5 | 26.6 | 24.7 | 24.7 | 24.7 | 22.8 |
+| research model | 17.7 | 18.4 | 22.2 | 23.4 | 25.9 | 23.4 | 23.4 | 24.7 |
+
+| | Prediction | Result | |
+|---|---|---|---|
+| A1 | shipped: more right with 3 than with 4 and than with 5 | 17.1 against 13.3 and 17.7 | **failed** |
+| A2 | `ft16`: 4, 5 and 6 each within 5 points of 3 | 28.5; then 34.8, 32.9, 28.5 | **failed** (4 passes is 6.3 points higher) |
+| A3 | `ft16` with 3 more than 5 points below the control with 3 | 28.5 against 29.7 | **failed** |
+| A4 | pointer prompts: `ft16` with 1 more than 10 points below `ft16` with 3 | 0.0 and 0.0 | **failed** |
+| A5 | research model: 4, 5 and 6 each within 5 points of 3 | 22.2; then 23.4, 25.9, 23.4 | held |
+
+What the answers say, with the limits first. The test is rough: text continued after a bare prompt, no chat
+format, so the models often write a quiz layout or a colon before the answer; 158 prompts, so a cell is good
+to about 3.5 points; and the pointer task is at chance for every model (8 nodes, 12.5%), which leaves 110
+prompts that say something. `[measured]`
+
+- **At three passes the flexible fine-tunes are right as often as the control**: 28.5% and 28.5% against 29.7%.
+  Prompt by prompt, 15 are right in the control only and 13 in `ft16` only. The 0.08 nats of next-token loss
+  does not show as fewer right answers at this size. `[measured]`
+- **Past three, the round of three shows in the control's answers and not in the flexible models'**: the
+  control falls from 29.7% to 12.7% at 4 passes (36 prompts lost, 9 gained) and is back at 32.9% at 6; `ft16`
+  stays between 28.5% and 34.8% from 3 to 12 passes. `[measured]`
+- **One pass gives fewer right answers than three in all three flexible models**: 20.9 against 28.5 (`ft16`; 20
+  prompts right at 3 only, 8 at 1 only), 19.6 against 28.5 (`ft112`; 22 and 8), 17.7 against 22.2 (research
+  model; 13 and 6). Two passes: lower in `ft16` (19.6) and the research model (18.4), higher in `ft112` (32.3).
+  `[measured]`
+- **The shipped model is not more often right with three passes than with two** on these prompts (17.1 against
+  24.1). Part of that is the rule: with three passes it tends to write a colon first. With leading punctuation
+  skipped (a second rule, written after seeing the outputs, so not a registered measure) it is 24.1 against
+  25.9; the other models change by 3 points at most under that rule. `[measured]`
+
+Cost of the six jobs: about $3.61. Spent of the $100: about $47.98.
+
+*A correction.* On 2026-12-04 I told Brian that the four-condition test had never been run on the pass
+counter. That was wrong as stated. The CPU pilot of Phase 3 ran it on the counter's subspaces: three held-out
+prompts, controls matched in variance only, and the replacement the test prescribes (the mean of the same
+pass), which leaves a pass count where it was; `results/phase3/SUMMARY.md` says so. What is true: the GPU run
+left the counter out, and no version of the test has used a replacement that changes the count. The hold test
+(D94) measured one half already: pass 3 reading the state of pass 2 with the counter content of the state of
+pass 1 moves the output by 0.124 nats, against 0.0002 to 0.0003 for 20 controls of matched variance (35
+held-out prompts, in distribution).
+
+*Brian, 2026-12-04:* "Yes lets add those to the checks and run it but... tell me more about training the models
+with variable repetition counts?" The two checks I had priced at about $3 together:
+
+1. **The counter against the four conditions** (`loopmem.runs.inkling_counter_readout`,
+   `configs/phase3_inkling_counter_readout.yaml`). The candidates and controls of the hold test, its 35 held-out
+   prompts, at the shipped three passes. Two replacements side by side: a swap (the content of another pass's
+   state of the same prompt, which changes the count) and the mean of the same pass (the frozen test). Controls
+   as they are and with their edit rescaled to the candidate's size. New measurement: what the output layers do
+   when they read the last state with the counter content of an earlier state. The verdict is the frozen rule
+   (`scratch_verdict`, ratio 0.05) for each replacement and each kind of control: both versions are reported.
+2. **The bridge transplant, repaired** (`loopmem.runs.inkling_bridge`, `configs/phase3_inkling_bridge.yaml`).
+   Prediction 3 of the brief. Receiver and donor two-hop prompts on held-out cities, same relation, different
+   country and answer, same number of tokens. A pass of the receiver is handed the donor's state at: everything
+   from the city on; the city's tokens; the positions between; the last position; and at the last position the
+   bridge-country subspace next to 20 matched controls. One reference of the other kind: the pass keeps its
+   message and starts from the donor's prelude output. Measure: log-probability of the donor's whole answer
+   minus that of the receiver's own, teacher forced, so that a leading space or colon cancels.
+
+Both are in distribution. Predictions, written before the fits and the runs:
+
+| | Prediction | My probability |
+|---|---|---|
+| C1 | class-mean directions, swap from the pass before: the effect on the output layers is below 0.05 of the effect on the next pass | 45% |
+| C2 | that effect is below the median of its 20 controls of matched size | 50% |
+| C3 | the class-mean directions meet all four conditions with the swap from the pass before and controls of matched size | 20% |
+| C4 | condition 1 holds for them: the prelude output varies less inside them than inside every control | 50% |
+| C5 | with the frozen mean replacement they do not qualify, with either kind of control | 85% |
+| B1 | pass 3 handed the donor's whole message from the city on: the preference moves more than half of the way to the donor's | 55% |
+| B2 | the last position alone (whole view, pass 3) moves it less than a quarter of the way | 75% |
+| B3 | the bridge subspace at the last position (pass 3) moves it further than every one of its 20 controls | 65% |
+| B4 | and by less than a tenth of the way | 80% |
+| B5 | the city's tokens alone (pass 3) move it further than the last position alone | 60% |
+| B6 | the donor's prelude output for pass 3 (own message) moves it less than the donor's whole message does | 50% |

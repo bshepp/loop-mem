@@ -480,3 +480,17 @@ After 21:00 on 2026-12-03 (Brian's "Go ahead." to the timing run, D103; the $32 
 | `6b127cffeac0109646adbecc` | The marker edit in the state the output layers read, shipped model (`configs/phase4_inkling_coda_marker.yaml`), done | h200 | 8 | about $0.66 |
 
 Spent of the $100 of D105: about $44.37. Nothing is running (2026-12-04, 01:05).
+
+Evening of 2026-12-04 (Brian's "Yes. Lets go ahead with 1, 2, and 4.", D122). Minutes are from the job's creation to
+its last upload:
+
+| Job | What happened | Flavor | Minutes | Cost |
+|---|---|---|---|---|
+| `6b139ef8dccc34da94511530` | bfloat16 against float32 on the shipped model, 140 prompts, 6 passes (`configs/phase4_inkling_precision.yaml`), done | h200 | 7.9 | about $0.66 |
+| `6b139ef95f905d980058ee35` | Answers by pass count, shipped model, 158 prompts (`configs/phase5_answers_shipped.yaml`), done | h200 | 7.1 | about $0.59 |
+| `6b139efb5f905d980058ee38` | The same for the control `ft3` (`configs/phase5_answers_ft3.yaml`), done | h200 | 7.5 | about $0.63 |
+| `6b139efcdccc34da94511548` | The same for `ft16` (`configs/phase5_answers_ft16.yaml`), done | h200 | 7.3 | about $0.60 |
+| `6b139efedccc34da94511551` | The same for `ft112` (`configs/phase5_answers_ft112.yaml`), done | h200 | 6.9 | about $0.57 |
+| `6b139effdccc34da9451155c` | The same for the research model (`configs/phase5_answers_research.yaml`), done | h200 | 6.8 | about $0.56 |
+
+Spent of the $100 of D105: about $47.98 (2026-12-04, 21:45).

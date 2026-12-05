@@ -1,0 +1,48 @@
+{
+ "run_id": "phase5_answers_ft3_v1",
+ "config": "configs/phase5_answers_ft3.yaml",
+ "config_sha256": "907b7ff83cbd4d6f635b192cd42c1a468b17c2b9e249c31ccad7a1eb1426a156",
+ "git_commit": "e6f33999f82927b760c1bcd890374d0ccf800f87",
+ "started": "2026-12-05 05:23:05",
+ "model": {
+  "repo": "thinkingmachines/Inkling-2-Mini",
+  "revision": "c9d028302cd0f035fdf8e7e91f089a4ce94d2195",
+  "loader": "stock",
+  "dtype": "float32",
+  "device": "cuda",
+  "shipped_passes": 3,
+  "adapter": "results/phase5/inkling_ft3_v1/adapter.pt",
+  "training_note": "INDUCED: Inkling 2 Mini with its loop block fine-tuned at 3 passes only (the control); not the shipped model."
+ },
+ "loaded_as": "stock transformers, weights cast to float32; with the adapter results/phase5/inkling_ft3_v1/adapter.pt (sha256 ff856311d2df94ed6f6038ab6a0e555a8145a958375a10c650d96110bf9cc59a, 250 steps): NOT the shipped model",
+ "answers": {
+  "ids_file": "data/phase5_answer_eval_ids.json",
+  "max_tokens": 128,
+  "passes": [
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   9,
+   12
+  ],
+  "new_tokens": 8,
+  "batch_size": 32
+ },
+ "ids_sha256": "8432d8372b46124a4e12e92ff89328f4f7544899b9f48e36c6b5fb710900cfff",
+ "prompt_file_sha256": "6e0a82a40690865acdb2f70305ae193abfd00dd7e9520c037e9a37803255bb1e",
+ "prompts": 158,
+ "extrapolation": "INDUCED: Inkling 2 Mini with its loop block fine-tuned at 3 passes only (the control); not the shipped model.",
+ "versions": {
+  "python": "3.12.12",
+  "torch": "2.11.0+cu128",
+  "transformers": "5.24.1"
+ },
+ "host": {
+  "platform": "Linux-6.12.115-140.210.amzn2023.x86_64-x86_64-with-glibc2.36",
+  "device": "cuda:0",
+  "gpu": "NVIDIA H200"
+ }
+}

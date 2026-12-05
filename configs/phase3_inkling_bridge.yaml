@@ -1,0 +1,31 @@
+# Is the bridge entity of a two-hop question carried between passes and used? (NOTES/decisions.md D123.) One H200,
+# float32.
+#
+# In distribution: the shipped Inkling 2 Mini at its three passes. Prediction 3 of the brief, with the answer measure
+# repaired (the whole answer, teacher forced) and the transplant made at more than the last position. The fit (the
+# bridge country's subspace at the last position and its controls) needs no model and is made on the workstation
+# from the stored states of the full capture
+# (`python -m loopmem.runs.inkling_bridge configs/phase3_inkling_bridge.yaml fit`), then put next to the run's other
+# outputs in the runs repository, where the job finds it.
+#
+#     hf jobs uv run --flavor h200 --timeout 30m --secrets HF_TOKEN -d cloud/job.py '<json>'
+run_id: phase3_inkling_bridge_v1
+source_run: results/phase3/gpu_v1
+output_dir: results/phase3/bridge_v1
+threads: 8
+model:
+  repo: thinkingmachines/Inkling-2-Mini
+  revision: c9d028302cd0f035fdf8e7e91f089a4ce94d2195
+  loader: stock
+  dtype: float32
+  device: cuda
+  shipped_passes: 3
+prompts:
+  file: data/prompts_v2.jsonl
+probe:
+  test_share: 0.3                # as in configs/phase3_content_probes.yaml (two-hop questions: one city of every country held out)
+  seed: 0
+tests:
+  ks: [1, 2]                     # the state of pass 1 as pass 2 reads it, and of pass 2 as pass 3 reads it
+  donors_per_receiver: 2
+  seed: 0

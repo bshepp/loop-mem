@@ -1,0 +1,18 @@
+# Is the pass counter a scratch register: do the output layers read it? (NOTES/decisions.md D123.) One H200, float32.
+#
+# In distribution: the shipped Inkling 2 Mini at its three passes. The candidates and controls are those of the hold
+# test (results/phase4/reset_v1), the prompts its 35 held-out prompts. The fit (conditions 1 and 2, the mean view of
+# each pass) needs no model and is made on the workstation from the stored states of the full capture
+# (`python -m loopmem.runs.inkling_counter_readout configs/phase3_inkling_counter_readout.yaml fit`), then put next
+# to the run's other outputs in the runs repository, where the job finds it.
+#
+#     hf jobs uv run --flavor h200 --timeout 25m --secrets HF_TOKEN -d cloud/job.py '<json>'
+run_id: phase3_inkling_counter_readout_v1
+source_run: results/phase3/gpu_v1
+counter_fit: results/phase4/reset_v1
+output_dir: results/phase3/counter_readout_v1
+threads: 8
+tests:
+  prompts: 35                    # the held-out prompts of the hold test, chosen the same way
+  max_tokens: 128
+  seed: 0
