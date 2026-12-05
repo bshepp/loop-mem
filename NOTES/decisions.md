@@ -3179,3 +3179,47 @@ to few questions (D127): does a last-pass counter at pass 6 bring it back?
 | N3 | 6 passes, pass 6 handed the mean counter content of a second state: right at once more than 15 points above the unedited 6 passes | 45% |
 
 Spent of the $100 so far: about $60.7, with the two long fine-tunes still running (about $10.8 more).
+
+**D131. The 750-step arms scored: the control overfits and the arm with a randomised count does not; a capture
+of each for the loss by kind of prompt (the reading is mine).** 2026-12-04, 23:50. INDUCED results.
+
+Next-token loss on the 140 sweep prompts:
+
+| Passes | 1 | 2 | 3 | 4 | 5 | 6 | 12 | 24 |
+|---|---|---|---|---|---|---|---|---|
+| control, 250 steps | 3.255 | 2.896 | 2.393 | 2.778 | 2.682 | 2.441 | 2.546 | 2.580 |
+| control, 750 steps | 3.260 | 2.878 | 2.752 | 3.123 | 2.822 | 2.708 | 2.822 | 2.836 |
+| 1 to 6 passes, 250 steps | 2.592 | 2.496 | 2.485 | 2.497 | 2.506 | 2.521 | 2.562 | 2.592 |
+| 1 to 6 passes, 750 steps | 2.564 | 2.501 | 2.502 | 2.520 | 2.546 | 2.558 | 2.584 | 2.587 |
+
+On the 35 curve prompts, loss with 3 passes after 125, 250, 375, 500, 625 steps: control 2.608, 2.648, 2.675,
+2.747, 2.869; randomised count 2.699, 2.680, 2.620, 2.650, 2.643. Mean training loss over the last 125 steps:
+control 0.87, randomised count 1.31 (first 125 steps: 1.74 and 1.91). `[measured]`
+
+| | Prediction | Result | |
+|---|---|---|---|
+| F1 | `ft16`, 750 steps: loss with 3 passes below 2.485 | 2.502 | **failed** |
+| F2 | difference to the control with 3 passes below 0.092 | -0.250 | held, for a reason I had not foreseen |
+| F3 | loss with 4, 5 and 6 passes each within 0.05 of the loss with 3 | 0.018, 0.044, 0.056 above | **failed**, by 0.006 at 6 passes |
+| F4 | the control keeps the round: 4 passes more than 0.2 above 3 | 0.371 | held |
+| F5 | no overfitting in the control (curve, 625 steps against 250) | 2.869 against 2.648 | **failed** |
+| F6 | shuffled-token prompts: difference with 3 passes below 0.077 | needs the capture below | open |
+
+Reading. The limit I named in D125 is what happened. 750 steps go over the same 1,681 prompts six times. The
+control learns them (training loss 0.87) and gets worse on other prompts from step 125 on: 2.39 after the
+250-step run, 2.75 after this one. The arm with a randomised count learns them less (1.31) and holds on other
+prompts (2.485, then 2.502). So this run cannot say what a randomised count costs after longer training: the
+difference changed sign because the control broke, not because the other arm caught up. What it does say is
+that drawing the pass count at random protects this fine-tune against memorising its prompts. `[measured]` for
+the numbers; `[inferred]` that the protection is the randomised count as such, with one seed and one data set.
+A clean answer to the cost needs more training text, not more steps on this text.
+
+*A capture of each arm to 6 passes* (`configs/phase5_inkling_ft16_s750_pass6.yaml`, `..._ft3_s750_pass6.yaml`,
+the 140 prompts of the 33-pass captures): for the loss by kind of prompt, which scores F6 and says whether the
+control is worse everywhere or on the kinds it was trained on. One more prediction:
+
+| | Prediction | My probability |
+|---|---|---|
+| F7 | the control with 750 steps is worse than with 250 steps (3 passes) on the shuffled-token prompts too, by more than 0.1 nats | 55% |
+
+Cost of the two fine-tunes: about $9.49 (58.6 and 55.3 minutes).

@@ -513,3 +513,5 @@ Night of 2026-12-04 (Brian's "Go ahead and run both tests ... follow it as long 
 | `6b13bbf05f905d9800597c73` | The same for the arm with readers and gates only (`configs/phase5_chat_answers_ft16_gates.yaml`), done | h200 | 8.2 | about $0.68 |
 | `6b13bbf1dccc34da9451a852` | The same for the arm with attention adapters only (`configs/phase5_chat_answers_ft16_lora.yaml`), done | h200 | 8.3 | about $0.69 |
 | `6b13bcdc5f905d98005982f9` | Hold test in the chat format, shipped model, 208 questions (`configs/phase4_inkling_chat_hold.yaml`), done | h200 | 9.4 | about $0.78 |
+| `6b13b31ddccc34da9451718f` | Fine-tune `ft16` again with 750 steps (`configs/phase5_inkling_ft16_s750.yaml`), done | h200 | 58.6 | about $4.88 |
+| `6b13b31edccc34da94517198` | The control `ft3` again with 750 steps (`configs/phase5_inkling_ft3_s750.yaml`), done | h200 | 55.3 | about $4.61 |
