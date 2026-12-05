@@ -3499,3 +3499,5 @@ and wrote: "OK ITS PUBLIC NOW". Checked without signing in: the repository and i
 D134 and the two commits replaced there return "not found"; the two renamed repositories return "not found".
 The draft note said the repository was private at the time of writing; that clause is taken out. A push to
 `main` now publishes what it carries: until Brian says otherwise, I ask him before each push.
+Asked the same day whether to go on pushing as before or to check with him each time, Brian: "push it and keep
+pushing as before". So commits are pushed as before.
