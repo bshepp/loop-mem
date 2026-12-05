@@ -3031,3 +3031,20 @@ Models: shipped, `ft16`, the research model; the 750-step arms when they exist.
 | R5 | research model, sums, 3 passes: more than half of the replies contain the right sum | 55% |
 | R6 | `ft16`, sums and two-hop facts: the share with the answer in the reply at 2, 4 and 6 passes is each within 10 points of the share at 3 | 70% |
 | R7 | shipped: the first five tokens of the cached decoder give the same reply as the uncached run for at least 95% of question and pass-count pairs | 80% |
+
+**D128. Following the chat result: a second seed, the arm with 1 to 12 passes, and the two partial fine-tunes,
+in the same test (mine, on Brian's word in D125 to follow what turns up).** 2026-12-04, 23:25. The result of
+D127 that matters most is that `ft16` answers at once at pass counts where the shipped model does not. It
+rests on one fine-tune. Four adapters that already exist go through the 5-token test of D126, about $0.73
+each: `ft16` with seed 1 (is it the seed?), `ft112` (does a wider range hold 10 passes better?), and the two
+arms that trained one part only, the message readers and gates or the attention adapters (which part does
+it?). INDUCED, all four.
+
+| | Prediction | My probability |
+|---|---|---|
+| S1 | seed 1: right at once with 2, 4 and 6 passes, each above 35% | 80% |
+| S2 | seed 1 with 3 passes within 5 points of the first seed's 59.2% | 75% |
+| S3 | `ft112` with 10 passes above `ft16`'s 41.3% | 60% |
+| S4 | readers and gates only: with 2 and with 4 passes each above 30% | 55% |
+| S5 | attention adapters only: with 2 and with 4 passes each above 30% | 55% |
+| S6 | both partial arms with 3 passes within 10 points of the shipped model's 53.9% | 75% |
