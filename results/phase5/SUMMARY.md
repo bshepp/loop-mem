@@ -63,6 +63,13 @@ less" ratio are the frozen ones.
   passes and 0.11 above it at 24. The same fine-tuning at 3 passes only keeps the round. The fine-tuned model
   then looks like the research model: a plateau in the output over a state that keeps moving by about 7% a
   pass. `[measured]` Of 16 predictions for those runs, 12 held (D107, D109).
+- **In its chat format the shipped model answers at once with three passes only; fine-tuned with a randomised
+  count it answers at once from 2 to 10 passes** (added 2026-12-05). The shipped model with any other count
+  writes its working and the reply grows from 3 tokens to 27 and more. The fine-tune, 250 steps on bare text,
+  has the answer in 78% to 87% of replies from 1 to 6 passes, in 3 to 7 tokens; two seeds. `[measured]`
+- **Three times as many steps on the same prompts make the control memorise them and leave the arm with a
+  randomised count where it was** (added 2026-12-05): loss with 3 passes 2.39 then 2.75, against 2.49 then
+  2.50. `[measured]`
 - **On Inkling, as in the toys, a register or a carry added by fine-tuning is not taken up** (added
   2026-12-04). With a protected register of 16, 32 or 64 coordinates the loop writes it like any other
   coordinates and depends on it no more than on a matched random subspace; with an explicit carry the gate
@@ -306,6 +313,105 @@ fine-tuned models are induced; every count a model was not trained with is extra
 - **Limits of this test.** Text continued after a bare prompt, without the chat format, so the models often
   write a quiz layout; 158 prompts, so a cell is good to about 3.5 points; the pointer task is at chance for
   every model (8 nodes), which leaves 110 prompts that say something. One prediction of five held (D123).
+
+### Answers in the chat format (added 2026-12-05)
+
+The test above continues bare text. Here each question is a user's message in the model's own chat format, asks
+for the answer alone, and the reply is started for the model as plain text with the thinking effort at none
+(`loopmem.runs.inkling_answers`, `format: chat`; D126 to D132). 358 questions that no fine-tune saw: 100 new
+sums, 200 new pointer chains (50 each of 1 to 4 hops), 58 two-hop facts. The fine-tunes were made on bare text
+and never saw a chat. Induced results for every fine-tuned model; extrapolation at every count a model was not
+trained with. `[measured]`
+
+**Right at once** (5 tokens written; the reply contains the answer), % of 358:
+
+| Passes | 1 | 2 | 3 | 4 | 6 | 10 |
+|---|---|---|---|---|---|---|
+| shipped | 7.5 | 0.0 | 53.9 | 16.5 | 11.5 | 4.7 |
+| control: fine-tuned at 3 only | 4.2 | 20.7 | 57.3 | 16.5 | 34.6 | 10.6 |
+| fine-tuned with 1 to 6 | 10.6 | 47.5 | 59.2 | 50.8 | 45.3 | 41.3 |
+| the same, second seed | 10.3 | 39.1 | 54.7 | 54.2 | 47.8 | 46.4 |
+| fine-tuned with 1 to 12 | 10.1 | 51.4 | 65.9 | 52.8 | 53.1 | 47.2 |
+| 1 to 6, message readers and gates only | 7.5 | 14.2 | 55.0 | 58.1 | 42.7 | 41.3 |
+| 1 to 6, attention adapters only | 11.7 | 48.9 | 61.2 | 57.3 | 45.3 | 45.3 |
+| research model | 4.7 | 9.5 | 15.4 | 14.5 | 15.9 | 16.5 |
+
+With 3 passes, by kind (shipped, control, 1 to 6): sums 85, 83, 81; chains of one hop 90, 100, 96; chains of
+two to four hops 18, 15, 24, where chance is 12 to 17; two-hop facts 62, 86, 81.
+
+**With room to write** (40 tokens, decoded with the library's cache; sums and two-hop facts, 158 questions):
+
+| | Passes | 1 | 2 | 3 | 4 | 6 | 10 |
+|---|---|---|---|---|---|---|---|
+| shipped | the reply contains the answer, % | 28.5 | 31.0 | 91.1 | 35.4 | 76.6 | |
+| | two-hop replies that name the bridge country, % | 91.4 | 89.7 | 8.6 | 69.0 | 56.9 | |
+| | mean tokens in a reply (all 358, capped at 40) | 37.0 | 27.1 | 3.1 | 17.7 | 9.1 | |
+| fine-tuned with 1 to 6 | the reply contains the answer, % | 80.4 | 77.8 | 86.7 | 82.9 | 79.7 | |
+| | two-hop replies that name the bridge country, % | 55.2 | 43.1 | 12.1 | 10.3 | 20.7 | |
+| | mean tokens in a reply | 6.7 | 4.1 | 4.6 | 4.1 | 2.7 | |
+| research model | the reply contains the answer, % | 89.9 | 70.3 | 70.9 | 68.4 | 71.5 | 75.9 |
+| | two-hop replies that name the bridge country, % | 44.8 | 32.8 | 19.0 | 34.5 | 32.8 | 24.1 |
+| | mean tokens in a reply | 13.6 | 12.5 | 18.9 | 10.6 | 11.9 | 10.0 |
+
+- **The shipped model answers at once with three passes and with no other count.** Elsewhere it restates the
+  question, writes a first step, or writes text of the kind a thinking message holds. The reply grows from 3
+  tokens to 27 with two passes and 37 with one. Sums fail outright with 1, 2 and 4 passes and come back with 6
+  (82%, the sum restated first). For this checkpoint the pass count is not a dial: fewer passes cost more
+  tokens. `[measured]`
+- **With three passes it does the middle step of a two-hop question without writing it; with one or two it
+  writes it.** "Euro" with three passes; "Munich is located in Germany, which uses the euro." with one. The
+  bridge country is in 9% of replies with three passes and in 90% with one or two, and the answer is still in
+  78% and 85% of those. `[measured]` The Phase 4 note has the causal half: the pass counter decides whether the
+  answer comes at once.
+- **Fine-tuned with a randomised count, the model answers at once at other counts** (41% to 51% from 2 to 10
+  passes, 59% with 3), in two seeds, and given room it has the answer in 78% to 87% of replies from 1 to 6
+  passes, in 3 to 7 tokens. It was fine-tuned for 250 steps on bare text. With 3 passes it is right as often as
+  the control and the shipped model. `[measured]`
+- **Either part of the fine-tune alone gives the direct answer beyond three passes; with two passes the
+  attention adapters do (48.9%) and the path between passes alone does not (14.2%).** `[measured]`
+- **The research model does not answer at once in this set-up** at any count (it opens with "We need answer
+  number only"); given room it has the answer in about 70% of replies from 2 to 10 passes. No model follows a
+  pointer chain of two or more hops without writing. `[measured]`
+- **Limits.** One wording per kind of question; 50 chains per number of hops; "the reply contains the answer"
+  can credit a reply that also names a wrong answer; the reply is started for the model, which is not how the
+  chat format is normally used. 18 of 21 predictions for these runs held (D127, D130).
+
+### Three times as many steps (added 2026-12-05)
+
+Brian asked for the fine-tune again with three times as many steps. Both arms, since what a randomised count
+costs is a difference between them (`inkling_ft16_s750_v1`, `inkling_ft3_s750_v1`; D125, D131, D132). The
+training prompts are the same 1,681, so 750 steps go over them about six times. Next-token loss on the 140
+sweep prompts: `[measured]`
+
+| Passes | 1 | 2 | 3 | 4 | 5 | 6 | 12 | 24 |
+|---|---|---|---|---|---|---|---|---|
+| control, 250 steps | 3.255 | 2.896 | 2.393 | 2.778 | 2.682 | 2.441 | 2.546 | 2.580 |
+| control, 750 steps | 3.260 | 2.878 | 2.752 | 3.123 | 2.822 | 2.708 | 2.822 | 2.836 |
+| 1 to 6 passes, 250 steps | 2.592 | 2.496 | 2.485 | 2.497 | 2.506 | 2.521 | 2.562 | 2.592 |
+| 1 to 6 passes, 750 steps | 2.564 | 2.501 | 2.502 | 2.520 | 2.546 | 2.558 | 2.584 | 2.587 |
+
+Loss with 3 passes by kind of prompt (shipped model: 3.010 on prose, 1.596 on code, 6.220 on shuffled tokens):
+
+| Kind | Control, 250 | Control, 750 | 1 to 6 passes, 250 | 1 to 6 passes, 750 |
+|---|---|---|---|---|
+| prose | 2.759 | 3.437 | 2.801 | 2.951 |
+| code | 1.239 | 1.594 | 1.290 | 1.350 |
+| shuffled tokens (never trained on) | 6.222 | 6.810 | 6.297 | 6.452 |
+| sums, pointer chains, two-hop facts (position-weighted) | 0.825 | 0.743 | 1.053 | 0.750 |
+
+- **The control memorises its prompts and gets worse on others.** Its training loss falls to 0.87, and its loss
+  on the evaluation prompts rises from step 125 on: 2.39 after the 250-step run, 2.75 after this one. On prose
+  and on shuffled tokens it ends worse than the shipped model. `[measured]`
+- **The arm with a randomised count does not** (training loss 1.31; 2.485, then 2.502). It loses a quarter as
+  much on running text as the control does. `[measured]` So drawing the pass count at random protects this
+  fine-tune against memorising, on one seed and one data set. `[inferred]`
+- **This run does not say what a randomised count costs after longer training.** The difference with 3 passes
+  changed sign (0.09, then -0.25) because the control broke. A clean answer needs more training text, not more
+  steps on this text.
+- In the chat format the 750-step arm with a randomised count is no better than the 250-step one (right at once
+  with 2, 3, 4, 6 passes: 39.7, 52.8, 53.1, 42.2%), and its sums fell from 81% to 55% with 3 passes. The control
+  with 750 steps writes replies of 18 tokens with 3 passes, where the shipped model writes 3. `[measured]`
+- 4 of 7 predictions held.
 
 ## Limits
 

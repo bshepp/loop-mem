@@ -188,7 +188,25 @@ Checks of 2026-12-04, evening, before a note with questions for the lab (D121 to
   above all 20 controls (Phase 3 note).
 - The lab's announcement gives no reason for three passes and no source for its lookup test (D122).
 
-Wanted by Brian for later, not started: the fine-tune again with three times as many steps.
+Night of 2026-12-04 to 05, on Brian's go for a chat-format answer test and for the fine-tune with three times
+as many steps, and to follow what turned up (D125 to D132; about $25.24):
+
+- In its chat format the shipped model answers a question at once with three passes and with no other count:
+  53.9% of 358 questions right at once with 3 passes, 0% to 16.5% with 1, 2, 4, 6 or 10. Elsewhere it writes
+  its working, and the reply grows from 3 tokens to 27 and more. With three passes it does the middle step of a
+  two-hop question silently (the bridge country is named in 9% of replies); with one or two it writes it
+  (90%) (Phase 5 note).
+- The pass counter decides it: two directions of the state, set to what a second state holds, bring the
+  direct right answer back with four passes (19% to 56% of 208 questions) and six (14% to 37%); set to what a
+  first state holds they take it away with three (80% to 28%). Matched random directions do nothing (Phase 4
+  note; extrapolation).
+- Fine-tuned with a randomised count (250 steps on bare text, 0.1% of the weights), the model answers at once
+  from 2 to 10 passes (41% to 51%; 59% with 3) and, given room, has the answer in 78% to 87% of replies from 1
+  to 6 passes. Two seeds; induced.
+- Three times as many steps on the same prompts: the control memorises them (loss with 3 passes 2.39, then
+  2.75) and the arm with a randomised count does not (2.49, then 2.50). The run does not say what a randomised
+  count costs after longer training; that needs more text.
+- 28 of 36 predictions held. Spent of the $100 so far: about $74.82.
 
 Cloud spend: about $42.62 before 2026-12-03 and about $10.81 that day, against the limit Brian set for it ($32 of
 credit, until 21:00 his time; D85). The job log is in `NOTES/compute.md`.
