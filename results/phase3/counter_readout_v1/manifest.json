@@ -1,0 +1,74 @@
+{
+ "run_id": "phase3_inkling_counter_readout_v1",
+ "config": "configs/phase3_inkling_counter_readout.yaml",
+ "config_sha256": "f4cc3dbd0d4b18336c9d8dc88c4747f982207a83f98fef2df7d84a9b5871fac0",
+ "git_commit": "f0decd825bceca1a9842bc34e3c9377ec834b2e6",
+ "fit_git_commit": "abe5567038a227750bdb7c7ba556f8c99f96b603+dirty",
+ "started": "2026-12-05 05:49:32",
+ "source_run": {
+  "folder": "results/phase3/gpu_v1",
+  "run_id": "phase3_inkling_gpu_v1",
+  "git_commit": "82d0ce106dd94ecbcad514e22fd4bf04e040ee12"
+ },
+ "model": {
+  "repo": "thinkingmachines/Inkling-2-Mini",
+  "revision": "c9d028302cd0f035fdf8e7e91f089a4ce94d2195",
+  "loader": "stock",
+  "dtype": "float32",
+  "device": "cuda",
+  "shipped_passes": 3
+ },
+ "loaded_as": "stock transformers, weights cast to float32",
+ "tested": [
+  "arith-0057",
+  "code-0270",
+  "pointer-0096",
+  "prose-0104",
+  "repeat-0143",
+  "shuffle-0120",
+  "twohop-0104",
+  "arith-0000",
+  "code-0146",
+  "pointer-0089",
+  "prose-0093",
+  "repeat-0093",
+  "shuffle-0129",
+  "twohop-0138",
+  "arith-0254",
+  "code-0207",
+  "pointer-0031",
+  "prose-0250",
+  "repeat-0139",
+  "shuffle-0056",
+  "twohop-0043",
+  "arith-0165",
+  "code-0041",
+  "pointer-0002",
+  "prose-0025",
+  "repeat-0058",
+  "shuffle-0058",
+  "twohop-0234",
+  "arith-0066",
+  "code-0029",
+  "pointer-0206",
+  "prose-0247",
+  "repeat-0025",
+  "shuffle-0077",
+  "twohop-0056"
+ ],
+ "in_distribution": "every run here has the shipped three passes",
+ "frozen": {
+  "random_controls_per_subspace": 20,
+  "scratch_much_less_ratio": 0.05
+ },
+ "versions": {
+  "python": "3.12.12",
+  "torch": "2.11.0+cu128",
+  "transformers": "5.24.1"
+ },
+ "host": {
+  "platform": "Linux-6.12.115-140.210.amzn2023.x86_64-x86_64-with-glibc2.36",
+  "device": "cuda:0",
+  "gpu": "NVIDIA H200"
+ }
+}

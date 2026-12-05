@@ -278,6 +278,35 @@ adapters and the gates of `ft16`. After 250 steps it keeps 0.137 to 0.140 of the
 and holds no coordinate above 0.9; the loss with 1 to 24 passes is within 0.025 nats of `ft16`'s (2.476 with 3
 passes, 2.610 with 24). Not taken up, as in the toy's fine-tuned arm. `[measured]`
 
+### Right answers by number of passes (added 2026-12-04)
+
+Everything above is next-token loss on the prompt. Here the models write: 158 prompts with a known answer that
+no fine-tune saw (52 sums, 58 two-hop facts, 48 pointer chains), 8 tokens written greedily after the bare
+prompt, right if the text starts with the answer (`answers_*_v1`, D122, D123). Share right, %. The three
+fine-tuned models are induced; every count a model was not trained with is extrapolation. `[measured]`
+
+| Passes | 1 | 2 | 3 | 4 | 5 | 6 | 9 | 12 |
+|---|---|---|---|---|---|---|---|---|
+| shipped | 14.6 | 24.1 | 17.1 | 13.3 | 17.7 | 8.9 | 12.7 | 12.0 |
+| fine-tuned at 3 only (control) | 18.4 | 29.1 | 29.7 | 12.7 | 26.6 | 32.9 | 29.1 | 30.4 |
+| fine-tuned with 1 to 6 | 20.9 | 19.6 | 28.5 | 34.8 | 32.9 | 28.5 | 33.5 | 31.0 |
+| fine-tuned with 1 to 12 | 19.6 | 32.3 | 28.5 | 26.6 | 24.7 | 24.7 | 24.7 | 22.8 |
+| research model | 17.7 | 18.4 | 22.2 | 23.4 | 25.9 | 23.4 | 23.4 | 24.7 |
+
+- **At three passes a randomised count costs no answers that this test can see:** 28.5% and 28.5% against the
+  control's 29.7%; 15 prompts are right in the control only, 13 in `ft16` only. `[measured]`
+- **The round of three shows in the control's answers** (29.7% at 3 passes, 12.7% at 4, 32.9% at 6) **and not
+  in the models with a randomised count** (`ft16`: 28.5% to 34.8% from 3 to 12 passes). `[measured]`
+- **One pass gives fewer right answers than three in all three models that take any count:** 20.9 against 28.5,
+  19.6 against 28.5, 17.7 against 22.2. Two passes are lower in two of them and higher in one. `[measured]`
+- **The shipped model is not more often right with three passes than with two** (17.1 against 24.1). With three
+  passes it tends to write a colon first; with leading punctuation skipped (a rule written after seeing the
+  outputs) it is 24.1 against 25.9. No other cell of the table moves by more than 6 points under that rule, and the three
+  statements above hold under it too. `[measured]`
+- **Limits of this test.** Text continued after a bare prompt, without the chat format, so the models often
+  write a quiz layout; 158 prompts, so a cell is good to about 3.5 points; the pointer task is at chance for
+  every model (8 nodes), which leaves 110 prompts that say something. One prediction of five held (D123).
+
 ## Limits
 
 - **On Inkling: 250 steps, two seeds of the main arm and one of the others.** What a longer fine-tune, a lower

@@ -224,6 +224,33 @@ No position is drifting at any window. The class fractions against the pass coun
 - **The outputs stay close at any count:** at 33 passes 0.0066 nats and the same top token at 98.2% of
   positions on Inkling, 0.0003 nats and 99.8% on the research model. `[measured]`
 
+### The same weights at two numeric precisions (added 2026-12-04)
+
+A perturbation of 1e-4 is small. Two ways of running the same checkpoint differ by more. The shipped checkpoint
+was run as the library loads it in bfloat16 and in float32, on the 140 prompts of the sweep (5,025 positions;
+`inkling_precision_v1`, D122, D123). Passes 4 to 6 are extrapolation. `[measured]`
+
+| Pass | Positions where some core layer chose other experts, % | In this pass or an earlier one, % | Positions more than 1% apart after it, % | Median distance between the two states |
+|---|---|---|---|---|
+| 1 | 65.0 | 65.0 | 90.4 | 0.029 |
+| 2 | 85.9 | 91.2 | 96.9 | 0.052 |
+| 3 | 91.0 | 97.0 | 97.3 | 0.066 |
+| 4 | 94.8 | 98.8 | 98.3 | 0.11 |
+| 5 | 96.5 | 99.4 | 98.4 | 0.10 |
+| 6 | 96.1 | 99.5 | 98.9 | 0.10 |
+
+- **Inside the shipped three passes the two precisions choose other experts, in some core layer, at 97% of
+  positions,** on all 140 prompts, and the states end 6.6% of their length apart (median). `[measured]`
+- **The output is almost the same:** the same top token at 96.5% of positions, 0.0031 nats between the two
+  outputs, next-token loss 2.8925 in float32 and 2.8918 in bfloat16. `[measured]`
+- **So which experts a position uses, as reported in this project, is a fact about the float32 run.** The
+  measurements that rest on the output (the loss by pass count, the round of three) are not touched by this;
+  statements about particular expert choices are tied to the arithmetic. `[inferred]`
+- What is compared: in bfloat16 the library also rounds the de-quantised expert weights, which bfloat16 does
+  not hold exactly, and keeps routers, normalisations and readers in float32
+  (`NOTES/architecture_inkling.md`). The two runs differ in weights by that rounding and in the arithmetic of
+  the activations. The rate per layer was not stored. Nothing here says how the lab's own kernels behave.
+
 ## The brief's question
 
 *At n = 3, is the state near a fixed point, mid-trajectory, or at one phase of a cycle?*
@@ -286,7 +313,8 @@ D95, D98, D99).
 - **Prompts.** The sweep, the twins and the tests of the counter are on prompts of at most 128 tokens (140, 140
   and 35 prompts). The first nine passes are on 220 prompts that include the long ones, and show the same
   round.
-- **The task measure is next-token loss on the prompt,** not accuracy on an answer.
+- **The task measure is next-token loss on the prompt,** not accuracy on an answer. A first, rough count of
+  right answers by pass count is in the Phase 5 note (added 2026-12-04).
 - **One perturbation size and one seed** for the twins (1e-4, the frozen value). How the share of separated
   prompts depends on the size was not measured.
 - **The class "chaotic" is the frozen rule's,** met here by a jump. No Lyapunov exponent was estimated.

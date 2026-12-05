@@ -1,0 +1,177 @@
+{
+ "all_pairs": {
+  "pairs": 228,
+  "preference_unedited": -8.1509,
+  "preference_on_the_donor_prompt": 8.01572,
+  "edited_state_of_pass": {
+   "1": {
+    "whole_view/from_the_city_on": {
+     "shift": 0.977516,
+     "share_of_the_way": 0.0604651,
+     "donor_answer_likelier": 0.0307018
+    },
+    "whole_view/the_city": {
+     "shift": 0.668975,
+     "share_of_the_way": 0.04138,
+     "donor_answer_likelier": 0.0263158
+    },
+    "whole_view/between_the_city_and_the_last": {
+     "shift": 0.0634062,
+     "share_of_the_way": 0.00392205,
+     "donor_answer_likelier": 0.0219298
+    },
+    "whole_view/the_last": {
+     "shift": 0.0109745,
+     "share_of_the_way": 0.000678834,
+     "donor_answer_likelier": 0.0219298
+    },
+    "subspace": {
+     "shift": 0.00839398,
+     "share_of_the_way": 0.000519217,
+     "donor_answer_likelier": 0.0219298
+    },
+    "prelude_output": {
+     "shift": 0.902939,
+     "share_of_the_way": 0.0558521,
+     "donor_answer_likelier": 0.0350877
+    },
+    "controls": {
+     "share_of_the_way": {
+      "min": -0.000695417,
+      "median": -2.67527e-05,
+      "max": 0.00065915
+     },
+     "subspace_above_every_control": false
+    }
+   },
+   "2": {
+    "whole_view/from_the_city_on": {
+     "shift": 6.24774,
+     "share_of_the_way": 0.386459,
+     "donor_answer_likelier": 0.320175
+    },
+    "whole_view/the_city": {
+     "shift": 1.37956,
+     "share_of_the_way": 0.085334,
+     "donor_answer_likelier": 0.0570175
+    },
+    "whole_view/between_the_city_and_the_last": {
+     "shift": 1.43,
+     "share_of_the_way": 0.088454,
+     "donor_answer_likelier": 0.0438596
+    },
+    "whole_view/the_last": {
+     "shift": 0.32252,
+     "share_of_the_way": 0.0199497,
+     "donor_answer_likelier": 0.0263158
+    },
+    "subspace": {
+     "shift": 0.204109,
+     "share_of_the_way": 0.0126254,
+     "donor_answer_likelier": 0.0219298
+    },
+    "prelude_output": {
+     "shift": 2.77789,
+     "share_of_the_way": 0.171829,
+     "donor_answer_likelier": 0.118421
+    },
+    "controls": {
+     "share_of_the_way": {
+      "min": -0.000140622,
+      "median": 0.000602958,
+      "max": 0.00152601
+     },
+     "subspace_above_every_control": true
+    }
+   }
+  }
+ },
+ "pairs_where_the_model_prefers_the_right_answer_on_both_prompts": {
+  "pairs": 222,
+  "preference_unedited": -8.34233,
+  "preference_on_the_donor_prompt": 8.0395,
+  "edited_state_of_pass": {
+   "1": {
+    "whole_view/from_the_city_on": {
+     "shift": 1.00794,
+     "share_of_the_way": 0.0615279,
+     "donor_answer_likelier": 0.00900901
+    },
+    "whole_view/the_city": {
+     "shift": 0.690825,
+     "share_of_the_way": 0.0421702,
+     "donor_answer_likelier": 0.0045045
+    },
+    "whole_view/between_the_city_and_the_last": {
+     "shift": 0.065338,
+     "share_of_the_way": 0.00398845,
+     "donor_answer_likelier": 0.0
+    },
+    "whole_view/the_last": {
+     "shift": 0.0133159,
+     "share_of_the_way": 0.000812846,
+     "donor_answer_likelier": 0.0
+    },
+    "subspace": {
+     "shift": 0.00992604,
+     "share_of_the_way": 0.000605918,
+     "donor_answer_likelier": 0.0
+    },
+    "prelude_output": {
+     "shift": 0.929681,
+     "share_of_the_way": 0.0567508,
+     "donor_answer_likelier": 0.0135135
+    },
+    "controls": {
+     "share_of_the_way": {
+      "min": -0.000737568,
+      "median": -4.64231e-05,
+      "max": 0.000655079
+     },
+     "subspace_above_every_control": false
+    }
+   },
+   "2": {
+    "whole_view/from_the_city_on": {
+     "shift": 6.36768,
+     "share_of_the_way": 0.388704,
+     "donor_answer_likelier": 0.306306
+    },
+    "whole_view/the_city": {
+     "shift": 1.41412,
+     "share_of_the_way": 0.0863226,
+     "donor_answer_likelier": 0.036036
+    },
+    "whole_view/between_the_city_and_the_last": {
+     "shift": 1.45662,
+     "share_of_the_way": 0.0889166,
+     "donor_answer_likelier": 0.0225225
+    },
+    "whole_view/the_last": {
+     "shift": 0.318256,
+     "share_of_the_way": 0.0194274,
+     "donor_answer_likelier": 0.0045045
+    },
+    "subspace": {
+     "shift": 0.198721,
+     "share_of_the_way": 0.0121306,
+     "donor_answer_likelier": 0.0
+    },
+    "prelude_output": {
+     "shift": 2.84384,
+     "share_of_the_way": 0.173597,
+     "donor_answer_likelier": 0.0990991
+    },
+    "controls": {
+     "share_of_the_way": {
+      "min": -0.0001648,
+      "median": 0.000607356,
+      "max": 0.00155442
+     },
+     "subspace_above_every_control": true
+    }
+   }
+  }
+ },
+ "donor_answer_likelier_unedited": 0.0219298
+}

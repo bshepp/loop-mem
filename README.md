@@ -72,7 +72,7 @@ variance were not matched in the size of the edit. What they show is in
   by their mean, 21 times the same replacement in the depth-wise input).
 - Of the brief's five predictions: a pass count carried in one or two directions of the state is confirmed at
   pilot scale; routing differs by pass, with a small effect on the output; storage at punctuation and at
-  repeated tokens is refuted; carried intermediate results are open; a latched scratch register is not
+  repeated tokens is refuted; carried intermediate results are partly supported (2026-12-04; see below); a latched scratch register is not
   supported (none of 86 directions of the spectra and none of 12 candidate subspaces meets its conditions).
 - At the state the last pass reads, the whole-sequence pass map has a leading eigenvalue above 1 on all eight
   prompts examined (1.02 to 2.44). Each such eigenvalue belongs to one position, and the positions follow no
@@ -172,7 +172,23 @@ Side quests run with it on 2026-12-04, on the shipped models (extrapolation; in 
 - The output layers read the marker coordinate in the direction predicted on 2026-11-25, and it accounts for
   1.5% of the difference between a two-pass and a three-pass output.
 
-Not done: the transplant beyond pilot size and the answer measure it needs (prediction 3).
+Checks of 2026-12-04, evening, before a note with questions for the lab (D121 to D124; about $5.21):
+
+- The same weights in bfloat16 and in float32 choose other experts, in some core layer, at 97% of positions
+  within the shipped three passes; the outputs agree on the top token at 96.5% of positions and the loss is the
+  same to 0.001 nats (Phase 4 note). Which experts a position uses is a fact about the float32 run.
+- Right answers by pass count, a rough first test on 158 prompts (Phase 5 note): at three passes the models
+  fine-tuned with a randomised count are right as often as the control (28.5% against 29.7%); one pass gives
+  fewer right answers than three in every model that takes any count.
+- The pass counter is not a scratch register by the brief's test: the input layers write its directions and
+  the output layers answer to a swap of its content three quarters as much as the next pass does (Phase 3
+  note).
+- Prediction 3, with the answer measure repaired and 228 pairs: what pass 2 hands pass 3 moves a two-hop
+  answer 39% of the way to another prompt's; the bridge-country subspace at the answer position carries 1.3%,
+  above all 20 controls (Phase 3 note).
+- The lab's announcement gives no reason for three passes and no source for its lookup test (D122).
+
+Wanted by Brian for later, not started: the fine-tune again with three times as many steps.
 
 Cloud spend: about $42.62 before 2026-12-03 and about $10.81 that day, against the limit Brian set for it ($32 of
 credit, until 21:00 his time; D85). The job log is in `NOTES/compute.md`.

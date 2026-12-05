@@ -2821,3 +2821,75 @@ Both are in distribution. Predictions, written before the fits and the runs:
 | B4 | and by less than a tenth of the way | 80% |
 | B5 | the city's tokens alone (pass 3) move it further than the last position alone | 60% |
 | B6 | the donor's prelude output for pass 3 (own message) moves it less than the donor's whole message does | 50% |
+
+**D124. The counter and the bridge runs scored: the counter is not a scratch register, and what pass 2 hands
+pass 3 decides a good part of a two-hop answer (the readings are mine).** 2026-12-04, 22:05. 7 of 11 predictions
+held. Both runs are in distribution (the shipped three passes).
+
+*The counter against the four conditions* (`results/phase3/counter_readout_v1`; 35 held-out prompts, 1,293
+positions; effects are KL from the unedited output, nats):
+
+| | Counter directions (2) | 20 controls, matched variance | 20 controls, edit of the same size |
+|---|---|---|---|
+| Swap: pass 3 reads the state of pass 2 with the content of pass 1's | 0.111 | 0.0002 to 0.0003 | 0.008 to 0.011 |
+| Swap: the output layers read the state of pass 3 with the content of pass 2's | 0.085 | 0.0007 to 0.0010 | 0.197 to 0.334 |
+| Mean of the same pass, read by pass 3 | 0.0011 | 0.0005 to 0.0007 | 0.0006 to 0.0007 |
+| Mean of the same pass, read by the output layers | 0.0013 | 0.0013 to 0.0018 | 0.0032 to 0.0045 |
+
+Variance of the prelude output inside the counter's directions: 8.5, against 1.0 to 1.4 inside the controls;
+of the state after passes 1, 2, 3: 2.9, 3.9, 28.7. Verdict of the frozen rule for every replacement and kind
+of control: conditions 1, 2 and 4 fail, 3 holds.
+
+| | Prediction | Result | |
+|---|---|---|---|
+| C1 | effect on the output layers below 0.05 of the effect on the next pass | 0.76 of it | **failed** |
+| C2 | that effect below the median of its 20 controls of matched size | 0.085 against a median of 0.229, below all 20 | held |
+| C3 | all four conditions met with the swap and controls of matched size | 1, 2 and 4 fail | **failed** |
+| C4 | condition 1 holds | 8.5 against 1.0 to 1.4 | **failed** |
+| C5 | no qualification with the frozen mean replacement | none | held |
+
+Reading. The pass count is memory the loop makes and reads: the next pass answers to a swap of it 12.7 times
+as much as to a random direction moved as far. It is not held in a place of its own: the input layers write
+the same directions, and the output layers answer to the swap three quarters as much as the next pass does,
+though less than to random directions moved as far (0.37 times). What I told Brian before the run, that it
+would pass the first three conditions, was wrong for the first two. `[measured]` for the numbers, `[inferred]`
+for the reading.
+
+*The bridge transplant* (`results/phase3/bridge_v1`; 228 pairs on held-out cities; preference: log-probability
+of the donor's whole answer minus that of the receiver's own; -8.15 unedited, +8.02 on the donor's prompt):
+
+| Handed from the donor | Pass 2 reads it: share of the way | Pass 3 reads it | Donor's answer the likelier one (pass 3), % |
+|---|---|---|---|
+| The whole message, from the city on | 0.060 | 0.386 | 32.0 |
+| The message at the city's tokens | 0.041 | 0.085 | 5.7 |
+| Between the city and the last position | 0.004 | 0.088 | 4.4 |
+| The last position | 0.001 | 0.020 | 2.6 |
+| The bridge-country subspace at the last position | 0.0005 | 0.013 | 2.2 |
+| Its 20 controls | -0.0007 to 0.0007 | -0.0001 to 0.0015 | |
+| The donor's prelude output instead, own message | 0.056 | 0.172 | 11.8 |
+
+| | Prediction | Result | |
+|---|---|---|---|
+| B1 | the whole message handed to pass 3 moves the preference more than half of the way | 0.386 | **failed** |
+| B2 | the last position alone moves it less than a quarter of the way | 0.020 | held |
+| B3 | the bridge subspace at the last position moves it further than every control | 0.013 against at most 0.0015 | held |
+| B4 | and by less than a tenth of the way | 0.013 | held |
+| B5 | the city's tokens alone move it further than the last position alone | 0.085 against 0.020 | held |
+| B6 | the donor's prelude output moves it less than the donor's whole message | 0.172 against 0.386 | held |
+
+Reading. Prediction 3 of the brief moves from inconclusive to partly supported: what pass 2 hands pass 3 is
+used for the answer, more than the pass's depth-wise input is, and it is spread over the positions from the
+city on. The part that can be named as the bridge country, its subspace at the answer position, is real and
+small (1.3% of the way). The transplant of a whole message does not tell the country from anything else pass
+2 made of the city. `[measured]` for the numbers, `[inferred]` for the reading.
+
+*A correction to D123.* It said that under the second answer rule "the other models change by 3 points at
+most". The largest change of another cell is 5.7 points (`ft16` at 2 passes, 19.6 to 25.3). The three
+statements made there from the table hold under the second rule too.
+
+*The bridge fit.* Its first version read the full capture, which stored the last position of only 30 two-hop
+prompts (20 countries). It was replaced before any run by a fit on the content capture, which stored all 342
+(57 countries, 228 fit prompts, 114 held out). No model run used the first.
+
+Cost of the two jobs: about $1.60 (quoted to Brian as about $3). Spent of the $100: about $49.58. Wanted by
+Brian for later and not started: the fine-tune again with three times as many steps (about $7).

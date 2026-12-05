@@ -492,5 +492,7 @@ its last upload:
 | `6b139efcdccc34da94511548` | The same for `ft16` (`configs/phase5_answers_ft16.yaml`), done | h200 | 7.3 | about $0.60 |
 | `6b139efedccc34da94511551` | The same for `ft112` (`configs/phase5_answers_ft112.yaml`), done | h200 | 6.9 | about $0.57 |
 | `6b139effdccc34da9451155c` | The same for the research model (`configs/phase5_answers_research.yaml`), done | h200 | 6.8 | about $0.56 |
+| `6b13a53edccc34da94512913` | The pass counter against the four conditions, 35 held-out prompts (`configs/phase3_inkling_counter_readout.yaml`; Brian's go of D123), done | h200 | 6.2 | about $0.51 |
+| `6b13a5405f905d98005900d2` | The bridge transplant with the whole answer as the measure, 228 pairs (`configs/phase3_inkling_bridge.yaml`), done | h200 | 13.1 | about $1.09 |
 
-Spent of the $100 of D105: about $47.98 (2026-12-04, 21:45).
+Spent of the $100 of D105: about $49.58. Nothing is running (2026-12-04, 22:05).

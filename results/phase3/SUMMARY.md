@@ -69,7 +69,9 @@ devices in `gpu_smoke_v1/compare_cpu_v1.md`; the spectra in `jacobian_gpu_v1/tab
 - **Prediction 5 is not supported.** No subspace that the loop keeps to itself was found. None of 86
   directions of the spectra, tested where they were found, and none of 12 candidate subspaces on 42 held-out
   prompts meets the conditions for a scratch register. The lead of the earlier version, a real eigenvalue near
-  +1, was followed: its direction is not one. `[measured]`
+  +1, was followed: its direction is not one. `[measured]` The pass counter's directions do not qualify either
+  (added 2026-12-04): the input layers write them, and the output layers answer to a swap of their content
+  three quarters as much as the next pass does. `[measured]`
 - **Along the direction of a leading eigenvalue, the loop carries what it holds instead of rebuilding it.**
   Cleared at its own position, the content is still missing in the next state for 85 of 86 directions: 1.2
   times what was removed where the eigenvalue is near or above 1, 0.76 below, against 0.01 for matched random
@@ -79,8 +81,12 @@ devices in `gpu_smoke_v1/compare_cpu_v1.md`; the spectra in `jacobian_gpu_v1/tab
   passes, and mean ablation removed 1.4 to 3.5 times as much along a candidate as along its controls. A rerun
   with controls of matched size cut the candidates' lead in output effect from 23 to 35 times down to 2 to 3
   times. The lead that is left is real; the verdicts did not change. `[measured]`
-- **Prediction 3 is open.** The bridge entity of a two-hop question is decodable and more so after each pass,
-  but transplanting it at the answer position does not carry the donor's answer (pilot). `[measured]`
+- **Prediction 3 is partly supported (added 2026-12-04; open at pilot scale).** What pass 2 hands pass 3
+  decides a good part of a two-hop answer. With another prompt's whole message, the preference for that
+  prompt's answer over the prompt's own moves 39% of the way to its value on that prompt (228 pairs), against
+  17% with its depth-wise input. It is spread over the positions from the city on. The bridge-country subspace
+  at the answer position carries 1.3% of the way, more than every one of 20 matched controls. Pass 1 hands
+  pass 2 little (6%). `[measured]`
 - **At the state pass 3 reads, the whole-sequence map enlarges some small changes, on every prompt examined.**
   Its leading eigenvalue is 1.02 to 2.44 on eight prompts. At the state pass 2 reads it is 0.95 or more on six
   of the eight. Neither state is a fixed point, so this describes one pass at that state, not repetition.
@@ -647,6 +653,42 @@ and with another prompt's content in the counter subspace the next state is 10% 
 donor's. Mean ablation leaves a pass count where it was, so the partial replay is the test for those.
 `[measured]`
 
+### The pass counter against the four conditions (added 2026-12-04)
+
+The counter's directions (the two in which the mean states of the three passes differ) went through the test in
+the pilot only. Here they are on the 35 held-out prompts of the hold test, at the shipped three passes, with the
+candidates and the 20 controls of that test (`counter_readout_v1`, D123, D124). Two replacements: the mean of the
+same pass, as the frozen test says, which leaves the count where it was; and a swap, the content of another
+pass's state of the same prompt, which changes it. Effects are KL from the unedited output in nats, over 1,293
+positions. `[measured]`
+
+| | Counter directions (2) | 20 controls, matched variance | 20 controls, edit of the same size |
+|---|---|---|---|
+| Swap: pass 3 reads the state of pass 2 with the content of pass 1's | 0.111 | 0.0002 to 0.0003 | 0.008 to 0.011 |
+| Swap: the output layers read the state of pass 3 with the content of pass 2's | 0.085 | 0.0007 to 0.0010 | 0.197 to 0.334 |
+| Swap: the same with the content of pass 1's | 0.098 | 0.0007 to 0.0011 | 0.223 to 0.379 |
+| Mean of the same pass, read by pass 3 | 0.0011 | 0.0005 to 0.0007 | 0.0006 to 0.0007 |
+| Mean of the same pass, read by the output layers | 0.0013 | 0.0013 to 0.0018 | 0.0032 to 0.0045 |
+
+- **The counter's directions do not qualify,** with either replacement and either kind of control: conditions
+  1, 2 and 4 fail and condition 3 holds. `[measured]`
+- **Condition 1 fails: the input layers write these directions.** The prelude output's variance inside them is
+  8.5, against 1.0 to 1.4 inside the controls. What is the loop's own is the difference between the passes
+  along them, not the directions. Condition 2, as frozen, asks for more variance after pass 1 or 2 than in the
+  prelude output: it is 2.9 and 3.9, and 28.7 after pass 3. `[measured]`
+- **The next pass reads the count far more than anything else moved as far:** 0.111 nats, 12.7 times the
+  median control with an edit of the same size. The swap moves the counter's directions 17.6 times as far as it
+  moves a control's. `[measured]`
+- **The output layers answer to the swap too, three quarters as much** (0.085 nats), where condition 4 asks for
+  under 0.05 of the next pass's effect. They are less sensitive to these directions than to random ones moved
+  as far (0.37 times the median control); the swap is large, so the effect is large all the same. Nearly all of
+  it lies along the one direction from the mean state of pass 2 to that of pass 3 (0.084 nats). `[measured]`
+- Coordinate 2027, swapped: 0.007 nats on the output layers, 0.08 times its median control of the same size,
+  and nothing on the next pass (0.0003). `[measured]`
+
+So the pass count is memory the loop makes and reads, held in directions that are not private to it.
+`[inferred]`
+
 ## Positions (step 8, prediction 4)
 
 The messages at one class of positions are replaced by the mean message, and the output is scored at later
@@ -717,15 +759,51 @@ top token is most often a colon (97 of 171 prompts); the readouts after one or t
 often give a space or the answer. `[measured]` A fair version of these tests has to score the first token that
 carries content. It has not been written.
 
+### The transplant repeated, with the whole answer as the measure and at more positions (added 2026-12-04)
+
+228 pairs of two-hop prompts on held-out cities (114 receivers, two donors each): the same relation, another
+country and another answer, the same number of tokens, so that the two prompts differ in the city's tokens
+only. At the shipped three passes, on the GPU (`bridge_v1`, D123, D124). A pass of the receiver is handed the
+donor's state at some positions, everything else its own. The measure is the log-probability of the donor's
+whole answer minus that of the receiver's own, teacher forced: -8.15 nats unedited and +8.02 on the donor's own
+prompt. "Share of the way" lies between those two, over all pairs. The model prefers the right answer on both
+prompts in 222 of the 228 pairs; on those alone every share below is within 0.004. `[measured]`
+
+| Handed from the donor | Pass 2 reads it: share of the way | Pass 3 reads it: share of the way | Donor's answer the likelier one (pass 3), % of pairs |
+|---|---|---|---|
+| The whole message, from the city on | 0.060 | 0.386 | 32.0 |
+| The message at the city's tokens | 0.041 | 0.085 | 5.7 |
+| The message between the city and the last position | 0.004 | 0.088 | 4.4 |
+| The message at the last position | 0.001 | 0.020 | 2.6 |
+| The bridge-country subspace at the last position (56 dimensions) | 0.0005 | 0.013 | 2.2 |
+| Its 20 matched random subspaces | -0.0007 to 0.0007 | -0.0001 to 0.0015 | |
+| Reference: the donor's prelude output instead, own message | 0.056 | 0.172 | 11.8 |
+
+Unedited, the donor's answer is the likelier one in 2.2% of pairs.
+
+- **What pass 2 hands pass 3 decides a good part of the answer.** With the donor's whole message, the
+  preference moves 6.25 of the 16.2 nats between the two prompts, and the donor's answer becomes the likelier
+  one in 32% of pairs. What pass 1 hands pass 2 does little (0.06). `[measured]`
+- **More than the depth-wise input does.** Pass 3 started from the donor's prelude output, with its own
+  message, moves 0.17 of the way. That reference swaps the block sum a pass starts from; the embeddings every
+  layer also reads stay the receiver's, as does everything the output layers read. `[measured]`
+- **It is spread over positions.** Handed over alone, the city's tokens, the positions after them and the last
+  position move 0.085, 0.088 and 0.020: 0.19 together, against 0.39 for all at once. `[measured]`
+- **The bridge country's subspace at the answer position is used, and is a small part:** 0.013 of the way,
+  above every one of its 20 controls (at most 0.0015), two thirds of what the whole state at that position
+  carries. At the state pass 2 reads it is inside its controls. `[measured]`
+- **What this does not show:** that what is carried is the country. The donor's message also holds whatever
+  else pass 2 made of the donor's city. Only the subspace row is specific to the bridge entity. `[inferred]`
+
 ## The five predictions
 
 | # | Prediction | Verdict | Basis |
 |---|---|---|---|
 | 1 | Pass-phase state | **Confirmed** (at pilot scale here; on 35 held-out prompts in Phase 4) | pass decodable at 100%; one direction swapped makes pass 3 read, route and write as pass 2; 20 controls do nothing (7 prompts); a fourth pass (extrapolation, 220 prompts) does not repeat the last pass. Added 2026-12-03 from the Phase 4 note: the replay holds on 35 held-out prompts (88.7% of positions, controls 0%), and pass 4 handed the counter content of the second state acts as a last pass (100%, controls 6 to 9%; extrapolation) |
 | 2 | Routing state | **Confirmed, with a small effect on the output** | experts differ by pass (36% to 49% change, 344,862 positions); forcing pass 1's costs 0.063 nats (220 prompts); the previous pass's state sets where the next reads |
-| 3 | Carried intermediate results | **Inconclusive** | bridge country decodable, rising 0.69 to 0.98; transplant at the answer position does not carry it (6 receivers); carries and pointer nodes not decodable; the answer measure needs repair |
+| 3 | Carried intermediate results | **Partly supported** (2026-12-04; inconclusive at pilot scale) | bridge country decodable, rising 0.69 to 0.98; pass 3 handed another prompt's whole message moves the answer preference 39% of the way to that prompt's (228 pairs; 17% for the depth-wise input); the bridge-country subspace at the answer position carries 1.3%, above all 20 controls; carries and pointer nodes not decodable |
 | 4 | Storage at low-information positions | **Refuted for punctuation and repeated tokens; not supported for the first position** | punctuation and repeated tokens equal random positions (80 and 22 cases); the first position costs 3 to 6 times a random one, but its state depends on the first token alone |
-| 5 | Latched scratch register | **Not supported** | none of 86 directions of the spectra (8 prompts, tested where found) and none of 12 candidate subspaces (42 held-out prompts) meets the four conditions, with controls matched in variance or in size; the directions of the leading eigenvalues carry content across passes, but the input layers write them and the output layers read them |
+| 5 | Latched scratch register | **Not supported** | none of 86 directions of the spectra (8 prompts, tested where found) and none of 12 candidate subspaces (42 held-out prompts) meets the four conditions, with controls matched in variance or in size; the directions of the leading eigenvalues carry content across passes, but the input layers write them and the output layers read them; the pass counter's directions fail conditions 1, 2 and 4, with a swap or a mean as the replacement (35 held-out prompts, added 2026-12-04) |
 
 The brief ranked these from most to least likely. So far the order holds at the top: the first is confirmed.
 The last is without support. Its one lead was followed and is not a register. What was found in its place is
@@ -773,8 +851,10 @@ directions that are in plain view of the input and the output. What that content
    its three passes for as long as it is run. Extrapolation.
 3. The pass counter's replay at more than pilot size: done on 35 held-out prompts with 20 controls per
    candidate (Phase 4 note, "The hold test"): 88.7% of positions, where the pilot had 7 prompts. The transplant
-   is still at pilot size, and its runner still assumes the CPU.
+   was at pilot size until 2026-12-04 (item 4).
 4. An answer measure that scores the first token carrying content, then the transplant again, and at positions
-   other than the last.
+   other than the last: done on 2026-12-04, with the whole answer as the measure ("The transplant repeated").
+   Open after it: which part of what pass 2 hands on is the bridge entity, beyond the 1.3% found at the answer
+   position.
 5. Spectra on prompts longer than 14 tokens.
 6. The research model, and more pass counts on both models (Phase 4): run on 2026-12-03, in the Phase 4 note.
