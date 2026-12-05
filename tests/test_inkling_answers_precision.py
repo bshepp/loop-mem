@@ -49,6 +49,51 @@ def test_what_counts_as_a_right_answer():
     assert not answers.is_right(" 775712", " 77571") and not answers.is_right(" Parisian", " Paris") and not answers.is_right(" the 77571", " 77571") and not answers.is_right("", " F")
 
 
+def test_what_counts_as_a_right_answer_in_the_chat_format():
+    assert answers.reply_text("77571<|end_message|><|content_model_end_sampling|>junk") == "77571" and answers.reply_text("no specials") == "no specials"
+    assert answers.gives("77,571", "77571") and answers.gives("The answer is 77571.", "77571") and not answers.gives("775712", "77571") and not answers.gives("177571", "77571")
+    assert answers.gives("Brasilia", "Brasília") and answers.gives("Mexican peso", "peso") and answers.gives("EURO", "euro") and not answers.gives("pesos", "peso") and not answers.gives("", "peso")
+    assert answers.gives("F", "F", True) and answers.gives("You arrive at F.", "F", True) and not answers.gives("E->B, so F", "F", True) and not answers.gives("f", "F", True) and not answers.gives("", "F", True)
+    assert answers.plain("  Brasília, 1,234 ") == "  brasilia, 1234 "
+
+
+class Chat(Numbers):
+    """Numbers as tokens; the chat template puts 100 and 101 around the question, and the two reply-start tokens are 102 and 103."""
+
+    def encode(self, text, add_special_tokens=True):
+        return {"<|message_model|>": [102], "<|content_text|>": [103]}.get(text) or super().encode(text, add_special_tokens)
+
+    def apply_chat_template(self, messages, tokenize=True, reasoning_effort=None):
+        assert reasoning_effort == "none" and tokenize and len(messages) == 1 and messages[0]["role"] == "user"
+        return {"input_ids": [100, *super().encode(messages[0]["content"]), 101]}
+
+    def decode(self, tokens):
+        return " ".join(str(t) for t in tokens[:1]) + "<|end_message|>" + " ".join(str(t) for t in tokens[1:])
+
+
+def test_the_answer_run_in_the_chat_format(model, tmp_path, monkeypatch):
+    import yaml
+
+    rows = [{"id": f"q{i}", "category": ["arithmetic", "pointer-1", "pointer-2"][i % 3], "question": " ".join(str(5 + i + j) for j in range(6 + i)), "answer": str(20 + i)} for i in range(6)]
+    (tmp_path / "questions.jsonl").write_text("\n".join(json.dumps(r) for r in rows) + "\n", encoding="utf-8")
+    prompts = answers.chat_prompts(str(tmp_path / "questions.jsonl"), Chat())
+    assert prompts[0]["input_ids"] == [100, 5, 6, 7, 8, 9, 10, 101, 102, 103] and prompts[0]["answer_ids"] == [20]
+    out = tmp_path / "out"
+    (tmp_path / "run.yaml").write_text(yaml.safe_dump({
+        "run_id": "tiny", "output_dir": str(out), "model": {"repo": "tiny", "shipped_passes": 3},
+        "answers": {"format": "chat", "questions_file": str(tmp_path / "questions.jsonl"), "passes": [1, 3], "new_tokens": 3, "batch_size": 4},
+    }), encoding="utf-8")  # fmt: skip
+    monkeypatch.setattr(answers, "load_model", lambda cfg: (model, Chat(), "tiny"))
+    answers.main(str(tmp_path / "run.yaml"))
+    lines = [json.loads(x) for x in (out / "answers.jsonl").read_text(encoding="utf-8").splitlines()]
+    assert len(lines) == 6 and all("<|" not in line["by_passes"]["3"]["written"] for line in lines) and isinstance(lines[0]["by_passes"]["3"]["exact"], bool)
+    summary = json.loads((out / "summary.json").read_text(encoding="utf-8"))
+    assert set(summary["by_category"]) == {"arithmetic", "pointer-1", "pointer-2", "pointer", "all"} and summary["by_category"]["pointer"]["prompts"] == 4 and "share_exact" in summary["by_category"]["all"]
+    text = (out / "tables.md").read_text(encoding="utf-8")
+    assert "Chat format" in text and "nothing else" in text and "nan" not in text.lower()
+    assert json.loads((out / "manifest.json").read_text(encoding="utf-8"))["tokens_per_prompt"] == [10, 15]
+
+
 def test_decoding_a_batch_is_decoding_each_prompt_and_the_answer_loss_is_the_library_one(model):
     batch = [[5, 17, 99, 3, 42], [8, 61, 23, 77, 31, 12, 9, 40], [7, 7, 30]]
     together = answers.write(model, batch, passes=2, new_tokens=3)

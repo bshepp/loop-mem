@@ -2923,3 +2923,46 @@ say so in the report.
 | F4 | the control keeps the round: loss with 4 passes more than 0.2 above its loss with 3 | 90% |
 | F5 | no overfitting in the control: its loss with 3 passes on the 35 curve prompts is lower after 625 steps than after 250 | 65% |
 | F6 | on the shuffled-token prompts the difference with 3 passes is below the 0.077 of the 250-step arms | 50% |
+
+**D126. The answer test in the chat format: what the template does, the questions, the rule, and predictions
+(the design is mine; Brian's go is in D125).** 2026-12-04, 23:10.
+
+*The chat template was read before use* (`chat_template.jinja` of both checkpoints, 6.9 kB; the two differ only
+in how a tool call is headed). It is a Jinja template rendered by the library's sandbox, not model code. It
+writes an optional tool declaration, then one system message "Thinking effort level: x" (0.9 unless
+`reasoning_effort` is given; "none" gives 0), then each message as a role token, a content-type token, the text
+and `<|end_message|>`. It has no generation prompt: the model writes `<|message_model|>` and a content type
+itself. Nothing in it reads files or the network.
+
+*The test.* `loopmem.runs.inkling_answers` with `format: chat`. A question is one user message, thinking effort
+none, and the reply is started for the model with `<|message_model|><|content_text|>`, so that it answers at
+once at every pass count (left to itself it could open a thinking message). 5 tokens are written greedily; the
+reply is the text before the first special token.
+
+*The questions* (`data/phase5_chat_questions.jsonl`, built by `loopmem.data.chat_questions`): 100 new sums and
+200 new pointer chains (50 each of 1, 2, 3 and 4 hops) from the generators of the fixed set with seeds of their
+own, none of them in the fixed set, and the 58 two-hop facts no fine-tune saw. Each asks for the answer alone.
+31 to 69 tokens with the template.
+
+*The rule, fixed before any run:* right if the reply contains the answer as a whole word (case, accents and the
+commas inside numbers ignored); for a pointer chain, if the first letter A to H standing alone in the reply is
+the answer. Also reported: the share of replies that are the answer and nothing else, and the log-probability
+of the whole answer.
+
+*Models:* shipped, the control `ft3`, `ft16`, the research model; then the two 750-step arms of D125 when they
+exist. Passes 1, 2, 3, 4, 6, 10. `ft112` is left out to keep the cost near what I quoted. The fine-tunes were
+made on bare text and never saw the chat format. One limit to keep in mind: with 50 chains per number of hops,
+a cell of that table is good to about 7 points.
+
+The shipped model runs first, alone, as the check that the format gives direct answers.
+
+| | Prediction | My probability |
+|---|---|---|
+| Q1 | shipped, 3 passes: more than half of the 358 questions right | 65% |
+| Q2 | shipped: more right with 3 passes than with each of 1, 2 and 4 | 80% |
+| Q3 | shipped: the share with 6 passes is within 10 points of the share with 3 | 40% |
+| Q4 | `ft16` with 3 passes is within 5 points of the control with 3 | 60% |
+| Q5 | the control with 3 passes is no more than 10 points below the shipped model with 3 (a bare-text fine-tune does not break the chat format) | 60% |
+| Q6 | `ft16`: 1 pass is more than 10 points below 3 passes | 60% |
+| Q7 | research model, pointer chains of 2 or more hops: more right with 6 passes than with 2 | 65% |
+| Q8 | research model: the share with 10 passes is within 5 points of the share with 6 | 75% |

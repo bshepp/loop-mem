@@ -1,0 +1,24 @@
+# Right answers by number of passes, in the model's chat format: the lab's variable-loop research model (NOTES/decisions.md D126). One H200, float32.
+#
+# 358 questions that no fine-tune saw (100 sums, 200 pointer chains of 1 to 4 hops, 58 two-hop facts), each as a user's
+# message through the chat template with the thinking effort at none; the reply is started as plain text and 5 tokens
+# are written greedily for each pass count.
+#
+#     hf jobs uv run --flavor h200 --timeout 30m --secrets HF_TOKEN -d cloud/job.py '<json>'
+run_id: phase5_chat_answers_research_v1
+output_dir: results/phase5/chat_answers_research_v1
+threads: 8
+model:
+  repo: thinkingmachines/TML-d24-varloop-research
+  revision: 91a57fe2b779bbd12c0f74d1f518cbd5b84e8d0d
+  loader: stock
+  dtype: float32
+  device: cuda
+  shipped_passes: 3
+  training_note: "The lab's variable-loop research model: it saw 1 to 5 passes in training; passes above 5 are OUT OF DISTRIBUTION."
+answers:
+  format: chat
+  questions_file: data/phase5_chat_questions.jsonl
+  passes: [1, 2, 3, 4, 6, 10]
+  new_tokens: 5
+  batch_size: 64
