@@ -1,0 +1,26 @@
+# Do the model's specialist choices survive a change of numeric precision? (NOTES/decisions.md D122.) One H200.
+#
+# The SHIPPED Inkling 2 Mini, loaded by the library in bfloat16 and then in float32, on the 140 prompts of the sweep.
+# Passes 4 to 6 are EXTRAPOLATION. This is the one run of the project that uses bfloat16: it is the thing compared.
+#
+#     hf jobs uv run --flavor h200 --timeout 25m --secrets HF_TOKEN -d cloud/job.py '<json>'
+run_id: phase4_inkling_precision_v1
+output_dir: results/phase4/inkling_precision_v1
+threads: 8
+model:
+  repo: thinkingmachines/Inkling-2-Mini
+  revision: c9d028302cd0f035fdf8e7e91f089a4ce94d2195
+  loader: stock
+  dtype: float32
+  device: cuda
+  shipped_passes: 3
+prompts:
+  file: data/prompts_v2.jsonl
+  per_category: 20
+  seed: 0
+  max_tokens: 128                # short prompts only: 33 output distributions per prompt are held at once
+precision:
+  other: bfloat16
+  reference: float32
+  passes: 6
+  far: 0.01                      # apart: more than 1% of the state away

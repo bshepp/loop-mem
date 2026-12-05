@@ -1,0 +1,25 @@
+# Right answers by number of passes: the lab's variable-loop research model (NOTES/decisions.md D122). One H200, float32.
+#
+# 158 prompts with a known answer (sums, two-hop facts, pointer chasing) that no fine-tune saw. For each pass count
+# the model writes 8 tokens after the prompt (greedy) and the text is checked against the answer.
+#
+#     hf jobs uv run --flavor h200 --timeout 20m --secrets HF_TOKEN -d cloud/job.py '<json>'
+run_id: phase5_answers_research_v1
+output_dir: results/phase5/answers_research_v1
+threads: 8
+model:
+  repo: thinkingmachines/TML-d24-varloop-research
+  revision: 91a57fe2b779bbd12c0f74d1f518cbd5b84e8d0d
+  loader: stock
+  dtype: float32
+  device: cuda
+  shipped_passes: 3
+  training_note: "The lab's variable-loop research model: it saw 1 to 5 passes in training; passes above 5 are OUT OF DISTRIBUTION."
+prompts:
+  file: data/prompts_v2.jsonl
+answers:
+  ids_file: data/phase5_answer_eval_ids.json
+  max_tokens: 128
+  passes: [1, 2, 3, 4, 5, 6, 9, 12]
+  new_tokens: 8
+  batch_size: 32

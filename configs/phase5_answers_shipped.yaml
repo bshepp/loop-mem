@@ -1,0 +1,24 @@
+# Right answers by number of passes: the shipped Inkling 2 Mini (NOTES/decisions.md D122). One H200, float32.
+#
+# 158 prompts with a known answer (sums, two-hop facts, pointer chasing) that no fine-tune saw. For each pass count
+# the model writes 8 tokens after the prompt (greedy) and the text is checked against the answer.
+#
+#     hf jobs uv run --flavor h200 --timeout 20m --secrets HF_TOKEN -d cloud/job.py '<json>'
+run_id: phase5_answers_shipped_v1
+output_dir: results/phase5/answers_shipped_v1
+threads: 8
+model:
+  repo: thinkingmachines/Inkling-2-Mini
+  revision: c9d028302cd0f035fdf8e7e91f089a4ce94d2195
+  loader: stock
+  dtype: float32
+  device: cuda
+  shipped_passes: 3
+prompts:
+  file: data/prompts_v2.jsonl
+answers:
+  ids_file: data/phase5_answer_eval_ids.json
+  max_tokens: 128
+  passes: [1, 2, 3, 4, 5, 6, 9, 12]
+  new_tokens: 8
+  batch_size: 32

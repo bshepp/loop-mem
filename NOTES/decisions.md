@@ -2653,3 +2653,51 @@ The lab's own text gives no stated reason for three (`NOTES/research_notes/inkli
 "no standalone rationale"; the evidence it shows is that gains without chain-of-thought flatten beyond three
 passes). A web search on 2026-12-04 found no public copy of the lab's N-Hop Lookup test and nothing published
 on cycles or fixed points of the state; I did not reopen the model card.
+
+**D122. Three things before a note with findings and questions for the lab: Brian's go, what the lab's page
+says, and predictions for two runs (his decision; the designs are mine).** 2026-12-04. Brian: "Yes. Lets go
+ahead with 1, 2, and 4. I do want to do the retraining at three times as many steps eventually though". So: a
+bfloat16 against float32 comparison (about $1), answers scored at 1 to 12 passes on five models (about $2.50),
+and the free rereading of the lab's page. The retraining for three times as many steps (about $7) is wanted
+later and is not started. Out of the $100 of D105; about $44.37 was spent before this.
+
+*The lab's announcement, reread* (thinkingmachines.ai/news/inkling-2-mini, read by a subagent on 2026-12-04;
+its quotes are short and I have not reopened the page myself):
+
+- No reason is given for three passes, and no comparison of models trained at other fixed counts. The only
+  sentence on the point: Inkling 2 Mini "only supports a fixed number of looping passes".
+- The research model "was primarily trained for 3 passes of looping, with lower exposure to 1, 2, 4, and 5
+  passes", its RL "was done with 3 passes", and "A cleaner comparison would include every pass count in RL,
+  which we leave to future work."
+- N-Hop Lookup has no source, link or citation: lookup tables with fictional entries, a chain of lookups
+  without writing anything down, five answer options. The time-horizon test is Think Fast, arXiv 2606.07157,
+  which is public.
+- One figure shows no-CoT time horizons "for Inkling 2 Mini and TML-d24-varloop-research at 1, 2, 3, 5, and 10
+  passes". Its text labels are "(3 passes)" twice and the values 41 s, 16 s, 26 s, 37 s, 42 s, 40 s. Six values
+  for one point and five: I read it as Inkling 2 Mini at 3 passes 41 s, and the research model 16, 26, 37, 42,
+  40 s at 1, 2, 3, 5, 10 passes (the prose gives 16 s and 37 s for the research model). `[inferred]` from the
+  order of the labels. If so, on the lab's own test the specialised model is ahead at three passes by 41 s to
+  37 s, and nothing is published for it at any other count.
+- Nothing on what the state does across passes, and nothing on Inkling 2 Mini past three passes.
+
+*Run 1: precision* (`configs/phase4_inkling_precision.yaml`, `loopmem.runs.inkling_precision`). The shipped
+checkpoint loaded by the library in bfloat16 and in float32, the 140 prompts of the sweep, 6 passes. The one
+run of this project in bfloat16: it is the thing compared. It says how sensitive the choices are to arithmetic,
+not how the lab's own runtime behaves.
+
+*Run 2: answers* (`configs/phase5_answers_*.yaml`, `loopmem.runs.inkling_answers`). 158 prompts with a known
+answer that no fine-tune saw (52 sums, 58 two-hop, 48 pointer). The model writes 8 tokens after the prompt and
+the text is checked against the answer; also the log-probability of the whole answer. This replaces the answer
+measure of Phase 3, which scored a first token that is often a space. Five models: shipped, the control `ft3`,
+`ft16`, `ft112`, and the lab's research model.
+
+| | Prediction | My probability |
+|---|---|---|
+| P1 | between bfloat16 and float32, more than 10% of positions have a different expert choice somewhere within the shipped three passes | 75% |
+| P2 | the two outputs have the same top token at 97% of positions or more | 65% |
+| P3 | their next-token losses with three passes differ by less than 0.01 nats | 80% |
+| A1 | shipped model: answers are right more often with 3 passes than with 4 and than with 5 (all 158 prompts) | 85% |
+| A2 | `ft16`: the share right with 4, 5 and 6 passes is each within 5 points of the share with 3 | 70% |
+| A3 | flexibility costs answers at the shipped count: `ft16` with 3 passes is more than 5 points below the control with 3 | 55% |
+| A4 | several steps need passes even in a flexible model: on the pointer prompts `ft16` with 1 pass is more than 10 points below `ft16` with 3 | 65% |
+| A5 | the research model: the share right with 4, 5 and 6 passes is each within 5 points of the share with 3 | 80% |
