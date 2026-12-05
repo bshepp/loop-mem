@@ -2622,3 +2622,34 @@ Phase 5.
 Predictions written before the runs of 2026-12-03 and 04, by where they were run: Phase 4 on the shipped
 models 52 (42 held); the toys of Phase 5, 12 (9 held); the fine-tunes of Inkling 30 (25 held); the side quests
 on the shipped models 12 (12 held). 106 in all, 88 held.
+
+**D121. Three checks from data in hand, before drafting questions for the lab (mine).** 2026-12-04. Brian
+asked what could be answered cheaply or for nothing before a note with findings and questions is drafted. No
+model was run.
+
+1. *How easily a specialist choice flips inside the trained passes* (`inkling_twin_routing_v1`,
+   `research_twin_routing_v1`; a difference of 1e-4 of the state after pass 1). Inkling 2 Mini: a core layer
+   chooses differently at 1.4% of positions in pass 2 and at 5.8% in pass 3; 6.8% of positions are more than 1%
+   of the state apart after pass 3. Research model: 1.1%, 4.3%, 5.1%. So a numeric difference of that size
+   between two runtimes would change specialist choices at about one position in twenty within the shipped
+   three passes. The output barely moves (D98: the same top token at 99.9% of positions).
+2. *Shipped against the lab's flexible model at 3 passes, by category* (the 220-prompt captures of D91, D92).
+   Shipped minus research, in nats: arithmetic +0.131, pointer +0.083, shuffled tokens +0.079, prose +0.042,
+   repeated token (long) +0.028, shuffled (long) +0.017; code (long) -0.015, prose (long) -0.016, code -0.035,
+   two-hop -0.046, repeated token -0.071. No kind of prompt on which the specialised model is clearly ahead at
+   its own count; the lab's caution about comparing the two stands.
+3. *The price of flexibility by category* (`ft16` minus the control `ft3` at 3 passes, 33-pass captures):
+   pointer +0.039, prose +0.041, repeated token +0.046, code +0.051, shuffled tokens +0.075, arithmetic +0.160
+   (100 positions), two-hop +0.958 (203 positions). On six of seven kinds it is 0.04 to 0.16; the two-hop
+   prompts are apart, and they are where the control learned the most from fine-tuning (2.514 shipped, 0.901
+   control, 1.858 `ft16`). The control spent all 250 steps at 3 passes and `ft16` a sixth of them, so on
+   content that can be learned from the training prompts the comparison also measures that. This is why the
+   figure from the prompts never trained on (0.077, D110) is the cleaner one, and the 0.09 of D107 is partly
+   the two-hop prompts (they add about 0.04 to the average).
+   On the two-hop prompts `ft16` is also better with 1 pass (1.529) than with 3 (1.858): not understood, 20
+   prompts, noted.
+
+The lab's own text gives no stated reason for three (`NOTES/research_notes/inkling_post_release_survey.md`:
+"no standalone rationale"; the evidence it shows is that gains without chain-of-thought flatten beyond three
+passes). A web search on 2026-12-04 found no public copy of the lab's N-Hop Lookup test and nothing published
+on cycles or fixed points of the state; I did not reopen the model card.
