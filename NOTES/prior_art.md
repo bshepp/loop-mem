@@ -1,5 +1,11 @@
 # Prior art
 
+> **Status on 2026-12-05.** Compiled on 2026-11-24, four days after the models' release, and kept as written.
+> Its table of planned experiments is a plan of that date: the Jacobian spectra, the pass-phase probe with its
+> causal test, the sweep past the shipped pass count and Phase 5 have all been run since (`README.md`). Entries
+> on other people's work "in progress" are as of that date and were not rechecked, except the lab's
+> announcement, reread on 2026-12-04 (`NOTES/decisions.md`, D122).
+
 Compiled 2026-11-24 from the brief's reading list, the Goodfire write-up, Thinking Machines' own material, and a search
 for anything published about the two looped checkpoints in the four days since release. Provenance: **[read]** = read by
 me in full this session; **[digest]** = from a reader agent's full-text digest under `research_notes/` (figures were not

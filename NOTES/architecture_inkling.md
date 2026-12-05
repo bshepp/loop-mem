@@ -1,5 +1,15 @@
 # Architecture note — Inkling 2 Mini and TML-d24-varloop-research
 
+> **Status on 2026-12-05.** Written on 2026-11-24 from reading the code, before anything was run, and kept as
+> written. Where it says something is not built, unknown or open, read it as of that date. Since then: the
+> capture and intervention points of section 5 were built and tested (`loopmem.hooks.inkling`,
+> `loopmem.hooks.inkling_loop`); what a pass hands the next, and whether it is carried or recomputed, was measured
+> in Phase 3 (`results/phase3/SUMMARY.md`); Inkling 2 Mini itself was run to 33 passes and its trajectories
+> classified in Phase 4, so that did not need the research model alone (`results/phase4/SUMMARY.md`); and
+> bfloat16 was compared with float32 on 2026-12-04 through the library, not through the lab's own kernels: some
+> core layer chooses other experts at 97% of positions within three passes (Phase 4 note). No run contradicted
+> the description of the architecture given here.
+
 Source read in full on 2026-11-24: `src/transformers/models/inkling2_loop/modeling_inkling2_loop.py`,
 `modular_inkling2_loop.py` and `configuration_inkling2_loop.py` at transformers tag `v5.24.1`; `config.json` of both
 checkpoints at the revisions pinned in `verification.md`; the load-time conversion in `conversion_mapping.py` and

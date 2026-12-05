@@ -1,5 +1,8 @@
 # Architecture note — Huginn-0125
 
+> **Status on 2026-12-05.** Written on 2026-11-24 and kept as written. The cost estimates at the end of the note
+> were replaced by measured timings when Phase 2 ran (`NOTES/compute.md`, `results/phase2/SUMMARY.md`).
+
 Source read in full on 2026-11-24, as text, without executing it: `raven_modeling_minimal.py` (1,903 lines) and
 `raven_config_minimal.py` (99 lines) from `tomg-group-umd/huginn-0125` at revision
 `bb6621b65e90b6a4b9b29ef88dc83866d450470c`, plus `config.json`, `generation_config.json` and the model card at the same

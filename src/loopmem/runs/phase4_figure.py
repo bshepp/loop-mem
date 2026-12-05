@@ -126,7 +126,7 @@ def main(folder: str) -> None:
     path = Path(folder)
     data = collect(path)
     (path / "figures").mkdir(exist_ok=True)
-    title = "Loss, step size and trajectory classes against the number of passes\nEXTRAPOLATION beyond 3 passes (Inkling 2 Mini) and beyond 5 (research model)"
+    title = "Loss, step size and trajectory classes against the number of passes\nEXTRAPOLATION: all counts but 3 (Inkling 2 Mini), beyond 5 (research model)"
     fig = draw(data, 3, (1, 5), title)
     for suffix in ("png", "svg"):
         fig.savefig(path / "figures" / f"passes.{suffix}")

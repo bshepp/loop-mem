@@ -5,8 +5,13 @@ when it is known not to exist, does the probe stay quiet? The answer decides how
 Huginn and Inkling. The phase also sets the classification thresholds, which are now frozen.
 
 Every claim is tagged `[measured]` (from a run in this repository), `[replicated]` (a published result reproduced
-here) or `[inferred]` (an interpretation). All numbers come from `tables.md` in this folder, which is generated from
-the per-model files in `battery/`, `thresholds_fit.json` and `much_less_fit.json`.
+here) or `[inferred]` (an interpretation); the numbers in every table are `[measured]`. Numbers come from
+`tables.md` in this folder, which is generated from the per-model files in `battery/`, `thresholds_fit.json` and
+`much_less_fit.json`. The counts in F3 and F4 are those of `thresholds_fit.json` (`by_set`), which labels its own
+sample of trajectories; the table "Trajectories and reference labels" of `tables.md` is the battery's sample of
+the same models, and its counts differ. Audited against these files on 2026-12-05 (`NOTES/decisions.md`, D133):
+one statement was corrected (the last bullet of this note), and four ranges could not be traced to a generated
+file and are listed there.
 
 ## In brief
 
@@ -94,7 +99,7 @@ rules each trajectory meets, so a trajectory labelled converged that still meets
 
 **F6. The counting model does not drift (a failed prediction).** I labelled the counter that counts up as drifting
 by construction. It is not: its state moves by 0.3–1.5 times its own norm per pass (medians), with consecutive
-updates at cosines between −0.6 and 0.4. It encodes the count as a sequence of unrelated states, not as steady movement along a
+updates at cosines between −0.6 and 0.4 within the 16 trained passes (down to −0.73 later). It encodes the count as a sequence of unrelated states, not as steady movement along a
 direction. The classifier leaves all 64 of its trajectories unclassified at 8 and 16 passes, which is the correct
 reading of what the state does. `[measured]` Run past its trained range it ends in cycles of period 6, 9, 12 or 13,
 or in no recognisable class. `[measured]`
@@ -144,7 +149,7 @@ swap and clear tests checkable. `[measured]` throughout:
 - **Held.** In the fixed-count pointer models the answer follows the swapped state (at 0.92–1.00 in 23 of the 25
   swaps that change it). In the counters the count exists nowhere but the state, and shifting the state in time
   shifts the output with it.
-- **Held and not recovered.** The Inkling-like sampled pointer models trust the message. After a swap they keep their
+- **Held and not recovered.** The Inkling-like sampled pointer models follow the message. After a swap they keep their
   own answer on 2-hop queries only when three or more passes remain (0.71–0.97), and on 3- and 4-hop queries not
   even with five passes left (0.10–0.16). They match the swap's exact prediction in 0.09–0.83 of cases, so the
   outcome is neither clean recomputation nor a clean hand-over.
@@ -313,6 +318,9 @@ Jacobian directions, on eight message-passing toys (1,617 direction sets from de
   toys the leading directions lie 0.44 to 0.54 inside the subspace that separates the counts (mid-spectrum
   directions 0.09 to 0.19; chance 0.03 to 0.07), and the direction most inside it has an eigenvalue of 0.46 and
   0.66 at the median. `[measured]` A value held against small errors is held by a contracting map. `[inferred]`
-- **The test is blind to content held robustly.** Clearing the count's direction changes the counter toys' output
-  by less than 1e-6 nats, the rounding of float32. `[measured]` A null in output effect from this test does not
+- **The test often returns nothing for content that is known to be carried.** Clearing the count's direction in
+  what the next pass reads changes the counter toys' output by 3e-9 nats (`cnt_lin`) and 3e-7 nats (`cnt_mod`)
+  at the median, which is the rounding of float32. It is above every control at 34 of 128 operating points, and
+  in the `cnt_mod` toys it reaches 1.7 and 5.5 nats at single points. `[measured]` Corrected on 2026-12-05: this
+  bullet said "by less than 1e-6 nats" without "at the median". A null in output effect from this test does not
   show that a direction carries nothing. `[inferred]`

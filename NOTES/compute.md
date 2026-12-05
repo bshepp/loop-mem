@@ -1,6 +1,22 @@
-# Compute estimate per phase
+# Compute estimate per phase, and the log of what was spent
 
-Written 2026-11-25. **Every number here is an estimate from parameter counts and list prices, not a measurement.**
+## Spent to 2026-12-05
+
+| Period | Limit Brian set | Spent |
+|---|---|---|
+| 2026-11-29 to the night of 2026-12-02 (Phases 0 to 3) | $50 (2026-11-29) | about $42.62 |
+| 2026-12-03, daytime (Phase 4) | $32 of credit, until 21:00 | about $10.81 |
+| From the evening of 2026-12-03 (Phase 5 on Inkling, side quests, the checks and the chat-format tests) | $100 (2026-12-03) | about $74.82 |
+| All | | about $128.25 |
+
+Every job is in the tables further down, with its minutes and cost; the arithmetic was rechecked on 2026-12-05
+(`decisions.md`, D133) and every subtotal follows from its rows. Costs are minutes on the job's clock times the
+hourly price, so a row can differ by a few cents from its rounded minutes. Nothing is running.
+
+## The estimates of 2026-11-25
+
+Written 2026-11-25 and kept as written: lines about downloads, or that say nothing is launched, describe that
+date. **Every number in this part is an estimate from parameter counts and list prices, not a measurement.**
 Throughput in particular is a guess until the first timed run; treat costs as right to within a factor of about three.
 Prices and quotas are in `machine.md`.
 
@@ -98,7 +114,6 @@ workstation (D23); Huginn and Inkling 2 Mini are already there.
 |---|---|---|---|---|---|
 | 2026-11-29 | `6b0cf68854072e8b7171bdb8`: stock transformers, float32, six first-light prompts, for comparison with the low-memory loader (`cloud/inkling_stock_logits.py`) | cpu-performance (32 vCPU, 256 GB), $1.90/h | about 3 (script ran 135 s) | about $0.10 (from job timestamps, not from a bill) | about $0.10 of $50 |
 | 2026-11-29 | `6b0cff3b54072e8b7171c98e`: stock transformers, bf16, one GPU, same six prompts, plus forward throughput (`cloud/inkling_stock_logits_gpu.py`) | a100-large (A100 80 GB), $2.50/h | about 4.5 (script ran 235 s) | about $0.19 (from job timestamps) | about $0.29 of $50 |
-
 | 2026-12-01 | `6b0e7c9b6c5d61fff192e6c1`: first attempt at the Huginn short run; failed in under a minute fetching the code archive (Hugging Face client 2.5.0, see below) | a10g-small, $1.00/h | under 1 | about $0.02 | about $0.31 |
 | 2026-12-01 | `6b0e7cf954072e8b71745413`, `6b0e7d126c5d61fff192e6d5`: two diagnostic jobs for that failure | cpu-basic, $0.01/h | about 1 each | under $0.01 | about $0.31 |
 | 2026-12-01 | `6b0e7d3354072e8b71745424`: Huginn short run, 14 prompts of the pilot, float32 (`configs/phase2_huginn_gpu_smoke.yaml`) | a10g-small, $1.00/h | about 18 (script and set-up ran 1,064 s) | about $0.30 | about $0.61 |

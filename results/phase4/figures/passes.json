@@ -1,5 +1,5 @@
 {
- "title": "Loss, step size and trajectory classes against the number of passes\nEXTRAPOLATION beyond 3 passes (Inkling 2 Mini) and beyond 5 (research model)",
+ "title": "Loss, step size and trajectory classes against the number of passes\nEXTRAPOLATION: all counts but 3 (Inkling 2 Mini), beyond 5 (research model)",
  "shipped_passes": 3,
  "research_model_trained_passes": [
   1,

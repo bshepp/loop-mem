@@ -2,20 +2,25 @@
 
 The brief's Phase 5 asks whether a memory of its own, and a state that survives more passes, can be *induced*
 in a looped model: by a protected register, by a randomised pass count, by an explicit carry. It asks for the
-toy first. This note has both parts, both run on 2026-12-03: the toy models, on the workstation at no cost, and
-then the one mechanism the toys singled out, on Inkling 2 Mini (the last sections). Nothing was run on Huginn.
-Every claim is tagged `[measured]` or `[inferred]`.
+toy first. This note has both parts: the toy models, run on 2026-12-03 on the workstation at no cost, and then
+the one mechanism the toys singled out, on Inkling 2 Mini, run from 2026-12-03 to 2026-12-05 (the last
+sections, which carry their dates). Nothing was run on Huginn. Every claim is tagged `[measured]` or
+`[inferred]`; the numbers in every table are `[measured]`. Audited against the run outputs on 2026-12-05
+(`NOTES/decisions.md`, D133): the corrections are listed there.
 
 **Induced results.** They show what the architecture can support, not what a shipped model does, and they are
-kept apart from Phases 3 and 4 for that reason.
+kept apart from Phases 3 and 4 for that reason. Two sections on Inkling also give the shipped model and the
+lab's research model at pass counts they were not trained with ("Right answers by number of passes" and
+"Answers in the chat format"). Those rows are **extrapolation on unchanged checkpoints, not induced
+results**; they are here because the fine-tuned arms are read against them.
 
 ## What the toy part rests on
 
 The test bed is the Inkling-like toy (`msg`: every pass restarts from the prelude's output and reads the
 previous pass's two block sums through a gate) on the pointer task: a table holding one cycle through 10 nodes,
 then queries that ask for the node reached after 1 to 4 hops, with one lookup possible per pass. It is the one
-toy of Phase 1 that behaves like Inkling 2 Mini: trained at a fixed count of 4 passes it is right at 4 and
-nowhere else. 64 residual dimensions, 2 core layers, about 160,000 parameters, 2 seeds per arm.
+toy of Phase 1 that behaves like Inkling 2 Mini: trained at a fixed count of 4 passes it is at 1.00 with 4
+passes and at 0.27 to 0.52 with 3, 5 or 6. 64 residual dimensions, 2 core layers, about 160,000 parameters, 2 seeds per arm.
 
 | Arm | What changes | How it is trained |
 |---|---|---|
@@ -46,7 +51,8 @@ less" ratio are the frozen ones.
   (0.53 to 0.66 at 64 passes). Fine-tuned with 1 to 12, it is perfect through 12 and 0.86 and 1.00 at 64.
   `[measured]`
 - **At a fixed count, neither a register nor a carry does anything.** All six register toys and both carry
-  toys trained at 4 passes are right at 4 and nowhere else, like the baseline. The loop writes into the
+  toys trained at 4 passes are at 1.00 with 4 passes and with no other count, like the baseline (0.28 to 0.57
+  from 3 to 32 passes). The loop writes into the
   register and does not depend on it; the carry gate stays where it started. `[measured]`
 - **With a randomised count, both are taken up, from scratch.** The carry learns to hold: its gate keeps 63%
   to 71% of the state once the work is done, and accuracy is 0.99 or more through 16 passes (1.00 and 0.75 at 64;
@@ -55,26 +61,48 @@ less" ratio are the frozen ones.
 - **Added to a trained model by fine-tuning the loop, they are not taken up.** A register or a carry added to
   the fixed-count toy and fine-tuned with a randomised count gives what the randomised count alone gives.
   `[measured]`
-- **No eigenvalue moves towards 1.** Inside the register the pass map's Jacobian has a leading modulus of 0.15
-  to 0.42, in every arm. `[measured]`
-- Of 12 predictions written before the toy runs, 9 held (D102).
+- **No eigenvalue moves towards 1 inside a register; one does where a carry latches.** Inside the register the
+  pass map's Jacobian has a leading modulus of 0.15 to 0.42, in every register arm. In the carry toy trained
+  with a randomised count, the one arm that learns to hold, the same block of the Jacobian has a leading
+  modulus of 1.00 and 0.99 (random blocks: 0.86 to 0.94). `[measured]` Corrected on 2026-12-05: this bullet
+  said "no eigenvalue moves towards 1 ... in every arm", which is true of the register arms only.
+- Of 12 predictions written before the toy runs, 9 held (D102). Over the whole note, 57 of 75 held; the 18
+  that failed are listed in the next section.
 - **On Inkling 2 Mini the same thing happens.** Its loop block fine-tuned for 250 steps with the pass count drawn
   from 1 to 6 no longer goes round its three passes: the loss is within 0.04 nats of its lowest from 2 to 6
   passes and 0.11 above it at 24. The same fine-tuning at 3 passes only keeps the round. The fine-tuned model
   then looks like the research model: a plateau in the output over a state that keeps moving by about 7% a
   pass. `[measured]` Of 16 predictions for those runs, 12 held (D107, D109).
-- **In its chat format the shipped model answers at once with three passes only; fine-tuned with a randomised
-  count it answers at once from 2 to 10 passes** (added 2026-12-05). The shipped model with any other count
-  writes its working and the reply grows from 3 tokens to 27 and more. The fine-tune, 250 steps on bare text,
-  has the answer in 78% to 87% of replies from 1 to 6 passes, in 3 to 7 tokens; two seeds. `[measured]`
+- **In its chat format the shipped model gives the right answer at once far more often with three passes than
+  with any other count; fine-tuned with a randomised count it does so from 2 to 10 passes** (added
+  2026-12-05). Shipped: 53.9% of 358 questions with 3 passes, 0% to 16.5% with 1, 2, 4, 6 or 10; with another
+  count it mostly writes its working, and the reply grows from 3 tokens to 27 and more. The fine-tune, 250
+  steps on bare text: 41% to 51% from 2 to 10 passes and 59% with 3 (a second seed: 39% to 54%, and 55%).
+  Given room it has the answer in 78% to 87% of replies from 1 to 6 passes, in 3 to 7 tokens (one seed).
+  `[measured]`; extrapolation for the shipped model at every count but 3.
 - **Three times as many steps on the same prompts make the control memorise them and leave the arm with a
   randomised count where it was** (added 2026-12-05): loss with 3 passes 2.39 then 2.75, against 2.49 then
-  2.50. `[measured]`
+  2.50. `[measured]` So what a randomised count costs after longer training is not measured: after 250 steps
+  it was 0.09 nats with 3 passes against the control (0.08 on prompts of kinds never trained on).
 - **On Inkling, as in the toys, a register or a carry added by fine-tuning is not taken up** (added
   2026-12-04). With a protected register of 16, 32 or 64 coordinates the loop writes it like any other
   coordinates and depends on it no more than on a matched random subspace; with an explicit carry the gate
   stays where it started. Either part of the fine-tune alone (the attention adapters, or the message readers
-  and gates) removes the round. `[measured]` Of 14 more predictions, 13 held (D114, D117, D119).
+  and gates) removes the round. `[measured]` Of 14 more predictions, 13 held (those on the fine-tuned arms in
+  D111 and D112, scored in D114, D117 and D119; the same entries also score runs of the Phase 4 note).
+
+## Predictions that failed
+
+Written with a probability before each run and scored after it (`NOTES/decisions.md`). 57 of 75 held.
+`[measured]`
+
+| Runs | Held | What was predicted and did not happen |
+|---|---|---|
+| Toys (D101, D102) | 9 of 12 | the toy fine-tuned with 1 to 12 passes at 0.9 or more at 64 passes in both seeds (0.86, 1.00); the same for the carry with a randomised count (1.00, 0.75); the same for a carry added to the trained toy (0.50, 0.56) |
+| Inkling fine-tunes (D106 to D119) | 25 of 30 | a loss that is not flat past the trained range, twice (it is flat: 0.028 over 7 to 12 passes, 0.023 over 13 to 24); the arm with 1 to 12 passes worse with 3 passes than the arm with 1 to 6 (2.468 against 2.485: better); a probe that puts 90% of the later states at pass 3 (79% to 84%); the attention adapters alone within 0.05 nats from 3 to 6 passes (0.060 at 6) |
+| Right answers, bare text (D122, D123) | 1 of 5 | the shipped model right more often with 3 passes than with 4 and with 5 (17.1 against 13.3 and 17.7); the arm with 1 to 6 passes within 5 points of its 3-pass share with 4, 5 and 6 (4 passes is 6.3 higher); a randomised count costing more than 5 points with 3 passes (28.5 against 29.7); one pass more than 10 points under three on pointer chains (0 and 0: the task is at chance) |
+| Answers in the chat format (D126 to D130) | 18 of 21 | the shipped model with 6 passes within 10 points of 3 passes (11.5 against 53.9); the research model better on chains of 2 or more hops with 6 passes than with 2 (0 and 0); the arm with readers and gates only above 30% with 2 and with 4 passes (14.2 and 58.1) |
+| 750 steps (D125, D131, D132) | 4 of 7 | the arm with a randomised count better with 3 passes after 750 steps than after 250 (2.502 against 2.485); its loss with 4, 5 and 6 passes within 0.05 of 3 passes (0.056 at 6); no overfitting in the control (2.869 against 2.648 on the curve prompts) |
 
 ## Accuracy by number of passes
 
@@ -111,8 +139,9 @@ At 1 to 3 passes every arm is below 1 because queries of more hops than passes c
 - The fixed-count toy's cycle of period 2 past its count shows as a clock that tells odd passes from even ones
   (0.83 and 0.73, chance 0.5). After fine-tuning with a randomised count it is weaker and not gone (0.58 to
   0.75); in the toys trained that way from scratch it is at 0.55 to 0.59. `[measured]`
-- At 64 passes the toys with a randomised count are mostly converged by the frozen thresholds (31% to 100% of
-  trajectories, above 59% in all but two of the toys), where the toys trained at a fixed count are 10% to 26% converged. A converged state is
+- At 64 passes the toys with a randomised count are mostly converged by the frozen thresholds (25% to 100% of
+  trajectories, 59% or more in all but three of the 16 toys), where the toys trained at a fixed count are 10%
+  to 26% converged. A converged state is
   not a right answer: `sampled` is 87% to 99% converged at 64 passes and 0.61 accurate. `[measured]`
 
 ## A protected register (item 1)
@@ -128,7 +157,8 @@ The brief's three questions, for a register of 8 coordinates (16 of the state's 
 
 - **The loop always writes it and seldom needs it.** Variance appears in the register in every arm (it is
   empty in the input by construction). Clearing it between passes changes the output less than clearing a
-  matched random subspace in every arm but one. `[measured]`
+  matched random subspace in every arm but one. `[measured]` Clearing, here and on Inkling below, is
+  replacement by the mean of that pass, never by zero.
 - **With a randomised count from scratch it becomes a register in the brief's sense.** In both seeds of
   `reg8-sampled` all four conditions hold with the frozen ratio and 20 controls: not written by the input and
   not read by the output (by construction), written by the loop, and read by the next pass more than any
@@ -136,8 +166,9 @@ The brief's three questions, for a register of 8 coordinates (16 of the state's 
 - **Accuracy at the fixed count does not improve:** it is 1.00 without a register. Past the trained range one
   seed of `reg8-sampled` holds (0.96 at 64 passes) and the other does not (0.54); the baseline is at 0.61 in
   both. Two seeds do not settle that. `[measured]`
-- **The eigenvalues do not move towards 1.** The register's block of the one-position Jacobian has a leading
-  modulus of 0.15 to 0.42 at the state the last pass reads, in every arm; where the register is used it is
+- **The eigenvalues do not move towards 1 in the register arms.** The register's block of the one-position
+  Jacobian has a leading modulus of 0.15 to 0.42 at the state the last pass reads, in every register arm (the
+  carry arms are in the next section); where the register is used it is
   above that of every control (0.41 and 0.35 against at most 0.28 and 0.18) and still far from 1. As in Phase 1, content the loop carries does not sit
   at an eigenvalue of 1. `[measured]`
 - With 16 coordinates at a fixed count the register holds a third or more of the state's variance and clearing
@@ -155,18 +186,28 @@ The brief's three questions, for a register of 8 coordinates (16 of the state's 
 The gate value is the mean share of the previous state that is kept; it starts at 0.12.
 
 - **Trained at a fixed count, the gate is not used** and the toy is the baseline. `[measured]`
-- **Trained with a randomised count, it latches.** The gate opens as the work gets done and then holds more
-  than half of the coordinates above 0.9 at every later pass. Stability at high n: 1.00 and 0.99 at 16 passes
+- **Trained with a randomised count, it latches.** The gate opens as the work gets done and then holds 57% to
+  58% of the coordinates above 0.9, from pass 4 on in one seed and from pass 5 on in the other (43% at pass
+  4). Stability at high n: 1.00 and 0.99 at 16 passes
   where the baseline is at 0.73 and 0.64, and 1.00 and 0.75 at 64 where the baseline is at 0.61.
   This is the largest effect of the phase. `[measured]`
 - **Added to the trained toy, it does not latch** in 6,000 steps of loop-only fine-tuning: the gate opens to
   0.3 to 0.4 without holding any coordinate, and accuracy at depth is that of the randomised count alone.
   `[measured]`
+- **The latch shows in the Jacobian** (added 2026-12-05 from `analysis/tables.md`; it was in the tables and
+  not in this note). The block of the one-position Jacobian on the last 8 coordinates, the block tested as a
+  register elsewhere, has a leading modulus of 1.00 and 0.99 in `carry-sampled`, with random blocks of the
+  same size at 0.86 to 0.94. In `carry-fixed` it is 0.56 and 0.52, in `ftcarryS-loop` 0.51 and 0.65, and in
+  the toys without a carry 0.15 to 0.34. `[measured]` So an explicit hold does put a modulus at 1, across the
+  state and not in one subspace; content that a loop carries through its ordinary layers (the register here,
+  the count in Phase 1) does not. `[inferred]`
 
 ## Inkling 2 Mini: the loop block fine-tuned with a randomised pass count (items 2 and 4)
 
 **Induced results.** The models of this section are Inkling 2 Mini plus an adapter; none of them is the shipped
-model, and for the shipped model every pass count but 3 remains extrapolation.
+model, and for the shipped model every pass count but 3 remains extrapolation. In every table below the row
+"shipped" at a count other than 3 is extrapolation; so is the control at every count but 3, and each other
+arm at every count outside the range drawn in its training.
 
 *What was done.* Trained, all inside the 12 core layers: low-rank adapters (rank 16) on the query, key, value
 and output projections of the attention, and, directly, the 48 message readers and the 48 message gates: 31.8
@@ -176,7 +217,10 @@ prompts of prompt set version 2 that no sweep or hold test uses, the two control
 arms that differ only in the pass counts drawn during training, and a second seed of the main one. Evaluation
 on the 140 prompts of the Phase 4 sweep (none trained on), through the step-by-step driver, which gives the
 library's logits exactly with each adapter. Code: `loopmem.hooks.inkling_lora`, `loopmem.runs.inkling_finetune`;
-configs `configs/phase5_inkling_ft*.yaml`; decisions D103 to D119. Cost of everything on Inkling in this note: about $41 on rented H200s.
+configs `configs/phase5_inkling_ft*.yaml`; decisions D103 to D119, and D122 to D132 for the sections added from
+2026-12-04 on. Cost of everything on Inkling in this note: about $67 on rented H200s (about $41 for the runs to
+the morning of 2026-12-04, about $3 for the bare-text answers, about $24 for the chat-format runs and the
+750-step arms; `NOTES/compute.md`).
 
 | Next-token loss with n passes | 1 | 2 | 3 | 4 | 5 | 6 | 9 | 12 | 18 | 24 |
 |---|---|---|---|---|---|---|---|---|---|---|
@@ -216,7 +260,7 @@ configs `configs/phase5_inkling_ft*.yaml`; decisions D103 to D119. Cost of every
 - **The levels are not the shipped model's.** Fine-tuning on prompts of the same kinds as the evaluation
   prompts lowers the loss by 0.50 nats at 3 passes in the control. Only the shapes of the curves, and the arms
   against each other, carry the result. `[measured]`
-- **It happens within 25 steps.** On the 35 curve prompts the gap between 4 and 3 passes falls from 0.24 to
+- **It happens within 25 steps.** On the 35 curve prompts the gap between 4 and 3 passes falls from 0.23 to
   0.06 nats in 25 steps of `ft16` and is still 0.28 in the control. `[measured]`
 - **The effect is not a matter of having learned the prompts** (added 2026-12-04). The two control categories
   were left out of the fine-tuning data, and on them the control arm changes nothing (shuffled tokens, loss with
@@ -258,7 +302,7 @@ model gets the library's gradients. Otherwise as `ft16`. The brief's three quest
 
 | | r = 16 | r = 32 | r = 64 | r = 32, at 3 passes only |
 |---|---|---|---|---|
-| loss with 3 passes: shipped weights, the register only emptied (shipped: 2.892) | 2.890 | 2.895 | 2.900 | 2.895 |
+| loss with 3 passes: shipped weights with the register closed to the input and the output, nothing trained (shipped: 2.892) | 2.890 | 2.895 | 2.900 | 2.895 |
 | loss with 3 passes after fine-tuning (without a register: 2.485; at 3 passes only: 2.393) | 2.489 | 2.489 | 2.507 | 2.393 |
 | loss with 4 passes minus loss with 3 | 0.015 | 0.013 | 0.015 | 0.391 |
 | does the loop use it: its share of the state's variance (an equal share) | 0.0071 (0.0069) | 0.0137 (0.0139) | 0.026 (0.028) | 0.014 (0.014) |
@@ -272,8 +316,12 @@ model gets the library's gradients. Otherwise as `ft16`. The brief's three quest
 - **Accuracy at the fixed count does not improve** (2.393 with and without), the randomised-count arms end
   0.004 to 0.022 nats above the arm without a register, and the eigenvalues inside the register are small and
   like those inside its controls. `[measured]`
-- **Emptying 16 to 64 coordinates costs the shipped model 0.003 to 0.008 nats at 3 passes**: no small set of
-  coordinates is special to the input or the output. `[measured]`
+- **Closing the last 16 to 64 coordinates to the input and the output changes the shipped model's loss by
+  -0.002 to +0.007 nats at 3 passes** (2.890, 2.895 and 2.900 against 2.892). `[measured]` Corrected on
+  2026-12-05: this bullet said "costs 0.003 to 0.008". This is the construction of the register (those
+  coordinates set to zero where the input layers write and where the output layers read), not an ablation
+  result, and no other set of coordinates was closed for comparison: it says these coordinates are cheap to
+  give up, not that none is special.
 - As in the toys, then: a register is taken up when it is there from the start of training with a randomised
   count, and not when it is added to a trained model. For Inkling only the second was tested; the first would
   mean training from scratch. `[inferred]` for what training from scratch would do.
@@ -282,7 +330,7 @@ model gets the library's gradients. Otherwise as `ft16`. The brief's three quest
 
 A learned gate on the state `[b2; b3]` (rank 64, 0.9 million parameters, starting at 0.12), trained with the
 adapters and the gates of `ft16`. After 250 steps it keeps 0.137 to 0.140 of the previous state at every pass
-and holds no coordinate above 0.9; the loss with 1 to 24 passes is within 0.025 nats of `ft16`'s (2.476 with 3
+from 2 to 12 (later passes were not recorded) and holds no coordinate above 0.9; the loss with 1 to 24 passes is within 0.025 nats of `ft16`'s (2.476 with 3
 passes, 2.610 with 24). Not taken up, as in the toy's fine-tuned arm. `[measured]`
 
 ### Right answers by number of passes (added 2026-12-04)
@@ -337,7 +385,11 @@ trained with. `[measured]`
 | research model | 4.7 | 9.5 | 15.4 | 14.5 | 15.9 | 16.5 |
 
 With 3 passes, by kind (shipped, control, 1 to 6): sums 85, 83, 81; chains of one hop 90, 100, 96; chains of
-two to four hops 18, 15, 24, where chance is 12 to 17; two-hop facts 62, 86, 81.
+two to four hops 18, 15, 24, where chance is 12 to 17 (the chains have 6 to 8 nodes); two-hop facts 62, 86, 81.
+"Right at once" counts any reply whose five tokens contain the answer, so a reply such as "79796? Let me"
+counts; the share of replies that are the answer and nothing else is lower. In both tables the rows "shipped"
+and "research model" are unchanged checkpoints (extrapolation outside their trained counts), and the others
+are induced.
 
 **With room to write** (40 tokens, decoded with the library's cache; sums and two-hop facts, 158 questions):
 
@@ -353,20 +405,26 @@ two to four hops 18, 15, 24, where chance is 12 to 17; two-hop facts 62, 86, 81.
 | | two-hop replies that name the bridge country, % | 44.8 | 32.8 | 19.0 | 34.5 | 32.8 | 24.1 |
 | | mean tokens in a reply | 13.6 | 12.5 | 18.9 | 10.6 | 11.9 | 10.0 |
 
-- **The shipped model answers at once with three passes and with no other count.** Elsewhere it restates the
-  question, writes a first step, or writes text of the kind a thinking message holds. The reply grows from 3
+- **The shipped model gives the right answer at once far more often with three passes than with any other
+  count** (53.9% against 0% to 16.5%). Elsewhere it mostly restates the question, writes a first step, or
+  writes text of the kind a thinking message holds. The reply grows from 3
   tokens to 27 with two passes and 37 with one. Sums fail outright with 1, 2 and 4 passes and come back with 6
   (82%, the sum restated first). For this checkpoint the pass count is not a dial: fewer passes cost more
   tokens. `[measured]`
-- **With three passes it does the middle step of a two-hop question without writing it; with one or two it
-  writes it.** "Euro" with three passes; "Munich is located in Germany, which uses the euro." with one. The
-  bridge country is in 9% of replies with three passes and in 90% with one or two, and the answer is still in
-  78% and 85% of those. `[measured]` The Phase 4 note has the causal half: the pass counter decides whether the
-  answer comes at once.
-- **Fine-tuned with a randomised count, the model answers at once at other counts** (41% to 51% from 2 to 10
-  passes, 59% with 3), in two seeds, and given room it has the answer in 78% to 87% of replies from 1 to 6
-  passes, in 3 to 7 tokens. It was fine-tuned for 250 steps on bare text. With 3 passes it is right as often as
-  the control and the shipped model. `[measured]`
+- **With three passes the reply to a two-hop question seldom names the middle step; with one or two it
+  does.** "Euro" with three passes; "Munich is located in Germany, which uses the euro." with one. The
+  bridge country is in 9% of replies with three passes and in 91% and 90% with one and two. The answer is in
+  78% and 85% of the two-hop replies with one and two passes (in 74% and 87% of those that name the country).
+  `[measured]` Corrected on 2026-12-05: the last figures were given as shares "of those" and are shares of all
+  two-hop replies. That the step is then made between passes and not on the page is `[inferred]`, from this
+  and from the transplant of the Phase 3 note. The Phase 4 note has the causal half: the pass counter sets
+  most of whether the answer comes at once.
+- **Fine-tuned with a randomised count, the model answers at once at other counts:** 41% to 51% from 2 to 10
+  passes and 59% with 3; in the second seed 39% to 54%, and 55% with 3. Given room it has the answer in 78% to
+  87% of replies from 1 to 6 passes, in 3 to 7 tokens (first seed; the second was not run with room). It was
+  fine-tuned for 250 steps on bare text. With 3 passes it is right at once about as often as the control and
+  the shipped model (59.2 and 54.7 in the two seeds, against 57.3 and 53.9). `[measured]` Corrected on
+  2026-12-05: "41% to 51% ... in two seeds" gave the first seed's range for both.
 - **Either part of the fine-tune alone gives the direct answer beyond three passes; with two passes the
   attention adapters do (48.9%) and the path between passes alone does not (14.2%).** `[measured]`
 - **The research model does not answer at once in this set-up** at any count (it opens with "We need answer
@@ -383,7 +441,7 @@ costs is a difference between them (`inkling_ft16_s750_v1`, `inkling_ft3_s750_v1
 training prompts are the same 1,681, so 750 steps go over them about six times. Next-token loss on the 140
 sweep prompts: `[measured]`
 
-| Passes | 1 | 2 | 3 | 4 | 5 | 6 | 12 | 24 |
+| Passes (induced; for the control every count but 3 is extrapolation, for the other arm 12 and 24) | 1 | 2 | 3 | 4 | 5 | 6 | 12 | 24 |
 |---|---|---|---|---|---|---|---|---|
 | control, 250 steps | 3.255 | 2.896 | 2.393 | 2.778 | 2.682 | 2.441 | 2.546 | 2.580 |
 | control, 750 steps | 3.260 | 2.878 | 2.752 | 3.123 | 2.822 | 2.708 | 2.822 | 2.836 |
@@ -399,11 +457,14 @@ Loss with 3 passes by kind of prompt (shipped model: 3.010 on prose, 1.596 on co
 | shuffled tokens (never trained on) | 6.222 | 6.810 | 6.297 | 6.452 |
 | sums, pointer chains, two-hop facts (position-weighted) | 0.825 | 0.743 | 1.053 | 0.750 |
 
-- **The control memorises its prompts and gets worse on others.** Its training loss falls to 0.87, and its loss
+- **The control memorises its prompts and gets worse on others.** Its training loss falls to 0.87 (mean of the
+  last 100 steps), and its loss
   on the evaluation prompts rises from step 125 on: 2.39 after the 250-step run, 2.75 after this one. On prose
   and on shuffled tokens it ends worse than the shipped model. `[measured]`
-- **The arm with a randomised count does not** (training loss 1.31; 2.485, then 2.502). It loses a quarter as
-  much on running text as the control does. `[measured]` So drawing the pass count at random protects this
+- **The arm with a randomised count does not** (training loss 1.32; 2.485, then 2.502). From 250 to 750 steps
+  it loses a quarter as much on running text as the control does (prose: 0.15 against 0.68 nats; shuffled
+  tokens: 0.16 against 0.59), and on prose it stays better than the shipped model (2.951 against 3.010).
+  `[measured]` So drawing the pass count at random protects this
   fine-tune against memorising, on one seed and one data set. `[inferred]`
 - **This run does not say what a randomised count costs after longer training.** The difference with 3 passes
   changed sign (0.09, then -0.25) because the control broke. A clean answer needs more training text, not more
@@ -411,12 +472,15 @@ Loss with 3 passes by kind of prompt (shipped model: 3.010 on prose, 1.596 on co
 - In the chat format the 750-step arm with a randomised count is no better than the 250-step one (right at once
   with 2, 3, 4, 6 passes: 39.7, 52.8, 53.1, 42.2%), and its sums fell from 81% to 55% with 3 passes. The control
   with 750 steps writes replies of 18 tokens with 3 passes, where the shipped model writes 3. `[measured]`
-- 4 of 7 predictions held.
+- 4 of 7 predictions held; the three that failed are in the table near the top of this note. I had expected
+  more steps to improve the arm with a randomised count and to leave the control sound; neither happened.
 
 ## Limits
 
-- **On Inkling: 250 steps, two seeds of the main arm and one of the others.** What a longer fine-tune, a lower
-  rank or other text would do is not known. The training prompts are of the same kinds as most evaluation
+- **On Inkling: 250 steps, two seeds of the main arm and one of the others.** The one longer fine-tune, 750
+  steps on the same 1,681 prompts, made the control memorise them, so it does not say what a randomised count
+  costs after longer training; that needs more text. What a lower rank or other text would do is not known.
+  The training prompts are of the same kinds as most evaluation
   prompts; the two control categories, which were not trained on, show the same effect. "Not taken up" for the
   register and the carry is a statement about 250 steps of loop-only fine-tuning.
 - **The toys: one task, one architecture, two seeds.** The parity and addition toys do not break at any count and the
@@ -427,6 +491,8 @@ Loss with 3 passes by kind of prompt (shipped model: 3.010 on prose, 1.596 on co
   statement about 6,000 steps at a learning rate of 3e-4.
 - **The register test's first and fourth conditions hold by construction** for any protected register. The
   conditions that carry information are the second and the third.
-- **Accuracy is the task's own measure here,** unlike Phase 4 on the real models.
+- **Accuracy is the task's own measure in the toy part,** unlike Phase 4 on the real models. On Inkling the
+  two answer tests are small (158 and 358 questions), with one wording per kind of question, and in the chat
+  format the reply is started for the model.
 - The Jacobian is the one-position map at query positions of 8 prompts; its block inside the register is a
   compression, not a set of the Jacobian's own eigenvalues.

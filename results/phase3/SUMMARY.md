@@ -3,13 +3,19 @@
 What the runs on the real model show for each prediction of section 2 of the brief, and what they do not show.
 Written 2026-12-01 after the pilots, rewritten the same day after the runs on a GPU, and extended on 2026-12-03
 with the spectra on eight prompts, the subspace tests on a GPU, and what three checks on the toy models say
-about them. Every claim is tagged `[measured]`, `[replicated]` (reproduces a published result) or `[inferred]`.
+about them, and on 2026-12-04 with the pass counter against the four conditions and the transplant repeated.
+Every claim is tagged `[measured]`, `[replicated]` (reproduces a published result) or `[inferred]`; the
+numbers in every table are `[measured]`. Audited against the run outputs on 2026-12-05 (`NOTES/decisions.md`,
+D133): the corrections are listed there.
 
 **What is at full size and what is not.** The capture, the harness checks, the step sizes, message necessity,
 routing and the position tests rest on the full prompt set or a large part of it. The Jacobian spectra are
 converged, on eight prompts of at most 14 tokens. The subspace tests are on 42 held-out prompts and on 86
-directions of the spectra. The pass counter's replay, the content probes and the transplant are still at pilot
-size, and their verdicts can change.
+directions of the spectra. The sections on the pass counter's replay and on the first transplant are pilots
+(7 prompts; 6 receivers) and are marked so. Both have since been repeated at size: the replay on 35 held-out
+prompts with 20 controls (Phase 4 note, "The hold test"), the counter's directions against the four
+conditions on those prompts, and the transplant on 228 pairs with the whole answer as the measure (the two
+sections added 2026-12-04). No verdict in the table of the five predictions rests on a pilot alone.
 
 ## What this note rests on
 
@@ -35,6 +41,8 @@ Face Jobs.
 | `content_probes_cpu_v1` | 9 | decoding of intermediate values | fitted on the workstation from the capture; no model |
 | `transplant_cpu_v1` | 9 | transplant of a decoded value between prompts | 2 values, 6 receivers each, 20 controls |
 | `jacobian_cpu_v1` | 6 | the pilot of the spectra | the same 3 prompts, about 100 products per Arnoldi run |
+| `counter_readout_v1` | 7 | the pass counter's directions against the four conditions, with a mean and with a swap (added 2026-12-04) | 35 held-out prompts, 1,293 positions, 20 controls |
+| `bridge_v1` | 9 | the transplant between two-hop prompts with the whole answer as the measure (added 2026-12-04) | 228 pairs on held-out cities (114 receivers), 20 controls |
 
 Positions are counted with the first position of every prompt left out. A mean over positions is given with a
 95% interval from resampling whole prompts, because the positions of one prompt are not independent. The
@@ -58,9 +66,14 @@ devices in `gpu_smoke_v1/compare_cpu_v1.md`; the spectra in `jacobian_gpu_v1/tab
 - **The output depends on the cross-pass messages, most at pass 3.** Replacing them by their mean costs 0.23
   nats at pass 2 and 0.77 at pass 3: 21 times what the same replacement costs in the depth-wise input at pass
   3. Another prompt's messages cost 3.05 at pass 3. `[measured]`
-- **Prediction 1 holds at pilot scale: the state carries a pass count.** One or two directions of the state,
-  taken from the pass before, make pass 3 behave largely as pass 2. Matched random subspaces do nothing.
-  `[measured]`
+- **Prediction 1 holds: the state carries a pass count.** One or two directions of the state, taken from the
+  pass before, make pass 3 behave largely as pass 2. Matched random subspaces do nothing. `[measured]` 7
+  prompts here; 35 held-out prompts in the Phase 4 note (the written state is read as a second pass at 88.7%
+  of positions, against 0% for 20 controls).
+- **Prediction 2 holds, with a small effect on the output.** 36% to 49% of the experts change from one pass
+  to another, and forcing pass 1's experts on passes 2 and 3 costs 0.063 nats. `[measured]` These are the
+  choices of the float32 run: in bfloat16 some core layer chooses other experts at 97% of positions (Phase 4
+  note, added 2026-12-04).
 - **A fourth pass does not repeat the last pass (extrapolation).** It writes the marker coordinate back, reads
   block 3 less and routes more like pass 1, and the loss rises by 0.23 nats. `[measured]`
 - **Prediction 4 fails for punctuation and for repeated tokens.** Messages there matter no more than at random
@@ -81,8 +94,8 @@ devices in `gpu_smoke_v1/compare_cpu_v1.md`; the spectra in `jacobian_gpu_v1/tab
   passes, and mean ablation removed 1.4 to 3.5 times as much along a candidate as along its controls. A rerun
   with controls of matched size cut the candidates' lead in output effect from 23 to 35 times down to 2 to 3
   times. The lead that is left is real; the verdicts did not change. `[measured]`
-- **Prediction 3 is partly supported (added 2026-12-04; open at pilot scale).** What pass 2 hands pass 3
-  decides a good part of a two-hop answer. With another prompt's whole message, the preference for that
+- **Prediction 3 is partly supported (added 2026-12-04).** What pass 2 hands pass 3 decides a good part of a
+  two-hop answer. With another prompt's whole message, the preference for that
   prompt's answer over the prompt's own moves 39% of the way to its value on that prompt (228 pairs), against
   17% with its depth-wise input. It is spread over the positions from the city on. The bridge-country subspace
   at the answer position carries 1.3% of the way, more than every one of 20 matched controls. Pass 1 hands
@@ -93,14 +106,25 @@ devices in `gpu_smoke_v1/compare_cpu_v1.md`; the spectra in `jacobian_gpu_v1/tab
   `[measured]`
 - **The eigenvalues above 1 have no fixed place.** Each belongs to one position. The 44 found (42 confirmed in
   place) sit at every position from 1 to 11 and never at the first. On the one prompt examined first they sat
-  at the second token, which I took for a lead; on a second prompt of the same form the leading one is at the
-  sixth. `[measured]`
+  at the second token, which I took for a rule about where to look; it is not one: on a second prompt of the
+  same form the leading one is at the sixth token. `[measured]`
 - **The pass map is only piecewise smooth.** Of 94 directions, a change of 0.1% of the state flips an expert
   choice in 12, a change of 1% in 46, of 3% in 79, of 10% in 92. The Jacobian describes the map only up to
   the first flip. `[measured]`
 - **Predictions written before the GPU runs:** 56 across eight runs. 45 held, 10 missed and one held in one
   half. `[measured]` The first 25 mostly said that the pilot's numbers would repeat at scale, and they did. The
   31 of the last three runs could go either way, and 10 of them missed.
+- **The misses, by name.** Held in one half: the loss at four passes rose as predicted, and the output moved
+  less than predicted (KL 0.264, where 0.3 or more was predicted). The ten misses: that the leading eigenvalue
+  sits at one of the first three positions on most prompts (4 of 8), and that a real eigenvalue near +1 is
+  common (1 of 5 new prompts). That mean ablation of one direction is a small edit (36 of 86 are over 3% of the
+  state), and that the pass answers it as the Jacobian says for 30% to 70% of directions (29%). That the
+  leading directions would not beat their controls in output effect, three times over (27, 17 and 25 of 41
+  do). That the reader-weight directions and one pooled span would stop passing condition 3 with controls of
+  matched size (they pass), and that rescaling would match every control's edit (11 of 12). For the two runs of
+  2026-12-04, 7 of 11 held; the four misses: that the pass counter would pass the scratch-register test with a
+  swap (three predictions: it fails conditions 1, 2 and 4), and that another prompt's whole message would move
+  a two-hop answer more than half of the way (39%). `[measured]`
 
 ## Against the approved plan
 
@@ -109,17 +133,19 @@ devices in `gpu_smoke_v1/compare_cpu_v1.md`; the spectra in `jacobian_gpu_v1/tab
 | 1 | capture at 200k positions; hooks on and off give the same logits | done: 344,862 positions, logits identical on all 2,467 prompts; full states kept at a tenth of the positions |
 | 2 | reproduce Goodfire's statistics | done on the full capture |
 | 3 | message necessity per pass and per reader group | done on 220 prompts, 20 per category |
-| 4 | pass counter: probe, partial replay, an extra pass | probe and replay on 7 prompts (pilot); one four-pass run on 220 prompts (extrapolation). **Not done:** the research model |
+| 4 | pass counter: probe, partial replay, an extra pass | probe and replay on 7 prompts (pilot), repeated on 35 held-out prompts on 2026-12-03 (Phase 4 note); one four-pass run on 220 prompts (extrapolation). The research model: Phase 4 note |
 | 5 | routing | switch rates on the full capture; interventions on 220 prompts |
 | 6 | Jacobian spectra, singular values, mode-wise check | 8 prompts, all 28 whole-sequence and last-position Arnoldi runs converged; every position of one prompt; the position of each of 96 leading eigenvalues. **Not done:** prompts longer than 14 tokens |
-| 7 | subspace tests | 12 candidates on 42 held-out prompts and 86 Jacobian directions where found, with controls matched in variance and again matched in size. **Not rerun:** the counter's subspaces (pilot, 3 prompts) |
+| 7 | subspace tests | 12 candidates on 42 held-out prompts and 86 Jacobian directions where found, with controls matched in variance and again matched in size. The counter's subspaces (pilot: 3 prompts) were rerun on 35 held-out prompts on 2026-12-04 |
 | 8 | positions | first position, punctuation and repeated tokens on 55 prompts |
-| 9 | content: decode and transplant | decode on 942 prompts; transplant on 6 receivers per value (pilot) |
-| 10 | internal controls | depth-wise reference done on 220 prompts. **Not done:** the research model at one pass |
+| 9 | content: decode and transplant | decode on 942 prompts; transplant on 6 receivers per value (pilot), repeated on 228 pairs on 2026-12-04 |
+| 10 | internal controls | depth-wise reference done on 220 prompts. The research model at one pass: its loss by pass count is in the Phase 4 note; no other comparison with it was made |
 
 ## Predictions for the GPU runs, scored
 
-Each set was written and committed before its run (`NOTES/decisions.md`, D66, D68, D69, D72, D76, D77, D79).
+Each set was written and committed before its run (`NOTES/decisions.md`, D66, D68, D69, D72, D76, D77, D79; for
+the two runs of 2026-12-04, D123, scored in D124 and in their sections below). The found values are
+`[measured]`.
 
 **The check run** (the pilot's 42 prompts on the GPU, against the CPU run).
 
@@ -157,8 +183,8 @@ about prompt length or about the first position.
 | | Predicted | Found | |
 |---|---|---|---|
 | J1 | at least 8 of 12 Arnoldi runs converge, at least 5 of the 6 one-position runs | all 12 | held |
-| J2 | every converged one-position leading modulus between 0.35 and 0.95; 0.912 at `twohop-0215`, state of pass 1 | 0.404 to 0.912; 0.912 | held |
-| J3 | whole sequence at the state of pass 2: leading modulus above 1 on at least two of three prompts | 1.634, 1.642, 1.329 | held |
+| J2 | every converged one-position leading modulus between 0.35 and 0.95; 0.912 at `twohop-0215`, state of pass 1 (the state pass 2 reads) | 0.404 to 0.912; 0.912 | held |
+| J3 | whole sequence at the state of pass 2 (the state pass 3 reads): leading modulus above 1 on at least two of three prompts | 1.634, 1.642, 1.329 | held |
 | J4 | leading singular values of the one-position maps within 5% of the CPU pilot's | the same to four digits | held |
 | J5 | a change of 0.1% follows the Jacobian in at least two thirds of the directions; at 10% an expert has changed in every direction | 17 of 18; 18 of 18 | held |
 
@@ -183,7 +209,8 @@ about prompt length or about the first position.
 | F5 | median relative step from pass 3 to 4 of 0.8 or more | 0.88 | held |
 
 I expected the four-pass output to be further from the three-pass one than it is. For scale, the same KL from
-two passes to three is 0.75.
+two passes to three is 0.75. This KL is taken from the output with one pass fewer; taken from the four-pass
+output it is 0.44 (the section on the fourth pass, below).
 
 **Where the leading eigenvalues sit (`jacobian_whole_gpu_v1`).** Five of the eight prompts are new.
 
@@ -225,7 +252,7 @@ that the controls' edits were smaller than the candidates'.
 | M1 | persistence above every control of matched size for at least 90% of the 86 sets | 85 of 86 | held |
 | M2 (given 75%) | fewer than 30% of the sets near or above 1 exceed every control in output effect when the next pass reads the edit | 17 of 41 | **missed** |
 | M3 (given 50%) | the same when the output layers read it | 25 of 41 | **missed** |
-| M4 | median ratio of a direction's output effect to its median control's between 0.3 and 3 | 2.8 | held |
+| M4 | median ratio of a direction's output effect to its median control's between 0.3 and 3 | 2.8 when the next pass reads the edit; 3.8 when the output layers do | held as scored, on the first reading; the prediction did not say which, and on the second it is a miss |
 | M5 (given 65%) | the reader-weight directions no longer pass condition 3 | they pass | **missed** |
 | M6 | the gate directions still pass condition 3 | they do | held |
 | M7 (given 50%) | of the two pooled spans, only the one from the state pass 3 reads passes condition 3 | both pass | **missed** |
@@ -263,7 +290,9 @@ categories (the median step from pass 2 to 3 is 0.82 for arithmetic prompts and 
 `[measured]` Three passes of this model are three different computations, not three iterations towards one
 state. `[inferred]`
 
-Output by pass count. **Pass counts 1 and 2: EXTRAPOLATION (the checkpoint was trained at 3).**
+Output by pass count, over the 2,467 prompts of the full capture (on the 220 prompts of the later tests the
+three losses are 2.94, 2.76 and 2.37). **Pass counts 1 and 2: EXTRAPOLATION (the checkpoint was trained at
+3).** `[measured]`
 
 | Pass count | Next-token loss (nats) | Top-1 same as at 3 passes |
 |---|---|---|
@@ -303,11 +332,14 @@ what the previous pass sent. `[inferred]`
 
 ## Pass counter (step 4, prediction 1)
 
-Pilot scale; not rerun on the GPU.
+Pilot scale in this section (7 prompts). The replay was repeated on 35 held-out prompts with 20 controls per
+candidate on 2026-12-03: Phase 4 note, "The hold test" (the written state read as a second pass at 88.7% of
+positions, controls 0%).
 
 **Decoding.** A linear probe on the state names the pass on held-out prompts at 100% (403 positions; chance 33%,
 shuffled-label control 34%). It does so from either block alone. Removing the two class-mean directions leaves a
-probe at chance (33%); removing the probe's own directions, up to six, leaves it at 100%. `[measured]`
+probe at chance (33%); removing the probe's own directions, up to six, leaves it at 100%. `[measured]` No
+random directions were removed for comparison.
 
 **Partial replay.** Pass 3 reads the state of pass 2 with only a candidate subspace taken from pass 1. Means over
 7 held-out prompts; ranges are over 20 matched random subspaces. `[measured]`
@@ -319,7 +351,7 @@ probe at chance (33%); removing the probe's own directions, up to six, leaves it
 | Readers' weight on block 3: share of the way to pass 2's | 0.68 | 0.68 | -0.01 to 0.01 | 1.00 |
 | Experts shared with pass 2 | 0.76 | 0.76 | 0.66 to 0.67 | 1.00 |
 | Output: KL from the three-pass model | 0.141 | 0.141 | 0.0001 to 0.0004 | 0.382 |
-| Output: KL from the two-pass model | 0.231 | 0.232 | 0.436 to 0.440 | 0 |
+| Output: KL from the two-pass model (extrapolation: a two-pass run) | 0.231 | 0.232 | 0.436 to 0.440 | 0 |
 
 The plan's prediction for a subspace that carries the count was: the edited pass writes a state that reads as
 pass 2, routes like pass 2, and writes coordinate 2027 with pass 2's sign, while the output stays closer to the
@@ -332,9 +364,11 @@ One run at four passes on 220 prompts (20 per category, 36,189 positions), captu
 4 in this section is out of distribution for this checkpoint. The driver gives the library's own logits at four
 passes on all 220 prompts (largest difference exactly 0). `[measured]`
 
-The plan's question: does a fourth pass repeat the last pass's behaviour, or revert?
+The plan's question: does a fourth pass repeat the last pass's behaviour, or revert? The table is over these
+220 prompts, so two of its numbers differ slightly from the full capture's (key readers 0.77 here and 0.76
+there; the coordinate positive at 12.6% of positions after pass 3 here and 11.8% there).
 
-| | Pass 2 | Pass 3 | Pass 4 (extrapolation) |
+| | Pass 2 (a two-pass run is extrapolation) | Pass 3 | Pass 4 (extrapolation) |
 |---|---|---|---|
 | Readers' mean weight on block 3: query, key, value, MoE | 0.90, 0.84, 0.82, 0.88 | 0.89, 0.77, 0.74, 0.88 | 0.60, 0.66, 0.53, 0.63 |
 | Coordinate 2027 of block 3 after the pass (after pass 1: +33.4) | +30.2 | -5.8 | +25.1 |
@@ -355,16 +389,17 @@ The plan's question: does a fourth pass repeat the last pass's behaviour, or rev
   2 in more than the marker. `[inferred]`
 - **The output moves back towards fewer passes.** The loss at four passes is 0.23 nats above the loss at three
   and the output is as spread out as at one or two passes. Measured from the four-pass output, the two-pass
-  output is nearer than the three-pass one (KL 0.28 against 0.44); the top token agrees slightly more often
+  output is nearer than the three-pass one (KL 0.28 against 0.44; from the three-pass output to the four-pass
+  one it is 0.264, the figure scored above); the top token agrees slightly more often
   with the three-pass output (0.78 against 0.76). On repeated text and arithmetic prompts the loss does not
   rise. `[measured]`
 - **It routes more like pass 1 than pass 3 did.** Pass 4 shares 0.56 of its experts with pass 1 and 0.52 with
   pass 3; pass 3 shares 0.52 with pass 1. `[measured]`
 
-Taken with the partial replay, which is still at pilot size: the behaviour of the last pass (clearing the
-marker, sharpening the output) belongs to a pass that reads a state marked as the second pass's. A pass that
-reads the cleared state behaves like an earlier pass. The model has no count beyond what the state says.
-`[inferred]`
+Taken with the partial replay (pilot size here; 35 held-out prompts in the Phase 4 note): the behaviour of the
+last pass (clearing the marker, sharpening the output) belongs to a pass that reads a state marked as the
+second pass's. A pass that reads the cleared state behaves like an earlier pass. Nothing but the state it
+reads sets which step a pass carries out. `[inferred]`
 
 A toy of the same loop shape does the same, and its twin does not (Phase 1 note, addition of 2026-12-03). Two
 message-passing toys trained at exactly 4 passes on a task of distinct steps are right at 4 passes and at no
@@ -372,7 +407,8 @@ other count; the state of their fifth pass goes back to where the third was, and
 was, without the right answer. The same toys trained with a sampled count hold their answer at 5 and 6 passes.
 Toys whose task is solved by settling do not break at all. `[measured]` For Inkling that is one worked case of
 how a count fixed in training can make the trained count a peak and one phase of a cycle. It says what to look
-for at five and six passes; it does not say that Inkling does it. `[inferred]`
+for at five and six passes; it does not say that Inkling does it. `[inferred]` Run on 2026-12-03: Inkling
+does (Phase 4 note, "The first nine passes").
 
 **Where the state of pass 4 lies** (`gpu_pass4_v1/extra_pass.md`; from stored states, no model; extrapolation).
 The four-pass run kept the state of every pass at 1,879 positions of 180 prompts. A probe for the pass index,
@@ -382,7 +418,8 @@ of pass 2 to that of pass 3, the state of pass 4 is 0.21 of the way. It is as ne
 of pass 2 (cosine 0.80 with each, median distance 0.63) and far from that of pass 3 (0.57 and 0.92).
 `[measured]` So the fourth pass does not step back by one, as the toy's extra pass does: it puts the loop back
 near its start. If later passes then repeat the trained sequence, the fifth would act as a second pass and the
-sixth as a last pass. That is a guess with a cheap test, not a finding. `[inferred]`
+sixth as a last pass. That is a guess with a cheap test, not a finding. `[inferred]` The test was run on
+2026-12-03 and the guess held (Phase 4 note).
 
 ## Routing (step 5, prediction 2)
 
@@ -406,7 +443,8 @@ Over 344,862 positions. `[measured]`
 - **The previous pass sets where the next one reads.** In the partial replay above, the counter direction alone
   moves the readers' weight on block 3 two thirds of the way to the other pass's. `[measured]` The 48 directions
   that set those weights carry prompt-specific content too, but replacing it by the mean costs only 0.002 nats
-  (pilot). `[measured]`
+  in the pilot, and 0.0038 nats on the 42 held-out prompts, 1.3 times its median control of matched size
+  ("As subspaces of every position", below). `[measured]`
 
 ## Jacobian of the pass maps (step 6)
 
@@ -503,7 +541,8 @@ categories is short enough whole). `[measured]`
 - **Their positions follow no rule I can see.** The 44 eigenvalues above 1 (42 of them confirmed at their
   position) sit at every position from 1 to 11, at number tokens, function words, punctuation and pieces of a
   name. None is at position 0. The two arithmetic prompts have the same form and different spectra.
-  `[measured]` The second token of `arith-0197` was not a lead. `[inferred]`
+  `[measured]` So the second token of `arith-0197`, where the first spectrum put both of its eigenvalues, was
+  not a rule for where to look. `[inferred]`
 - **A real eigenvalue within 0.05 of +1 at the state pass 2 reads** is on three of the eight prompts
   (`arith-0197`, `twohop-0215`, the prose prompt). `[measured]`
 - **The linear region is small everywhere.** At a change of 0.1% of the state's length, 82 of 94 directions
@@ -613,7 +652,7 @@ Effects are in nats, mean over the positions after the first and over the 42 pro
 |---|---|---|---|---|---|---|---|---|---|---|---|
 | Span of directions near or above 1, state read by pass 2, all prompts | 11 | 2.4 | 0.0038 | 0.0025 to 0.0030 | 2.9, 1.4 | 0.0033 | 0.0017 to 0.0035 | no | yes | yes | no |
 | The same, state read by pass 3 | 35 | 2.0 | 0.0114 | 0.0031 to 0.0036 | 9.6, 3.4 | 0.0259 | 0.0077 to 0.0165 | no | yes | yes | no |
-| Spans of single prompts (five) | 1 to 7 | 1.4 to 2.5 | 0.0011 to 0.0023 | | 1.6 to 3.7, 1.1 to 2.0 | 0.0007 to 0.0071 | | no | one of five | yes | no |
+| Spans of single prompts (five) | 1 to 7 | 1.4 to 2.5 | 0.0011 to 0.0023 | | 1.7 to 3.7, 1.1 to 2.0 | 0.0007 to 0.0071 | | no | one of five | yes | no |
 | Gate directions | 8 | 2.2 | 0.0090 | 0.0018 to 0.0022 | 7.5, 4.5 | 0.0045 | 0.0009 to 0.0011 | no | yes | yes | no |
 | Reader-weight directions | 48 | 1.5 | 0.0038 | 0.0027 to 0.0032 | 1.8, 1.3 | 0.0024 | 0.0026 to 0.0034 | yes | yes | yes | no |
 | Coordinate 2027 (both blocks) | 2 | 2.9 | 0.0006 | 0.0016 to 0.0019 | 0.8, 0.4 | 0.0002 | 0.0015 to 0.0022 | no | no | no | no |
@@ -627,8 +666,9 @@ nothing else holds that much variance, so its controls are the directions themse
   their median control of matched size when the next pass reads them replaced, and 1.7 and 2.9 times when the
   output layers do. They carry more of the prelude output's variance than any control. They are directions
   that matter to the model in general. `[measured]`
-- **But the carrying does not travel.** On the held-out prompts, 0.15 and 0.32 of what is removed from the two
-  pooled spans is still missing in the next state (controls: 0.08 and 0.11), where the same directions hold
+- **But the carrying does not travel.** On the held-out prompts, 0.16 and 0.32 of what is removed from the two
+  pooled spans is still missing in the next state (controls of matched variance: 0.08 and 0.11; of matched
+  size: 0.06 and 0.09), where the same directions hold
   1.2 at the state they were found at. Another prompt's content put there leaves the next state at most 7% of
   the way to the donor's. What a pass hands on unchanged is tied to the state it is at. `[measured]`
 - **The gate directions are read by the next pass more than anything else of their size** (4.5 times their
@@ -642,11 +682,12 @@ nothing else holds that much variance, so its controls are the directions themse
   the next pass and 0.13 times for the output layers. Replacing it by the mean of its own pass leaves the
   pass's marker where it was. `[measured]`
 
-### What the pilot had, and what was not rerun
+### What the pilot had
 
 The CPU pilot tested five candidates on three held-out prompts with controls matched in variance only. Two of
 its statements are superseded above (the reader-weight directions; coordinate 2027). Its other three
-candidates were the pass counter's subspaces, which were not rerun here. Their output-effect comparisons carry
+candidates were the pass counter's subspaces, which were rerun on 35 held-out prompts on 2026-12-04 (next
+section). The pilot's output-effect comparisons for them carry
 the bias described above. What the pilot found for them in ratios stands as it was: what is removed from the
 two counter directions in the state of pass 2 is still 83% missing in the state of pass 3 (controls 8% to 13%),
 and with another prompt's content in the counter subspace the next state is 10% to 16% of the way to the
@@ -655,8 +696,8 @@ donor's. Mean ablation leaves a pass count where it was, so the partial replay i
 
 ### The pass counter against the four conditions (added 2026-12-04)
 
-The counter's directions (the two in which the mean states of the three passes differ) went through the test in
-the pilot only. Here they are on the 35 held-out prompts of the hold test, at the shipped three passes, with the
+The counter's directions (the two in which the mean states of the three passes differ) had gone through the
+test in the pilot only. Here they are on the 35 held-out prompts of the hold test, at the shipped three passes, with the
 candidates and the 20 controls of that test (`counter_readout_v1`, D123, D124). Two replacements: the mean of the
 same pass, as the frozen test says, which leaves the count where it was; and a swap, the content of another
 pass's state of the same prompt, which changes it. Effects are KL from the unedited output in nats, over 1,293
@@ -689,6 +730,12 @@ positions. `[measured]`
 So the pass count is memory the loop makes and reads, held in directions that are not private to it.
 `[inferred]`
 
+Of five predictions for this run (D123), two held. The three misses: that the output layers would answer to
+the swap less than 0.05 times as much as the next pass does (0.76 times); that the counter would then meet
+all four conditions (it fails 1, 2 and 4); and that condition 1 would hold (the prelude output varies 8.5
+inside these directions, against 1.0 to 1.4 inside the controls). Before the run I had told Brian I expected
+the counter to pass three of the conditions; it passes one.
+
 ## Positions (step 8, prediction 4)
 
 The messages at one class of positions are replaced by the mean message, and the output is scored at later
@@ -716,7 +763,8 @@ The effect is small either way: 0.01 to 0.02 nats.
 
 ## Content (step 9, prediction 3)
 
-Pilot scale; not rerun on the GPU.
+The decoding and the first transplant below are from the pilot. The transplant was repeated on 228 pairs on
+2026-12-04, with the whole answer as the measure; that section follows and replaces the pilot's verdict.
 
 **Decoding.** Probes read the state at the last position of each prompt and are tested on held-out prompts
 (held-out cities for two-hop questions). "Decodable" is the frozen criterion: accuracy at least 0.5 above the
@@ -748,7 +796,8 @@ content. Output is read at the last position; 6 receivers per value. `[measured]
 Giving pass 3 the donor's bridge country raises the donor's answer by 0.13 nats, just above the largest of 20
 controls, and never changes the top token. Transplanting everything at that position does little more (+0.28).
 So the state at the answer position, between passes, does not decide the answer. `[measured]` Where a pass gets
-the answer from was not tested: other positions and the depth-wise input are both candidates. `[inferred]`
+the answer from was not tested in the pilot: other positions and the depth-wise input are both candidates.
+`[inferred]` The repeat below tests both.
 
 **The answer measure is weaker than it looks.** The tests above score the first token of a prompt's answer.
 Under Inkling's tokenizer that token is a single space for all 300 arithmetic prompts and for 126 of the 342
@@ -756,8 +805,8 @@ two-hop prompts, because a number or a rare name is split after its leading spac
 rows could not have shown a transfer whatever the pairing, and the first-answer-token accuracies in the
 generated tables are not task accuracies for those prompts. On the questions about a capital the full model's
 top token is most often a colon (97 of 171 prompts); the readouts after one or two passes (extrapolation) more
-often give a space or the answer. `[measured]` A fair version of these tests has to score the first token that
-carries content. It has not been written.
+often give a space or the answer. `[measured]` A fair version of these tests has to score the answer and not
+its first token. It was written on 2026-12-04 (next section: the log-probability of the whole answer).
 
 ### The transplant repeated, with the whole answer as the measure and at more positions (added 2026-12-04)
 
@@ -766,8 +815,9 @@ country and another answer, the same number of tokens, so that the two prompts d
 only. At the shipped three passes, on the GPU (`bridge_v1`, D123, D124). A pass of the receiver is handed the
 donor's state at some positions, everything else its own. The measure is the log-probability of the donor's
 whole answer minus that of the receiver's own, teacher forced: -8.15 nats unedited and +8.02 on the donor's own
-prompt. "Share of the way" lies between those two, over all pairs. The model prefers the right answer on both
-prompts in 222 of the 228 pairs; on those alone every share below is within 0.004. `[measured]`
+prompt. "Share of the way" lies between those two, over all pairs. The right answer has the higher
+log-probability on both prompts in 222 of the 228 pairs; on those alone every share below is within 0.004.
+`[measured]`
 
 | Handed from the donor | Pass 2 reads it: share of the way | Pass 3 reads it: share of the way | Donor's answer the likelier one (pass 3), % of pairs |
 |---|---|---|---|
@@ -790,32 +840,38 @@ Unedited, the donor's answer is the likelier one in 2.2% of pairs.
 - **It is spread over positions.** Handed over alone, the city's tokens, the positions after them and the last
   position move 0.085, 0.088 and 0.020: 0.19 together, against 0.39 for all at once. `[measured]`
 - **The bridge country's subspace at the answer position is used, and is a small part:** 0.013 of the way,
-  above every one of its 20 controls (at most 0.0015), two thirds of what the whole state at that position
-  carries. At the state pass 2 reads it is inside its controls. `[measured]`
+  above every one of its 20 controls (at most 0.0015), and two thirds of the 0.020 that the whole message at
+  that position moves (the row above it). At the state pass 2 reads it is inside its controls. `[measured]`
 - **What this does not show:** that what is carried is the country. The donor's message also holds whatever
   else pass 2 made of the donor's city. Only the subspace row is specific to the bridge entity. `[inferred]`
+- Of six predictions for this run (D123), five held. The miss: that the whole message would move the
+  preference more than half of the way (0.386).
 
 ## The five predictions
 
 | # | Prediction | Verdict | Basis |
 |---|---|---|---|
-| 1 | Pass-phase state | **Confirmed** (at pilot scale here; on 35 held-out prompts in Phase 4) | pass decodable at 100%; one direction swapped makes pass 3 read, route and write as pass 2; 20 controls do nothing (7 prompts); a fourth pass (extrapolation, 220 prompts) does not repeat the last pass. Added 2026-12-03 from the Phase 4 note: the replay holds on 35 held-out prompts (88.7% of positions, controls 0%), and pass 4 handed the counter content of the second state acts as a last pass (100%, controls 6 to 9%; extrapolation) |
+| 1 | Pass-phase state | **Confirmed** (7 prompts here; 35 held-out prompts in Phase 4) | pass decodable at 100%; one direction swapped makes pass 3 read, route and write as pass 2; 20 controls do nothing (7 prompts); a fourth pass (extrapolation, 220 prompts) does not repeat the last pass. Added 2026-12-03 from the Phase 4 note: the replay holds on 35 held-out prompts (88.7% of positions, controls 0%), and pass 4 handed the counter content of the second state acts as a last pass (100%, controls 6 to 9%; extrapolation) |
 | 2 | Routing state | **Confirmed, with a small effect on the output** | experts differ by pass (36% to 49% change, 344,862 positions); forcing pass 1's costs 0.063 nats (220 prompts); the previous pass's state sets where the next reads |
-| 3 | Carried intermediate results | **Partly supported** (2026-12-04; inconclusive at pilot scale) | bridge country decodable, rising 0.69 to 0.98; pass 3 handed another prompt's whole message moves the answer preference 39% of the way to that prompt's (228 pairs; 17% for the depth-wise input); the bridge-country subspace at the answer position carries 1.3%, above all 20 controls; carries and pointer nodes not decodable |
+| 3 | Carried intermediate results | **Partly supported** (2026-12-04; the pilot had been inconclusive) | bridge country decodable, rising 0.69 to 0.98; pass 3 handed another prompt's whole message moves the answer preference 39% of the way to that prompt's (228 pairs; 17% for the depth-wise input); the bridge-country subspace at the answer position carries 1.3%, above all 20 controls; carries and pointer nodes not decodable |
 | 4 | Storage at low-information positions | **Refuted for punctuation and repeated tokens; not supported for the first position** | punctuation and repeated tokens equal random positions (80 and 22 cases); the first position costs 3 to 6 times a random one, but its state depends on the first token alone |
 | 5 | Latched scratch register | **Not supported** | none of 86 directions of the spectra (8 prompts, tested where found) and none of 12 candidate subspaces (42 held-out prompts) meets the four conditions, with controls matched in variance or in size; the directions of the leading eigenvalues carry content across passes, but the input layers write them and the output layers read them; the pass counter's directions fail conditions 1, 2 and 4, with a swap or a mean as the replacement (35 held-out prompts, added 2026-12-04) |
 
-The brief ranked these from most to least likely. So far the order holds at the top: the first is confirmed.
+The verdicts are `[inferred]` from the `[measured]` results in the last column. The brief ranked these from
+most to least likely. So far the order holds at the top: the first is confirmed.
 The last is without support. Its one lead was followed and is not a register. What was found in its place is
 weaker than the prediction and close to the third one: content that the loop carries from pass to pass, in
-directions that are in plain view of the input and the output. What that content is has not been asked.
+directions that are in plain view of the input and the output. What that content is has been asked once, in
+the transplant of 2026-12-04: part of what pass 2 hands pass 3 decides a two-hop answer, and 1.3% of the way
+is pinned to the bridge entity. `[inferred]`
 
 ## Limits
 
 - **Size.** The capture is at full size. Necessity, routing and depth tests: 220 prompts. Position tests: 55
-  prompts. Subspace tests: 42 held-out prompts of at most 128 tokens. Still at pilot size: 7 prompts for the
-  replay, 6 receivers for the transplant. Spectra: 8 prompts of at most 14 tokens, three of them cut from
-  longer prompts, and every position of one.
+  prompts. Subspace tests: 42 held-out prompts of at most 128 tokens. The counter against the four conditions:
+  35 held-out prompts. The transplant: 228 pairs of two-hop prompts, one kind of question. Pilot size in this
+  note: the replay (7 prompts; 35 in the Phase 4 note) and the decoding of carries and pointer nodes. Spectra: 8
+  prompts of at most 14 tokens, three of them cut from longer prompts, and every position of one.
 - **The directions of the spectra are tested at the state they were found at,** on 8 prompts. Nothing says how
   the picture changes at later positions of a long prompt.
 - **Controls.** Controls matched in variance pooled over the passes are smaller in edit than their candidates.
@@ -825,27 +881,36 @@ directions that are in plain view of the input and the output. What that content
   addition of 2026-12-03). The frozen ratio of condition 4 was fitted on the candidates' own effects and has no
   control in it; an earlier version of this note said it rested on them.
 - **What the test cannot see.** On toys where the count of passes must be carried, clearing its direction does
-  not change the output measurably: the value survives the loss of one or two directions. A null in output
+  not change the output measurably at the median operating point (it is above every control at 34 of 128): the
+  value mostly survives the loss of one or two directions. A null in output
   effect from the "where found" test does not show that a direction carries nothing.
-- **One checkpoint.** Nothing was run on the research model. The only run away from three passes is the one
-  at four, on 220 prompts, and it is extrapolation for this checkpoint.
+- **One checkpoint, at its shipped count.** This note is about Inkling 2 Mini with three passes, and one run at
+  four on 220 prompts, which is extrapolation. The research model, and pass counts up to 33 on both, are in
+  the Phase 4 note.
+- **Not traced to a generated file in the audit of 2026-12-05:** the median 0.81 for how much the prelude
+  output varies along the 86 directions, and the share of squared length in a direction's ten largest
+  coordinates (5% to 9%). Both were computed from the stored arrays when the section was written and were not
+  recomputed.
 - **Spectra are of short prompts.** The whole-sequence map is affordable only there. Whether its leading
   eigenvalue stays above 1 on long prompts is not known. It did on all eight short ones.
 - **The mean message.** It is taken over 110 prompts that include long ones. The pilot took it over 21 short
   prompts, which is one reason its numbers differ from these.
 - **Probes read the last position only.** A value held at another position would be missed.
-- **The answer measure** scores a first token that is a space for many prompts (Content, above).
+- **The answer measure** of the runs before 2026-12-04 scores a first token that is a space for many prompts
+  (Content, above). The transplant of 2026-12-04 scores the whole answer.
 - **Mean ablation.** The subspace conditions use it, and it cannot move a quantity that is constant within a
   pass, such as the count.
 - **Float32 products.** The library has no float64 path; the Jacobian products are float32.
-- **Predictions that mostly said "the pilot repeats".** The first 25 were of that kind, and held. That confirms
+- **Predictions that mostly said "the pilot repeats".** The first 25 were of that kind; 24 held and one held
+  in one half (the loss at four passes rose as predicted, the KL stayed under 0.3). That confirms
   the pilot and the port to the GPU; it is weaker evidence about the model than a prediction that could have
   gone either way. The 31 that followed were not of that kind.
 
 ## Open
 
 1. What the content carried along the leading directions is, and whether it is what a multi-step prompt needs
-   (prediction 3). The directions are in hand; the probes for them are not written.
+   (prediction 3). The directions are in hand; the probes for them are not written. The transplant of
+   2026-12-04 asks the question for whole messages, not for these directions.
 2. Passes 5 and 6 on Inkling: run on 2026-12-03, and on to 33 passes (Phase 4 note,
    `results/phase4/SUMMARY.md`). Pass 6 clears the marker and sharpens the output again; the loop goes round
    its three passes for as long as it is run. Extrapolation.

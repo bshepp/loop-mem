@@ -1,5 +1,10 @@
 # Verification of LOOPMEM.md section 3
 
+> **Status on 2026-12-05.** Written on 2026-11-24, with dated additions of 2026-11-25 and 2026-11-29, and kept
+> as written. One item it lists as still unconfirmed by running has since been confirmed: this project's loader
+> against stock transformers at full size (`NOTES/decisions.md`, D30; first-light note for Inkling). The
+> per-pass KV caches are still checked only as "cached generation agrees with an uncached forward".
+
 Session of 2026-11-24 (night of 24/25 Nov). Every `[secondary]`, `[excerpt]` and `[unverified]` item in
 section 3 of the brief was checked against a primary source. Status values:
 

@@ -1,5 +1,11 @@
 # Machines and compute (Phase 0 step 1)
 
+> **Status on 2026-12-05.** Recorded on 2026-11-24 and kept as written; three lines no longer describe the
+> present. The lazy loader for Inkling 2 Mini, listed as not built, was built that week (`loopmem.hooks.inkling`,
+> D15). AWS is listed with its quotas but was never approved for this project and was not used; every cloud run
+> went through Hugging Face Jobs. And the last line, that nothing has been spent, held on that date: about
+> $128 has been spent since (`NOTES/compute.md`).
+
 Recorded 2026-11-24. All commands were read-only.
 
 ## Local workstation

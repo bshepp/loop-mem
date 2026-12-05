@@ -4,7 +4,10 @@ Phase 2 asks whether the harness, run on a model that other groups have already 
 This note states what matched, what did not, and what that implies for trusting the harness on Inkling.
 
 Every claim is tagged `[measured]` (from a run in this repository), `[replicated]` (a published result reproduced
-here) or `[inferred]` (an interpretation). All numbers come from generated tables:
+here) or `[inferred]` (an interpretation); the numbers in every table are `[measured]` unless a row cites a
+published value. All numbers come from generated tables (audited against them on 2026-12-05,
+`NOTES/decisions.md`, D133: one sentence on the swap table was made exact, and six figures could not be traced
+to a generated file and are listed there):
 
 | Folder | Run | Tables |
 |---|---|---|
@@ -122,9 +125,10 @@ several times narrower and wrong.
 Two remarks on the table.
 
 The full run makes each swap in one direction: a prompt's state is continued with an earlier prompt's input, and
-the earlier prompt's state with its input. In the follow-up, where both orders of a pair were run (40 of the 58),
-the two halves of the swap table are one computation read from two sides and their numbers are identical. They
-are not two independent tests. `[measured]`
+the earlier prompt's state with its input. In the follow-up, both orders of a pair were run for 40 of the 58
+pairs; for those the two halves of the swap table are one computation read from two sides. So the halves
+mirror each other (41 and 16 pairs at 2 and 3 recurrences against 40 and 17; 36 of 57 against 33 of 57 at the
+end) and are not two independent tests; the 18 pairs run one way make the small differences. `[measured]`
 
 The perturbation of the last position by 1% reaches the noise level within 32 recurrences, which inflates its
 ratio over that horizon (0.80); the 10% figure is the one given. `[measured]`

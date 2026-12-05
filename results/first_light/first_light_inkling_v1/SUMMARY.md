@@ -69,7 +69,8 @@ weights. `[inferred]`
 1. **Block 2 is not cleared.** The marker stays at about +24 in block 2 after pass 3; only block 3 is cleared.
    `[measured]`
 2. **There is more than one marker.** After passes 1 and 2 the three largest normalised coordinates of block 3 are
-   2027 (+32), 2230 (−19) and 378 (+19). After pass 3 none of the three is among the six largest (2230 is at +3.8).
+   2027 (+32), 2230 (−19) and 378 (+19). After pass 3 none of the three is among the five largest (2230, at +3.8,
+   is the sixth and 378 the eighth; corrected 2026-12-05, this said "six").
    `[measured]`
 3. **Pass 3's block-3 state is a different object, not a small step from pass 2's.** Mean angular step
    (1 − cosine) of block 3: 0.08 from pass 1 to 2, 0.75 from pass 2 to 3; with coordinate 2027 removed, 0.12 and

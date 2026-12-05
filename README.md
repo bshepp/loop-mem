@@ -4,9 +4,70 @@ Memory and stability in looped (weight-tied, recurrent-depth) language models. T
 and its variable-loop research sibling. Validation model: Huginn-0125.
 
 The project brief is [`LOOPMEM.md`](LOOPMEM.md). Read it first; it defines the questions, the ground rules and the
-phases. It has not been edited since it was written.
+phases. One statement was taken out of it on 2026-12-01 (`NOTES/decisions.md`, D74; "Commit hashes" below);
+nothing else in it has been changed since it was written.
 
-## Status (2026-12-03)
+## Where things stand (2026-12-05)
+
+All six phases of the brief (0 to 5) have been run. Phases 1 to 5 each have a note with the numbers, their
+limits and the predictions that failed; the list below is the short form, and every line of it is tagged and
+sourced in the note named.
+The documentation was audited against the run outputs on 2026-12-05 (`NOTES/decisions.md`, D133).
+
+**Inkling 2 Mini at its shipped three passes** ([Phase 3 note](results/phase3/SUMMARY.md))
+
+- The three passes are three different steps, not an approach to a fixed point: the state moves by 48% of its
+  length from pass 1 to 2 and by 100% from pass 2 to 3 (344,862 positions).
+- Of the brief's five predictions: the state carries which pass it is (confirmed, causally); routing differs by
+  pass (confirmed, with a small effect on the output); intermediate results are carried on two-hop prompts
+  (partly supported: another prompt's message handed to pass 3 moves the answer 39% of the way to that
+  prompt's, 228 pairs); storage at punctuation and repeated tokens (refuted); a latched scratch register (not
+  supported: none of 86 directions of the spectra and none of 12 candidate subspaces meets the four conditions,
+  and neither do the pass counter's own directions).
+
+**Away from three passes: extrapolation, the model was not trained for it** ([Phase 4 note](results/phase4/SUMMARY.md))
+
+- Run past three passes, Inkling 2 Mini goes round its three steps again: its loss is lowest at every multiple
+  of 3, to 33 passes. The research model, trained with one to five passes, keeps its output while its state
+  goes on moving by 5% a pass. Neither reaches a fixed point.
+- One or two directions of the state set which pass a pass acts as. Pass 4 handed their content from the second
+  state acts as a last pass at 100% of positions on 35 held-out prompts (20 random controls: 6% to 9%).
+- In its chat format the shipped model gives the right answer at once far more often with three passes than
+  with any other count: 53.9% of 358 questions, against 0% to 16.5% with 1, 2, 4, 6 or 10
+  ([Phase 5 note](results/phase5/SUMMARY.md)). Elsewhere it mostly writes its working. The same two directions
+  set most of that: 19% to 56% right at once with four passes, 80% to 28% with three (208 questions; random
+  directions: within 4 points).
+- What separates two nearby runs is a flipped choice of experts and nothing else, on both checkpoints. The same
+  weights in bfloat16 and in float32 choose other experts in some core layer at 97% of positions within three
+  passes, with nearly the same output: statements about particular expert choices are about the float32 run.
+
+**Induced by training: what the architecture can support, not what the shipped model does** ([Phase 5 note](results/phase5/SUMMARY.md))
+
+- Toy models: a randomised pass count is what makes a state hold past the trained count. A protected register
+  and an explicit carry are taken up only when trained from scratch with a randomised count; where the carry
+  latches, the pass map's Jacobian has a modulus at 1.
+- Inkling 2 Mini with its loop block fine-tuned for 250 steps (0.1% of the weights) and the pass count drawn
+  from 1 to 6: the round of three is gone, in two seeds, and the model gives the right answer at once from 2 to
+  10 passes (41% to 51%; 59% with 3). A control fine-tuned at 3 passes keeps the round. After 250 steps the
+  randomised count costs 0.09 nats at three passes; what it costs after longer training is not measured (with
+  750 steps on the same prompts the control memorises them).
+- A register or a carry added to Inkling by the same fine-tuning is not taken up.
+
+**The harness** ([Phase 1 note](results/phase1/SUMMARY.md), [Phase 2 note](results/phase2/SUMMARY.md)): every probe was
+first run on 38 toy models with known answers, the classification thresholds were frozen there, and the
+published picture of Huginn-0125 was reproduced on 1,827 prompts.
+
+**Predictions.** 258 were written down with a probability before the run that tests them: 196 held, 59 failed
+and 3 held in one half (Phase 2: 16 of 22; Phase 3: 45 of 56, then 7 of 11; toy checks: 9 of 19; Phase 4: 62
+of 75; Phase 5: 57 of 75). Each note names its failures.
+
+**Not sent, and Brian's to decide.** [`report/note.md`](report/note.md) is the draft of the brief's two-page
+note; it is more than twice the length the brief asks for. Drafts of possible correspondence with the lab are
+kept outside this repository (`NOTES/decisions.md`, D134). Nothing has been sent.
+
+**Spent:** about $128 on Hugging Face Jobs in three approved budgets (`NOTES/compute.md`). Nothing is running.
+
+## How it got there, phase by phase
 
 Phase 0 is complete: machine inventory; the brief's facts verified against primary sources; both models' code read in
 full; prior-art review; compute estimate; tested analysis code; a low-memory loader that runs Inkling 2 Mini on the
@@ -43,8 +104,8 @@ were made on Hugging Face Jobs (`NOTES/decisions.md`, D58–D59 and D63–D65; `
 pilot was planned for 42 prompts and ended at 19 when the workstation ran short of memory (D43–D54); those 19 are
 in the full run and give the same classes, steps and decoded tokens there.
 
-Phase 3 (Inkling as shipped) has its capture at full size and its other steps at pilot size. Its runners are
-written: the capture and message-necessity runner,
+Phase 3 (Inkling as shipped) was run first at pilot size and then at size (the runs are listed after this
+paragraph). Its runners: the capture and message-necessity runner,
 the pass-counter probe and partial replay, routing interventions, the positions test, Jacobian spectra of the pass maps,
 the subspace tests (four conditions, clear, swap and latch, next to matched random subspaces), content probes and
 the transplant of a decoded value between prompts, and the tables, all tested on a small random model of Inkling's
@@ -70,13 +131,14 @@ variance were not matched in the size of the edit. What they show is in
   by 100% from pass 2 to 3.
 - The output depends on what one pass sends the next, most at pass 3 (0.77 nats when the messages are replaced
   by their mean, 21 times the same replacement in the depth-wise input).
-- Of the brief's five predictions: a pass count carried in one or two directions of the state is confirmed at
-  pilot scale; routing differs by pass, with a small effect on the output; storage at punctuation and at
-  repeated tokens is refuted; carried intermediate results are partly supported (2026-12-04; see below); a latched scratch register is not
-  supported (none of 86 directions of the spectra and none of 12 candidate subspaces meets its conditions).
+- Of the brief's five predictions: a pass count carried in one or two directions of the state is confirmed (7
+  prompts here, 35 held-out prompts in Phase 4); routing differs by pass, with a small effect on the output;
+  storage at punctuation and at repeated tokens is refuted; carried intermediate results are partly supported
+  (2026-12-04; see below); a latched scratch register is not supported (none of 86 directions of the spectra
+  and none of 12 candidate subspaces meets its conditions).
 - At the state the last pass reads, the whole-sequence pass map has a leading eigenvalue above 1 on all eight
   prompts examined (1.02 to 2.44). Each such eigenvalue belongs to one position, and the positions follow no
-  rule: the second token of the first prompt examined was not a lead.
+  rule: on the first prompt examined they sat at the second token, and on the others they do not.
 - Along the direction of a leading eigenvalue the loop carries what it holds instead of rebuilding it: cleared
   at its own position, the content is still missing in the next state (1.2 times what was removed, against
   0.01 for matched random directions). The input layers write those directions and the output layers read
@@ -110,14 +172,15 @@ What they show is in [`results/phase4/SUMMARY.md`](results/phase4/SUMMARY.md):
 - The round is not exact: after pass 33 the state is 12% away from where it was after pass 30.
 - The research model, which saw one to five passes in training, keeps its output: the loss rises by 0.02 nats
   over 30 more passes. Its state does not reach a fixed point either; it keeps moving by 5% a pass.
-- One or two directions of the state decide which pass a pass acts as. Pass 4, handed those directions from
+- One or two directions of the state set which pass a pass acts as. Pass 4, handed those directions from
   the second state, acts as a last pass at 100% of positions on 35 held-out prompts (random directions of the
   same variance: 6 to 9%), and the run then carries on one pass behind.
 - Holding those directions at every pass from the fourth on stops the round: the state nearly settles (steps
   fall to 0.11 of the state), and the loss rises by 0.23 nats in nine passes, above every phase of the
   unedited round. The round is not what stands between Inkling and a plateau.
-- Two runs from states 1e-4 apart either come together down to rounding or end about a tenth of the state
-  apart, prompt by prompt (together on 74 of Inkling's 140 prompts and on 101 of the research model's). By
+- Two runs from states 1e-4 apart either come together down to rounding or end apart (by 12% of the state on
+  Inkling, 5% on the research model), prompt by prompt (together on 74 of Inkling's 140 prompts and on 101 of
+  the research model's). By
   the frozen thresholds, at 32 passes Inkling's positions are 0% converged, 3.5% cyclic, 39.5% chaotic and
   57% unclassified; the research model's 4.3%, 12.6%, 15.5% and 67.6%. The separation is a jump to a bounded
   distance, and some of it happens inside the three trained passes; the outputs stay close.
@@ -128,7 +191,8 @@ What they show is in [`results/phase4/SUMMARY.md`](results/phase4/SUMMARY.md):
   `results/phase3/jacobian_whole_gpu_v1/figures/eigenvalues.png`.
 
 The two-page note of section 9 of the brief is drafted in [`report/note.md`](report/note.md), with its two
-figures in `report/figures/`; it is for Brian to edit and has not been sent (D100).
+figures in `report/figures/`; it is for Brian to edit and has not been sent (D100). It was brought up to date
+with the later results on 2026-12-05 (D133).
 
 Phase 5 (inducing memory) was approved on 2026-12-03 and its toy part was run the same day on the workstation,
 at no cost (D101, D102): 24 toy models with a protected register, an explicit carry or a randomised pass count,
@@ -143,7 +207,8 @@ are induced results: what the architecture can support, not what a shipped model
   carry latches (0.99 or more through 16 passes where the baseline is at 0.64 to 0.73) and the register meets
   all four conditions of the brief's scratch-subspace test, in both seeds. Added to a trained toy by
   fine-tuning, neither is taken up.
-- No eigenvalue moves towards 1.
+- No eigenvalue moves towards 1 inside a register. Where the carry latches, the same block of the Jacobian
+  has a modulus of 1.00 and 0.99 (corrected 2026-12-05; this line said "No eigenvalue moves towards 1").
 - 9 of 12 predictions held.
 
 The one mechanism the toys singled out was then run on Inkling 2 Mini, with Brian's go and a budget of $100
@@ -153,7 +218,8 @@ induced results, in the same note:
 
 - With the pass count drawn from 1 to 6 during fine-tuning, the round of three is gone: the loss is within
   0.04 nats of its lowest from 2 to 6 passes and 0.11 above it at 24, in two seeds. The same fine-tuning at 3
-  passes only keeps the round. So the fixed count is what makes Inkling 2 Mini cycle, shown on one checkpoint.
+  passes only keeps the round. The inference: the fixed count is what makes Inkling 2 Mini cycle, shown on one
+  checkpoint. (Counts outside an arm's training range are extrapolation for that arm too.)
 - The fine-tuned model looks like the research model: a plateau in the output over a state that keeps moving
   by about 7% a pass, the same experts from pass to pass, and a pass counter that has faded.
 - Against the control it costs 0.09 nats at the shipped 3 passes. On prompt kinds the fine-tune never saw,
@@ -191,25 +257,37 @@ Checks of 2026-12-04, evening, before a note with questions for the lab (D121 to
 Night of 2026-12-04 to 05, on Brian's go for a chat-format answer test and for the fine-tune with three times
 as many steps, and to follow what turned up (D125 to D132; about $25.24):
 
-- In its chat format the shipped model answers a question at once with three passes and with no other count:
-  53.9% of 358 questions right at once with 3 passes, 0% to 16.5% with 1, 2, 4, 6 or 10. Elsewhere it writes
-  its working, and the reply grows from 3 tokens to 27 and more. With three passes it does the middle step of a
-  two-hop question silently (the bridge country is named in 9% of replies); with one or two it writes it
+- In its chat format the shipped model gives the right answer at once far more often with three passes than
+  with any other count: 53.9% of 358 questions with 3 passes, 0% to 16.5% with 1, 2, 4, 6 or 10. Elsewhere it
+  mostly writes
+  its working, and the reply grows from 3 tokens to 27 and more. With three passes the reply to a two-hop
+  question seldom names the middle step (the bridge country is in 9% of replies); with one or two it does
   (90%) (Phase 5 note).
-- The pass counter decides it: two directions of the state, set to what a second state holds, bring the
+- The pass counter sets most of it: two directions of the state, set to what a second state holds, bring the
   direct right answer back with four passes (19% to 56% of 208 questions) and six (14% to 37%); set to what a
-  first state holds they take it away with three (80% to 28%). Matched random directions do nothing (Phase 4
-  note; extrapolation).
+  first state holds they take it away with three (80% to 28%). The same edits in matched random directions
+  leave every share within 4 points (Phase 4 note; extrapolation).
 - Fine-tuned with a randomised count (250 steps on bare text, 0.1% of the weights), the model answers at once
-  from 2 to 10 passes (41% to 51%; 59% with 3) and, given room, has the answer in 78% to 87% of replies from 1
-  to 6 passes. Two seeds; induced.
+  from 2 to 10 passes (41% to 51%, and 59% with 3; a second seed: 39% to 54%, and 55%) and, given room, has
+  the answer in 78% to 87% of replies from 1 to 6 passes (one seed). Induced.
 - Three times as many steps on the same prompts: the control memorises them (loss with 3 passes 2.39, then
   2.75) and the arm with a randomised count does not (2.49, then 2.50). The run does not say what a randomised
   count costs after longer training; that needs more text.
 - 28 of 36 predictions held. Spent of the $100 so far: about $74.82.
 
-Cloud spend: about $42.62 before 2026-12-03 and about $10.81 that day, against the limit Brian set for it ($32 of
-credit, until 21:00 his time; D85). The job log is in `NOTES/compute.md`.
+Audit of 2026-12-05 (D133), on Brian's request, at no cloud cost: every note was checked against the run
+outputs by seven independent readers and each reported error verified before any change. About 1,700 numbers
+were checked and found right.
+Corrected: some twenty numbers or statements that were wrong, out of order or overstated (among them "no eigenvalue moves towards
+1", which the toy carry arm contradicts; a count of 66 of 66 that is 61 of 66 at the threshold the note uses;
+and "answers at once with three passes and with no other count", which the tables show as 53.9% against 0%
+to 16.5%); a run that was in the decision log and missing from its note (the marker and the output layers);
+statements that later runs had overtaken; and the title of the passes figure, which now marks one and two
+passes as extrapolation as well. Each phase note now names its failed predictions near the top.
+
+Cloud spend, all of it on Hugging Face Jobs: about $42.62 to the night of 2026-12-02 against a cap of $50,
+about $10.81 on 2026-12-03 against $32 of credit (D85), and about $74.82 since then against $100 (D105): about
+$128.25 in all. The job log is in `NOTES/compute.md`.
 
 Start here:
 
@@ -241,13 +319,14 @@ thresholds.yaml       classification thresholds; frozen after Phase 1
 src/loopmem/
   hooks/              per-model state capture and intervention
   metrics/            per-pass metrics, trajectory classifier
-  jacobian/           JVP operator, Arnoldi, plotting
+  jacobian/           JVP operator, Arnoldi, dense Jacobians for the toys
   probes/             linear probes, subspace finders
   interventions/      ablate, patch, clear, swap, latch
   toy/                toy models and tasks
   runs/               run scripts, one per run type, each driven by a yaml in configs/
   data/               prompt set builders
 cloud/                run a commit on a Hugging Face Job and fetch its outputs
+data/                 the built prompt sets and question sets, with their manifests
 tests/
 results/phaseN/       manifests, summaries, figures (large raw arrays are not committed)
 report/               the write-up
@@ -268,6 +347,9 @@ version of three text files: the brief and two notes (`NOTES/decisions.md`, D74 
 set, threshold or result file was changed in any commit, and the order and dates of the commits are as they were.
 Every commit hash changed. The run manifests, `thresholds.yaml` and the prompt-set manifests record hashes from
 before the rewrite; [`NOTES/commit_map.tsv`](NOTES/commit_map.tsv) gives the hash each one has here.
+
+On 2026-12-05 the two most recent commits, both of that day, were replaced by one, to take one file out of them
+(D134). No earlier commit changed, no run was made at either, and no recorded hash is affected.
 
 ## Licence
 

@@ -6,6 +6,12 @@ phase order stays 0 → 1 → 2 → 3 → 4 → 5; what changes is what Phases 1
 loop is not the loop the brief assumed. Background: `architecture_inkling.md`, `prior_art.md`, `verification.md`.
 (The file keeps its original name so that earlier notes and summaries still point at it.)
 
+> **Status on 2026-12-05.** The plan was carried out; this file is kept as approved. The four predictions of
+> section 4a have been scored: 1 held (Phase 3 note, the fourth pass), 2 held (run on 2026-12-04; Phase 4 note,
+> "The marker and the output layers"), 3 held in a stronger form (the research model has no marker), 4 is
+> partly supported (Phase 3 note, "The transplant repeated"). The item listed as still open at the end, the
+> baseline for step 10, was settled as the internal control (`decisions.md`, D48).
+
 ## 1. Why a revision is needed
 
 The brief models a looped transformer as one residual stream `h` passed through the same block several times:

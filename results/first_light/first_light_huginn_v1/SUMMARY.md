@@ -59,9 +59,9 @@ in every prompt. `[measured]` The Huginn paper shows path independence qualitati
 
 ## 4. One slowly decaying oscillation
 
-All eight of the slowest positions at step 128 are in the code prompt. Their steps shrink by only 0.966–0.973 per
-step between steps 64 and 128, and consecutive updates point in nearly opposite directions (cosine −0.79 to −0.86
-over the last 16 steps). `[measured]` That is the signature of a mode of the full-sequence map with an eigenvalue
+All eight of the slowest positions at step 128 are in the code prompt. Their steps shrink by only 0.963–0.973 per
+step between steps 64 and 128, and consecutive updates point in nearly opposite directions (cosine −0.79 to −0.96
+over the last 16 steps; corrected 2026-12-05, this said 0.966 and −0.86). `[measured]` That is the signature of a mode of the full-sequence map with an eigenvalue
 near −0.97: a flip that dies out slowly, not a persistent orbit. `[inferred]` No position in this sample shows a
 persistent orbit or a slider. With 208 positions, and published rates of 0.05–0.14% for non-fixed-point tokens
 (arXiv 2604.11791), none was to be expected, so this says nothing either way about whether they exist.

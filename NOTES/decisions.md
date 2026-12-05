@@ -3,6 +3,23 @@
 Dated log of every judgement call, newest last. "Mine" = made by the agent without asking; these are the ones to
 check. "Needs Brian" = recorded as a proposal, not acted on beyond what is stated.
 
+## Index by date (added 2026-12-05, D133)
+
+Dates are those of the commit that first carried each entry, in local time (UTC-8). Entries give their own
+dates and times in their text; some of those dates are UTC (D81 to D84 say 2026-12-03 and were committed on the
+evening of 2026-12-02), and the times of day are estimates that run up to half an hour off.
+
+| Committed | Entries | What |
+|---|---|---|
+| 2026-11-25 | D1 to D19 | Phase 0: verification, architecture notes, the low-memory loader, first light |
+| 2026-11-29 | D20 to D34 | Brian's answers on the plan, the precision rule and the budget; the design of Phase 1 |
+| 2026-11-30 | D35 to D59 | Phase 1 and the frozen thresholds; the Huginn pilot on the workstation; the cloud route and the licence |
+| 2026-12-01 | D60 to D74 | Phase 2 scored; the pilots and the GPU runs of Phase 3; one statement taken out of the brief |
+| 2026-12-02 | D75 to D84 | the history rewritten; spectra and subspace tests; three checks on the toys; where a fourth pass lies |
+| 2026-12-03 | D85 to D112 | Phase 4; the draft note; Phase 5 on the toys and the first fine-tunes of Inkling 2 Mini |
+| 2026-12-04 | D113 to D131 | side quests; a register and a carry on Inkling; the checks before a note; answers in the chat format |
+| 2026-12-05 | D132 to D134 | the scores of the night; the audit of the documentation; the correspondence drafts taken out |
+
 ## 2026-11-24 / 25 — first session
 
 **D1. Names (mine, following Brian's correction).** Brian said mid-session that the project name is `loop-mem` and the
@@ -21,13 +38,19 @@ re-quantisations; de-quantise expert weights to float32 where the hardware allow
 used; treat the bf16 de-quantisation that stock transformers performs as acceptable but flagged, since it rounds each
 weight to 8 significant bits.
 
+*[Pointer added 2026-12-05: D21 closes D3.]*
+
 **D4. Lazy packed-expert loader (deferred).** A loader that keeps experts packed and de-quantises on demand would let
 Inkling run in about 20 GB with exact float32 experts, at the cost of engineering and a correctness check against the
 stock path. Whether to build it depends on the budget answer (`compute.md`). Not started.
 
+*[Pointer added 2026-12-05: D15 supersedes D4: the loader was built.]*
+
 **D5. State definition for Inkling (needs Brian).** Section 5's `h_k` does not exist in Inkling (`architecture_inkling.md`
 §8). Working definition: the cross-pass state is `S_k = (b2[k], b3[k])`, the two block sums of pass k. The brief has not
 been edited; the proposed restatement is in `plan_revision_proposal.md`.
+
+*[Pointer added 2026-12-05: D20 closes D5.]*
 
 **D6. Spending and downloads (mine, conservative).** Brian said AWS GPU and Hugging Face compute are available. That
 answers which machines exist, not what may be spent, and the brief requires an ASK before any cloud spend, so nothing
@@ -177,6 +200,8 @@ the answer. Input-derived quantities (start node, hop count) are available again
 control for "stored". The counter is necessary by construction in *cnt*. A protected register (only the loop can write
 and read it) would be the cleanest positive control for the four-condition scratch test, but it is Phase 5's first
 experiment and Phase 5 has its own ASK, so it is not built here.
+
+*[Pointer added 2026-12-05: D33 corrects the argument of D27 about what is stored in the pointer task.]*
 
 **D28. Changes to the Phase 1 design after calibration runs (mine).** Calibration runs are throwaway training runs
 used only to choose task sizes and step counts; no probe was run on them and none is kept. What they changed in D27:
@@ -439,6 +464,8 @@ which needs the full prompt set on a GPU. The prompts are taken in rounds so tha
 note is written on the 21 prompts and says so; the remaining 21 can be added later with the same config, which
 resumes from the prompts on disk, and the tables regenerated.
 
+*[Pointer added 2026-12-05: D52 amends D51: the pilot ended at 19 prompts.]*
+
 **D52. The pilot ended at 19 prompts, not 21; two more predictions recorded (mine; amends D51).** Shortly after 08:01
 on 2026-11-30 Claude Code stopped the pilot because the machine was critically short of memory. The pilot held
 about 20 GB; test suites that I ran next to it took what was left. Its 19 records are complete and parse (three
@@ -681,6 +708,8 @@ the thread count and the folders differ. Results and verdicts: `results/phase3/S
 - One finding of Phase 2 bears on how Phase 3 is run at scale: in bf16 Huginn's step stops shrinking near 0.013
   (`results/phase2/gpu_bf16_v1`). An A100 holds Inkling only in bf16. The full capture should run in float32,
   which needs a GPU with more memory than the model's 106 GB or the low-memory loader moved onto a GPU.
+
+*[Pointer added 2026-12-05: D70 corrects one explanation of D62: the carry transplant could not have shown a transfer because the answer measure scores a space, not because of the pairing.]*
 
 **D63. One prompt of the full Huginn run has two end states; a run from several initial states, with what I
 expect, written before it (mine, under D58).**
@@ -1337,6 +1366,8 @@ swap is left out.
 | M8 | no candidate qualifies | 92% |
 | M9 | on the held-out prompts, every candidate's edit is within 5% of its median control's after rescaling | 90% |
 
+*[Pointer added 2026-12-05: D81 corrects what D79 says the frozen scratch ratio rests on.]*
+
 **D80. The run with controls of matched size scored; what the subspace tests say; spending stops (mine).**
 2026-12-03. Job `6b10b927219d723235d56012`, one H200, float32, 15 minutes, about $1.21. The same 86 direction
 sets and 12 candidates, the same control subspaces, every control's edit rescaled to the size of its candidate's.
@@ -1390,6 +1421,8 @@ the 25 before: 56, of which 45 held, 10 missed and one held in one half.
 **Spending.** The three runs cost about $5.68 ($2.91, $1.56, $1.21). About $42.62 of the $50 is spent and about
 $7.38 is left. Brian's approval was for the subspace tests of the Jacobian directions; that test is done, so I
 stop here and leave the rest unspent. Nothing is running.
+
+*[Pointer added 2026-12-05: D81 corrects what D80 says the frozen scratch ratio rests on.]*
 
 **D81. A new cap, the free toy items first, and a correction about the frozen ratio (Brian's instructions; the
 readings and the design are mine).** 2026-12-03. Brian, to the report of D80: "Do the free toy items first. the cap
@@ -2255,6 +2288,8 @@ prompt left out), none of them trained on. Outputs: `results/phase5/inkling_ft16
 - One seed, 250 steps, and training prompts of the same kinds as the evaluation prompts. A second seed and the
   33-pass captures of the fine-tuned models (states, steps, classes) come next (D108).
 
+*[Pointer added 2026-12-05: the time of day given in D107 is about ten minutes late (end of D109).]*
+
 **D108. A second seed, and what the fine-tuned models' states do: predictions (mine, inside the budget).**
 2026-12-03, 22:55. Four runs, about $7: the main arm again with seed 1
 (`configs/phase5_inkling_ft16_seed1.yaml`), and the 33-pass capture of Phase 4 on each of the three fine-tuned
@@ -2270,6 +2305,8 @@ keeps moving 5% a pass (D95). INDUCED results.
 | S3 | and it does not reach a fixed point by the frozen threshold: fewer than 10% of its stored trajectories are converged at 32 passes | 65% |
 | S4 | a probe for the pass index fitted on `ft16`'s own first three passes puts its states of passes 4 to 33 at pass 3 for at least 90% of positions | 60% |
 | S5 | the control's state still goes round at the end: its median step into pass 33 is above 0.3 | 70% |
+
+*[Pointer added 2026-12-05: the time of day given in D108 is about ten minutes late (end of D109).]*
 
 **D109. The second seed and the fine-tuned models' states, scored: the output plateaus and the state keeps
 moving a little, as in the research model (mine).** 2026-12-03, 23:25. INDUCED results. Jobs
@@ -2365,6 +2402,8 @@ prompts kept their two runs together and 39.5% of positions were chaotic by the 
 | B2 | fewer positions are chaotic at 32 passes than the shipped 39.5% | 65% |
 | B3 | at the median position the two runs come together: the distance after pass 33 is below the starting 1e-4 | 85% |
 
+*[Pointer added 2026-12-05: the time of day given in D111 is wrong by half an hour (D113).]*
+
 **D112. The register hook and the explicit carry on Inkling: design and predictions (mine).** 2026-12-04,
 00:20. Items 1, 3 and 4 of the brief's Phase 5, approved in D110. About $17 for five arms. INDUCED results.
 
@@ -2394,6 +2433,8 @@ evaluates the shipped weights with the register emptied and nothing trained.
 | I6 | at the fixed count the register changes nothing about the round: `ft3_reg32`'s loss with 4 passes is at least 0.15 above its loss with 3 | 85% |
 | K1 | the carry is not taken up: the gate's mean stays below 0.3 at every pass | 60% |
 | K2 | and the curve is `ft16`'s: within 0.03 nats at every count from 1 to 24 | 55% |
+
+*[Pointer added 2026-12-05: the time of day given in D112 is wrong by half an hour (D113).]*
 
 **D113. A side quest: do flipped expert choices make nearby runs jump apart? Design and predictions (mine).**
 2026-12-04, 00:15. About $1.20, on the shipped model (`configs/phase4_inkling_twin_routing.yaml`,
@@ -2822,6 +2863,8 @@ Both are in distribution. Predictions, written before the fits and the runs:
 | B5 | the city's tokens alone (pass 3) move it further than the last position alone | 60% |
 | B6 | the donor's prelude output for pass 3 (own message) moves it less than the donor's whole message does | 50% |
 
+*[Pointer added 2026-12-05: D124 corrects one sentence of D123: under the second answer rule the largest change of another cell is 5.7 points, not 3.]*
+
 **D124. The counter and the bridge runs scored: the counter is not a scratch register, and what pass 2 hands
 pass 3 decides a good part of a two-hop answer (the readings are mine).** 2026-12-04, 22:05. 7 of 11 predictions
 held. Both runs are in distribution (the shipped three passes).
@@ -2924,6 +2967,8 @@ say so in the report.
 | F5 | no overfitting in the control: its loss with 3 passes on the 35 curve prompts is lower after 625 steps than after 250 | 65% |
 | F6 | on the shuffled-token prompts the difference with 3 passes is below the 0.077 of the 250-step arms | 50% |
 
+*[Pointer added 2026-12-05: the time of day given in D125 is wrong (D127).]*
+
 **D126. The answer test in the chat format: what the template does, the questions, the rule, and predictions
 (the design is mine; Brian's go is in D125).** 2026-12-04, 23:10.
 
@@ -2966,6 +3011,8 @@ The shipped model runs first, alone, as the check that the format gives direct a
 | Q6 | `ft16`: 1 pass is more than 10 points below 3 passes | 60% |
 | Q7 | research model, pointer chains of 2 or more hops: more right with 6 passes than with 2 | 65% |
 | Q8 | research model: the share with 10 passes is within 5 points of the share with 6 | 75% |
+
+*[Pointer added 2026-12-05: the time of day given in D126 is wrong (D127).]*
 
 **D127. The chat-format answers scored: only the model fine-tuned with a randomised count answers at once at
 other pass counts; then the same test with room to write, and its predictions (the readings and the second
@@ -3306,3 +3353,125 @@ What I take from the night, in order of how much it changes the picture:
    writes the step out. With D124 and the two-pass edit: the hop is made before the last pass.
 5. More steps on the same text is not the way to measure what a randomised count costs: the control
    memorises. The randomised count protects against that.
+
+**D133. An audit of every document against the run outputs, and a separate document of possible
+correspondence (Brian's request; the method and the corrections are mine).** 2026-12-05. Brian: "Will you audit
+all the documentation. And create a seperate possible corripsondance document?" and then "Then commit and push.
+If you can update the artifacts too that would be fantastic." No model was run and nothing was spent on cloud
+compute.
+
+*How.* Seven readers that had not written the notes (subagents on a smaller model, read-only) took one part
+each: the notes of Phases 1 and 2 and of first light; Phase 3; Phase 4; Phase 5; the README, the draft note and
+the spend log; the brief's rules against every results document; this log and the smaller notes. Each compared
+every number with the generated file it comes from and reported mismatches, numbers without a source,
+contradictions and sentences a careful reader would misread. They report about 250, 330, 230 and 450 numbers
+found right in the phase notes, about 220 claims in the three top-level documents, and every total of this log
+from D66 on recounted. I checked each reported mismatch against the run outputs myself before changing
+anything, and did the search for secrets, personal details and dead file references with scripts (none found).
+
+*Numbers and statements corrected* (each is marked in its note with this date):
+
+| Where | It said | The run outputs say |
+|---|---|---|
+| Phase 5, toys, and the README | "No eigenvalue moves towards 1 ... in every arm" | true of the register arms (0.15 to 0.42); in the carry toy trained with a randomised count the same block of the Jacobian has a leading modulus of 1.00 and 0.99, random blocks 0.86 to 0.94 (`analysis/tables.md`) |
+| Phase 4, 5, README | the shipped model "answers at once with three passes and with no other count" | 53.9% right at once with 3 passes, 0% to 16.5% elsewhere; in the hold test's 208 questions 18.8% with 4 passes; "right at once" counts any five tokens that contain the answer |
+| Phase 4, twins | "every position after it in the prompt is apart too (66 of 66)" | 66 of 66 at 0.1% of the state; 61 of 66 at the 1% the note uses elsewhere (research model: 39 of 39 and 28 of 39) |
+| Phase 4, twins | "growing 12-fold in that one pass" | median 12.7 |
+| Phase 4, forced routing | "no position ... is more than 0.1% of the state away" | the largest distance is 0.105% |
+| Phase 4, sweep | last-round steps and KL listed in another order than the loss, marker and entropy; "creeps up by 0.021 nats" | in the order first, second, third pass of a round: steps 0.75, 0.50, 0.70 and KL 0.25, 0.16, 0.21; 0.020 nats from 3 to 33 passes |
+| Phase 4, In brief | the held run's loss "above every phase of the unedited round"; twins "end a tenth of the state apart" | above every phase at 12 passes only (at pass 7 it is below); 12% on Inkling and 5% on the research model |
+| Phase 4, the brief's question | the cycle supported by "3.5% of positions are cyclic" | the frozen class calls more of the research model cyclic (12.6%); the answer rests on the loss, the probe and the periodic-routing test, and is now tagged `[inferred]` |
+| Phase 5, chat | "41% to 51% ... in two seeds"; "two seeds" on the result with room | the first seed's range; the second is 39% to 54%, and was not run with room |
+| Phase 5, chat | the answer "is still in 78% and 85% of those" | 78% and 85% of all two-hop replies; 74% and 87% of those that name the country |
+| Phase 5, register | "Emptying 16 to 64 coordinates costs ... 0.003 to 0.008 nats" | -0.002 to +0.007 (2.890, 2.895, 2.900 against 2.892); and it is the construction, not an ablation with a control |
+| Phase 5 | "from 0.24 to 0.06"; "31% to 100% ... all but two"; training loss 1.31; "about $41" | 0.23; 25% to 100%, all but three of 16; 1.32 (mean of the last 100 steps); about $67 with the runs since 2026-12-04 |
+| Phase 3 | "1.6 to 3.7"; persistence controls "0.08 and 0.11" under a heading that says matched size; "the first 25 ... held" | 1.7 to 3.7; 0.08 and 0.11 are the controls of matched variance, 0.06 and 0.09 those of matched size; 24 held and one held in one half |
+| Phase 1, "where found" | clearing the count's direction changes the output "by less than 1e-6 nats" | 3e-9 and 3e-7 at the median; above every control at 34 of 128 points; up to 5.5 nats at single points |
+| Phase 2, swaps | the two halves' "numbers are identical" | they mirror each other (41 and 16 against 40 and 17); identical only for the 40 pairs run both ways |
+| First light | 2230 not "among the six largest" after pass 3; rates 0.966 to 0.973, cosines -0.79 to -0.86 | it is the sixth; 0.963 to 0.973, -0.79 to -0.96 |
+| README | the brief "has not been edited since it was written" | one statement was taken out on 2026-12-01 (D74) |
+
+*A run that was in this log and not in its note.* The marker and the output layers (D118, D119,
+`inkling_coda_marker_v1`): the README said it was in the Phase 4 note, and that note still listed the
+prediction as not tested. It has its section there now.
+
+*Statements that later runs had overtaken,* now brought up to date: "still at pilot size" for the counter's
+replay and the transplant in the Phase 3 note (seven places); "nothing was run on the research model" and "the
+only run away from three passes is the one at four"; the README's status heading of 2026-12-03, with the
+present state 190 lines down; "prediction 3: open" in the draft note; the limits of the Phase 5 note on longer
+fine-tunes; the status of six smaller notes, each of which now opens with a dated line saying what has changed
+since it was written. `NOTES/compute.md` has a summary of the three budgets at its top (about $128.25 in all;
+every subtotal recomputed and found right).
+
+*Against the brief's rules.*
+- Tags: each phase note now says that the numbers in its tables are `[measured]`, and the verdict tables and the
+  answer to the brief's question are tagged.
+- Extrapolation: the passes figure's title said "beyond 3 passes" and the figure plots one and two passes as
+  well; it now reads "all counts but 3" (regenerated from the same numbers). Tables of fine-tuned arms and of
+  the chat tests now say which rows are induced and which are unchanged checkpoints at counts they were not
+  trained with.
+- Controls: the run that holds the counter at every pass now shows its control rows; coordinate 2027 in the
+  hold test has its controls beside it. Three places are left with a note that no random control was run: the
+  removal of probe directions in the Phase 3 pilot, the 1.63 direction followed at finite size (a check of the
+  Jacobian, not a claim about importance), and the register's construction on Inkling.
+- Ablation: "clearing" a register is replacement by the mean of the pass, and the notes now say so.
+- Failed predictions: every phase note names them near its top. Phase 5 had given only counts.
+- Wording: "told it is the last", "tells each pass which step it is", "trust the message", "the model prefers"
+  and "does the middle step silently" were rewritten as what is measured.
+- Thresholds: `thresholds.yaml` has not changed since it was frozen on 2026-11-30.
+
+*Readers' findings I checked and did not act on.* "At 3%, 2" directions within 5% of the Jacobian (Phase 3): the
+table's rounded errors give 3 at "0.050" and the unrounded strict count is 2. The pilot replay's marker and
+reader-weight rows: not in `summary.json`, but in the per-prompt files, from which they recompute (+24.8, 0.68).
+M4 of D79: the reader is right that the prediction did not say which reading it meant; the row now says so and
+the tally is unchanged.
+
+*Not traced to a generated file,* left as written: in the Phase 1 note the swap ranges 0.30 to 0.60 against 0.32
+to 0.60 and 0.31 to 0.66 against 0.70 to 0.73, the non-linear probe's 0.61 to 0.76 with its control of 0.09 to
+0.11, the eigenvalues 0.46 and 0.66, and "0.09 to 0.60"; how "clearing" replaces content in two of its lines;
+in the Phase 2 note the float32 side of the three-prompt check, 0.88 at position 27, 0.13 at position 26, the
+return to the orbit "by about recurrence 100 / 24" with its 10.4%, and the split into three jobs; in the Phase 3
+note the median 0.81 and the 5% to 9%; in the Phase 5 note the rule that skips leading punctuation. These were
+computed from stored arrays when written; the audit did not recompute them.
+
+*The running tally of predictions was mislabelled.* "Since 2026-12-03: 161 predictions, 126 held" (D132; 106 in
+D120) counts from D85, the first entry of Phase 4. D81 to D84 carry the date 2026-12-03 and their 19
+predictions, 9 held, are not in it. Over the whole project: 258 predictions, 196 held, 59 failed, 3 held in one
+half (Phase 2: 22, with 16, 4 and 2; Phase 3: 56, with 45, 10 and 1; the toy checks of D81 to D84: 19, with 9
+held; from D85 on: 161, with 126 held). By note: Phase 4, 62 of 75; Phase 5, 57 of 75; the two runs added to
+Phase 3 on 2026-12-04, 7 of 11.
+
+*Decisions recorded as Brian's without his words in the entry:* D6, D13, D20 to D24 (his words are quoted in
+`plan_revision_proposal.md`: "go with your recommendations on all 5") and D74. Left as recorded.
+
+*The correspondence document.* A private page he can edit from his phone, kept outside this repository (D134):
+a short first message, a fuller one with the findings and eight questions, the questions with
+why each is asked, what may be new to the lab, a list of things to settle before sending, and the run folder
+behind every number. It holds nothing that is not in this repository. Nothing was sent. The draft note
+`report/note.md` was brought up to date and not redrafted: it is now about 2,300 words, more than twice the two
+pages the brief asks for, and whether to cut it or to redraft it as one page of findings is still his decision.
+
+*What the audit changes in the picture:* one thing. An explicit hold does put a modulus at 1, so "content the
+loop carries does not sit at an eigenvalue of 1" (Phase 1, Phase 3) is a statement about content carried through
+a loop's ordinary layers. Everything else narrows wording or corrects a digit; no verdict changed.
+
+*What I take from it for how I write the notes.* A sentence of the form "only with three" needs the other cells
+of its table beside it. When a later run answers an open item, every place that calls it open has to change,
+not only the list of open items. And a result scored in this log is not reported until it is in its note.
+
+**D134. The correspondence drafts taken out of the repository and its history (Brian's decision; the extent is
+mine).** 2026-12-05. With D133 I had committed the drafts as a file under `report/`, because Brian had said to
+commit, and I told him they would become public when the repository does. Brian: "yes would you take the
+correspondence.md out of the repo history please and the repo". Done the same day:
+
+- The two commits that carried the file, the audit commit and a two-line follow-up to the file, both made that
+  morning, were replaced by one commit without it, and `main` was pushed over them. No earlier commit changed.
+  No run was made at either commit and no manifest, threshold file or note records their hashes.
+- The file is gone from the working tree; the reflog entries for the two commits were deleted here and their
+  objects pruned. The older unreachable history that this clone still holds was left as it was.
+- The drafts are kept on the private page only. D133 and the README say so and name no file.
+- What cannot be done from here: GitHub may keep replaced commits fetchable by their full hash until it
+  collects garbage. The repository was private throughout. Whether that needs anything more before the
+  repository is made public is Brian's decision.
+
+For how I work: drafts of correspondence do not go into this repository.
