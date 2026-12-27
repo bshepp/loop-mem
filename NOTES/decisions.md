@@ -19,6 +19,7 @@ evening of 2026-12-02), and the times of day are estimates that run up to half a
 | 2026-12-03 | D85 to D112 | Phase 4; the draft note; Phase 5 on the toys and the first fine-tunes of Inkling 2 Mini |
 | 2026-12-04 | D113 to D131 | side quests; a register and a carry on Inkling; the checks before a note; answers in the chat format |
 | 2026-12-05 | D132 to D136 | the scores of the night; the audit of the documentation; the correspondence drafts taken out; a fresh repository; the repository made public |
+| 2026-12-26 | D137 | Dependabot alerts on the locked dependencies: what was fixed, what was dismissed and why, what is left |
 
 ## 2026-11-24 / 25 — first session
 
@@ -3501,3 +3502,70 @@ The draft note said the repository was private at the time of writing; that clau
 `main` now publishes what it carries: until Brian says otherwise, I ask him before each push.
 Asked the same day whether to go on pushing as before or to check with him each time, Brian: "push it and keep
 pushing as before". So commits are pushed as before.
+
+## 2026-12-26 — Dependabot alerts
+
+**D137. Ten security alerts on the locked dependencies: two fixed, seven dismissed, one left open (Brian's
+instruction; the sorting is mine).** 2026-12-26. Brian turned on Dependabot alerts for the repository and it
+raised ten, all against `uv.lock`. I sorted them into what is easy and what needs effort; Brian: "Do the 'Easy
+for me' (you claude) ones and setup a task to revisit the other issues". No run was made and no result changed.
+
+| Alert | Package (locked) | Advisory | Severity | Fixed in | State after today |
+|---|---|---|---|---|---|
+| 5 | setuptools 81.0.0 | GHSA-h35f-9h28-mq5c | medium | 83.0.0 | fixed: 84.2.1 locked |
+| 8 | setuptools 81.0.0 | GHSA-xmj3-9gf7-h52w | low | 84.1.0 | fixed: 84.2.1 locked |
+| 1 | transformers 4.53.3 | GHSA-69w3-r845-3855 | medium | 5.0.0rc3 | dismissed (tolerable risk) |
+| 2 | transformers 4.53.3 | GHSA-29pf-2h5f-8g72 | high | 5.3.0 | dismissed (tolerable risk) |
+| 3 | transformers 4.53.3 | GHSA-fgcw-684q-jj6r | high | 5.5.0 | dismissed (tolerable risk) |
+| 6 | transformers 4.53.3 | GHSA-xrqw-3rrv-vx5w | high | 5.10.0 | dismissed (tolerable risk) |
+| 7 | transformers 4.53.3 | GHSA-x9r9-c232-4q39 | high | none listed (4.49.0 to 5.8.1 affected) | dismissed (tolerable risk) |
+| 9 | transformers 4.53.3 and 5.24.1 | GHSA-p9cj-vqc4-6qf6 | high | 5.25.0 | dismissed (tolerable risk) |
+| 4 | torch 2.11.0+cu128 | GHSA-rrmf-rvhw-rf47 | low | 2.13.0 | dismissed (tolerable risk) |
+| 10 | pillow 13.0.0 | GHSA-rr9w-vmjp-9cg9 | medium | no fixed release yet | open |
+
+What was done:
+
+- **setuptools.** torch 2.11 declares `setuptools<82`, which held the lock at 81.0.0. `pyproject.toml` now
+  overrides that (`[tool.uv] override-dependencies = ["setuptools>=84.1.0"]`) and the lock has 84.2.1; nothing
+  else in the lock moved. Nothing in `src`, `cloud` or `tests` uses `torch.compile`, `torch.utils.cpp_extension`,
+  `pkg_resources` or `distutils`, the places where torch leans on setuptools. Both environments were synced and
+  the tests run before and after: `.venv` 288 passed, 24 skipped both times; `.venv-inkling` 374 passed, 4
+  skipped after. Before, it was 373 passed and one failure of my own making: I started that run as `pytest`, not
+  `python -m pytest`, and `tests/test_inkling_chat_hold.py::test_the_run_from_a_config` imports from the `tests`
+  package, which only the second form puts on the path. Run by itself the right way on the old setuptools, it
+  passed. Take the override out when a later torch drops the cap.
+- **Dismissals.** Alerts 1, 2, 3, 6, 7, 9 and 4 were dismissed on GitHub as tolerable risk, each with a comment
+  that points here.
+- **Left open.** Alert 10 has nothing to upgrade to. It is left open, not dismissed, so that it stays in view
+  and closes by itself when the lock is bumped.
+
+Why the dismissed ones are tolerable here. Every transformers advisory needs one of: a model repository or
+checkpoint file made by an attacker, the `transformers serve` command, the `Trainer` class, or the LightGlue
+loader. This code loads only the official checkpoints at the pinned revisions of `verification.md`, Huginn's from
+a local directory with `local_files_only=True`, and uses none of the three. The Huginn snapshot in the local
+cache has neither the `_attn_implementation_internal` field (alert 2) nor a `custom_generate` directory (alert 7).
+Alert 1 also needs a torch older than 2.6. The torch advisory is memory corruption in `torch.jit.script` on
+crafted input; the only calls are PyTorch's own, inside `torch.func`. Pillow's is a crash in `ImageMath`, which
+arrives with matplotlib and is never called.
+
+That argument covers this repository's own use. It does not cover someone who takes the environment and loads
+other people's model repositories with it; the README now says so.
+
+What clearing the rest would take (not started; ask Brian before any of it):
+
+- **Pillow (alert 10): small, when a fixed release exists.** `uv lock --upgrade-package pillow`, sync both
+  environments, run the tests. No result depends on Pillow.
+- **torch (alert 4): real work.** 2.11.0 is the newest torch on the cu128 index. 2.13.0 and later are on cu130
+  and cu132 only, so the fix is a different CUDA build under every recorded result: both environments
+  reinstalled, a workstation driver and a cloud image that support it, and the reference-logits checks rerun to
+  show the numbers did not move (the stock-logits check of D15 is a cloud job, so it costs money).
+- **transformers (alerts 1, 2, 3, 6, 7, 9): real work, and all six stay until both halves are done.** Huginn's
+  remote code targets transformers 4.44 to 4.53 (`architecture_huginn.md`), so either it is ported to 5.x as a
+  reviewed local copy or the `huginn` group leaves the lockfile, which gives up reproducing the Huginn results
+  from this repository. And the `inkling` pin moves from 5.24.1 to 5.25.0 or later, with the Inkling loader and
+  logits re-verified. Moving the `inkling` pin alone closes nothing, because alert 9 also applies to 4.53.3.
+
+Where the reminder lives: this entry, a comment above the dependency groups in `pyproject.toml`, a section of
+the README, and two entries in Brian's task list (ids `7b42`, look 2027-03-26, torch and transformers; `d10e`,
+look 2027-01-15, Pillow). Automatic security-fix pull requests are off for the repository and there is no
+`dependabot.yml`; leave it so, since a bot's pull request against these pins would be wrong by construction.

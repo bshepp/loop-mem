@@ -340,6 +340,15 @@ subspace; thresholds fixed on the toy model before the target run; fixed seeds a
 `[measured]`, `[replicated]` or `[inferred]`; null results reported as prominently as positive ones; write-ups stay
 mechanistic; anything at a pass count the model was not trained on is labelled extrapolation.
 
+## Open security alerts on the pinned dependencies
+
+The versions in `uv.lock` are the ones the results were produced on, and some of them carry published security
+advisories: both pinned versions of transformers, torch 2.11.0 and Pillow 13.0.0. They were looked at on
+2026-12-26 and left pinned. None is reachable from what this code does (it loads only the official checkpoints at
+pinned revisions and never runs `transformers serve`, `Trainer`, `torch.jit.script` on outside input or
+`ImageMath`), but anyone who reuses the environment to load other people's model repositories should upgrade
+first. The list, the reasons and what clearing each would take are in `NOTES/decisions.md`, D137.
+
 ## Commit hashes
 
 The history of this repository was rewritten once, on 2026-12-02, to take one statement out of every earlier
