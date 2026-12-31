@@ -62,8 +62,8 @@ and 3 held in one half (Phase 2: 16 of 22; Phase 3: 45 of 56, then 7 of 11; toy 
 of 75; Phase 5: 57 of 75). Each note names its failures.
 
 **Not sent, and Brian's to decide.** [`report/note.md`](report/note.md) is the draft of the brief's two-page
-note; it is more than twice the length the brief asks for. Drafts of possible correspondence with the lab are
-kept outside this repository (`NOTES/decisions.md`, D134). Nothing has been sent.
+note, cut to two pages on 2026-12-30 (`NOTES/decisions.md`, D138). Drafts of possible correspondence with the
+lab are kept outside this repository (D134). Nothing has been sent.
 
 **Spent:** about $128 on Hugging Face Jobs in three approved budgets (`NOTES/compute.md`). Nothing is running.
 
@@ -192,7 +192,8 @@ What they show is in [`results/phase4/SUMMARY.md`](results/phase4/SUMMARY.md):
 
 The two-page note of section 9 of the brief is drafted in [`report/note.md`](report/note.md), with its two
 figures in `report/figures/`; it is for Brian to edit and has not been sent (D100). It was brought up to date
-with the later results on 2026-12-05 (D133).
+with the later results on 2026-12-05 (D133) and cut from about 2,300 words to two pages on 2026-12-30 (D138);
+the longer draft is the version of that file at commit `b575ec9`.
 
 Phase 5 (inducing memory) was approved on 2026-12-03 and its toy part was run the same day on the workstation,
 at no cost (D101, D102): 24 toy models with a protected register, an explicit carry or a randomised pass count,
@@ -216,10 +217,10 @@ The one mechanism the toys singled out was then run on Inkling 2 Mini, with Bria
 layers' attention, and their message gates and readers), in float32, on prompts no evaluation uses. Also
 induced results, in the same note:
 
-- With the pass count drawn from 1 to 6 during fine-tuning, the round of three is gone: the loss is within
-  0.04 nats of its lowest from 2 to 6 passes and 0.11 above it at 24, in two seeds. The same fine-tuning at 3
-  passes only keeps the round. The inference: the fixed count is what makes Inkling 2 Mini cycle, shown on one
-  checkpoint. (Counts outside an arm's training range are extrapolation for that arm too.)
+- With the pass count drawn from 1 to 6 during fine-tuning, the round of three is gone, in two seeds: the loss
+  is within 0.04 nats of its lowest from 2 to 6 passes and 0.11 above it at 24 (0.10 in the second seed). The
+  same fine-tuning at 3 passes only keeps the round. The inference: the fixed count is what makes Inkling 2 Mini
+  cycle, shown on one checkpoint. (Counts outside an arm's training range are extrapolation for that arm too.)
 - The fine-tuned model looks like the research model: a plateau in the output over a state that keeps moving
   by about 7% a pass, the same experts from pass to pass, and a pass counter that has faded.
 - Against the control it costs 0.09 nats at the shipped 3 passes. On prompt kinds the fine-tune never saw,

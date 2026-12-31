@@ -20,6 +20,7 @@ evening of 2026-12-02), and the times of day are estimates that run up to half a
 | 2026-12-04 | D113 to D131 | side quests; a register and a carry on Inkling; the checks before a note; answers in the chat format |
 | 2026-12-05 | D132 to D136 | the scores of the night; the audit of the documentation; the correspondence drafts taken out; a fresh repository; the repository made public |
 | 2026-12-26 | D137 | Dependabot alerts on the locked dependencies: what was fixed, what was dismissed and why, what is left |
+| 2026-12-30 | D138 | the draft note cut to two pages: what it keeps, what was cut, how the two pages were checked |
 
 ## 2026-11-24 / 25 — first session
 
@@ -3569,3 +3570,50 @@ Where the reminder lives: this entry, a comment above the dependency groups in `
 the README, and two entries in Brian's task list (ids `7b42`, look 2027-03-26, torch and transformers; `d10e`,
 look 2027-01-15, Pillow). Automatic security-fix pull requests are off for the repository and there is no
 `dependabot.yml`; leave it so, since a bot's pull request against these pins would be wrong by construction.
+
+## 2026-12-30 — The note cut to two pages
+
+**D138. The draft note cut to two pages (Brian's instruction; what was cut is mine).** 2026-12-30. Brian: "cut
+the note to two pages". `report/note.md` went from 2,289 words to 1,036 (`wc -w`, markup included). Nothing was
+run and no number is new.
+
+What it keeps: the five items of section 9 of the brief (both figures, the table of the five predictions, the
+statement of what is in distribution and what is extrapolation, methods with the Huginn replication), the three
+findings of its title, the chat-format answer test, and the fine-tune with a randomised count in one paragraph.
+
+What was cut, all of it still in the phase notes:
+
+- Stability: the table of trajectory classes, the losses with 3 to 6 passes on 220 prompts, the twin runs beyond
+  one sentence, the forced and the periodic routing, the comparison of bfloat16 with float32.
+- The counter: the run that holds it from pass 4 to 12, the reply lengths, and the edit that takes the direct
+  answer away at three passes (80% to 28%).
+- Memory: in the table, the bridge entity's subspace (1.3%), the 17% for the depth-wise input and the counter's
+  own directions; under it, the evidence that the leading directions carry content (1.2 times what was removed,
+  against 0.01) and the effect per unit of change.
+- Induced: the table of losses by arm, the arm with 1 to 12 passes, the 750-step arms, the register and the
+  carry, the toys, the second seed's answer shares, and the cost on kinds of prompt never trained on.
+- Methods and limits: the description of the two answer tests, the number of controls, the count of 42 of 52
+  predictions, the perturbation size of the twin runs, the kinds of prompt the fine-tune saw, and that
+  statements about expert choices are about the float32 run.
+
+Worded differently from the long draft, and checked against the phase notes: the twin runs ("on some prompts":
+the Phase 4 note has them together on 74 of Inkling's 140); the fine-tuned model's direct answers, given for
+the first seed and labelled so (the correction of 2026-12-05 in the Phase 5 note); the Huginn rate ("0.08% of
+tokens that do not settle (published: 0.05 to 0.14%)").
+
+How "two pages" was checked: the note was rendered to a PDF on US Letter in 10.5pt Times with 1in margins. It
+fills two pages with Figure 1 set 3.6in wide beside the text of section 1 and Figure 2 4.4in wide. With both
+figures centred in the column it does not: at 10pt with 0.9in margins it runs half an inch onto a third page.
+The PDF and the script that made it (python-markdown and headless Edge, outside the locked environment) are
+not in the repository.
+
+Also done:
+
+- The README says the note is cut, in both places that gave its length. The longer draft is the version of the
+  file at commit `b575ec9`.
+- One number corrected in the README, found while checking the note against the Phase 5 table: "0.11 above it
+  at 24, in two seeds" holds for the first seed (2.592 against 2.485); the second is 0.10 (2.566 against 2.462).
+- The copy for reading on a phone (D100) was rebuilt from the cut note.
+- Brian's task-list entry `25c3` now names what is left.
+
+Still Brian's: to edit the note, and to send it or not. Nothing was sent.
