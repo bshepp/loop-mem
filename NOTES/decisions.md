@@ -3656,3 +3656,19 @@ objection to the plan goinginto the public repo?"
 
 Left out of the file on purpose: anything about the workstation's coming changes, which are Brian's and not
 this project's to publish. `machine.md` will be brought up to date when a local run next needs it.
+
+*Not started (added the same evening).* Brian, after the approval: "I dont want you to run any experiments
+tonight. When you come to a natural stoppping point lets call it a night". Nothing of tranche 1 has been done:
+no search, no question set, no config, no job. Spent of the $58: $0.00. The next session starts at Step 1 of
+the plan, the prior-art refresh, then builds the answer test of Step 2, with its predictions written here
+before any job is started.
+
+What is open at the end of this session, each with an entry in Brian's task list:
+
+| Entry | Look date | What |
+|---|---|---|
+| `370b` (waiting) | 2027-01-04 | Brian reads the two-page note, edits it, and sends it or not. Replaces `25c3`, whose text still described the long draft |
+| `b39c` (todo) | 2027-01-02 | start tranche 1 |
+| `1d6f` (todo) | 2027-01-11 | rebuild the two local environments after the workstation's change of system, before any local run |
+| `d10e` (todo) | 2027-01-15 | Pillow, once a patched release exists (D137; none on 2026-12-30: PyPI's newest was still 13.0.0) |
+| `7b42` (todo) | 2027-03-26 | torch and transformers off their pins, or not (D137); the plan puts this after its runs |

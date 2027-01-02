@@ -70,7 +70,8 @@ lab are kept outside this repository (D134). Nothing has been sent.
 **Next (approved 2027-01-01).** The brief is done. What follows it is in
 [`NOTES/plan_after_brief_proposal.md`](NOTES/plan_after_brief_proposal.md): a wider answer test, then two lines
 of work from it, what the loop keeps off the page and memory in models trained with a varying pass count. Its
-first tranche has a cap of $58 (`NOTES/decisions.md`, D139). No run of it has been made.
+first tranche has a cap of $58 (`NOTES/decisions.md`, D139). Nothing of it has been started: the next session
+begins with its Step 1, the prior-art refresh. D139 ends with the list of what is open.
 
 ## How it got there, phase by phase
 
