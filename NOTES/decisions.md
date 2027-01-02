@@ -21,6 +21,7 @@ evening of 2026-12-02), and the times of day are estimates that run up to half a
 | 2026-12-05 | D132 to D136 | the scores of the night; the audit of the documentation; the correspondence drafts taken out; a fresh repository; the repository made public |
 | 2026-12-26 | D137 | Dependabot alerts on the locked dependencies: what was fixed, what was dismissed and why, what is left |
 | 2026-12-30 | D138 | the draft note cut to two pages: what it keeps, what was cut, how the two pages were checked |
+| 2027-01-01 | D139 | the plan after the brief: two lines of work on one answer test; Brian's approval and the cap for tranche 1 |
 
 ## 2026-11-24 / 25 — first session
 
@@ -3617,3 +3618,41 @@ Also done:
 - Brian's task-list entry `25c3` now names what is left.
 
 Still Brian's: to edit the note, and to send it or not. Nothing was sent.
+
+## 2027-01-01 — After the brief
+
+**D139. A plan for what follows the brief, approved, with a cap of $58 for its first tranche (Brian's
+decisions; the plan is mine).** 2027-01-01. All six phases of the brief are done. Brian, on 2026-12-31: "I am
+of a split mind. I want to both continue evaluating this model and not just along these lines and I want to
+continue persuing loop models, and loop models developing memory." I asked what the other lines were; he asked
+for a plan that covers both. The plan is `NOTES/plan_after_brief_proposal.md`. The brief stays as written and
+its ground rules govern the new work.
+
+What is mine in it, and so to check:
+
+- The two wants are run from one measure that both lack: how many steps of a question a model takes at once,
+  by pass count (Step 2, a wider answer test).
+- The second line of evaluation is what the loop keeps off the page (Line A). Brian had not named one. I chose
+  it because the chat-format test already put the two wants in one place (the middle step of a two-hop question
+  is written with one or two passes and not with three), and because interventions on the state add something
+  there that behavioural tests cannot. The others I considered are listed in the plan.
+- Memory (Line B) starts with the research model, which Phase 3 never put through the memory tests, before
+  any new fine-tune.
+- The order: a prior-art refresh first, at no cost, because the survey is five weeks old and the brief says to
+  adjust the plan where someone has already run a step.
+- The cost estimates, from the job log: tranche 1 about $55, tranche 2 about $90, tranche 3 $0 to $30.
+
+Brian's answers to the three decisions I put to him: "Yes that sounds right. 2. make the budget $58. Any
+objection to the plan goinginto the public repo?"
+
+- Line A is the second line.
+- The cap for tranche 1 is $58 on Hugging Face Jobs. It is a new cap: the $25.18 left of the $100 of D105 is
+  not added to it. Tranches 2 and 3 are not approved; each needs its own go, and tranche 2 is fine-tuning,
+  which the brief makes a separate ASK.
+- On publishing the plan I had no objection, and said why: the results it builds on are public already, and a
+  plan pushed before its runs is dated ahead of its results. I told him one thing it makes public: that the
+  lab's statement on monitorability will be tested, while the note for the lab has not been sent. The plan is
+  committed with this entry.
+
+Left out of the file on purpose: anything about the workstation's coming changes, which are Brian's and not
+this project's to publish. `machine.md` will be brought up to date when a local run next needs it.

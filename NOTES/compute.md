@@ -8,6 +8,7 @@
 | 2026-12-03, daytime (Phase 4) | $32 of credit, until 21:00 | about $10.81 |
 | From the evening of 2026-12-03 (Phase 5 on Inkling, side quests, the checks and the chat-format tests) | $100 (2026-12-03) | about $74.82 |
 | All | | about $128.25 |
+| From 2027-01-01 (tranche 1 of the plan after the brief; `decisions.md`, D139) | $58 (2027-01-01), a new cap: the rest of the $100 is not added to it | $0.00 |
 
 Every job is in the tables further down, with its minutes and cost; the arithmetic was rechecked on 2026-12-05
 (`decisions.md`, D133) and every subtotal follows from its rows. Costs are minutes on the job's clock times the

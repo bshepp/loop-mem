@@ -67,6 +67,11 @@ lab are kept outside this repository (D134). Nothing has been sent.
 
 **Spent:** about $128 on Hugging Face Jobs in three approved budgets (`NOTES/compute.md`). Nothing is running.
 
+**Next (approved 2027-01-01).** The brief is done. What follows it is in
+[`NOTES/plan_after_brief_proposal.md`](NOTES/plan_after_brief_proposal.md): a wider answer test, then two lines
+of work from it, what the loop keeps off the page and memory in models trained with a varying pass count. Its
+first tranche has a cap of $58 (`NOTES/decisions.md`, D139). No run of it has been made.
+
 ## How it got there, phase by phase
 
 Phase 0 is complete: machine inventory; the brief's facts verified against primary sources; both models' code read in
@@ -299,6 +304,7 @@ Start here:
 | [`NOTES/architecture_huginn.md`](NOTES/architecture_huginn.md) | Huginn's loop, and the security review of its remote code |
 | [`NOTES/prior_art.md`](NOTES/prior_art.md) | What has already been done, and on what |
 | [`NOTES/plan_revision_proposal.md`](NOTES/plan_revision_proposal.md) | The approved revision of the experiment plan for Inkling's real architecture |
+| [`NOTES/plan_after_brief_proposal.md`](NOTES/plan_after_brief_proposal.md) | The approved plan for what follows the brief (2027-01-01) |
 | [`NOTES/compute.md`](NOTES/compute.md), [`NOTES/machine.md`](NOTES/machine.md) | Hardware, cloud options, cost estimate per phase |
 | [`NOTES/decisions.md`](NOTES/decisions.md) | Dated log of every judgement call |
 | [`results/phase1/SUMMARY.md`](results/phase1/SUMMARY.md) | Phase 1: each probe against known answers, the failure cases, the frozen thresholds |
